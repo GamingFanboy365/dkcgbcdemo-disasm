@@ -493,7 +493,7 @@ def main():
     rom = open(rom_path, "rb").read()
     ex = SpriteExtractor(rom)
     nf, rows = ex.write_frames(os.path.join(out, "sprites", "frames"), os.path.join(out, "sprites", "palettes", "frames"))
-    known = sum(1 for r in rows if r[-1] != "none")
+    known = sum(1 for r in rows if r[-2] != "none")
     print("sprite frames: %d (%d with their palette)" % (nf, known))
     print("animations: %d" % ex.write_anims(os.path.join(out, "sprites", "anims"),
                                             os.path.join(out, "sprites", "palettes", "anims")))
