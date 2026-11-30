@@ -38,8 +38,10 @@ Writes into outdir (default assets/, not part of the build):
                              (tiles no picture uses are left faint grey)
       vram_raw.png           the same tiles in the four greys
       palettes.png           the palettes the tileset is drawn with, most used first
-      blocks.png             level tilesets: every 32x32 block (4x4 tiles) the
-                             level maps use, assembled, 16 to a row
+      blocks.png             level tilesets: the 32x32 blocks (4x4 tiles) the way
+                             the game holds them: 8 sets by attribute (0-7) of 128
+                             blocks in block-number order, 16 to a row; blocks no
+                             level uses are faded
   tilesets/index.csv         where each tileset is and what uses it
 
 Palettes come from tools/frame_palettes.py, in this order: the palette seen
@@ -445,44 +447,59 @@ def write_tilesets(rom, outdir, use, extents):
 
 
 def write_blocks(rom, outdir, use):
-    """blocks.png for each level tileset: every 32x32 block (4x4 tiles) the
-    level maps use, 16 to a row, ordered by block number and attribute, in
-    the palette set of the first level drawn with it."""
+    """The level blocks (32x32, 4x4 tiles) as the game holds them, for each
+    level tileset: LoadMapColumn finds block n with attribute a in ROM bank
+    (map header's block bank + bit 2 of a), at 16 pages ((a & 3) + $40 + 4k)
+    of tile numbers at n and tile attributes at n + 1, so there are 8 sets
+    (a = 0-7) of 128 blocks (n even). blocks.png shows set a as rows 8a to
+    8a + 7, 16 blocks to a row in order of n, drawn with the tileset and the
+    palette set of the first level that uses it. Blocks no level map uses
+    are faded. With more than one block bank, blocks_BB.png per bank."""
     import backgrounds as bg
     sets = {}
     for h, (hdr, descs) in sorted(bg.map_headers(rom).items()):
         d = rom[off(0x04, descs[0]):off(0x04, descs[0]) + 12]
         key = (hdr["ts_bank"], hdr["ts"])
-        ent = sets.setdefault(key, {"blocks": set(), "hdr": hdr, "pal": d[1] | d[2] << 8})
-        halves = 2 if hdr["flags"] & 2 else 1
-        for half in range(halves):
+        ent = sets.setdefault(key, {}).setdefault(hdr["blocks"], {"used": set(), "pal": d[1] | d[2] << 8})
+        for half in range(2 if hdr["flags"] & 2 else 1):
             num = bg.decompress(rom, hdr["map_bank"], hdr["layers"][3 * half])[0]
             att = bg.decompress(rom, hdr["map_bank"], hdr["layers"][3 * half + 1])[0]
             for i in range(min(len(num), len(att))):
                 if num[i] or att[i]:
-                    ent["blocks"].add((hdr["blocks"], att[i], num[i]))
+                    ent["used"].add((att[i] & 7, num[i] & 0xFE))
     n = 0
-    for key, ent in sets.items():
+    for key, banks in sets.items():
         if key not in use.users:
             continue
         group, name = use.users[key][0]
-        blocks = sorted(ent["blocks"])
-        pals = bg.palettes_at(rom, 0x80, ent["pal"])
         ts = bg.Tileset(rom, *key)
-        cols = 16
-        h = (len(blocks) + cols - 1) // cols * 32
-        canvas = [[(0, 0, 0)] * (cols * 32) for _ in range(max(h, 32))]
-        for k, (bb, att, num) in enumerate(blocks):
-            bbank = bb + (1 if att & 4 else 0)
-            hi = (att & ~4 & 0xFF) | 0x40
-            for ty in range(4):
-                for tx in range(4):
-                    plane = 4 * ty + tx
-                    t = rom[off(bbank, ((hi + 4 * plane) & 0xFF) << 8 | num)]
-                    a = rom[off(bbank, ((hi + 4 * plane) & 0xFF) << 8 | (num + 1) & 0xFF)]
-                    use.orig(canvas, (k % cols) * 32 + tx * 8, (k // cols) * 32 + ty * 8, ts, t, a, pals)
-        write_rgba_png(os.path.join(outdir, group, name, "blocks.png"), cols * 32, max(h, 32), rgb_to_rgba(canvas))
-        n += 1
+        for blocks, ent in sorted(banks.items()):
+            pals = bg.palettes_at(rom, 0x80, ent["pal"])
+            canvas = [[(0, 0, 0)] * 512 for _ in range(8 * 8 * 32)]
+            faded = []
+            for a in range(8):
+                bbank = blocks + (a >> 2)
+                hi = (a & 3) | 0x40
+                for k in range(128):
+                    num = 2 * k
+                    x0, y0 = (k % 16) * 32, (a * 8 + k // 16) * 32
+                    for ty in range(4):
+                        for tx in range(4):
+                            page = (hi + 4 * (4 * ty + tx)) & 0xFF
+                            t = rom[off(bbank, page << 8 | num)]
+                            at = rom[off(bbank, page << 8 | (num + 1))]
+                            use.orig(canvas, x0 + tx * 8, y0 + ty * 8, ts, t, at, pals)
+                    if (a, num) not in ent["used"]:
+                        faded.append((x0, y0))
+            rows = rgb_to_rgba(canvas)
+            for x0, y0 in faded:
+                for y in range(y0, y0 + 32):
+                    for x in range(x0, x0 + 32):
+                        r, g, b_, _ = rows[y][x]
+                        rows[y][x] = (r, g, b_, 70)
+            fname = "blocks.png" if len(banks) == 1 else "blocks_%02x.png" % blocks
+            write_rgba_png(os.path.join(outdir, group, name, fname), 512, len(rows), rows)
+            n += 1
     return n
 
 
