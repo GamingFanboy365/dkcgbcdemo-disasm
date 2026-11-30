@@ -7,7 +7,7 @@ BankNumber_09::
 	db $09 ; bank number
 
 Touch_Hurt::
-	call HurtPlayer
+	call Func_09_5cfa
 	jp CheckPlayerContact.next_object
 
 
@@ -168,12 +168,9 @@ SetOrbitPosition::
 	ld d, [hl]
 	xor a
 	bit 5, d
-
-ObjInit_09_4104::
-	obj_byte OBJ_HITBOX, $01
-	obj_end $83
-
-Func_09_4107::
+	jr z, .skip_4107
+	add a, e
+.skip_4107:
 	sra e
 	bit 4, d
 	jr z, .skip_410e
@@ -292,7 +289,7 @@ Enemy_HandleContact::
 	jr nz, .else
 	call CheckPlayerAttack
 	jr nc, .done_41d0
-	call BouncePlayer
+	call Func_09_5f2d
 	jr .continue
 
 .else:
@@ -417,7 +414,7 @@ Obj_PatrolOnTerrain::
 Obj_MoveOnTerrain::
 	call UpdateVelocity
 	call ApplyVelocity
-	rst_farcall CollideWithTerrain
+	rst_farcall Func_08_40e3
 	ret
 
 
@@ -922,7 +919,7 @@ StompBonus_Klaptrap_Touch::
 	and $7f
 	cp $03
 	jr z, .else
-	call BouncePlayer
+	call Func_09_5f2d
 	ld hl, ObjInit_StompBonus_Klaptrap_Stomped
 	call ApplyObjInit
 	ldh a, [hContactMask]
@@ -932,7 +929,7 @@ StompBonus_Klaptrap_Touch::
 	jp CheckPlayerContact.next_object
 
 .else:
-	call HurtPlayer
+	call Func_09_5cfa
 .continue:
 	ld hl, wObjects + OBJ_VAR_2E
 	add hl, bc
@@ -947,8 +944,8 @@ StompBonus_Klaptrap_Touch::
 
 ObjInit_StompBonus_Klaptrap_Stomped::
 	obj_byte OBJ_FLAGS, $31
-	obj_byte OBJ_BANK, BANK(StompBonus_Klaptrap_Stomped)
-	obj_word OBJ_HANDLER, StompBonus_Klaptrap_Stomped
+	obj_byte OBJ_BANK, BANK(Func_08_49de)
+	obj_word OBJ_HANDLER, Func_08_49de
 	obj_word OBJ_ANIM, Anim_StompBonus_Klaptrap_Stomped
 	obj_byte OBJ_COLLISION, $00
 	obj_byte OBJ_VAR_30, $64
@@ -1047,7 +1044,7 @@ Func_09_4725::
 	ld hl, ObjInit_MasterNecky_Withdraw_1
 .skip_4764:
 	call ApplyObjInit
-	call BouncePlayer
+	call Func_09_5f2d
 	jr .loop
 
 .else_476c:
@@ -1082,7 +1079,7 @@ Func_09_4725::
 	ld hl, ObjInit_09_47d2
 .skip_47a3:
 	call ApplyObjInit
-	call BouncePlayer
+	call Func_09_5f2d
 	jr .loop
 
 
@@ -1138,7 +1135,7 @@ QueenB_Touch::
 	ld e, a
 	or d
 	jr nz, .else
-	call HurtPlayer
+	call Func_09_5cfa
 	jr .continue
 
 .else:
@@ -1210,13 +1207,13 @@ ObjInit_BossDefeated_2::
 	obj_byte OBJ_ANIM_FLAGS, $80
 	obj_end
 
-KingKRool_Touch::
+Func_09_4884::
 	ld hl, wObjects + OBJ_VAR_2F
 	add hl, bc
 	ld a, [hl]
 	rrca
 	jr nc, .else
-	call HurtPlayer
+	call Func_09_5cfa
 	jr .continue_48d4
 
 .else:
@@ -1257,7 +1254,7 @@ KingKRool_Touch::
 .continue_48cc:
 	ld a, $50
 	ld [wSFXQueue + 1], a
-	call BouncePlayer
+	call Func_09_5f2d
 .continue_48d4:
 	jp CheckPlayerContact.next_object
 
@@ -1472,7 +1469,7 @@ Func_09_499b::
 	ld a, [wPlayer + OBJ_VAR_35]
 	or a
 	jr nz, .else_4a60
-	rst_farcall Player_ResetAnim
+	rst_farcall Func_09_5b4c
 	jr .loop
 
 .else_4a60:
@@ -1524,14 +1521,14 @@ Player_SetKongOnLand::
 
 ObjInit_Player_OnGround::
 	obj_byte OBJ_FLAGS, $91
-	obj_byte OBJ_BANK, BANK(Player_OnGround)
-	obj_word OBJ_HANDLER, Player_OnGround
+	obj_byte OBJ_BANK, BANK(Func_09_4ac4)
+	obj_word OBJ_HANDLER, Func_09_4ac4
 	obj_word OBJ_TARGET_YVEL, $07ff
 	obj_word OBJ_YACCEL, $0080
 	obj_byte OBJ_ANIM_TIMER, $00
 	obj_end
 
-Player_OnGround::
+Func_09_4ac4::
 	ld a, [$c309]
 	or a
 	jp nz, Func_09_4900
@@ -1907,9 +1904,9 @@ Player_HandSlap::
 	ld hl, wPlayer + OBJ_ANIM_FLAGS
 	set 7, [hl]
 	ld hl, wPlayer + OBJ_HANDLER
-	ld [hl], LOW(Player_HandSlapEnd)
+	ld [hl], LOW(Func_09_4dd5)
 	inc l
-	ld [hl], HIGH(Player_HandSlapEnd)
+	ld [hl], HIGH(Func_09_4dd5)
 	push bc
 	call AllocObject
 	ld hl, ObjInit_09_4db6
@@ -1966,7 +1963,7 @@ HandSlap_Hitbox::
 	jp RunObjects.else
 
 
-Player_HandSlapEnd::
+Func_09_4dd5::
 	ld a, [wPlayer + OBJ_ANIM_FLAGS]
 	rlca
 	jr c, .skip
@@ -2026,7 +2023,7 @@ Player_Roll::
 .loop_4e3a:
 	call ApplyVelocity
 	call Player_ClampToLevel
-	rst_farcall CollideWithTerrain
+	rst_farcall Func_08_40e3
 	ld a, $5e
 	call CheckPlayerContact
 	jp HurtKong_RunAway.common_update
@@ -3107,24 +3104,24 @@ Player_Defeated_Fall::
 	call IsMusicPlaying
 	jr nz, .skip
 	ld hl, wPlayer + OBJ_HANDLER
-	ld [hl], LOW(Player_Defeated_Begin)
+	ld [hl], LOW(Func_09_55ff)
 	inc l
-	ld [hl], HIGH(Player_Defeated_Begin)
+	ld [hl], HIGH(Func_09_55ff)
 .skip:
 	call Player_Move
 	call AnimateObject
 	jp RunObjects.else
 
 
-Player_Defeated_Begin::
+Func_09_55ff::
 	ld hl, wLevelFlags
 	res 4, [hl]
 	ld hl, wHUDFlags
 	set 0, [hl]
 	ld hl, wPlayer + OBJ_HANDLER
-	ld [hl], LOW(Player_Defeated_Wait)
+	ld [hl], LOW(Func_09_5622)
 	inc l
-	ld [hl], HIGH(Player_Defeated_Wait)
+	ld [hl], HIGH(Func_09_5622)
 	xor a
 	ld hl, wPlayer + OBJ_TARGET_XVEL
 	ld [hli], a
@@ -3136,7 +3133,7 @@ Player_Defeated_Begin::
 	jp RunObjects.else
 
 
-Player_Defeated_Wait::
+Func_09_5622::
 	ld hl, wHUDFlags
 	bit 0, [hl]
 	jr nz, .skip
@@ -3194,7 +3191,7 @@ Player_Launched::
 .loop:
 	call ApplyVelocity
 	call Player_ClampToLevel
-	rst_farcall CollideWithTerrain
+	rst_farcall Func_08_40e3
 	ld a, $1e
 	call CheckPlayerContact
 	jp HurtKong_RunAway.common_update
@@ -3377,7 +3374,7 @@ Player_HoldBarrel::
 	add hl, bc
 	ld [hli], a
 	ld [hl], a
-	call Player_BeginThrow
+	call Func_09_58fb
 	jp .loop_5733
 
 
@@ -3411,7 +3408,7 @@ Player_HoldBarrel_InAir::
 	jp HurtKong_RunAway.common_update
 
 .else:
-	call Player_BeginThrow
+	call Func_09_58fb
 	jr .loop
 
 
@@ -3422,7 +3419,7 @@ ObjInit_09_580d::
 	obj_word OBJ_YACCEL, $0080
 	obj_end
 
-Player_LiftBarrel::
+Func_09_5819::
 	ld a, [wPlayer + OBJ_ANIM_FLAGS]
 	rlca
 	jr c, .continue
@@ -3452,7 +3449,7 @@ Player_LiftBarrel::
 	jp HurtKong_RunAway.common_update
 
 
-Player_ThrowBarrel::
+Func_09_584e::
 	ld a, [wPlayer + OBJ_ANIM_FLAGS]
 	rlca
 	jr c, .skip
@@ -3536,9 +3533,9 @@ Player_PickUp::
 	ld hl, wPlayer + OBJ_BANK
 	ld [hl], $09
 	inc l
-	ld [hl], LOW(Player_LiftBarrel)
+	ld [hl], LOW(Func_09_5819)
 	inc l
-	ld [hl], HIGH(Player_LiftBarrel)
+	ld [hl], HIGH(Func_09_5819)
 	ld a, $8b
 	call SetPlayerAnimation
 	ld a, $01
@@ -3554,13 +3551,13 @@ Player_PickUp::
 	ret
 
 
-Player_BeginThrow::
+Func_09_58fb::
 	ld hl, wPlayer + OBJ_BANK
 	ld [hl], $09
 	inc l
-	ld [hl], LOW(Player_ThrowBarrel)
+	ld [hl], LOW(Func_09_584e)
 	inc l
-	ld [hl], HIGH(Player_ThrowBarrel)
+	ld [hl], HIGH(Func_09_584e)
 	ld a, $8d
 	call SetPlayerAnimation
 	ret
@@ -3825,7 +3822,7 @@ Player_LetGoOfRope::
 	ret
 
 
-Player_GrabRope::
+Func_09_5add::
 	ld a, $02
 	ld [wPlayer + OBJ_VAR_37], a
 	ld hl, wPlayer + OBJ_HANDLER
@@ -3890,7 +3887,7 @@ Player_InBarrelCannon::
 	jp RunObjects.else
 
 
-Player_ResetAnim::
+Func_09_5b4c::
 	call Player_StoreFacing
 	ld a, $0a
 	call SetPlayerAnimation
@@ -4032,12 +4029,12 @@ CheckPlayerAttack::
 	jr z, .else_5c71
 	ld a, [wPlayer + OBJ_VAR_0A]
 	rrca
-	jp c, HurtPlayer
+	jp c, Func_09_5cfa
 	ld a, [wPlayer + OBJ_VAR_37]
 	cp $02
-	jp z, HurtPlayer
+	jp z, Func_09_5cfa
 	cp $03
-	jp z, HurtPlayer
+	jp z, Func_09_5cfa
 	ld a, [wPlayer + OBJ_Y]
 	add a, $04
 	ld e, a
@@ -4051,7 +4048,7 @@ CheckPlayerAttack::
 	ld a, [hl]
 	sbc a, d
 	rlca
-	jp c, HurtPlayer
+	jp c, Func_09_5cfa
 .done_5c6f:
 	scf
 	ret
@@ -4070,7 +4067,7 @@ CheckPlayerAttack::
 	ld hl, wPlayer + OBJ_OAM_ATTR
 	xor [hl]
 	and $20
-	jr z, HurtPlayer
+	jr z, Func_09_5cfa
 	rst_farcall SaveObjectPosition
 	call SpawnCollectedBanana
 	jr .done_5c6f
@@ -4089,7 +4086,7 @@ CheckPlayerAttack::
 .else_5c9e:
 	ld a, [wPlayer + OBJ_VAR_0A]
 	rrca
-	jr c, HurtPlayer
+	jr c, Func_09_5cfa
 	ld hl, wObjects + OBJ_Y
 	add hl, bc
 	ld a, [wPlayer + OBJ_Y]
@@ -4099,7 +4096,7 @@ CheckPlayerAttack::
 	sbc a, [hl]
 	rlca
 	jr c, .done_5c6f
-	jr HurtPlayer
+	jr Func_09_5cfa
 
 .else_5cb6:
 	ld hl, wObjects + OBJ_X
@@ -4117,7 +4114,7 @@ CheckPlayerAttack::
 	jr nz, .done_5c6f
 	ld a, [wPlayer + OBJ_VAR_0A]
 	rrca
-	jr c, HurtPlayer
+	jr c, Func_09_5cfa
 	ld hl, wObjects + OBJ_Y
 	add hl, bc
 	ld a, [wPlayer + OBJ_Y]
@@ -4127,7 +4124,7 @@ CheckPlayerAttack::
 	sbc a, [hl]
 	rlca
 	jr c, .done_5c6f
-	jr HurtPlayer
+	jr Func_09_5cfa
 
 .else_5ce5:
 	ldh a, [hSavedSlot]
@@ -4136,15 +4133,15 @@ CheckPlayerAttack::
 	ld hl, hScratch + 2
 	sub [hl]
 	bit 7, a
-	jr nz, HurtPlayer
+	jr nz, Func_09_5cfa
 	sub e
 	ld e, a
 	cp $ec
 	jr nc, .done_5c92
-	jr HurtPlayer
+	jr Func_09_5cfa
 
 
-HurtPlayer::
+Func_09_5cfa::
 	ld a, [wPlayer + OBJ_VAR_30]
 	or a
 	jr nz, .done
@@ -4207,7 +4204,7 @@ HurtPlayer::
 	ld [wPlayer + OBJ_FLAGS], a
 	ld [wPlayer + OBJ_COLLISION], a
 	ld a, [wPlayer + OBJ_PALETTE]
-	call FreeObjPalette
+	call Func_00_2d7a
 	xor a
 	ld [wPlayer + OBJ_PALETTE], a
 	ld a, $3c
@@ -4243,7 +4240,7 @@ HurtPlayer::
 	ld hl, wObjects + OBJ_PALETTE
 	add hl, bc
 	ld [hl], a
-	call AllocObjPalette
+	call Func_00_2d0c
 	ld hl, wObjects + OBJ_OAM_ATTR
 	add hl, bc
 	ld [hl], a
@@ -4314,7 +4311,7 @@ HurtPlayer::
 	ld hl, wObjects + OBJ_PALETTE
 	add hl, bc
 	ld [hl], a
-	call AllocObjPalette
+	call Func_00_2d0c
 	ld hl, wObjects + OBJ_OAM_ATTR
 	add hl, bc
 	ld [hl], a
@@ -4458,7 +4455,7 @@ ObjInit_Obj_Animate_3::
 	obj_byte OBJ_COLLISION, $08
 	obj_end
 
-BouncePlayer::
+Func_09_5f2d::
 	ld a, [wPlayer + OBJ_VAR_35]
 	or a
 	jr nz, .else_5fa9
@@ -4771,7 +4768,7 @@ Player_SwapKongs::
 	ld [wPlayer + OBJ_FLAGS], a
 	ld [wPlayer + OBJ_COLLISION], a
 	ld a, [wPlayer + OBJ_PALETTE]
-	call FreeObjPalette
+	call Func_00_2d7a
 	xor a
 	ld [wPlayer + OBJ_PALETTE], a
 	push bc
@@ -4805,7 +4802,7 @@ Player_SwapKongs::
 	ld hl, wObjects + OBJ_PALETTE
 	add hl, bc
 	ld [hl], a
-	call AllocObjPalette
+	call Func_00_2d0c
 	ld hl, wObjects + OBJ_OAM_ATTR
 	add hl, bc
 	ld [hl], a
@@ -4876,7 +4873,7 @@ Player_SwapKongs::
 	ld hl, wObjects + OBJ_PALETTE
 	add hl, bc
 	ld [hl], a
-	call AllocObjPalette
+	call Func_00_2d0c
 	ld hl, wObjects + OBJ_OAM_ATTR
 	add hl, bc
 	ld [hl], a
@@ -5284,7 +5281,7 @@ Player_RidingBarrel::
 	jr .loop
 
 
-Player_StartBarrelRide::
+Func_09_64df::
 	ld hl, wPlayer + OBJ_BANK
 	ld [hl], $09
 	inc l
@@ -5429,15 +5426,15 @@ Player_BeginExit::
 	ld hl, wPlayer + OBJ_BANK
 	ld [hl], $09
 	inc l
-	ld [hl], LOW(Player_ExitWait)
+	ld [hl], LOW(Func_09_65e5)
 	inc l
-	ld [hl], HIGH(Player_ExitWait)
+	ld [hl], HIGH(Func_09_65e5)
 	ld hl, wPlayer + OBJ_VAR_2E
 	ld [hl], $80
 	ret
 
 
-Player_ExitWait::
+Func_09_65e5::
 	ld a, [wItemsInFlight]
 	or a
 	jr nz, .continue
@@ -5649,9 +5646,9 @@ Player_ClampToLevel::
 	and $80
 	jr nz, .done
 	ld hl, wPlayer + OBJ_HANDLER
-	ld [hl], LOW(Player_Defeated_Begin)
+	ld [hl], LOW(Func_09_55ff)
 	inc l
-	ld [hl], HIGH(Player_Defeated_Begin)
+	ld [hl], HIGH(Func_09_55ff)
 	ret
 
 .done:
@@ -5724,10 +5721,10 @@ Func_09_673e::
 SetPlayerPalette::
 	push af
 	ld a, [wPlayer + OBJ_PALETTE]
-	call FreeObjPalette
+	call Func_00_2d7a
 	pop af
 	ld [wPlayer + OBJ_PALETTE], a
-	call AllocObjPalette
+	call Func_00_2d0c
 	ld e, a
 	ld a, [wPlayer + OBJ_OAM_ATTR]
 	and $f8
@@ -5818,7 +5815,7 @@ Player_Move::
 	call UpdateVelocity
 	call ApplyVelocity
 	call Player_ClampToLevel
-	rst_farcall CollideWithTerrain
+	rst_farcall Func_08_40e3
 	ret
 
 
@@ -6370,7 +6367,7 @@ Barrel_RideTouch::
 	ld bc, $0000
 	rst_farcall MoveObjectToSavedPosition
 	pop bc
-	rst_farcall Player_StartBarrelRide
+	rst_farcall Func_09_64df
 .continue:
 	jp CheckPlayerContact.next_object
 
@@ -6422,7 +6419,7 @@ ObjInit_Barrel_Dropped::
 Barrel_Thrown::
 	call UpdateVelocity
 	call ApplyVelocity
-	rst_farcall CollideWithTerrain
+	rst_farcall Func_08_40e3
 	ld a, $24
 	call CheckPlayerContact
 	ldh a, [hCameraY]
@@ -6515,7 +6512,7 @@ Barrel_Rolling::
 .loop:
 	call UpdateVelocity
 	call ApplyVelocity
-	rst_farcall CollideWithTerrain
+	rst_farcall Func_08_40e3
 	call AnimateObject
 	call DespawnIfOutOfRange
 	jp RunObjects.else
@@ -6621,7 +6618,7 @@ DKBarrel_Touch::
 	jp CheckPlayerContact.next_object
 
 
-FuelBarrel_Touch::
+Func_09_6d88::
 	ld hl, wObjects + OBJ_VAR_2E
 	add hl, bc
 	ld a, [wLevelTimer]
@@ -6734,7 +6731,7 @@ BreakBarrel::
 	add hl, bc
 	ld a, [hl]
 	ld [hl], $00
-	call FreeObjPalette
+	call Func_00_2d7a
 	ld hl, wObjects + OBJ_OAM_ATTR
 	add hl, bc
 	ld [hl], $00
@@ -6866,7 +6863,7 @@ Zinger_Touch::
 	cp $38
 	jr z, .else_6f73
 .loop_6f3a:
-	call HurtPlayer
+	call Func_09_5cfa
 	jr .continue
 
 .else_6f3f:
@@ -6940,7 +6937,7 @@ Gnawty_Touch::
 	rrca
 	jr c, .else_6fc4
 .skip:
-	call BouncePlayer
+	call Func_09_5f2d
 .loop:
 	ld hl, wObjects + OBJ_ANIM
 	add hl, bc
@@ -6968,8 +6965,8 @@ Gnawty_Touch::
 
 
 ObjInit_Krusha::
-	obj_byte OBJ_BANK, BANK(Func_0a_5a75)
-	obj_word OBJ_HANDLER, Func_0a_5a75
+	obj_byte OBJ_BANK, BANK(Krusha)
+	obj_word OBJ_HANDLER, Krusha
 	obj_word OBJ_ANIM, Anim_Krusha_3
 	obj_byte OBJ_VAR_32, $14
 	obj_end
@@ -6984,13 +6981,13 @@ BouncingCoconut_Touch::
 	ld a, [wPlayer + OBJ_VAR_35]
 	cp $08
 	jr z, .else_6ffc
-	call HurtPlayer
+	call Func_09_5cfa
 	jr .continue_7025
 
 .else_6ffc:
 	call CheckPlayerAttack
 	jr nc, .continue_7025
-	call BouncePlayer
+	call Func_09_5f2d
 	jr .continue_700d
 
 .else_7006:
@@ -7033,7 +7030,7 @@ TireHalf_Touch::
 	ld a, [hl]
 	sbc a, $00
 	ld [wPlayer + OBJ_Y + 1], a
-	call BarrelCannon
+	call Tire_BouncePlayer
 	ld hl, wObjects + OBJ_ANIM_FLAGS
 	add hl, bc
 	bit 7, [hl]
@@ -7146,7 +7143,7 @@ Tire_Touch::
 Tire::
 	call UpdateVelocity
 	call ApplyVelocity
-	rst_farcall CollideWithTerrain
+	rst_farcall Func_08_40e3
 	ld hl, wObjects + OBJ_VAR_0A
 	add hl, bc
 	bit 1, [hl]
@@ -7214,7 +7211,7 @@ Tire_Top_Touch::
 	ld a, [hl]
 	sbc a, $00
 	ld [wPlayer + OBJ_Y + 1], a
-	call BarrelCannon
+	call Tire_BouncePlayer
 	ld hl, wObjects + OBJ_ANIM_FLAGS
 	add hl, bc
 	bit 7, [hl]
@@ -7240,7 +7237,7 @@ Obj_Patrol::
 	jp RunObjects.else
 
 
-BarrelCannon::
+Tire_BouncePlayer::
 	ld hl, wObjects + OBJ_ANIM_WORD
 	add hl, bc
 	bit 7, [hl]
@@ -7280,7 +7277,7 @@ BarrelCannon::
 	ret
 
 
-BarrelCannon_Touch::
+Func_09_71d2::
 	ld a, $5e
 	ld [wSFXQueue + 3], a
 	ld hl, wObjects + OBJ_HANDLER
@@ -7319,7 +7316,7 @@ BarrelCannon_Touch::
 	jp CheckPlayerContact.next_object
 
 
-Army_Touch::
+Func_09_721d::
 	ld hl, wObjects + OBJ_HANDLER
 	add hl, bc
 	ld [hl], LOW(BarrelCannon_Idle)
@@ -7578,7 +7575,7 @@ BarrelCannon_Fire::
 	ld a, [wPlayer + OBJ_VAR_35]
 	or a
 	jr nz, .else
-	rst_farcall Player_ResetAnim
+	rst_farcall Func_09_5b4c
 	jr .continue
 
 .else:
@@ -7758,7 +7755,7 @@ BarrelCannon_SwingForward::
 	call nz, BarrelCannon_Move
 	ldh a, [hJoyPressed]
 	bit 0, a
-	jr nz, BarrelCannon_SwingBack.swing_back
+	jr nz, BarrelCannon_SwingBack.else_7590
 	ld hl, wObjects + OBJ_ANIM_WORD
 	add hl, bc
 	ld a, [hl]
@@ -7799,7 +7796,7 @@ BarrelCannon_SwingBack::
 	call nz, BarrelCannon_Move
 	ldh a, [hJoyPressed]
 	bit 0, a
-	jr nz, .swing_back
+	jr nz, .else_7590
 	call BarrelCannon_SetFrame
 	ld hl, wObjects + OBJ_ANIM_WORD
 	add hl, bc
@@ -7819,12 +7816,12 @@ BarrelCannon_SwingBack::
 	and $f0
 	ld e, a
 	cp d
-	jr z, .else
+	jr z, .else_7585
 .loop:
 	call BarrelCannon_SetFrame
 	jp RunObjects.else
 
-.else:
+.else_7585:
 	ld hl, wObjects + OBJ_HANDLER
 	add hl, bc
 	ld [hl], LOW(BarrelCannon_SwingForward)
@@ -7832,7 +7829,7 @@ BarrelCannon_SwingBack::
 	ld [hl], HIGH(BarrelCannon_SwingForward)
 	jr .loop
 
-.swing_back:
+.else_7590:
 	ld hl, wObjects + OBJ_ANIM_WORD + 1
 	add hl, bc
 	ld [hl], $01
@@ -7921,7 +7918,7 @@ Func_09_7621::
 	rrca
 	jr c, .else_7657
 .continue_7646:
-	call BouncePlayer
+	call Func_09_5f2d
 .loop:
 	ld hl, wObjects + OBJ_ANIM
 	add hl, bc
@@ -7955,7 +7952,7 @@ ObjInit_09_766f::
 	obj_byte OBJ_VAR_32, $14
 	obj_end
 
-Squidge_Touch::
+Func_09_767a::
 	call Fish_HandleContact
 	jr nc, .skip
 	ld hl, wObjects + OBJ_ANIM
@@ -7967,7 +7964,7 @@ Squidge_Touch::
 	jp CheckPlayerContact.next_object
 
 
-Chomps_Touch::
+Func_09_768b::
 	call Fish_HandleContact
 	jr nc, .skip
 	ld hl, wObjects + OBJ_ANIM
@@ -7991,7 +7988,7 @@ Func_09_769c::
 	jp CheckPlayerContact.next_object
 
 
-ChompsJr_Touch::
+Func_09_76ad::
 	call Fish_HandleContact
 	jr nc, .skip
 	ld hl, wObjects + OBJ_ANIM
@@ -8021,12 +8018,12 @@ Fish_HandleContact::
 	and $20
 	jr nz, .else
 .continue:
-	call HurtPlayer
+	call Func_09_5cfa
 	xor a
 	ret
 
 .else:
-	call BouncePlayer
+	call Func_09_5f2d
 	call DefeatObject
 	scf
 	ret
@@ -8057,7 +8054,7 @@ HiddenKongLetter_Touch::
 	jr nz, .continue_7781
 	ld a, $16
 	ld [wSFXQueue + 3], a
-	call BouncePlayer
+	call Func_09_5f2d
 	push bc
 	ld hl, wObjects + OBJ_VAR_30
 	add hl, bc
@@ -8269,12 +8266,12 @@ ObjInit_09_786c::
 	obj_byte OBJ_FLAGS, $11
 	obj_byte OBJ_BANK, BANK(Sticker_Appear)
 	obj_word OBJ_HANDLER, Sticker_Appear
-	obj_word OBJ_TOUCH_HANDLER, Sticker_Touch
+	obj_word OBJ_TOUCH_HANDLER, Func_09_787b
 	obj_byte OBJ_COLLISION, $00
 	obj_byte OBJ_VAR_2F, $3c
 	obj_end
 
-Sticker_Touch::
+Func_09_787b::
 	ld a, $1a
 	ld [wSFXQueue + 1], a
 	push bc
@@ -8297,7 +8294,7 @@ Sticker_Touch::
 	ld h, $b0
 	set 5, [hl]
 	ld a, [wSaveFile]
-	rst_farcall Save_WriteFile
+	rst_farcall Func_0f_469d
 	pop bc
 	ld hl, ObjInit_09_78bb
 	call ApplyObjInit
@@ -8332,7 +8329,7 @@ Klaptrap_Touch::
 	jr z, .else_78fd
 	cp $04
 	jr z, .else_78fd
-	call BouncePlayer
+	call Func_09_5f2d
 .loop:
 	ld hl, wObjects + OBJ_ANIM
 	add hl, bc
@@ -8352,11 +8349,11 @@ Klaptrap_Touch::
 	jr .loop
 
 .else_78fd:
-	call HurtPlayer
+	call Func_09_5cfa
 	jp CheckPlayerContact.next_object
 
 
-Rockkroc::
+Func_09_7903::
 	ld hl, wObjects + OBJ_HANDLER
 	add hl, bc
 	ld [hl], LOW(Rockkroc_Run)
@@ -8446,7 +8443,7 @@ Rockkroc_Uncurl::
 	jp RunObjects.else
 
 
-Platform_Touch::
+Func_09_79a7::
 	ld a, [wPlayer + OBJ_YVEL + 1]
 	rlca
 	jr c, .skip
@@ -8543,7 +8540,7 @@ BlackDrum_Touch::
 	jr .else_7a7b
 
 .loop_7a3a:
-	call HurtPlayer
+	call Func_09_5cfa
 .loop_7a3d:
 	jp CheckPlayerContact.next_object
 
@@ -8637,7 +8634,7 @@ ArrowPlatform_Move::
 .loop:
 	call ApplyVelocity
 	call DespawnIfOutOfRange
-	rst_farcall Platform_Register
+	rst_farcall Func_0a_64ff
 	jp RunObjects.else
 
 .else:
@@ -8680,7 +8677,7 @@ Func_09_7af8::
 	rrca
 	jr c, .else_7b38
 .continue_7b27:
-	call BouncePlayer
+	call Func_09_5f2d
 .loop:
 	ld hl, wObjects + OBJ_ANIM
 	add hl, bc
@@ -8722,7 +8719,7 @@ Nut_Touch::
 	ld e, a
 	or d
 	jr nz, .else
-	call HurtPlayer
+	call Func_09_5cfa
 	jr .continue
 
 .else:
@@ -8780,11 +8777,11 @@ MankyBarrel_Touch::
 	jr nz, .else_7bc6
 	call CheckPlayerAttack
 	jr nc, .continue
-	call BouncePlayer
+	call Func_09_5f2d
 	jr .continue
 
 .else_7bc6:
-	call HurtPlayer
+	call Func_09_5cfa
 	jr .continue
 
 .else_7bcb:
@@ -8801,7 +8798,7 @@ MineCartKrash_Touch::
 	ld hl, wObjects + OBJ_COLLISION
 	add hl, bc
 	ld [hl], $00
-	call HurtPlayer
+	call Func_09_5cfa
 	jp CheckPlayerContact.next_object
 
 
@@ -8816,12 +8813,12 @@ MineCartKrash_Parked_Touch::
 	ld hl, ObjInit_09_7c06
 	call ApplyObjInit
 	pop bc
-	call BouncePlayer
+	call Func_09_5f2d
 	ld hl, wObjects + OBJ_TOUCH_HANDLER
 	add hl, bc
-	ld [hl], LOW(MineCart_Touch)
+	ld [hl], LOW(Func_09_7c0c)
 	inc l
-	ld [hl], HIGH(MineCart_Touch)
+	ld [hl], HIGH(Func_09_7c0c)
 	rst_farcall Obj_SetIdle
 	jp CheckPlayerContact.next_object
 
@@ -8831,7 +8828,7 @@ ObjInit_09_7c06::
 	obj_word OBJ_ANIM, Anim_Enemy_HandleContact_1
 	obj_end
 
-MineCart_Touch::
+Func_09_7c0c::
 	ld a, [wPlayer + OBJ_YVEL + 1]
 	rlca
 	jr c, .continue
@@ -8913,9 +8910,9 @@ AnimalCrate_Touch::
 	add hl, bc
 	ld [hl], $09
 	inc l
-	ld [hl], LOW(SquawksCrate)
+	ld [hl], LOW(AnimalCrate_Open)
 	inc l
-	ld [hl], HIGH(SquawksCrate)
+	ld [hl], HIGH(AnimalCrate_Open)
 	ld hl, wObjects + OBJ_ANIM_FLAGS
 	add hl, bc
 	ld [hl], $80
@@ -8940,7 +8937,7 @@ AnimalCrate_Touch::
 	jp CheckPlayerContact.next_object
 
 
-AnimalCrate_Open::
+AnimalCrate::
 	ld hl, wObjects + OBJ_SPAWN_INDEX
 	add hl, bc
 	ld l, [hl]
@@ -8967,7 +8964,7 @@ AnimalCrate_Open::
 	jp RunObjects.else
 
 
-SquawksCrate::
+AnimalCrate_Open::
 	ld hl, wObjects + OBJ_ANIM_FLAGS
 	add hl, bc
 	ld a, [hl]

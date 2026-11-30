@@ -2,8 +2,24 @@
 INCLUDE "include/common.inc"
 
 SECTION "Bank $e2", ROMX[$4000], BANK[$e2]
-	INCBIN "baserom.gbc", $388000, $1396 ; $4000
 
+LevelMap_JungleHijinxs_1::
+	INCBIN "data/maps/e2_4000_terrain.lz"
+
+LevelMap_JungleHijinxs_2::
+	INCBIN "data/maps/e2_421c_blocks.lz"
+
+LevelMap_JungleHijinxs_3::
+	INCBIN "data/maps/e2_4587_attrs.lz"
+
+LevelMap_OrangUtanGang_1::
+	INCBIN "data/maps/e2_4733_terrain.lz"
+
+LevelMap_OrangUtanGang_2::
+	INCBIN "data/maps/e2_4a1c_blocks.lz"
+
+LevelMap_OrangUtanGang_3::
+	INCBIN "data/maps/e2_5011_attrs.lz"
 
 LevelMap_RopeyRampage_1::
 	INCBIN "data/maps/e2_5396_terrain.lz"

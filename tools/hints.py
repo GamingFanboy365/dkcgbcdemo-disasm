@@ -44,6 +44,19 @@ FARCALL_HL_A = [0x3FC0]
 
 # Human-chosen names for code labels: (bank, address) -> name
 NAMES = {
+    # game states found by their place in the demo's jump table at $0301 and their code
+    (0, 0x264E): "State_LoadLevel",      # $01
+    (0, 0x261F): "State_EnterLevel",     # $04
+    (0, 0x25A6): "State_TitleInit",      # $07
+    (0, 0x1B45): "State_WorldMapInit",   # $0d
+    (0, 0x2E64): "State_BeginFade",      # $1c
+    (0, 0x2C9A): "State_LoadScreen",     # $1f: flow record (palettes, map, tiles) loaded in one step; the
+                                         # retail game splits this over five states ($1f, $55, $58, $5b, $5e)
+    (0, 0x3D23): "State_FrontEndMainMenu",        # $25: FE_Enter with d = 0
+    (0, 0x3CF3): "State_FrontEndLanguageSelect",  # $2b: d = 1
+    (0, 0x27E7): "State_Level",          # $3a
+    (0, 0x0698): "State_Shop",           # $2e ($34 in the retail game)
+    (0, 0x2CAB): "PreloadObjPalettes",   # hl = preload list (bank $80)
     (0x00, 0x0000): "OldFarCall",       # rst $00 far call with inline args (appears unused)
     (0x00, 0x001A): "CallHL",           # "call CallHL" = call [hl]
     (0x00, 0x001B): "OAMDMARoutine",    # copied to HRAM at $ffc8
@@ -61,7 +74,6 @@ NAMES = {
     (0x00, 0x0262): "NotGBC",           # shows the "GBC only" screen on DMG
     (0x00, 0x3FC0): "FarCall_A_HL",     # call a:hl, used by the banks $f0+ program
     (0x00, 0x0DC9): "ApplyMapPatch",    # write a MapPatch (bank $04, at hl) into the level map
-    (0x00, 0x034F): "CharToTile",
     (0xF1, 0x5116): "LoadLanguageWordTiles",  # LanguageWordTiles by [$c805]       # a = tile for character a (CharTileTable)
     (0x00, 0x176A): "InitObjectSlots",  # puts slots 1-31 on the free list
     (0x00, 0x191C): "InitObject",       # ApplyObjInit, then sets flags from field $2a
@@ -73,9 +85,6 @@ NAMES = {
     (0x00, 0x31A9): "UpdateSound",
     (0x00, 0x31F3): "UpdateMusic",      # steps the four channels at $d000-$d3ff
     (0x00, 0x325C): "UpdateMusicChannel",
-    (0x00, 0x2CAB): "PreloadObjPalettes",   # hl = preload list (bank $80)
-    (0x00, 0x2D0C): "AllocObjPalette",      # a = palette ID -> a = hardware slot
-    (0x00, 0x2D7A): "FreeObjPalette",       # a = palette ID
     (0x00, 0x2D91): "LoadBGPalettesHL",
     (0x00, 0x2DA0): "UploadBGPalettes",
     (0x00, 0x2DC5): "LoadOBJPalettesHL",
@@ -85,12 +94,10 @@ NAMES = {
     # Front end (banks $F0-$FF)
     (0xF0, 0x6991): "FE_DrawText",           # b = text table, c = entry (table at $F0:6F21), de = position
     (0xF0, 0x6B37): "FE_GetTextPointer",     # [$c805] = language; -> [$c800] = bank, hl = text
-    (0xF1, 0x4017): "FE_Main",               # d -> [$c981] (what to run), e -> [$c982] (its argument)
     (0xF1, 0x48B3): "FE_LoadRing",           # ring [$c96e] from the table at $F1:67BF
     (0xF1, 0x4DA6): "FE_DrawRingLabel",      # label id [$c967 + cursor], (sheet, row) from text table 0
     # Crosshair Cranky (bank $FE)
     (0xFE, 0x4067): "CrankyModeToGame_Unused",  # older remap table {3,4,1,2,0,5}; nothing calls it
-    (0xFE, 0x41A6): "CrankyShowInstructions",  # text table 5 entry [$cbbf]; none for 5 (Galleon Gunner)
 }
 
 # Generated source files that have been edited by hand and must not be
@@ -202,8 +209,8 @@ PRELOAD_FUNCS = [0x2CAB]
 # number ([$c30c]); records point to 12-byte level descriptors.
 LEVELS = {
     "table": (0x04, 0x56B9, 42),
-    "entrances": (0x5761, 0x5EC9),
-    "descriptors": (0x5EC9, 0x648D),
+    "entrances": (0x5761, 0x5EB1),    # 234 records (237 in the retail game)
+    "descriptors": (0x5EB1, 0x648D),  # 125 descriptors (128 in the retail game)
 }
 
 # Banks searched for tables of frame header pointers (tracer.scan_frame_tables)
@@ -228,7 +235,9 @@ FLOW_FUNCS = [0x3903]
 
 # World map records: (bank, pointer table, count). The table is indexed by
 # [$c30a], which comes from the per-location table at $05:491e.
-WORLD_MAPS = (0x05, 0x47E1, 7)
+WORLD_MAPS = (0x05, 0x47E1, 7)  # 8 maps at $4AA9 in the retail game
+# bank of the world maps' tile maps and palettes ($0f in the retail game)
+WORLD_MAP_DATA_BANK = 0x05
 
 # Far jump used by the extra programs: push the return address ($3fd5) and
 # the target address a byte at a time ("ld a, n / push af / inc sp"), put
@@ -328,7 +337,8 @@ FE_TEXT_RUNS = []  # not located in the demo yet
 # Framed thumbnails in bank $f3, listed by an 18-record table in bank $f1
 # (slot, x, y, bank, tiles little-endian, width, height in tiles); read while
 # browsing stickers
-THUMBNAILS = {"table": (0xF1, 0x6632), "count": 18}
+THUMBNAILS = {"table": (0xF1, 0x6632), "count": 18}  # $F1:693A in the retail game. The demo has a
+# "call $6692" at $F1:4130 that lands in the 13th record (a leftover, it seems)
 
 
 # Code the game copies to RAM and runs there (tools/ramcode.py): ROM bank and

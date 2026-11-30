@@ -522,7 +522,7 @@ Shop_Update::
 	cp $ff
 	jp z, RunFlowScript
 	cp $fe
-	jp z, Shop_Leave
+	jp z, Func_0f_44d8
 	ld a, [wLevel]
 	or a
 	jr z, .else_43cc
@@ -715,7 +715,7 @@ Shop_Update::
 	db $05, $09, $0e, $13, $18, $1b, $1b
 
 
-Shop_Leave::
+Func_0f_44d8::
 	ld a, [wLevel]
 	dec a
 	jr z, Shop_SetDestination
@@ -733,7 +733,7 @@ Shop_Leave::
 	ld [hli], a
 	ld [hl], d
 	ld de, Flow_0d_5fa9
-	jp SetFlowPointer
+	jp Func_00_3903
 
 	db $29, $59, $41, $59, $29, $59, $29, $59, $29, $59, $29, $59
 
@@ -919,7 +919,7 @@ Save_MarkLevelCleared::
 	ld [hli], a
 	ld a, [wWorld]
 	ld [hli], a
-	call Save_WriteFile
+	call Func_0f_469d
 	ret
 
 	INCBIN "baserom.gbc", $03c62d, $0054 ; $462d
@@ -950,7 +950,7 @@ Save_CheckFiles::
 	ret
 
 
-Save_WriteFile::
+Func_0f_469d::
 	ld a, [wSaveFile]
 	call Save_Checksum
 	ld a, c
@@ -994,7 +994,7 @@ Save_EraseFile::
 	ld [hli], a
 	dec c
 	jr nz, .loop
-	call Save_WriteFile
+	call Func_0f_469d
 	ret
 
 
@@ -1015,132 +1015,8 @@ Func_0f_46d4::
 	ld [hli], a
 	dec c
 	jr nz, .loop
-	call Save_WriteFile
+	call Func_0f_469d
 	ret
 
-	ds 1676, $00 ; $46f5
-
-
-WorldPalettes_0f_4d81::
-	rgb  0,  0,  0,   0,  0,  0,   0,  0,  0,   0,  0,  0
-	rgb  0,  0,  0,   0,  0,  0,   0,  0,  0,   0,  0,  0
-	rgb  0,  0,  0,   0,  0,  0,   0,  0,  0,   0,  0,  0
-	rgb  0,  0,  0,   0,  0,  0,   0,  0,  0,   0,  0,  0
-	rgb  0,  0,  0,   0,  0,  0,   0,  0,  0,   0,  0,  0
-	rgb  0,  0,  0,   0,  0,  0,   0,  0,  0,   0,  0,  0
-	rgb  0,  0,  0,   0,  0,  0,   0,  0,  0,   0,  0,  0
-	rgb  0,  0,  0,   0,  0,  0,   0,  0,  0,   0,  0,  0
-	ds 64, $00 ; $4dc1
-
-
-WorldPalettes_0f_4e01::
-	rgb  0,  0,  0,   0,  0,  0,   0,  0,  0,   0,  0,  0
-	rgb  0,  0,  0,   0,  0,  0,   0,  0,  0,   0,  0,  0
-	rgb  0,  0,  0,   0,  0,  0,   0,  0,  0,   0,  0,  0
-	rgb  0,  0,  0,   0,  0,  0,   0,  0,  0,   0,  0,  0
-	rgb  0,  0,  0,   0,  0,  0,   0,  0,  0,   0,  0,  0
-	rgb  0,  0,  0,   0,  0,  0,   0,  0,  0,   0,  0,  0
-	rgb  0,  0,  0,   0,  0,  0,   0,  0,  0,   0,  0,  0
-	rgb  0,  0,  0,   0,  0,  0,   0,  0,  0,   0,  0,  0
-	ds 64, $00 ; $4e41
-
-
-WorldPalettes_0f_4e81::
-	rgb  0,  0,  0,   0,  0,  0,   0,  0,  0,   0,  0,  0
-	rgb  0,  0,  0,   0,  0,  0,   0,  0,  0,   0,  0,  0
-	rgb  0,  0,  0,   0,  0,  0,   0,  0,  0,   0,  0,  0
-	rgb  0,  0,  0,   0,  0,  0,   0,  0,  0,   0,  0,  0
-	rgb  0,  0,  0,   0,  0,  0,   0,  0,  0,   0,  0,  0
-	rgb  0,  0,  0,   0,  0,  0,   0,  0,  0,   0,  0,  0
-	rgb  0,  0,  0,   0,  0,  0,   0,  0,  0,   0,  0,  0
-	rgb  0,  0,  0,   0,  0,  0,   0,  0,  0,   0,  0,  0
-	ds 64, $00 ; $4ec1
-
-
-WorldPalettes_0f_4f01::
-	rgb  0,  0,  0,   0,  0,  0,   0,  0,  0,   0,  0,  0
-	rgb  0,  0,  0,   0,  0,  0,   0,  0,  0,   0,  0,  0
-	rgb  0,  0,  0,   0,  0,  0,   0,  0,  0,   0,  0,  0
-	rgb  0,  0,  0,   0,  0,  0,   0,  0,  0,   0,  0,  0
-	rgb  0,  0,  0,   0,  0,  0,   0,  0,  0,   0,  0,  0
-	rgb  0,  0,  0,   0,  0,  0,   0,  0,  0,   0,  0,  0
-	rgb  0,  0,  0,   0,  0,  0,   0,  0,  0,   0,  0,  0
-	rgb  0,  0,  0,   0,  0,  0,   0,  0,  0,   0,  0,  0
-	ds 64, $00 ; $4f41
-
-
-WorldPalettes_0f_4f81::
-	rgb  0,  0,  0,   0,  0,  0,   0,  0,  0,   0,  0,  0
-	rgb  0,  0,  0,   0,  0,  0,   0,  0,  0,   0,  0,  0
-	rgb  0,  0,  0,   0,  0,  0,   0,  0,  0,   0,  0,  0
-	rgb  0,  0,  0,   0,  0,  0,   0,  0,  0,   0,  0,  0
-	rgb  0,  0,  0,   0,  0,  0,   0,  0,  0,   0,  0,  0
-	rgb  0,  0,  0,   0,  0,  0,   0,  0,  0,   0,  0,  0
-	rgb  0,  0,  0,   0,  0,  0,   0,  0,  0,   0,  0,  0
-	rgb  0,  0,  0,   0,  0,  0,   0,  0,  0,   0,  0,  0
-	ds 64, $00 ; $4fc1
-
-
-WorldPalettes_0f_5001::
-	rgb  0,  0,  0,   0,  0,  0,   0,  0,  0,   0,  0,  0
-	rgb  0,  0,  0,   0,  0,  0,   0,  0,  0,   0,  0,  0
-	rgb  0,  0,  0,   0,  0,  0,   0,  0,  0,   0,  0,  0
-	rgb  0,  0,  0,   0,  0,  0,   0,  0,  0,   0,  0,  0
-	rgb  0,  0,  0,   0,  0,  0,   0,  0,  0,   0,  0,  0
-	rgb  0,  0,  0,   0,  0,  0,   0,  0,  0,   0,  0,  0
-	rgb  0,  0,  0,   0,  0,  0,   0,  0,  0,   0,  0,  0
-	rgb  0,  0,  0,   0,  0,  0,   0,  0,  0,   0,  0,  0
-	ds 448, $00 ; $5041
-
-
-WorldPalettes_0f_5201::
-	rgb  0,  0,  0,   0,  0,  0,   0,  0,  0,   0,  0,  0
-	rgb  0,  0,  0,   0,  0,  0,   0,  0,  0,   0,  0,  0
-	rgb  0,  0,  0,   0,  0,  0,   0,  0,  0,   0,  0,  0
-	rgb  0,  0,  0,   0,  0,  0,   0,  0,  0,   0,  0,  0
-	rgb  0,  0,  0,   0,  0,  0,   0,  0,  0,   0,  0,  0
-	rgb  0,  0,  0,   0,  0,  0,   0,  0,  0,   0,  0,  0
-	rgb  0,  0,  0,   0,  0,  0,   0,  0,  0,   0,  0,  0
-	rgb  0,  0,  0,   0,  0,  0,   0,  0,  0,   0,  0,  0
-	ds 64, $00 ; $5241
-
-
-WorldTileMap_0f_5281::
-	db 0 ; width in tiles; then per column 18 tiles, 18 attributes
-	ds 1296, $00 ; $5282
-
-
-WorldTileMap_0f_5792::
-	db 0 ; width in tiles; then per column 18 tiles, 18 attributes
-	ds 1584, $00 ; $5793
-
-
-WorldTileMap_0f_5dc3::
-	db 0 ; width in tiles; then per column 18 tiles, 18 attributes
-	ds 1728, $00 ; $5dc4
-
-
-WorldTileMap_0f_6484::
-	db 0 ; width in tiles; then per column 18 tiles, 18 attributes
-	ds 1584, $00 ; $6485
-
-
-WorldTileMap_0f_6ab5::
-	db 0 ; width in tiles; then per column 18 tiles, 18 attributes
-	ds 1584, $00 ; $6ab6
-
-
-WorldTileMap_0f_70e6::
-	db 0 ; width in tiles; then per column 18 tiles, 18 attributes
-	ds 1113, $00 ; $70e7
-
-
-Flow_0f_7540::
-	flow_jump OldFarCall
-	ds 468, $00 ; $7543
-
-
-WorldTileMap_0f_7717::
-	db 0 ; width in tiles; then per column 18 tiles, 18 attributes
-	ds 2280, $00 ; $7718
+	ds 14603, $00 ; $46f5
 

@@ -256,6 +256,12 @@ GFX := \
 	data/maps/e1_6342_terrain.lz \
 	data/maps/e1_6547_blocks.lz \
 	data/maps/e1_6d96_attrs.lz \
+	data/maps/e2_4000_terrain.lz \
+	data/maps/e2_421c_blocks.lz \
+	data/maps/e2_4587_attrs.lz \
+	data/maps/e2_4733_terrain.lz \
+	data/maps/e2_4a1c_blocks.lz \
+	data/maps/e2_5011_attrs.lz \
 	data/maps/e2_5396_terrain.lz \
 	data/maps/e2_55ae_blocks.lz \
 	data/maps/e2_5aa3_attrs.lz \
@@ -651,6 +657,8 @@ GFX := \
 	gfx/bgtiles/43/4e60_end.2bpp \
 	gfx/bgtiles/44/4000.2bpp \
 	gfx/bgtiles/44/4000_end.2bpp \
+	gfx/bgtiles/44/4c30.2bpp \
+	gfx/bgtiles/44/4c30_end.2bpp \
 	gfx/bgtiles/45/4000.2bpp \
 	gfx/bgtiles/45/4000_end.2bpp \
 	gfx/bgtiles/45/5f50.2bpp \
@@ -2505,7 +2513,7 @@ src/bank_40.o: gfx/bgtiles/40/4000.2bpp gfx/bgtiles/40/4800.2bpp gfx/bgtiles/40/
 src/bank_41.o: gfx/bgtiles/41/4000.2bpp gfx/bgtiles/41/4000_end.2bpp
 src/bank_42.o: gfx/bgtiles/42/4000.2bpp gfx/bgtiles/42/5300.2bpp gfx/bgtiles/42/5300_end.2bpp
 src/bank_43.o: gfx/bgtiles/43/4000.2bpp gfx/bgtiles/43/4000_end.2bpp gfx/bgtiles/43/4e60.2bpp gfx/bgtiles/43/4e60_end.2bpp
-src/bank_44.o: gfx/bgtiles/44/4000.2bpp gfx/bgtiles/44/4000_end.2bpp
+src/bank_44.o: gfx/bgtiles/44/4000.2bpp gfx/bgtiles/44/4000_end.2bpp gfx/bgtiles/44/4c30.2bpp gfx/bgtiles/44/4c30_end.2bpp
 src/bank_45.o: gfx/bgtiles/45/4000.2bpp gfx/bgtiles/45/4000_end.2bpp gfx/bgtiles/45/5f50.2bpp
 src/bank_51.o: gfx/bgtiles/51/4d00.2bpp gfx/bgtiles/51/4d00_end.2bpp gfx/bgtiles/51/54e0.2bpp gfx/bgtiles/51/5ce0.2bpp gfx/bgtiles/51/5ce0_end.2bpp gfx/bgtiles/51/6460.2bpp gfx/bgtiles/51/6480.2bpp gfx/bgtiles/51/6480_end.2bpp gfx/bgtiles/51/67e0.2bpp gfx/bgtiles/51/67e0_end.2bpp
 src/bank_5b.o: gfx/bgtiles/5b/7800.2bpp
@@ -2601,7 +2609,7 @@ src/bank_ca.o: data/blocks/ca.planar
 src/bank_cb.o: data/terrain/cb.planar
 src/bank_e0.o: data/maps/e0_4000_terrain.lz data/maps/e0_4234_blocks.lz data/maps/e0_48fb_attrs.lz data/maps/e0_4b57_terrain.lz data/maps/e0_4d64_blocks.lz data/maps/e0_53a7_attrs.lz data/maps/e0_564d_terrain.lz data/maps/e0_5722_blocks.lz data/maps/e0_58d7_attrs.lz data/maps/e0_5a02_terrain.lz data/maps/e0_5a45_blocks.lz data/maps/e0_5ac4_attrs.lz data/maps/e0_5b21_terrain.lz data/maps/e0_5c46_blocks.lz data/maps/e0_60c1_attrs.lz data/maps/e0_62af_terrain.lz data/maps/e0_63ea_blocks.lz data/maps/e0_6c43_attrs.lz data/maps/e0_705d_terrain.lz data/maps/e0_70cc_blocks.lz data/maps/e0_71a7_attrs.lz
 src/bank_e1.o: data/maps/e1_4000_terrain.lz data/maps/e1_43bc_blocks.lz data/maps/e1_4d30_attrs.lz data/maps/e1_514e_terrain.lz data/maps/e1_518d_blocks.lz data/maps/e1_521e_attrs.lz data/maps/e1_5249_terrain.lz data/maps/e1_5290_blocks.lz data/maps/e1_52f1_attrs.lz data/maps/e1_534e_terrain.lz data/maps/e1_55c3_blocks.lz data/maps/e1_5fe3_attrs.lz data/maps/e1_6342_terrain.lz data/maps/e1_6547_blocks.lz data/maps/e1_6d96_attrs.lz
-src/bank_e2.o: data/maps/e2_5396_terrain.lz data/maps/e2_55ae_blocks.lz data/maps/e2_5aa3_attrs.lz
+src/bank_e2.o: data/maps/e2_4000_terrain.lz data/maps/e2_421c_blocks.lz data/maps/e2_4587_attrs.lz data/maps/e2_4733_terrain.lz data/maps/e2_4a1c_blocks.lz data/maps/e2_5011_attrs.lz data/maps/e2_5396_terrain.lz data/maps/e2_55ae_blocks.lz data/maps/e2_5aa3_attrs.lz
 src/bank_e3.o: data/maps/e3_4000_terrain.lz data/maps/e3_4252_blocks.lz data/maps/e3_483e_attrs.lz data/maps/e3_4c36_terrain.lz data/maps/e3_4c7d_blocks.lz data/maps/e3_4cd6_attrs.lz data/maps/e3_4d26_terrain.lz data/maps/e3_4d75_blocks.lz data/maps/e3_4de0_attrs.lz data/maps/e3_4e23_terrain.lz data/maps/e3_4e72_blocks.lz data/maps/e3_4ef6_attrs.lz data/maps/e3_4f39_terrain.lz data/maps/e3_4f80_blocks.lz data/maps/e3_5004_attrs.lz data/maps/e3_5047_terrain.lz data/maps/e3_52d2_blocks.lz data/maps/e3_58ae_attrs.lz data/maps/e3_5a7f_terrain.lz data/maps/e3_5cdf_blocks.lz data/maps/e3_634b_attrs.lz
 src/bank_e4.o: data/maps/e4_4000_terrain.lz data/maps/e4_4478_blocks.lz data/maps/e4_4b5f_attrs.lz data/maps/e4_4dd0_terrain.lz data/maps/e4_4f9e_blocks.lz data/maps/e4_5267_attrs.lz data/maps/e4_5352_terrain.lz data/maps/e4_56e9_blocks.lz data/maps/e4_6005_attrs.lz data/maps/e4_6382_terrain.lz data/maps/e4_6458_blocks.lz data/maps/e4_66fe_attrs.lz data/maps/e4_67d1_terrain.lz data/maps/e4_693a_blocks.lz data/maps/e4_6caf_attrs.lz
 src/bank_e5.o: data/maps/e5_4000_terrain.lz data/maps/e5_42e8_blocks.lz data/maps/e5_4e12_attrs.lz data/maps/e5_519c_terrain.lz data/maps/e5_53a7_blocks.lz data/maps/e5_5dd5_attrs.lz data/maps/e5_609b_terrain.lz data/maps/e5_6131_blocks.lz data/maps/e5_631c_attrs.lz data/maps/e5_6450_terrain.lz data/maps/e5_64e1_blocks.lz data/maps/e5_6599_attrs.lz data/maps/e5_661d_terrain.lz data/maps/e5_67e4_blocks.lz data/maps/e5_6cd9_attrs.lz data/maps/e5_6f34_terrain.lz data/maps/e5_7089_blocks.lz data/maps/e5_7474_attrs.lz data/maps/e5_76d4_terrain.lz data/maps/e5_7735_blocks.lz data/maps/e5_77a0_attrs.lz data/maps/e5_77e3_terrain.lz data/maps/e5_7832_blocks.lz data/maps/e5_7893_attrs.lz

@@ -3,7 +3,7 @@ INCLUDE "include/common.inc"
 
 SECTION "Bank $f2", ROMX[$4000], BANK[$f2]
 
-FE_Alphabet::
+FE_MakeFlag::
 	ld a, BANK(FE_ClearBGMap)
 	ld hl, FE_ClearBGMap
 	call FarCall_A_HL
@@ -16,8 +16,8 @@ FE_Alphabet::
 	ld a, BANK(FE_FadeToWhite)
 	ld hl, FE_FadeToWhite
 	call FarCall_A_HL
-	ld a, BANK(FE_Printer_Init)
-	ld hl, FE_Printer_Init
+	ld a, BANK(Func_f1_5f55)
+	ld hl, Func_f1_5f55
 	call FarCall_A_HL
 	ld a, BANK(FE_EnableInterrupts_Plain)
 	ld hl, FE_EnableInterrupts_Plain
@@ -36,8 +36,8 @@ FE_Alphabet::
 	ld a, BANK(FE_LoadPicture)
 	ld hl, FE_LoadPicture
 	call FarCall_A_HL
-	ld a, BANK(FE_SetOBJPalettesWhite)
-	ld hl, FE_SetOBJPalettesWhite
+	ld a, BANK(FE_LoadMenuOBJPalettes)
+	ld hl, FE_LoadMenuOBJPalettes
 	call FarCall_A_HL
 	ld a, $40
 	ldh [hFE_Scratch], a
@@ -87,8 +87,8 @@ FE_Alphabet::
 	ld a, BANK(FE_ClearGradientColours)
 	ld hl, FE_ClearGradientColours
 	call FarCall_A_HL
-	ld a, BANK(FE_SetOBJPalettesWhite)
-	ld hl, FE_SetOBJPalettesWhite
+	ld a, BANK(FE_LoadMenuOBJPalettes)
+	ld hl, FE_LoadMenuOBJPalettes
 	call FarCall_A_HL
 	ld b, $00
 	ld a, BANK(FE_LoadPicture)
@@ -952,8 +952,8 @@ FE_MakeFlag_PrintMenu::
 	ld a, BANK(FE_LoadViewItemsScreen)
 	ld hl, FE_LoadViewItemsScreen
 	call FarCall_A_HL
-	ld a, BANK(FE_SetOBJPalettesWhite)
-	ld hl, FE_SetOBJPalettesWhite
+	ld a, BANK(FE_LoadMenuOBJPalettes)
+	ld hl, FE_LoadMenuOBJPalettes
 	call FarCall_A_HL
 	ld a, $40
 	ldh [hFE_Scratch], a
@@ -983,8 +983,8 @@ FE_MakeFlag_PrintMenu::
 	ld a, BANK(FE_LoadPicture)
 	ld hl, FE_LoadPicture
 	call FarCall_A_HL
-	ld a, BANK(FE_SetOBJPalettesWhite)
-	ld hl, FE_SetOBJPalettesWhite
+	ld a, BANK(FE_LoadMenuOBJPalettes)
+	ld hl, FE_LoadMenuOBJPalettes
 	call FarCall_A_HL
 	ld a, $80
 	ldh [hFE_Scratch2], a
@@ -1287,8 +1287,8 @@ FE_MakeFlag_BorderLoop::
 	ld a, BANK(FE_LoadPicture)
 	ld hl, FE_LoadPicture
 	call FarCall_A_HL
-	ld a, BANK(FE_SetOBJPalettesWhite)
-	ld hl, FE_SetOBJPalettesWhite
+	ld a, BANK(FE_LoadMenuOBJPalettes)
+	ld hl, FE_LoadMenuOBJPalettes
 	call FarCall_A_HL
 	ld a, $80
 	ldh [hFE_Scratch2], a
@@ -2807,7 +2807,7 @@ Func_f2_66ee::
 	ld a, BANK(FE_EnableInterrupts_Plain)
 	ld hl, FE_EnableInterrupts_Plain
 	call FarCall_A_HL
-	call FE_DrawText_GameOver
+	call FE_DrawText_YouLose
 .continue:
 	ld a, BANK(FE_UploadBGMap)
 	ld hl, FE_UploadBGMap
@@ -2851,7 +2851,7 @@ Func_f2_6771::
 	ld a, BANK(FE_EnableInterrupts_Plain)
 	ld hl, FE_EnableInterrupts_Plain
 	call FarCall_A_HL
-	call Func_f2_6945
+	call FE_DrawText_GameOver
 	ld a, BANK(FE_UploadBGMap)
 	ld hl, FE_UploadBGMap
 	call FarCall_A_HL
@@ -3074,7 +3074,7 @@ FE_DrawText_YouWin::
 	ret
 
 
-FE_DrawText_GameOver::
+FE_DrawText_YouLose::
 	ld a, $0f
 	ldh [hFE_Scratch2 + 1], a
 	ld a, $80
@@ -3090,7 +3090,7 @@ FE_DrawText_GameOver::
 	db $c9
 
 
-Func_f2_6945::
+FE_DrawText_GameOver::
 	ld a, $0f
 	ldh [hFE_Scratch2 + 1], a
 	ld a, $80
@@ -3221,8 +3221,8 @@ Func_f2_69ef::
 	ld a, BANK(FE_DrawMenu)
 	ld hl, FE_DrawMenu
 	call FarCall_A_HL
-	ld a, BANK(FE_SetOBJPalettesWhite)
-	ld hl, FE_SetOBJPalettesWhite
+	ld a, BANK(FE_LoadMenuOBJPalettes)
+	ld hl, FE_LoadMenuOBJPalettes
 	call FarCall_A_HL
 	ld b, $00
 	ld a, BANK(FE_LoadPicture)
@@ -3311,7 +3311,7 @@ Func_f2_69ef::
 	call FarCall_A_HL
 	ld a, [wFE_Ring]
 	cp $03
-	jr z, FE_LinkFishing1_Return.start
+	jr z, Func_f2_6c49.start
 	xor a
 	call FE_Link_Nop
 	di
@@ -3354,7 +3354,7 @@ Func_f2_69ef::
 	jp RestoreBankAndReturn.far_jump
 
 
-FE_LinkFishing1_Return::
+Func_f2_6c49::
 	di
 	xor a
 	ldh [rIF], a
@@ -3368,7 +3368,7 @@ FE_LinkFishing1_Return::
 	ld a, BANK(Func_f2_6692)
 	ld hl, Func_f2_6692
 	call FarCall_A_HL
-	jp FE_RestorePalette7.return_to_menu
+	jp FE_RestorePalette7.continue
 
 .start:
 	ld a, $01
@@ -3423,7 +3423,7 @@ Func_f2_6ca7::
 	ld a, BANK(Func_f2_6692)
 	ld hl, Func_f2_6692
 	call FarCall_A_HL
-	jp FE_RestorePalette7.return_to_menu
+	jp FE_RestorePalette7.continue
 
 .show_menu:
 	ld a, BANK(FE_EnableInterrupts_VBlankOnly)
@@ -3450,8 +3450,8 @@ Func_f2_6ca7::
 	ld a, BANK(FE_DrawMenu)
 	ld hl, FE_DrawMenu
 	call FarCall_A_HL
-	ld a, BANK(FE_SetOBJPalettesWhite)
-	ld hl, FE_SetOBJPalettesWhite
+	ld a, BANK(FE_LoadMenuOBJPalettes)
+	ld hl, FE_LoadMenuOBJPalettes
 	call FarCall_A_HL
 	ld b, $00
 	ld a, BANK(FE_LoadPicture)
@@ -3487,7 +3487,7 @@ Func_f2_6ca7::
 	call FarCall_A_HL
 	ld a, [wFE_Ring]
 	cp $03
-	jr z, FE_LinkFishing2_Return.continue
+	jr z, Func_f2_6dac.continue
 	ld a, $00
 	call FE_Link_Nop
 	di
@@ -3532,7 +3532,7 @@ Func_f2_6ca7::
 	jp RestoreBankAndReturn.far_jump
 
 
-FE_LinkFishing2_Return::
+Func_f2_6dac::
 	di
 	xor a
 	ldh [rIF], a
@@ -3546,7 +3546,7 @@ FE_LinkFishing2_Return::
 	ld a, BANK(Func_f2_6692)
 	ld hl, Func_f2_6692
 	call FarCall_A_HL
-	jp FE_RestorePalette7.return_to_menu
+	jp FE_RestorePalette7.continue
 
 .continue:
 	ld a, $01
@@ -3601,7 +3601,7 @@ Func_f2_6e0a::
 	ld a, BANK(Func_f2_6692)
 	ld hl, Func_f2_6692
 	call FarCall_A_HL
-	jp FE_RestorePalette7.return_to_menu
+	jp FE_RestorePalette7.continue
 
 
 FE_Link_Nop::
@@ -3762,13 +3762,13 @@ FE_LinkMenu_Back::
 	ld a, $d5
 	push af
 	inc sp
-	ld a, HIGH(FE_Main)
+	ld a, HIGH(Func_f1_4017)
 	push af
 	inc sp
-	ld a, LOW(FE_Main)
+	ld a, LOW(Func_f1_4017)
 	push af
 	inc sp
-	ld a, BANK(FE_Main)
+	ld a, BANK(Func_f1_4017)
 	jp RestoreBankAndReturn.far_jump
 
 
@@ -3868,8 +3868,8 @@ Func_f2_6fe3::
 	ld a, BANK(FE_ClearGradientColours)
 	ld hl, FE_ClearGradientColours
 	call FarCall_A_HL
-	ld a, BANK(FE_SetOBJPalettesWhite)
-	ld hl, FE_SetOBJPalettesWhite
+	ld a, BANK(FE_LoadMenuOBJPalettes)
+	ld hl, FE_LoadMenuOBJPalettes
 	call FarCall_A_HL
 	ld b, $00
 	ld a, BANK(FE_LoadPicture)
@@ -4054,7 +4054,7 @@ FE_RestorePalette7::
 	ldh [rBCPD], a
 	ret
 
-.return_to_menu:
+.continue:
 	ld a, BANK(FE_FadeOut)
 	ld hl, FE_FadeOut
 	call FarCall_A_HL
@@ -4104,13 +4104,13 @@ FE_RestorePalette7::
 	ld a, $d5
 	push af
 	inc sp
-	ld a, HIGH(FE_Main)
+	ld a, HIGH(Func_f1_4017)
 	push af
 	inc sp
-	ld a, LOW(FE_Main)
+	ld a, LOW(Func_f1_4017)
 	push af
 	inc sp
-	ld a, BANK(FE_Main)
+	ld a, BANK(Func_f1_4017)
 	jp RestoreBankAndReturn.far_jump
 
 

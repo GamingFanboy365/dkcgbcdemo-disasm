@@ -3,7 +3,7 @@ INCLUDE "include/common.inc"
 
 SECTION "Bank $f1", ROMX[$4000], BANK[$f1]
 
-FE_Enter::
+Func_f1_4000::
 	di
 	ld [wFE_GameSP], sp
 	ld sp, wFE_StackTop
@@ -17,7 +17,7 @@ FE_Enter::
 	pop de
 	pop hl
 
-FE_Main::
+Func_f1_4017::
 	di
 	ld a, $01
 	ldh [rSVBK], a
@@ -68,7 +68,7 @@ FE_Main::
 	call FarCall_A_HL
 	call FE_LoadRing
 	call FE_DrawMenu
-	call FE_SetOBJPalettesWhite
+	call FE_LoadMenuOBJPalettes
 	ld b, $00
 	ld a, BANK(FE_LoadPicture)
 	ld hl, FE_LoadPicture
@@ -87,7 +87,7 @@ FE_Main::
 	cp $02
 	jp z, .else
 	cp $03
-	jp z, FE_RestoreStateAndReturn.show
+	jp z, Func_f1_4128.show
 	call FE_FadeInScreen
 	call FE_DrawRingLabel
 .loop:
@@ -145,7 +145,7 @@ FE_Main::
 	jp RestoreBankAndReturn.far_jump
 
 
-FE_RestoreStateAndReturn::
+Func_f1_4128::
 	ld a, BANK(FE_RestoreState)
 	ld hl, FE_RestoreState
 	call FarCall_A_HL
@@ -279,7 +279,7 @@ FE_SetBGPalettesWhite::
 	ret
 
 
-FE_SetOBJPalettesWhite::
+FE_LoadMenuOBJPalettes::
 	ld hl, $62ce
 	ld bc, wFE_OBJPalettes
 	ld d, $40
@@ -1960,7 +1960,7 @@ FE_DrawRingLabelPicture::
 	jp RestoreBankAndReturn.far_jump
 
 
-FE_AdvanceFarPointer_F1::
+Func_f1_500d::
 	ld bc, $0800
 	ld a, $50
 	push af
@@ -1986,7 +1986,7 @@ FE_AdvanceFarPointer_F1::
 	jp RestoreBankAndReturn.far_jump
 
 
-FE_HDMAAcrossBanks_F1::
+Func_f1_5030::
 	ld bc, $8810
 	ld d, $7e
 	ld a, $50
@@ -2249,8 +2249,8 @@ FE_AskSure_FromF2::
 	call FE_OAMDMA
 	call FE_DrawYesNo
 	call FE_MenuCursorHighlight
-	ld a, BANK(FE_SetOBJPalettesWhite)
-	ld hl, FE_SetOBJPalettesWhite
+	ld a, BANK(FE_LoadMenuOBJPalettes)
+	ld hl, FE_LoadMenuOBJPalettes
 	call FarCall_A_HL
 	ld b, $00
 	ld a, BANK(FE_LoadPicture)
@@ -3052,7 +3052,7 @@ FE_WaitForLinkPartner::
 	ret
 
 
-FE_ViewItems_Start::
+FE_ViewItems::
 	call FE_ClearBGMap
 	call FE_FadeToWhite
 	call FE_EnableInterrupts_Plain
@@ -3085,7 +3085,7 @@ FE_ViewItems_Start::
 	ld hl, rLCDC
 	res 4, [hl]
 	call FE_FadeToColoursSlow
-	call FE_SetOBJPalettesWhite
+	call FE_LoadMenuOBJPalettes
 	ld a, BANK(FE_UploadPalettes)
 	ld hl, FE_UploadPalettes
 	call FarCall_A_HL
@@ -3094,7 +3094,7 @@ FE_ViewItems_Start::
 	call Func_f1_5713
 	call FE_FadeOutScreen_NoInput
 	call FE_ClearGradientColours
-	call FE_SetOBJPalettesWhite
+	call FE_LoadMenuOBJPalettes
 	ld b, $00
 	ld a, BANK(FE_LoadPicture)
 	ld hl, FE_LoadPicture
@@ -3313,7 +3313,7 @@ Func_f1_5858::
 	dec d
 	jr nz, .loop_5862
 	push af
-	call FE_ViewItems_DrawItem
+	call Func_f1_5888
 	pop af
 	pop de
 	ld hl, wFE_ShadowOAM
@@ -3330,13 +3330,13 @@ Func_f1_5858::
 
 Func_f1_587f::
 	push af
-	call FE_ViewItems_DrawItem
+	call Func_f1_5888
 	pop af
 	call Func_f1_58c4
 	ret
 
 
-FE_ViewItems_DrawItem::
+Func_f1_5888::
 	push af
 	ld hl, wFE_ShadowOAM + $78
 	ld de, wFE_GradientRGBTarget + $78
@@ -3371,7 +3371,7 @@ FE_ViewItems_DrawItem::
 	call FE_OAMDMA
 	pop af
 	dec a
-	jr nz, FE_ViewItems_DrawItem
+	jr nz, Func_f1_5888
 	ret
 
 
@@ -4540,7 +4540,7 @@ FE_BuildPointerList::
 	ret
 
 
-FE_Printer_Init::
+Func_f1_5f55::
 	call FE_Printer_InitPackets
 	ld a, $e4
 	ld [wFE_PrintPalette], a
@@ -5225,7 +5225,7 @@ FE_StickerBook_ShowPage::
 	ld a, BANK(FE_LoadPicture)
 	ld hl, FE_LoadPicture
 	call FarCall_A_HL
-	call FE_SetOBJPalettesWhite
+	call FE_LoadMenuOBJPalettes
 	ld a, $40
 	ldh [hFE_Scratch], a
 	ld de, wFE_BGPalettes
@@ -5269,7 +5269,7 @@ FE_StickerBook_ShowSticker::
 	ld a, BANK(FE_LoadPicture)
 	ld hl, FE_LoadPicture
 	call FarCall_A_HL
-	call FE_SetOBJPalettesWhite
+	call FE_LoadMenuOBJPalettes
 	ld a, $40
 	ldh [hFE_Scratch], a
 	ld de, wFE_BGPalettes
@@ -6578,7 +6578,7 @@ FE_CopyPictureRowTiles::
 .skip:
 	ld a, e
 	cp $80
-	jr c, FE_CopyPictureRowTiles_A.copy
+	jr c, FE_CopyPictureRowTiles_A.continue
 	add a, $14
 	jr c, FE_CopyPictureRowTiles_B.copy
 	ld d, $14
@@ -6611,7 +6611,7 @@ FE_CopyPictureRowTiles::
 FE_CopyPictureRowTiles_A::
 	ret
 
-.copy:
+.continue:
 	add a, $94
 	jp c, FE_CopyPictureRowTiles_D.copy
 	ld d, $14
@@ -6803,7 +6803,7 @@ Func_f1_797c::
 	call FE_Alphabet_Reset
 	call FE_ClearBGMap
 	call FE_FadeToWhite
-	call FE_Printer_Init
+	call Func_f1_5f55
 	call FE_EnableInterrupts_Plain
 	ld a, BANK(FE_ClearOAM)
 	ld hl, FE_ClearOAM
@@ -6819,7 +6819,7 @@ Func_f1_797c::
 	ld a, BANK(FE_LoadPicture)
 	ld hl, FE_LoadPicture
 	call FarCall_A_HL
-	call FE_SetOBJPalettesWhite
+	call FE_LoadMenuOBJPalettes
 	ld a, $40
 	ldh [hFE_Scratch], a
 	ld de, wFE_BGPalettes
@@ -6848,7 +6848,7 @@ Func_f1_797c::
 	ld hl, FE_FadeOut
 	call FarCall_A_HL
 	call FE_ClearGradientColours
-	call FE_SetOBJPalettesWhite
+	call FE_LoadMenuOBJPalettes
 	ld b, $00
 	ld a, BANK(FE_LoadPicture)
 	ld hl, FE_LoadPicture
@@ -7040,7 +7040,7 @@ FE_Alphabet_OpenMenu::
 	sub b
 	ld b, a
 	call FE_SetPrintDarkness
-	call FE_Alphabet_OpenPrintMenu
+	call Func_f1_7b6d
 	call FE_SlideSpritesDown
 	jp FE_Alphabet_OpenMenu
 
@@ -7049,7 +7049,7 @@ FE_Alphabet_OpenMenu::
 	ret
 
 
-FE_Alphabet_OpenPrintMenu::
+Func_f1_7b6d::
 	xor a
 	ld [wFE_MenuCursor], a
 	call FE_SlideSpritesDown
@@ -7196,7 +7196,7 @@ FE_ClearBGMap9C00_Loop::
 	ld [wFE_RingItem], a
 	ld [wFE_RingAngle], a
 	call FE_LoadViewItemsScreen
-	call FE_SetOBJPalettesWhite
+	call FE_LoadMenuOBJPalettes
 	ld a, $40
 	ldh [hFE_Scratch], a
 	ld de, wFE_BGPalettes

@@ -1590,7 +1590,6 @@ NAMES = {
     (0x0C, 0x7E7F): "LevelObjects_SlipslideRide_Area1",
     (0x0C, 0x7E88): "LevelObjects_Shop_Leave3",
     (0x0C, 0x7E91): "LevelObjects_SlipslideRide_Area2",
-    (0x0C, 0x7E9A): "LevelObjects_LevelTable_6",
     (0x0C, 0x7EB3): "LevelObjects_JungleHijinxs_Area2",
     (0x0C, 0x7EDD): "LevelObjects_NeckysNuts",
     (0x0C, 0x7EF6): "LevelObjects_BumbleBRumble",

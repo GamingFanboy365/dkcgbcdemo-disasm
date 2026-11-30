@@ -34,8 +34,8 @@ def parse_backgrounds(t, rom):
              "=WorldMapTable")
     for wm in bg.world_maps(rom):
         t._claim(wb, wm["addr"], 13, "worldmap", wm, "WorldMap")
-        t._claim(0x0F, wm["map"], 1 + 36 * wm["width"], "worldtiles", wm["width"], "WorldTileMap")
-        t._claim(0x0F, wm["palettes"], 64, "palette", 8, "WorldPalettes")
+        t._claim(hints.WORLD_MAP_DATA_BANK, wm["map"], 1 + 36 * wm["width"], "worldtiles", wm["width"], "WorldTileMap")
+        t._claim(hints.WORLD_MAP_DATA_BANK, wm["palettes"], 64, "palette", 8, "WorldPalettes")
     # front-end picture table
     pt = hints.PICTURES
     recs = bg.pictures(rom)
@@ -1096,10 +1096,10 @@ def make(rom):
             t.parse_obj_list(0 if a < 0x4000 else b, a, b)
     for (b, a) in hints.OBJ_LISTS:
         t.parse_obj_list(b, a, b)
-    for a in (0x502F, 0x5048, 0x5061, 0x507A, 0x5093, 0x50AC, 0x50C5):  # chained by OBJ_VAR_3B
+    for a in (0x4FBC, 0x4FD5, 0x4FEE, 0x5007, 0x5020, 0x5039, 0x5052):  # chained by OBJ_VAR_3B ($502F-$50C5 in the retail game)
         t.parse_obj_list(8, a, 8)
     for k in range(1, 17):
-        o = off(8, 0x4CA0 + 8 * k + 6)
+        o = off(8, 0x4C00 + 8 * k + 6)  # CarrierObjectTable ($4CA0 in the retail game)
         t.parse_obj_list(8, rom[o] | rom[o + 1] << 8, 8)
     t.run()
     claim_obj_scripts(t, rom)

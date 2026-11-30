@@ -133,21 +133,21 @@ ENDM
 ; Flow script (bank $0d), run by RunFlowScript: each byte is a game state
 ; (an offset into the jump table at $0300), some followed by arguments.
 ; Only the states below are named so far; others are written as numbers.
+; The demo numbers its states differently from the retail game (26 states
+; instead of 33): its wait is $46 (retail $4c), and FLOW_LOAD_SCREEN loads
+; a whole screen in one state where the retail game uses five.
 DEF FLOW_LOAD_LEVEL          EQU $01
 DEF FLOW_WORLD_MAP_INIT      EQU $0d
+DEF FLOW_CLEAR_OAM           EQU $16
 DEF FLOW_PLAY_SONG           EQU $19
 DEF FLOW_FADE                EQU $1c
 DEF FLOW_LOAD_SCREEN         EQU $1f
-DEF FLOW_PICK_ENDING_MESSAGE EQU $31
-DEF FLOW_WORLD_MAP           EQU $49
-DEF FLOW_WAIT                EQU $4c
-DEF FLOW_WAIT_MUSIC_END      EQU $4f
-DEF FLOW_WAIT_BUTTON         EQU $52
-DEF FLOW_SCREEN_MAP          EQU $55
-DEF FLOW_SCREEN_PALETTES     EQU $58
-DEF FLOW_SCREEN_TILES_0      EQU $5b
-DEF FLOW_SCREEN_TILES_1      EQU $5e
-DEF FLOW_RUN_SECOND_PROGRAM  EQU $61
+DEF FLOW_ENTER_SHOP          EQU $22
+DEF FLOW_SHOP                EQU $2e
+DEF FLOW_WORLD_MAP           EQU $43
+DEF FLOW_WAIT                EQU $46
+DEF FLOW_WAIT_MUSIC_END      EQU $49
+DEF FLOW_WAIT_BUTTON         EQU $4c
 
 ; flow_jump script: continue at another script
 MACRO flow_jump
@@ -155,8 +155,8 @@ MACRO flow_jump
 	dw \1
 ENDM
 
-; flow_load_screen record: pick a full screen (record of palettes, tile map,
-; tiles); FLOW_SCREEN_PALETTES/_MAP/_TILES_0/_TILES_1 then load its parts
+; flow_load_screen record: load a full screen (record of palettes, tile map,
+; tiles; State_LoadScreen)
 MACRO flow_load_screen
 	db FLOW_LOAD_SCREEN
 	dw \1

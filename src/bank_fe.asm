@@ -12,8 +12,8 @@ Func_fe_4000::
 	ldh [rLCDC], a
 	ld a, h
 	ld [wCranky_Game], a
-	ld a, BANK(Cranky_ClearPalettes)
-	ld hl, Cranky_ClearPalettes
+	ld a, BANK(Func_f4_41a3)
+	ld hl, Func_f4_41a3
 	call FarCall_A_HL
 	ld a, BANK(Cranky_InstallSpriteCopy)
 	ld hl, Cranky_InstallSpriteCopy
@@ -33,7 +33,7 @@ Func_fe_4000::
 	jr nz, .loop_402f
 	call FE_OAMDMA
 	call Cranky_LoadFont
-	call CrankyShowInstructions
+	call Func_fe_41a6
 	call CrankyModeToGame_Unused
 	call Cranky_ResetState
 	call Cranky_LoadBackground
@@ -76,14 +76,14 @@ Cranky_MainLoop::
 	ldh [hFE_FrameCounter], a
 	ld a, $01
 	ldh [rSVBK], a
-	call Cranky_CheckQuit
-	call Cranky_Input
+	call Cranky_Spawn
+	call Func_fe_4658
 	call Cranky_RunActors
-	call Func_fe_49ea
 	call Cranky_UpdateTargets
 	call Cranky_SetAmmoIcon
+	call Func_fe_4ea4
 	call Cranky_BeginOAM
-	call Cranky_IsTallyDone
+	call Func_fe_4ae6
 	call Cranky_DrawScore
 	call Func_fe_4e8d
 	call Cranky_DrawActors
@@ -132,7 +132,7 @@ Cranky_GalleonGunner_CheckLost::
 	jp Cranky_CheckGameOver.continue
 
 
-Cranky_CheckAllTargetsDown::
+Func_fe_40f9::
 	ld a, [wCranky_Barrels]
 	or a
 	jp z, Cranky_CheckGameOver.continue
@@ -237,7 +237,7 @@ Cranky_CheckGameOver::
 	ret
 
 
-CrankyShowInstructions::
+Func_fe_41a6::
 	ld a, [wCranky_Game]
 	cp $05
 	ret z
@@ -256,8 +256,8 @@ CrankyShowInstructions::
 	ld a, BANK(FE_DrawText)
 	ld hl, FE_DrawText
 	call FarCall_A_HL
-	ld a, BANK(Cranky_UploadBGMap)
-	ld hl, Cranky_UploadBGMap
+	ld a, BANK(Func_f4_412e)
+	ld hl, Func_f4_412e
 	call FarCall_A_HL
 	call Cranky_LoadFont
 	ld a, BANK(Cranky_FadeIn)
@@ -290,7 +290,7 @@ CrankyShowInstructions::
 	ret
 
 
-Cranky_GetScores::
+Cranky_LoadPalettes::
 	ld a, [wCranky_Game]
 	add a, a
 	add a, a
@@ -393,11 +393,11 @@ Cranky_SetUpLinkGame::
 
 
 Cranky_SetUpLink_BuddiesBeware::
-	jp Cranky_SetUpLink_BuddiesBeware_Body
+	jp Func_fe_42cc
 
 
 Cranky_SetUpLink_BarrelOKremlings::
-	jp Cranky_SetUpLink_BarrelOKremlings_Body
+	jp Func_fe_42f3
 
 
 Cranky_SetUpLink_Wanted::
@@ -405,16 +405,16 @@ Cranky_SetUpLink_Wanted::
 
 
 Cranky_SetUpLink_KremlingKrackdown::
-	jp Cranky_SetUpLink_KremlingKrackdown_Body
+	jp Func_fe_4340
 
 
 Cranky_SetUpLink_KremlingsAndKongs::
-	jp Cranky_SetUpLink_KremlingKrackdown_Body
+	jp Func_fe_4340
 
 	db $c3, $5f, $43
 
 
-Cranky_SetUpLink_BuddiesBeware_Body::
+Func_fe_42cc::
 	ld a, $40
 	ld [wCranky_SpawnRate], a
 	ld a, $01
@@ -433,7 +433,7 @@ Cranky_SetUpLink_BuddiesBeware_Body::
 	ret
 
 
-Cranky_SetUpLink_BarrelOKremlings_Body::
+Func_fe_42f3::
 	ld a, $80
 	ld [wCranky_SpawnRate], a
 	ld a, $40
@@ -470,7 +470,7 @@ Cranky_SetUpLink_Wanted_Body::
 	ret
 
 
-Cranky_SetUpLink_KremlingKrackdown_Body::
+Func_fe_4340::
 	ld a, $d0
 	ld [wCranky_SpawnRate], a
 	ld a, $40
@@ -536,7 +536,7 @@ Cranky_LoadBackground::
 	ld a, BANK(Cranky_LoadPicture)
 	ld hl, Cranky_LoadPicture
 	call FarCall_A_HL
-	call Cranky_GetScores
+	call Cranky_LoadPalettes
 	pop hl
 	ld a, [hl]
 	call FE_PlaySong
@@ -750,11 +750,11 @@ Cranky_LoadFont::
 
 
 Func_fe_44f7::
-	ld a, BANK(Cranky_UploadBGMap)
-	ld hl, Cranky_UploadBGMap
+	ld a, BANK(Func_f4_412e)
+	ld hl, Func_f4_412e
 	call FarCall_A_HL
 	call Cranky_BeginOAM
-	call Cranky_IsTallyDone
+	call Func_fe_4ae6
 	call Cranky_DrawScore
 	call Func_fe_4e8d
 	ld a, BANK(Func_f4_4485)
@@ -776,7 +776,7 @@ Func_fe_44f7::
 	call FarCall_A_HL
 	call Cranky_SwapTileBuffer
 	call Cranky_BeginOAM
-	call Cranky_IsTallyDone
+	call Func_fe_4ae6
 	call Cranky_DrawScore
 	call Func_fe_4e8d
 	ld a, BANK(Func_f4_4485)
@@ -946,13 +946,13 @@ Func_fe_4563::
 	ret
 
 
-Cranky_Input::
+Func_fe_4658::
 	ld a, BANK(FE_ReadJoypadPressed)
 	ld hl, FE_ReadJoypadPressed
 	call FarCall_A_HL
 	ldh a, [hFE_JoyInput]
 	bit 3, a
-	call nz, Cranky_Pause
+	call nz, Func_fe_4ec3
 	ld a, [wCranky_CrosshairBlink]
 	or a
 	ret nz
@@ -1487,30 +1487,30 @@ Cranky_Reload::
 
 
 Cranky_Reload_BuddiesBeware::
-	jp Cranky_Reload_BuddiesBeware_Body
+	jp Func_fe_498b
 
 
 Cranky_Reload_BarrelOKremlings::
-	jp Cranky_ReloadOne
+	jp Func_fe_49b3
 
 
 Cranky_Reload_Wanted::
-	jp Cranky_ReloadOne
+	jp Func_fe_49b3
 
 
 Cranky_Reload_KremlingKrackdown::
-	jp Cranky_ReloadOne
+	jp Func_fe_49b3
 
 
 Cranky_Reload_KremlingsAndKongs::
-	jp Cranky_ReloadOne
+	jp Func_fe_49b3
 
 
 Cranky_Reload_GalleonGunner::
-	jp Cranky_ReloadOne
+	jp Func_fe_49b3
 
 
-Cranky_Reload_BuddiesBeware_Body::
+Func_fe_498b::
 	ld a, [wCranky_Ammo]
 	ld c, a
 	ld a, [wCranky_TargetsUp]
@@ -1535,7 +1535,7 @@ Cranky_Reload_BuddiesBeware_Body::
 	ret
 
 
-Cranky_ReloadOne::
+Func_fe_49b3::
 	ld a, [wCranky_Ammo]
 	cp $04
 	ret z
@@ -1577,7 +1577,7 @@ Cranky_GetTargetRecord::
 	ret
 
 
-Func_fe_49ea::
+Cranky_UpdateTargets::
 	ld a, [wCranky_Game]
 	ld b, a
 	add a, a
@@ -1592,7 +1592,7 @@ Func_fe_49ea::
 
 
 Cranky_UpdateTargets_BuddiesBeware::
-	jp Cranky_UpdateTargets_BuddiesBeware_Body
+	jp Func_fe_4a0b
 
 
 Cranky_UpdateTargets_BarrelOKremlings::
@@ -1615,7 +1615,7 @@ Cranky_UpdateTargets_GalleonGunner::
 	jp Cranky_UpdateTargets_None
 
 
-Cranky_UpdateTargets_BuddiesBeware_Body::
+Func_fe_4a0b::
 	ld hl, wCranky_TargetTimers
 	ld bc, wCranky_TargetHits
 	ld a, $06
@@ -1902,7 +1902,7 @@ Cranky_SetBitN_Body::
 	ret
 
 
-Cranky_IsTallyDone::
+Func_fe_4ae6::
 	ld a, [wCranky_CrosshairBlink]
 	or a
 	jr z, .draw
@@ -2004,7 +2004,7 @@ Cranky_SwapTileBuffer::
 	ldh [rSVBK], a
 	ld a, [wCranky_TileBuffer]
 	or a
-	jr nz, Cranky_SwapTileBuffer_B.swap
+	jr nz, Cranky_SwapTileBuffer_B.continue
 	xor a
 	ldh [rVBK], a
 	ld hl, wCranky_ScreenBuffer
@@ -2040,7 +2040,7 @@ Cranky_SwapTileBuffer_B::
 	call Cranky_CopyOAMBuffer
 	ret
 
-.swap:
+.continue:
 	ld a, $01
 	ldh [rVBK], a
 	ld hl, wCranky_ScreenBuffer + $500
@@ -2455,7 +2455,7 @@ Cranky_DigitRollUp::
 	ret
 
 
-Cranky_UpdateTargets::
+Cranky_SetAmmoIcon::
 	ld a, [wCranky_Game]
 	add a, a
 	ld hl, $4e57
@@ -2468,7 +2468,7 @@ Cranky_UpdateTargets::
 
 
 Cranky_SetAmmoIcon_BuddiesBeware::
-	jr Cranky_SetAmmoIcon_Common.set
+	jr Cranky_SetAmmoIcon_Common.continue
 
 
 Cranky_SetAmmoIcon_BarrelOKremlings::
@@ -2490,7 +2490,7 @@ Cranky_SetAmmoIcon_KremlingsAndKongs::
 Cranky_SetAmmoIcon_Common::
 	jr .done_4e88
 
-.set:
+.continue:
 	ld a, [wCranky_Result]
 	cp $03
 	jr c, .else
@@ -2535,7 +2535,7 @@ Func_fe_4e8d::
 	ret
 
 
-Cranky_SetAmmoIcon::
+Func_fe_4ea4::
 	ld a, [wCranky_Score + 2]
 	bit 4, a
 	ret nz
@@ -2554,7 +2554,7 @@ Cranky_SetAmmoIcon::
 	ret
 
 
-Cranky_Pause::
+Func_fe_4ec3::
 	ld a, $01
 	ld [wCranky_DimLevel], a
 	ld a, BANK(Cranky_UndimBackground)
@@ -2600,7 +2600,7 @@ Cranky_Pause::
 	ld [wCranky_PauseItem], a
 	ld a, $02
 	ld [wCranky_PauseItems], a
-	call Cranky_PauseLoop
+	call Func_fe_4fee
 	ld a, [wCranky_PauseItem]
 	or $00
 	jp z, .else
@@ -2641,7 +2641,7 @@ Cranky_Pause::
 	ld [wCranky_PauseItem], a
 	ld a, $02
 	ld [wCranky_PauseItems], a
-	call Cranky_PauseLoop
+	call Func_fe_4fee
 	ld a, [wCranky_PauseItem]
 	or a
 	jp z, Cranky_CheckGameOver.back_4160
@@ -2690,14 +2690,14 @@ Cranky_Pause::
 	ld a, BANK(Cranky_CopyOAM)
 	ld hl, Cranky_CopyOAM
 	call FarCall_A_HL
-	call Cranky_GetScores
+	call Cranky_LoadPalettes
 	ld a, BANK(Cranky_DimBackground)
 	ld hl, Cranky_DimBackground
 	call FarCall_A_HL
 	ret
 
 
-Cranky_PauseLoop::
+Func_fe_4fee::
 	call Cranky_PauseShowCursor
 .loop:
 	ld a, BANK(Func_f4_4485)
@@ -2969,7 +2969,7 @@ Func_fe_514c::
 Cranky_RunActors::
 	xor a
 	ldh [hCranky_Actor], a
-.run_actor:
+.back:
 	ld hl, wCranky_ActorType
 	ldh a, [hCranky_Actor]
 	add a, l
@@ -2996,7 +2996,7 @@ Cranky_NextActor::
 	inc a
 	ldh [hCranky_Actor], a
 	cp $20
-	jr nz, Cranky_RunActors.run_actor
+	jr nz, Cranky_RunActors.back
 	ret
 
 
@@ -4440,7 +4440,7 @@ Cranky_FindFreeActor::
 	jr .loop
 
 
-Cranky_CheckQuit::
+Cranky_Spawn::
 	ld a, [wCranky_Game]
 	ld b, a
 	add a, a
@@ -4459,11 +4459,11 @@ Cranky_Spawn_BuddiesBeware::
 
 
 Cranky_Spawn_BarrelOKremlings::
-	jp Cranky_Spawn_BarrelOKremlings_Body
+	jp Func_fe_5cb7
 
 
 Cranky_Spawn_Wanted::
-	jp Cranky_Spawn_Wanted_Body
+	jp Func_fe_5db7
 
 
 Cranky_Spawn_KremlingKrackdown::
@@ -4981,7 +4981,7 @@ Cranky_InitActor::
 	ret
 
 
-Cranky_Spawn_BarrelOKremlings_Body::
+Func_fe_5cb7::
 	ld a, [wCranky_SpawnRate2]
 	or a
 	jr z, .else
@@ -5149,7 +5149,7 @@ Cranky_BarrelOKremlings_SpawnBarrel::
 	ret
 
 
-Cranky_Spawn_Wanted_Body::
+Func_fe_5db7::
 	ld a, [$cbf3]
 	or a
 	jr z, .continue_5dcd
@@ -5309,7 +5309,7 @@ Cranky_Spawn_Wanted_Body::
 
 Func_fe_5eac::
 	call Cranky_ClearGradient
-	call Cranky_Wanted_PosterFrames
+	call Func_fe_5f1e
 	ld a, BANK(Cranky_UndimAfterPause)
 	ld hl, Cranky_UndimAfterPause
 	call FarCall_A_HL
@@ -5357,7 +5357,7 @@ Func_fe_5eac::
 	ld a, [wCranky_ActorType]
 	or a
 	jr nz, .loop_5eca
-	call Cranky_Wanted_PosterFrames
+	call Func_fe_5f1e
 	ld a, BANK(Cranky_DimForPause)
 	ld hl, Cranky_DimForPause
 	call FarCall_A_HL
@@ -5366,7 +5366,7 @@ Func_fe_5eac::
 	ret
 
 
-Cranky_Wanted_PosterFrames::
+Func_fe_5f1e::
 	ld a, $02
 .loop_5f20:
 	push af
@@ -5586,7 +5586,7 @@ Func_fe_6048::
 	ld a, [wCranky_SpawnRate]
 	dec a
 	cp $58
-	call z, Cranky_CheckAllTargetsDown
+	call z, Func_fe_40f9
 	ld [wCranky_SpawnRate], a
 	srl a
 	ld [wCranky_SpawnRate2], a
@@ -5773,7 +5773,7 @@ Func_fe_6179::
 	ld a, [wCranky_SpawnRate]
 	dec a
 	cp $58
-	call z, Cranky_CheckAllTargetsDown
+	call z, Func_fe_40f9
 	ld [wCranky_SpawnRate], a
 	srl a
 	ld [wCranky_SpawnRate2], a

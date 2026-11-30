@@ -226,7 +226,7 @@ def render_screen(rom, rec):
 
 
 # ------------------------------------------------------------ flow script
-FLOW_ARGS = {0x1F: 3, 0x4C: 2, 0x1C: 1, 0x19: 1}
+FLOW_ARGS = {0x1F: 3, 0x46: 2, 0x1C: 1, 0x19: 1}  # the retail game waits with $4c
 
 
 def flow_script(rom, entries):
@@ -242,7 +242,8 @@ def flow_script(rom, entries):
             if s == 0:
                 t = rw(rom, bank, a + 1)
                 seen[a] = ("jump", t)
-                todo.append(t)
+                if t >= 0x4000:  # the demo has a jump to $0000 after a FLOW_LOAD_LEVEL
+                    todo.append(t)
                 break
             n = FLOW_ARGS.get(s, 0)
             seen[a] = ("state", s, list(rom[off(bank, a + 1):off(bank, a + 1 + n)]))
@@ -263,8 +264,8 @@ def screens_in_flow(rom):
 def world_maps(rom):
     """World map records (bank $05, table hints.WORLD_MAPS). Each record:
     4 bytes (scroll limit and the pointer to the map's level markers), the
-    tile map (bank $0f), a list copied to $c500 (ends with $ff), BG
-    palettes (bank $0f) and the tileset (address, bank). The tile map is a
+    tile map (bank hints.WORLD_MAP_DATA_BANK), a list copied to $c500 (ends with $ff), BG
+    palettes (same bank) and the tileset (address, bank). The tile map is a
     width byte n, then n columns of 18 tile numbers followed by their 18
     attributes (CopyWorldTileMap)."""
     bank, table, count = hints.WORLD_MAPS
@@ -275,16 +276,16 @@ def world_maps(rom):
         m = r[4] | r[5] << 8
         out.append({"index": k, "addr": p, "raw": bytes(r), "map": m, "list": r[6] | r[7] << 8,
                     "palettes": r[8] | r[9] << 8, "ts": r[10] | r[11] << 8, "ts_bank": r[12],
-                    "width": rom[off(0x0F, m)]})
+                    "width": rom[off(hints.WORLD_MAP_DATA_BANK, m)]})
     return out
 
 
 def render_world_map(rom, wm):
-    pals = palettes_at(rom, 0x0F, wm["palettes"])
+    pals = palettes_at(rom, hints.WORLD_MAP_DATA_BANK, wm["palettes"])
     ts = Tileset(rom, wm["ts_bank"], wm["ts"])
     n = wm["width"]
     canvas = [[(0, 0, 0)] * (n * 8) for _ in range(144)]
-    o = off(0x0F, wm["map"]) + 1
+    o = off(hints.WORLD_MAP_DATA_BANK, wm["map"]) + 1
     for c in range(n):
         for y in range(18):
             draw_tile(canvas, c * 8, y * 8, ts, rom[o + 36 * c + y], rom[o + 36 * c + 18 + y], pals)
@@ -533,12 +534,12 @@ def bg_tile_pieces(rom):
     return out
 
 
+# The demo's game states are numbered differently from the retail game's
+# (26 entries in the jump table at $0301 instead of 33).
 FLOW_STATES = {
-    0x01: "FLOW_LOAD_LEVEL", 0x0D: "FLOW_WORLD_MAP_INIT", 0x19: "FLOW_PLAY_SONG",
-    0x1C: "FLOW_FADE", 0x1F: "FLOW_LOAD_SCREEN", 0x31: "FLOW_PICK_ENDING_MESSAGE",
-    0x49: "FLOW_WORLD_MAP", 0x4C: "FLOW_WAIT", 0x4F: "FLOW_WAIT_MUSIC_END",
-    0x52: "FLOW_WAIT_BUTTON", 0x55: "FLOW_SCREEN_MAP", 0x58: "FLOW_SCREEN_PALETTES",
-    0x5B: "FLOW_SCREEN_TILES_0", 0x5E: "FLOW_SCREEN_TILES_1", 0x61: "FLOW_RUN_SECOND_PROGRAM",
+    0x01: "FLOW_LOAD_LEVEL", 0x0D: "FLOW_WORLD_MAP_INIT", 0x16: "FLOW_CLEAR_OAM", 0x19: "FLOW_PLAY_SONG",
+    0x1C: "FLOW_FADE", 0x1F: "FLOW_LOAD_SCREEN", 0x22: "FLOW_ENTER_SHOP", 0x2E: "FLOW_SHOP",
+    0x43: "FLOW_WORLD_MAP", 0x46: "FLOW_WAIT", 0x49: "FLOW_WAIT_MUSIC_END", 0x4C: "FLOW_WAIT_BUTTON",
 }
 
 

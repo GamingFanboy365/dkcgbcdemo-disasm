@@ -6,7 +6,7 @@ SECTION "Bank $07", ROMX[$4000], BANK[$07]
 BankNumber_07::
 	db $07 ; bank number
 
-Title_Init::
+Func_07_4001::
 	di
 	ld a, $87
 	ldh [rLCDC], a
@@ -29,19 +29,19 @@ Title_Init::
 	ld e, a
 	ld hl, wBGPalettes
 	ld bc, $0100
-	call $0023
+	call CopyBytes
 	ld de, $43fb
 	ld hl, wOBJPalettes + $40
 	ld bc, $0040
-	call $0023
+	call CopyBytes
 	xor a
 	ld hl, wTitlePalettes
 	ld bc, $0040
-	call $002c
+	call FillMemory
 	xor a
 	ld hl, wBGPalettesOut
 	ld bc, $00c0
-	call $002c
+	call FillMemory
 	ld a, [sTitlePicture]
 	and $03
 	add a, a
@@ -54,7 +54,7 @@ Title_Init::
 	ld e, a
 	ld hl, wTitlePaletteSwaps
 	ld bc, $0060
-	call $0023
+	call CopyBytes
 	ld a, [sTitlePicture]
 	and $03
 	add a, a
@@ -211,7 +211,7 @@ Title_UpdatePalettes::
 	ld de, wBGPalettesOut
 	ld hl, wTitlePalettes
 	ld bc, $0040
-	call $0023
+	call CopyBytes
 	ld a, [wTitleScrollY]
 	ld d, a
 	ld hl, wTitlePaletteSwaps
@@ -340,7 +340,7 @@ Title_UpdatePalettes::
 	ld d, a
 	ld hl, wShadowOAM
 	ld bc, $0028
-	call $0023
+	call CopyBytes
 	ldh a, [hJoyPressed]
 	and $0d
 	ret z

@@ -550,9 +550,9 @@ class Emitter:
             r = wm["raw"]
             ts = self.qref(wm["ts_bank"], wm["ts"]) or hexw(wm["ts"])
             return [(o, "db %s ; scroll limit, ?, level markers (pointer)" % ", ".join(hexb(x) for x in r[:4])),
-                    (None, "dw %s ; tile map" % (self.qref(0x0F, wm["map"]) or hexw(wm["map"]))),
+                    (None, "dw %s ; tile map" % (self.qref(hints.WORLD_MAP_DATA_BANK, wm["map"]) or hexw(wm["map"]))),
                     (None, "dw %s ; list copied to $c500" % hexw(wm["list"])),
-                    (None, "dw %s ; BG palettes" % (self.qref(0x0F, wm["palettes"]) or hexw(wm["palettes"]))),
+                    (None, "dw %s ; BG palettes" % (self.qref(hints.WORLD_MAP_DATA_BANK, wm["palettes"]) or hexw(wm["palettes"]))),
                     (None, "dw %s" % ts), (None, "db BANK(%s) ; tileset" % ts)]
         if kind == "worldtiles":
             rom, n = self.rom, item[2]
@@ -643,7 +643,7 @@ class Emitter:
             for a, c in entries:
                 fo = off(bank, a)
                 if c[0] == "jump":
-                    res.append((fo, "flow_jump %s" % (self.qref(bank, c[1]) or hexw(c[1]))))
+                    res.append((fo, "flow_jump %s" % ((self.qref(bank, c[1]) if c[1] >= 0x4000 else None) or hexw(c[1]))))
                     continue
                 st, args = c[1], c[2]
                 if st == 0x1F:
@@ -651,7 +651,7 @@ class Emitter:
                     lab = self.qref(b, p)
                     res.append((fo, "flow_load_screen %s" % lab if lab else
                                 "db FLOW_LOAD_SCREEN\n\tdw %s\n\tdb %s" % (hexw(p), hexb(b))))
-                elif st == 0x4C:
+                elif st == 0x46:
                     res.append((fo, "flow_wait %d" % (args[0] | args[1] << 8)))
                 elif st == 0x19:
                     res.append((fo, "flow_play_song %s" % hexb(args[0])))

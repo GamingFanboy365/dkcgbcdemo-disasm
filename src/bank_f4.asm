@@ -23,7 +23,7 @@ Cranky_LoadPicture::
 	ld a, BANK(FE_LoadPictureMap)
 	ld hl, FE_LoadPictureMap
 	call FarCall_A_HL
-	call Cranky_UploadBGMap
+	call Func_f4_412e
 	ld a, $f0
 	ld [wFE_FarBank], a
 	pop hl
@@ -193,7 +193,7 @@ Cranky_HDMAAcrossBanks::
 	ret
 
 
-Cranky_UploadBGMap::
+Func_f4_412e::
 	ld a, $02
 	ldh [rSVBK], a
 	ld a, $01
@@ -217,7 +217,7 @@ Cranky_UploadBGMap::
 	ret
 
 
-Cranky_UploadBGMap9C00::
+Func_f4_4161::
 	ld a, $02
 	ldh [rSVBK], a
 	ld a, $01
@@ -254,7 +254,7 @@ Cranky_InstallSpriteCopy::
 	ret
 
 
-Cranky_ClearPalettes::
+Func_f4_41a3::
 	ld a, $80
 	ldh [rOCPS], a
 	ldh [rBCPS], a
@@ -322,7 +322,7 @@ Cranky_FadeOut::
 	pop af
 	sub $08
 	jr nc, .loop
-	call Cranky_ClearPalettes
+	call Func_f4_41a3
 	ret
 
 
@@ -925,7 +925,7 @@ Func_f4_4485::
 	ret
 
 
-Cranky_RestoreBGMap::
+Func_f4_448f::
 	ld a, $02
 	ldh [rSVBK], a
 	ld hl, wFE_SavedBGMap

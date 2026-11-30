@@ -16,22 +16,22 @@ RareLogo_Init::
 	ld de, $42a9
 	ld hl, wBGPalettes
 	ld bc, $0040
-	call $0023
+	call CopyBytes
 	ld de, wBGPalettes
 	ld hl, wBGPalettesOut
 	ld bc, $0040
-	call $0023
+	call CopyBytes
 	xor a
 	ld bc, $0008
 	ld hl, wOBJPalettes
-	call $002c
+	call FillMemory
 	ld bc, $0008
 	ld hl, wOBJPalettesOut
-	call $002c
+	call FillMemory
 	xor a
 	ld hl, $c800
 	ld bc, $0800
-	call $002c
+	call FillMemory
 	xor a
 	ldh [rVBK], a
 	ld de, $c800
@@ -47,7 +47,7 @@ RareLogo_Init::
 	ld a, $07
 	ld hl, $c800
 	ld bc, $0400
-	call $002c
+	call FillMemory
 	xor a
 	ld hl, $c866
 	ld de, $5f00
@@ -74,7 +74,7 @@ RareLogo_Init::
 	ld a, $58
 	ld hl, $c800
 	ld bc, $0400
-	call $002c
+	call FillMemory
 	xor a
 	ld hl, $c866
 	ld bc, $0b08
@@ -101,7 +101,7 @@ RareLogo_Init::
 	ld de, $4110
 	ld hl, wShadowOAM
 	ld bc, $0020
-	call $0023
+	call CopyBytes
 	ld de, BGTiles_RareLogo_Init
 	ld hl, $05a0
 	ld bc, $0010
@@ -109,7 +109,7 @@ RareLogo_Init::
 	xor a
 	ld hl, $c800
 	ld bc, $0800
-	call $002c
+	call FillMemory
 	ld a, $e9
 	ld [wObjectFreeList], a
 	ld a, $42
@@ -123,7 +123,7 @@ RareLogo_LoadAttributes::
 	ld a, $07
 	ld hl, $c800
 	ld bc, $0400
-	call $002c
+	call FillMemory
 	xor a
 	ld hl, $c866
 	ld de, $5f00
@@ -152,7 +152,7 @@ RareLogo_LoadAttributes::
 	ld de, BGTiles_RareLogo_LoadAttributes
 	ld hl, $c800
 	ld bc, $0580
-	call $0023
+	call CopyBytes
 	ld de, $c800
 	ld hl, $1000
 	ld c, $58
@@ -227,15 +227,23 @@ Flow_Init::
 	flow_fade $12
 	db $13
 	flow_fade $13
-	db $46
-	db $78
-	flow_jump Flow_00_001c
-	INCBIN "baserom.gbc", $035f67, $0018 ; $5f67
-
+	flow_wait 120
+	flow_fade $00
+	db FLOW_CLEAR_OAM
+	flow_load_screen Screen_44_5f66
+	flow_fade $01
+	flow_wait 120
+	flow_fade $00
+	flow_load_screen Screen_44_5f6c
+	flow_fade $01
+	db FLOW_WAIT_MUSIC_END
+	flow_fade $08
+	flow_play_song $0e
+	db $2b
 
 Flow_State_Level_Sub::
 	flow_play_song $0e
-	db $16
+	db FLOW_CLEAR_OAM
 	db $07
 	db $25
 	db $0a
@@ -249,7 +257,7 @@ Flow_0d_5f89::
 Flow_0d_5f8b::
 	db FLOW_WORLD_MAP_INIT
 	flow_fade $0d
-	db $43
+	db FLOW_WORLD_MAP
 
 Flow_0d_5f8f::
 	flow_fade $0c
@@ -257,21 +265,22 @@ Flow_0d_5f8f::
 
 Flow_0d_5f92::
 	flow_fade $0c
-	db $22
+	db FLOW_ENTER_SHOP
 	flow_fade $0d
-	db $2e
+	db FLOW_SHOP
 	flow_jump Flow_0d_5f89
 
 Flow_0d_5f9b::
 	flow_play_song $19
 	flow_load_screen Screen_State_Level
 	flow_fade $09
-	flow_wait 540
+	db FLOW_WAIT_BUTTON
+	flow_fade $02
 	flow_jump Flow_State_Level_Sub
 
 Flow_0d_5fa9::
 	flow_fade $0c
 	db FLOW_LOAD_LEVEL
-	flow_jump OldFarCall
+	flow_jump $0000
 	ds 8273, $00 ; $5faf
 

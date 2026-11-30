@@ -472,7 +472,7 @@ VeryGnawty_Hop::
 .continue:
 	call UpdateVelocity
 	call ApplyVelocity
-	rst_farcall CollideWithTerrain
+	rst_farcall Func_08_40e3
 	call AnimateObject
 	call KingKRool_AimCamera
 	jp RunObjects.else
@@ -510,7 +510,7 @@ VeryGnawty_Land::
 .continue:
 	call UpdateVelocity
 	call ApplyVelocity
-	rst_farcall CollideWithTerrain
+	rst_farcall Func_08_40e3
 	call AnimateObject
 	call KingKRool_AimCamera
 	jp RunObjects.else
@@ -532,7 +532,7 @@ VeryGnawty_Recoil::
 .skip:
 	call UpdateVelocity
 	call ApplyVelocity
-	rst_farcall CollideWithTerrain
+	rst_farcall Func_08_40e3
 	call AnimateObject
 	call KingKRool_AimCamera
 	jp RunObjects.else
@@ -566,7 +566,7 @@ VeryGnawty_Hit::
 .continue:
 	call UpdateVelocity
 	call ApplyVelocity
-	rst_farcall CollideWithTerrain
+	rst_farcall Func_08_40e3
 	call AnimateObject
 	call KingKRool_AimCamera
 	jp RunObjects.else
@@ -629,7 +629,7 @@ VeryGnawty_AngryHop::
 .continue:
 	call UpdateVelocity
 	call ApplyVelocity
-	rst_farcall CollideWithTerrain
+	rst_farcall Func_08_40e3
 	call AnimateObject
 	call KingKRool_AimCamera
 	jp RunObjects.else
@@ -665,7 +665,7 @@ VeryGnawty_AngryLand::
 .continue:
 	call UpdateVelocity
 	call ApplyVelocity
-	rst_farcall CollideWithTerrain
+	rst_farcall Func_08_40e3
 	call AnimateObject
 	call KingKRool_AimCamera
 	jp RunObjects.else
@@ -987,7 +987,7 @@ MasterNecky_Nut::
 	ld a, [hl]
 	or a
 	jr nz, .continue
-	rst_farcall CollideWithTerrain
+	rst_farcall Func_08_40e3
 	ld hl, wObjects + OBJ_VAR_0A
 	add hl, bc
 	bit 0, [hl]
@@ -1101,12 +1101,12 @@ QueenB_Fly::
 
 
 QueenB_Hit::
-	call QueenB_CycleColour
+	call Func_0a_483e
 	ld hl, wObjects + OBJ_VAR_30
 	add hl, bc
 	dec [hl]
 	jr nz, .continue
-	call QueenB_SetHitColour
+	call Func_0a_4827
 	ld hl, wObjects + OBJ_HANDLER
 	add hl, bc
 	ld [hl], LOW(QueenB_HitRise)
@@ -1217,7 +1217,7 @@ QueenB_Wave::
 	jp RunObjects.else
 
 .else:
-	call QueenB_SetYellow
+	call Func_0a_4832
 	ld hl, wObjects + OBJ_HANDLER
 	add hl, bc
 	ld [hl], LOW(QueenB)
@@ -1243,7 +1243,7 @@ QueenB_Wave::
 BossDefeated::
 	call UpdateVelocity
 	call ApplyVelocity
-	rst_farcall CollideWithTerrain
+	rst_farcall Func_08_40e3
 	ld hl, wObjects + OBJ_VAR_0A
 	add hl, bc
 	bit 0, [hl]
@@ -1310,7 +1310,7 @@ Func_0a_4812::
 	ret
 
 
-QueenB_SetHitColour::
+Func_0a_4827::
 	call Func_0a_4812
 	ld a, $1d
 	ldh [rOCPD], a
@@ -1319,7 +1319,7 @@ QueenB_SetHitColour::
 	ret
 
 
-QueenB_SetYellow::
+Func_0a_4832::
 	call Func_0a_4812
 	ld a, $ff
 	ldh [rOCPD], a
@@ -1328,7 +1328,7 @@ QueenB_SetYellow::
 	ret
 
 
-QueenB_CycleColour::
+Func_0a_483e::
 	call Func_0a_4812
 	ld a, [wFrameCounter]
 	and $0e
@@ -1345,7 +1345,7 @@ QueenB_CycleColour::
 	db $ff, $03, $ff, $02, $fe, $01, $fe, $00, $1d, $00, $fe, $00, $fe, $01, $ff, $02
 
 
-DumbDrum::
+DumbDrum_BeginRound::
 	ld hl, wObjects + OBJ_VAR_2E
 	add hl, bc
 	ld a, [hl]
@@ -1441,7 +1441,7 @@ DumbDrum_Pause::
 DumbDrum_Drop::
 	call UpdateVelocity
 	call ApplyVelocity
-	rst_farcall CollideWithTerrain
+	rst_farcall Func_08_40e3
 	ld hl, wObjects + OBJ_VAR_0A
 	add hl, bc
 	bit 0, [hl]
@@ -1767,9 +1767,9 @@ DumbDrum_WaitForEnemies::
 	jr z, .else
 	ld hl, wObjects + OBJ_HANDLER
 	add hl, bc
-	ld [hl], LOW(DumbDrum)
+	ld [hl], LOW(DumbDrum_BeginRound)
 	inc l
-	ld [hl], HIGH(DumbDrum)
+	ld [hl], HIGH(DumbDrum_BeginRound)
 .loop:
 	jp RunObjects.else
 
@@ -1799,12 +1799,12 @@ KingKRool::
 	add hl, bc
 	ld a, [hl]
 	rrca
-	jr nc, .else
+	jr nc, .else_4b67
 	ld a, $5e
 	ld [wSFXQueue + 3], a
-	jp .set_anim
+	jp .else_4b84
 
-.else:
+.else_4b67:
 	ld hl, wObjects + OBJ_VAR_30
 	add hl, bc
 	ld a, [hl]
@@ -1814,13 +1814,13 @@ KingKRool::
 	ld [hl], a
 	call UpdateVelocity
 	call ApplyVelocity
-	rst_farcall CollideWithTerrain
+	rst_farcall Func_08_40e3
 	call AnimateObject
 .skip:
 	call KingKRool_AimCamera
 	jp RunObjects.else
 
-.set_anim:
+.else_4b84:
 	ld hl, wObjects + OBJ_ANIM
 	add hl, bc
 	ld [hl], LOW(Anim_KingKRool_1)
@@ -2006,7 +2006,7 @@ KingKRool_Animate::
 	add hl, bc
 	ld a, [hl]
 	rlca
-	jp nc, KingKRool.set_anim
+	jp nc, KingKRool.else_4b84
 	call AnimateObject
 	call KingKRool_AimCamera
 	jp RunObjects.else
@@ -2043,7 +2043,7 @@ KingKRool_BeginRuns::
 
 .else_4d02:
 	ld [hl], a
-	jr .next_run
+	jr .else_4d1e
 
 .else_4d05:
 	sub $03
@@ -2056,14 +2056,14 @@ KingKRool_BeginRuns::
 	add hl, bc
 	ld [hli], a
 	ld [hl], a
-	jp KingKRool_Hop
+	jp KingKRool_Run.continue_4dda
 
 .else_4d18:
 	sub $06
 	ld [hl], a
-	jp KingKRool_StartThrowPause
+	jp Func_0a_4f64
 
-.next_run:
+.else_4d1e:
 	ld hl, wObjects + OBJ_VAR_30
 	add hl, bc
 	ld [hl], $1e
@@ -2114,14 +2114,14 @@ KingKRool_Run::
 	ld hl, wObjects + OBJ_OAM_ATTR
 	add hl, bc
 	bit 5, [hl]
-	jr z, .skip
+	jr z, .skip_4d77
 	xor a
 	sub e
 	ld e, a
 	ld a, $00
 	sbc a, d
 	ld d, a
-.skip:
+.skip_4d77:
 	ld hl, wObjects + OBJ_XVEL
 	add hl, bc
 	ld a, e
@@ -2152,7 +2152,7 @@ KingKRool_Run::
 .else_4da3:
 	call ApplyVelocity
 	call AnimateObject
-	rst_farcall CollideWithTerrain
+	rst_farcall Func_08_40e3
 	call KingKRool_AimCamera
 	jp RunObjects.else
 
@@ -2175,13 +2175,12 @@ KingKRool_Run::
 	ld hl, wObjects + OBJ_VAR_31
 	add hl, bc
 	dec [hl]
-	jp z, KingKRool.set_anim
-	jp KingKRool_BeginRuns.next_run
+	jp z, KingKRool.else_4b84
+	jp KingKRool_BeginRuns.else_4d1e
 
 	db $00, $02, $00, $03, $00, $04
 
-
-KingKRool_Hop::
+.continue_4dda:
 	ld a, $82
 	ld [wSFXQueue + 1], a
 	ld hl, wObjects + OBJ_ANIM
@@ -2208,20 +2207,20 @@ KingKRool_Hop::
 	add hl, bc
 	ld a, [hl]
 	or a
-	jr nz, .continue
+	jr nz, .continue_4e1b
 	ld hl, wObjects + OBJ_OAM_ATTR
 	add hl, bc
 	bit 5, [hl]
 	ld de, $05a0
-	jr z, .skip
+	jr z, .skip_4e14
 	ld de, $fa60
-.skip:
+.skip_4e14:
 	ld hl, wObjects + OBJ_XVEL
 	add hl, bc
 	ld a, e
 	ld [hli], a
 	ld [hl], d
-.continue:
+.continue_4e1b:
 	ld hl, wObjects + OBJ_HANDLER
 	add hl, bc
 	ld [hl], LOW(KingKRool_Hopping)
@@ -2236,7 +2235,7 @@ KingKRool_HopInAir::
 	call UpdateVelocity
 	call ApplyVelocity
 	call AnimateObject
-	rst_farcall CollideWithTerrain
+	rst_farcall Func_08_40e3
 	call KingKRool_AimCamera
 	jp RunObjects.else
 
@@ -2251,14 +2250,14 @@ KingKRool_Hopping::
 	add hl, bc
 	ld a, [hl]
 	or a
-	jp nz, KingKRool_Hop
+	jp nz, KingKRool_Run.continue_4dda
 	jp .else_4e66
 
 .else_4e53:
 	call UpdateVelocity
 	call ApplyVelocity
 	call AnimateObject
-	rst_farcall CollideWithTerrain
+	rst_farcall Func_08_40e3
 	call KingKRool_AimCamera
 	jp RunObjects.else
 
@@ -2379,7 +2378,7 @@ KingKRool_WaitForProjectiles::
 	ld h, $af
 	ld a, [hl]
 	or a
-	jp z, KingKRool.set_anim
+	jp z, KingKRool.else_4b84
 	call AnimateObject
 	jp RunObjects.else
 
@@ -2425,7 +2424,7 @@ ObjInit_Cannonball::
 	obj_word OBJ_FRAME, Frame_Cannonball
 	obj_end
 
-KingKRool_StartThrowPause::
+Func_0a_4f64::
 	ld hl, wObjects + OBJ_HANDLER
 	add hl, bc
 	ld [hl], LOW(KingKRool_ThrowPause)
@@ -2490,7 +2489,7 @@ KingKRool_ThrowPause::
 .continue:
 	call UpdateVelocity
 	call ApplyVelocity
-	rst_farcall CollideWithTerrain
+	rst_farcall Func_08_40e3
 	call AnimateObject
 	call KingKRool_AimCamera
 	jp RunObjects.else
@@ -2526,10 +2525,10 @@ KingKRool_TurnAtEdge::
 	add hl, bc
 	ld a, [hl]
 	rlca
-	jp nc, KingKRool_StartThrowPause
+	jp nc, Func_0a_4f64
 	call UpdateVelocity
 	call ApplyVelocity
-	rst_farcall CollideWithTerrain
+	rst_farcall Func_08_40e3
 	call AnimateObject
 	call KingKRool_AimCamera
 	jp RunObjects.else
@@ -2563,19 +2562,19 @@ KingKRool_RunAcross::
 	ld hl, wObjects + OBJ_VAR_31
 	add hl, bc
 	dec [hl]
-	jp z, KingKRool.set_anim
-	jp KingKRool_StartThrowPause
+	jp z, KingKRool.else_4b84
+	jp Func_0a_4f64
 
 .else:
 	call UpdateVelocity
 	call ApplyVelocity
-	rst_farcall CollideWithTerrain
+	rst_farcall Func_08_40e3
 	call AnimateObject
 	call KingKRool_AimCamera
 	jp RunObjects.else
 
 
-KingKRool_FakeDefeat::
+Func_0a_5060::
 	ld hl, wObjects + OBJ_ANIM_FLAGS
 	add hl, bc
 	ld a, [hl]
@@ -2654,7 +2653,7 @@ Cannonball::
 	add hl, bc
 	bit 0, [hl]
 	jr nz, .skip
-	rst_farcall CollideWithTerrain
+	rst_farcall Func_08_40e3
 .skip:
 	call DespawnIfOutOfRange
 	jp RunObjects.else
@@ -2860,7 +2859,7 @@ HUD_Lives_Hidden::
 	ld hl, wObjects + OBJ_PALETTE
 	add hl, bc
 	ld [hl], a
-	call AllocObjPalette
+	call Func_00_2d0c
 	ld hl, wObjects + OBJ_OAM_ATTR
 	add hl, bc
 	ld [hl], a
@@ -2918,7 +2917,7 @@ HUD_Lives_SlideOut::
 	ld hl, wObjects + OBJ_PALETTE
 	add hl, bc
 	ld a, [hl]
-	call FreeObjPalette
+	call Func_00_2d7a
 	ld hl, wObjects + OBJ_HANDLER
 	add hl, bc
 	ld [hl], LOW(HUD_Lives_Hidden)
@@ -3521,7 +3520,7 @@ DKBarrel2::
 	jp RunObjects.else
 
 
-BarrelSupply::
+Func_0a_5665::
 	ld hl, wObjects + OBJ_HANDLER
 	add hl, bc
 	ld [hl], LOW(BarrelSupply_Wait)
@@ -3580,9 +3579,9 @@ BarrelSupply_Wait::
 	jr nz, .skip
 	ld hl, wObjects + OBJ_HANDLER
 	add hl, bc
-	ld [hl], LOW(BarrelSupply)
+	ld [hl], LOW(Func_0a_5665)
 	inc l
-	ld [hl], HIGH(BarrelSupply)
+	ld [hl], HIGH(Func_0a_5665)
 .skip:
 	jp RunObjects.else
 
@@ -3643,7 +3642,7 @@ StarBarrel::
 Func_0a_5730::
 	call UpdateVelocity
 	call ApplyVelocity
-	rst_farcall CollideWithTerrain
+	rst_farcall Func_08_40e3
 	ld hl, wObjects + OBJ_VAR_0A
 	add hl, bc
 	bit 0, [hl]
@@ -3880,7 +3879,7 @@ Kritter_WalkTimed::
 Kritter_JumpStart::
 	call UpdateVelocity
 	call ApplyVelocity
-	rst_farcall CollideWithTerrain
+	rst_farcall Func_08_40e3
 	ld hl, wObjects + OBJ_VAR_0A
 	add hl, bc
 	bit 0, [hl]
@@ -3940,7 +3939,7 @@ Kritter_JumpStart::
 Kritter_Jumping::
 	call UpdateVelocity
 	call ApplyVelocity
-	rst_farcall CollideWithTerrain
+	rst_farcall Func_08_40e3
 	ld hl, wObjects + OBJ_VAR_0A
 	add hl, bc
 	bit 1, [hl]
@@ -3985,7 +3984,7 @@ Kritter_Jumping::
 	jr .loop
 
 
-Kritter_Jump::
+Func_0a_5939::
 	ld hl, wObjects + OBJ_ANIM
 	add hl, bc
 	ld [hl], LOW(Anim_Kritter_JumpStart_1)
@@ -4044,9 +4043,9 @@ Kritter_Jump_Loop::
 	call NegateObjectWord
 	ld hl, wObjects + OBJ_HANDLER
 	add hl, bc
-	ld [hl], LOW(Kritter_Jump)
+	ld [hl], LOW(Func_0a_5939)
 	inc l
-	ld [hl], HIGH(Kritter_Jump)
+	ld [hl], HIGH(Func_0a_5939)
 .continue:
 	call AnimateObject
 	call DespawnIfOutOfRange
@@ -4061,7 +4060,7 @@ Player_ReverseX::
 	ret
 
 
-Zinger_Move::
+Func_0a_59ae::
 	ld hl, wObjects + OBJ_BANK
 	add hl, bc
 	ld [hl], $0a
@@ -4104,7 +4103,7 @@ Zinger_Move_Loop::
 	jp Zinger_Patrol.animate
 
 
-Zinger_Move2::
+Func_0a_59ea::
 	ld hl, wObjects + OBJ_BANK
 	add hl, bc
 	ld [hl], $0a
@@ -4175,7 +4174,7 @@ Zinger_Patrol::
 	jp RunObjects.else
 
 
-Krusha::
+Func_0a_5a58::
 	ld hl, wObjects + OBJ_BANK
 	add hl, bc
 	ld [hl], $0a
@@ -4192,14 +4191,14 @@ Func_0a_5a68::
 	jp RunObjects.else
 
 
-Func_0a_5a75::
+Krusha::
 	ld hl, wObjects + OBJ_VAR_32
 	add hl, bc
 	dec [hl]
 	jr z, .else
 	call UpdateVelocity
 	call ApplyVelocity
-	rst_farcall CollideWithTerrain
+	rst_farcall Func_08_40e3
 .loop:
 	call AnimateObject
 	call DespawnIfOutOfRange
@@ -4523,7 +4522,7 @@ Rope::
 	ld hl, wObjects + OBJ_ANIM_WORD + 1
 	add hl, bc
 	set 1, [hl]
-	rst_farcall Player_GrabRope
+	rst_farcall Func_09_5add
 	jp RunObjects.else
 
 .else_5c8f:
@@ -4624,39 +4623,38 @@ SwingingRope_SetFrame::
 
 
 FrameTable_SwingingRope_SetFrame::
-	dw Frame_SwingingRope_SetFrame_50, Frame_SpawnCollectedBanana_8, Frame_SwingingRope_SetFrame_18, Frame_SwingingRope_SetFrame_1
-	dw Frame_SwingingRope_SetFrame_49
-	INCBIN "baserom.gbc", $029d2c, $0054 ; $5d2c
-
-
-ObjInit_0a_5d80::
-	obj_end $f0
-	db $46, $5e, $4e, $ee, $50, $2a, $49, $f6, $46, $58, $4e, $f4, $52
-
-
-FrameTable_0a_5d8e::
-	dw Frame_SwingingRope_SetFrame_24, Frame_SwingingRope_SetFrame_7, Frame_SwingingRope_SetFrame_36, Frame_SetPlayerAnimation_188
-	dw Frame_SwingingRope_SetFrame_25, Frame_SwingingRope_SetFrame_8, Frame_SwingingRope_SetFrame_35, Frame_SetPlayerAnimation_189
-	dw Frame_SwingingRope_SetFrame_25, Frame_SwingingRope_SetFrame_8, Frame_SwingingRope_SetFrame_36
-	db $06, $54
-
-
-FrameTable_0a_5da6::
-	dw Frame_SwingingRope_SetFrame_26, Frame_SwingingRope_SetFrame_9, Frame_SwingingRope_SetFrame_37, Frame_Klump2_4
-	dw Frame_SwingingRope_SetFrame_26, Frame_SwingingRope_SetFrame_9, Frame_SwingingRope_SetFrame_38
-	INCBIN "baserom.gbc", $029db4, $003a ; $5db4
-
-
-FrameTable_0a_5dee::
-	dw Frame_SwingingRope_SetFrame_30, Frame_SwingingRope_SetFrame_13, Frame_SwingingRope_SetFrame_46, Frame_SetPlayerAnimation_91
-	dw Frame_SwingingRope_SetFrame_31, Frame_SwingingRope_SetFrame_14, Frame_SwingingRope_SetFrame_47
-	INCBIN "baserom.gbc", $029dfc, $0012 ; $5dfc
-
-
-FrameTable_0a_5e0e::
-	dw Frame_SwingingRope_SetFrame_33, Frame_SwingingRope_SetFrame_16, Frame_SwingingRope_SetFrame_50, Frame_SetPlayerAnimation_12
-	dw Frame_SwingingRope_SetFrame_33, Frame_SwingingRope_SetFrame_16, Frame_SwingingRope_SetFrame_50, Frame_SetPlayerAnimation_12
-	dw Frame_SwingingRope_SetFrame_34, Frame_SwingingRope_SetFrame_17
+	dw Frame_SwingingRope_SetFrame_50, $42c4, Frame_SwingingRope_SetFrame_18, Frame_SwingingRope_SetFrame_1
+	dw Frame_SwingingRope_SetFrame_49, $43c5, Frame_SwingingRope_SetFrame_18, Frame_SwingingRope_SetFrame_1
+	dw Frame_SwingingRope_SetFrame_48, $44c6, Frame_SwingingRope_SetFrame_19, Frame_SwingingRope_SetFrame_2
+	dw Frame_SwingingRope_SetFrame_47, $45c8, Frame_SwingingRope_SetFrame_19, Frame_SwingingRope_SetFrame_2
+	dw Frame_SwingingRope_SetFrame_46, $46ca, Frame_SwingingRope_SetFrame_20, Frame_SwingingRope_SetFrame_3
+	dw Frame_SwingingRope_SetFrame_45, $47cd, Frame_SwingingRope_SetFrame_20, Frame_SwingingRope_SetFrame_3
+	dw Frame_SwingingRope_SetFrame_44, $48d1, Frame_SwingingRope_SetFrame_21, Frame_SwingingRope_SetFrame_4
+	dw Frame_SwingingRope_SetFrame_43, $49d5, Frame_SwingingRope_SetFrame_21, Frame_SwingingRope_SetFrame_4
+	dw Frame_SwingingRope_SetFrame_42, $4bd9, Frame_SwingingRope_SetFrame_22, Frame_SwingingRope_SetFrame_5
+	dw Frame_SwingingRope_SetFrame_41, $4dde, Frame_SwingingRope_SetFrame_22, Frame_SwingingRope_SetFrame_5
+	dw Frame_SwingingRope_SetFrame_40, $4ee3, Frame_SwingingRope_SetFrame_23, Frame_SwingingRope_SetFrame_6
+	dw Frame_SwingingRope_SetFrame_39, $4fe9, Frame_SwingingRope_SetFrame_23, Frame_SwingingRope_SetFrame_6
+	dw Frame_SwingingRope_SetFrame_38, $50ee, Frame_SwingingRope_SetFrame_24, Frame_SwingingRope_SetFrame_7
+	dw Frame_SwingingRope_SetFrame_37, $52f4, Frame_SwingingRope_SetFrame_24, Frame_SwingingRope_SetFrame_7
+	dw Frame_SwingingRope_SetFrame_36, $54fa, Frame_SwingingRope_SetFrame_25, Frame_SwingingRope_SetFrame_8
+	dw Frame_SwingingRope_SetFrame_35, $5500, Frame_SwingingRope_SetFrame_25, Frame_SwingingRope_SetFrame_8
+	dw Frame_SwingingRope_SetFrame_36, $5406, Frame_SwingingRope_SetFrame_26, Frame_SwingingRope_SetFrame_9
+	dw Frame_SwingingRope_SetFrame_37, $520c, Frame_SwingingRope_SetFrame_26, Frame_SwingingRope_SetFrame_9
+	dw Frame_SwingingRope_SetFrame_38, $5012, Frame_SwingingRope_SetFrame_27, Frame_SwingingRope_SetFrame_10
+	dw Frame_SwingingRope_SetFrame_39, $4f17, Frame_SwingingRope_SetFrame_27, Frame_SwingingRope_SetFrame_10
+	dw Frame_SwingingRope_SetFrame_40, $4e1d, Frame_SwingingRope_SetFrame_28, Frame_SwingingRope_SetFrame_11
+	dw Frame_SwingingRope_SetFrame_41, $4d22, Frame_SwingingRope_SetFrame_28, Frame_SwingingRope_SetFrame_11
+	dw Frame_SwingingRope_SetFrame_42, $4b27, Frame_SwingingRope_SetFrame_29, Frame_SwingingRope_SetFrame_12
+	dw Frame_SwingingRope_SetFrame_43, $492b, Frame_SwingingRope_SetFrame_29, Frame_SwingingRope_SetFrame_12
+	dw Frame_SwingingRope_SetFrame_44, $482f, Frame_SwingingRope_SetFrame_30, Frame_SwingingRope_SetFrame_13
+	dw Frame_SwingingRope_SetFrame_45, $4733, Frame_SwingingRope_SetFrame_30, Frame_SwingingRope_SetFrame_13
+	dw Frame_SwingingRope_SetFrame_46, $4636, Frame_SwingingRope_SetFrame_31, Frame_SwingingRope_SetFrame_14
+	dw Frame_SwingingRope_SetFrame_47, $4538, Frame_SwingingRope_SetFrame_31, Frame_SwingingRope_SetFrame_14
+	dw Frame_SwingingRope_SetFrame_48, $443a, Frame_SwingingRope_SetFrame_32, Frame_SwingingRope_SetFrame_15
+	dw Frame_SwingingRope_SetFrame_49, $443b, Frame_SwingingRope_SetFrame_33, Frame_SwingingRope_SetFrame_16
+	dw Frame_SwingingRope_SetFrame_50, $433c, Frame_SwingingRope_SetFrame_33, Frame_SwingingRope_SetFrame_16
+	dw Frame_SwingingRope_SetFrame_50, $433c, Frame_SwingingRope_SetFrame_34, Frame_SwingingRope_SetFrame_17
 
 SwingingRope::
 	ld hl, wObjects + OBJ_VAR_31
@@ -4772,7 +4770,7 @@ Army::
 	ld [hl], LOW(Anim_04_49f3)
 	inc hl
 	ld [hl], HIGH(Anim_04_49f3)
-	call Army_StopRolling
+	call Func_0a_5fa0
 	jr .continue_5f18
 
 .else_5ed4:
@@ -4824,7 +4822,7 @@ Army::
 .continue_5f18:
 	call UpdateVelocity
 	call ApplyVelocity
-	rst_farcall CollideWithTerrain
+	rst_farcall Func_08_40e3
 .continue_5f22:
 	call AnimateObject
 	call DespawnIfOutOfRange
@@ -4873,7 +4871,7 @@ Army_Idle::
 .continue:
 	call UpdateVelocity
 	call ApplyVelocity
-	rst_farcall CollideWithTerrain
+	rst_farcall Func_08_40e3
 	call AnimateObject
 	call DespawnIfOutOfRange
 	jp RunObjects.else
@@ -4886,18 +4884,18 @@ Army_Roll::
 	jr z, .else
 	call UpdateVelocity
 	call ApplyVelocity
-	rst_farcall CollideWithTerrain
+	rst_farcall Func_08_40e3
 .loop:
 	call AnimateObject
 	call DespawnIfOutOfRange
 	jp RunObjects.else
 
 .else:
-	call Army_StopRolling
+	call Func_0a_5fa0
 	jr .loop
 
 
-Army_StopRolling::
+Func_0a_5fa0::
 	ld hl, wObjects + OBJ_HANDLER
 	add hl, bc
 	ld [hl], LOW(Army_Idle)
@@ -4933,17 +4931,17 @@ Bitesize_SaveBaseY::
 	ret
 
 
-Bitesize::
+Func_0a_5fd2::
 	call Bitesize_SaveBaseY
 	ld hl, wObjects + OBJ_HANDLER
 	add hl, bc
-	ld [hl], LOW(Bitesize_Swim)
+	ld [hl], LOW(Func_0a_5fee)
 	inc l
-	ld [hl], HIGH(Bitesize_Swim)
-	jr Bitesize_Swim
+	ld [hl], HIGH(Func_0a_5fee)
+	jr Func_0a_5fee
 
 
-Bitesize_Wave::
+Func_0a_5fe0::
 	call Bitesize_SaveBaseY
 	ld hl, wObjects + OBJ_HANDLER
 	add hl, bc
@@ -4953,7 +4951,7 @@ Bitesize_Wave::
 	jr Bitesize_Wave_Loop
 
 
-Bitesize_Swim::
+Func_0a_5fee::
 	call Fish_TurnAndFace
 	rr e
 	jr nc, Bitesize_Wave_Loop
@@ -4993,15 +4991,15 @@ Bitesize_Wave_Loop::
 	jp RunObjects.else
 
 
-Chomps::
+Func_0a_602f::
 	rst_farcall Obj_FaceMovement
 	ld hl, wObjects + OBJ_HANDLER
 	add hl, bc
-	ld [hl], LOW(Chomps_Swim)
+	ld [hl], LOW(Func_0a_603c)
 	inc l
-	ld [hl], HIGH(Chomps_Swim)
+	ld [hl], HIGH(Func_0a_603c)
 
-Chomps_Swim::
+Func_0a_603c::
 	call Fish_TurnAndFace
 	rr e
 	jr nc, .skip
@@ -5018,15 +5016,15 @@ Chomps_Swim::
 	jp RunObjects.else
 
 
-ChompsJr::
+Func_0a_605b::
 	rst_farcall Obj_FaceMovement
 	ld hl, wObjects + OBJ_HANDLER
 	add hl, bc
-	ld [hl], LOW(ChompsJr_Swim)
+	ld [hl], LOW(Func_0a_6068)
 	inc hl
-	ld [hl], HIGH(ChompsJr_Swim)
+	ld [hl], HIGH(Func_0a_6068)
 
-ChompsJr_Swim::
+Func_0a_6068::
 	call Fish_TurnAndFace
 	rr e
 	jr nc, .skip
@@ -5265,7 +5263,7 @@ Necky_FlyPatrol::
 	jp RunObjects.else
 
 
-Klaptrap::
+Func_0a_61ca::
 	ld hl, wObjects + OBJ_HANDLER
 	add hl, bc
 	ld [hl], LOW(Klaptrap_Walk)
@@ -5305,7 +5303,7 @@ Elevator::
 	call TurnAtRangeLimit
 	call UpdateVelocity
 	call ApplyVelocity
-	call Platform_Register
+	call Func_0a_64ff
 	call DespawnIfOutOfRange
 	jp RunObjects.else
 
@@ -5476,7 +5474,7 @@ LoopElevator::
 	adc a, d
 	ldh [hScratch + 3], a
 	push de
-	call Platform_Register
+	call Func_0a_64ff
 	pop de
 	jr .loop_62e3
 
@@ -5637,7 +5635,7 @@ Func_0a_63bb::
 	inc l
 	ld [hl], HIGH(Func_0a_63d8)
 .skip:
-	call Platform_Register
+	call Func_0a_64ff
 	jp RunObjects.else
 
 
@@ -5645,11 +5643,11 @@ Func_0a_63d8::
 	call Func_0a_40ad
 	call nz, Platform_RunScript
 	call AnimateObject
-	call Platform_Register
+	call Func_0a_64ff
 	jp RunObjects.else
 
 
-FuelPlatform_Wait::
+Func_0a_63e7::
 	ld hl, wObjects + OBJ_VAR_31
 	add hl, bc
 	ld a, $ff
@@ -5669,7 +5667,7 @@ FuelPlatform_Wait::
 	inc l
 	ld [hl], HIGH(Func_0a_6411)
 .skip:
-	call Platform_Register
+	call Func_0a_64ff
 	jp RunObjects.else
 
 
@@ -5735,7 +5733,7 @@ Func_0a_6411::
 	ld a, [hli]
 	ldh [rOCPD], a
 .loop:
-	call Platform_Register
+	call Func_0a_64ff
 	call DespawnIfOutOfRange
 	jp RunObjects.else
 
@@ -5789,7 +5787,7 @@ ArrowPlatform_Wait::
 	ld [hli], a
 	ld [hl], d
 .continue:
-	call Platform_Register
+	call Func_0a_64ff
 	call DespawnIfOutOfRange
 	jp RunObjects.else
 
@@ -5797,12 +5795,12 @@ ArrowPlatform_Wait::
 ArrowPlatform_Fall::
 	call UpdateVelocity
 	call ApplyVelocity
-	call Platform_Register
+	call Func_0a_64ff
 	call DespawnIfOutOfRange
 	jp RunObjects.else
 
 
-Platform_Register::
+Func_0a_64ff::
 	ld a, $04
 	ldh [rSVBK], a
 	ldh a, [$ffc3]
@@ -5856,7 +5854,7 @@ Platform_Register::
 	ret
 
 
-Klump::
+Func_0a_6543::
 	ld hl, wObjects + OBJ_HANDLER
 	add hl, bc
 	ld [hl], LOW(Klump_Walk)
@@ -6363,7 +6361,7 @@ MankyKong_RemoveBarrel::
 Mincer_Fall::
 	call UpdateVelocity
 	call ApplyVelocity
-	rst_farcall CollideWithTerrain
+	rst_farcall Func_08_40e3
 	ld hl, wObjects + OBJ_VAR_0A
 	add hl, bc
 	bit 1, [hl]
@@ -6599,12 +6597,12 @@ StopGoBarrel::
 	ld a, [hl]
 	cp $06
 	jr z, .continue_69a3
-	call FreeObjPalette
+	call Func_00_2d7a
 	ld a, $06
 	ld hl, wObjects + OBJ_PALETTE
 	add hl, bc
 	ld [hl], a
-	call AllocObjPalette
+	call Func_00_2d0c
 	ld hl, wObjects + OBJ_OAM_ATTR
 	add hl, bc
 	ld [hl], a
@@ -6622,12 +6620,12 @@ StopGoBarrel::
 	ld a, [hl]
 	cp $04
 	jr z, .continue_69c9
-	call FreeObjPalette
+	call Func_00_2d7a
 	ld a, $04
 	ld hl, wObjects + OBJ_PALETTE
 	add hl, bc
 	ld [hl], a
-	call AllocObjPalette
+	call Func_00_2d0c
 	ld hl, wObjects + OBJ_OAM_ATTR
 	add hl, bc
 	ld [hl], a
@@ -6671,7 +6669,7 @@ OnOffBarrel::
 	jp RunObjects.else
 
 
-LightsFlicker::
+Func_0a_6a02::
 	ld hl, wLevelTimer
 	dec [hl]
 	ld a, [hl]
@@ -6692,7 +6690,7 @@ Func_0a_6a1e::
 	ld hl, wLevelTimer + 1
 	ld a, [hld]
 	or [hl]
-	jr z, .continue
+	jr z, .loop
 	ld a, [hl]
 	sub $01
 	ld [hli], a
@@ -6700,53 +6698,52 @@ Func_0a_6a1e::
 	sbc a, $00
 	ld [hld], a
 	or a
-	jr nz, LevelFadeIn_SetBrightness
+	jr nz, .else_6a53
 	ld a, [hl]
 	cp $1e
-	jr nc, LevelFadeIn_SetBrightness
+	jr nc, .else_6a53
 	cp $19
-	jr nc, LevelFadeIn_SetBrightness.continue
+	jr nc, .else_6a67
 	cp $14
-	jr nc, LevelFadeIn_SetBrightness
+	jr nc, .else_6a53
 	cp $0f
-	jr nc, LevelFadeIn_SetBrightness.continue
+	jr nc, .else_6a67
 	cp $08
-	jr nc, LevelFadeIn_SetBrightness
+	jr nc, .else_6a53
 	cp $05
-	jr nc, LevelFadeIn_SetBrightness.continue
+	jr nc, .else_6a67
 	cp $02
-	jr nc, LevelFadeIn_SetBrightness
+	jr nc, .else_6a53
 	or a
-	jr z, LevelFadeIn_SetBrightness.continue
-.continue:
+	jr z, .else_6a67
+.loop:
 	jp RunObjects.else
 
-
-LevelFadeIn_SetBrightness::
+.else_6a53:
 	ld hl, wObjects + OBJ_VAR_2E
 	add hl, bc
 	ld a, [hl]
 	or a
-	jr nz, Func_0a_6a1e.continue
+	jr nz, .loop
 	ld [hl], $01
 	push bc
 	ld hl, wBGPalettesOut + $40
 	call Func_00_2da3
 	pop bc
-	jr Func_0a_6a1e.continue
+	jr .loop
 
-.continue:
+.else_6a67:
 	ld hl, wObjects + OBJ_VAR_2E
 	add hl, bc
 	ld a, [hl]
 	or a
-	jr z, Func_0a_6a1e.continue
+	jr z, .loop
 	ld [hl], $00
 	push bc
 	ld hl, wBGPalettesOut
 	call Func_00_2da3
 	pop bc
-	jr Func_0a_6a1e.continue
+	jr .loop
 
 
 Func_0a_6a7b::
@@ -6961,7 +6958,7 @@ RunMillstoneScript::
 	ret
 
 
-Millstone_Scripted::
+Func_0a_6b8e::
 	ld hl, wObjects + OBJ_HANDLER
 	add hl, bc
 	ld [hl], LOW(Millstone_Wait)
@@ -7214,7 +7211,7 @@ RunBlackDrumScript::
 	ret
 
 
-BlackDrum::
+Func_0a_6cea::
 	ld hl, wObjects + OBJ_BANK
 	add hl, bc
 	ld [hl], $0a

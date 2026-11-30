@@ -12,7 +12,6 @@ NAMES = {
     (0x00, 0x00BC): "SetNormalSpeed",
     (0x00, 0x00F0): "Vector_UpdateSound",
     (0x00, 0x00F3): "Vector_PlaySong",
-    (0x00, 0x0233): "InstallInterruptTrampolines",
     (0x00, 0x0252): "DoOAMDMA",
     (0x00, 0x025C): "SimpleVBlankHandler",
     (0x00, 0x0395): "Random",
@@ -28,7 +27,6 @@ NAMES = {
     (0x00, 0x0904): "LoadMapRow",
     (0x00, 0x09F1): "LoadMapColumn_Vertical",
     (0x00, 0x0ADC): "LoadMapRow_Vertical",
-    (0x00, 0x0BC2): "LoadMap",
     (0x00, 0x0C39): "DrawMapScreen",
     (0x00, 0x0C79): "DrawMapArea",
     (0x00, 0x0D39): "DrawMapArea_Vertical",
@@ -79,7 +77,6 @@ NAMES = {
     (0x00, 0x2B34): "GetCameraTargetX",
     (0x00, 0x2B65): "GetCameraTargetY",
     (0x00, 0x035B): "CopyScreenTileMap",
-    (0x00, 0x2C9A): "GetFlowRecord",
     (0x00, 0x03E9): "LoadTileset",
     (0x00, 0x0442): "LoadScreen",
     (0x00, 0x2DD6): "LoadOBJPalettesInHBlank",
@@ -88,10 +85,8 @@ NAMES = {
     (0x00, 0x2F8F): "CheckChannelSFX",
     (0x00, 0x2F9C): "StartSFX",
     (0x00, 0x2FCA): "UpdateSFXChannel",
-    (0x00, 0x33F0): "GetChannelPanMask",
     (0x00, 0x36E3): "ResetSoundHardware",
     (0x00, 0x36F4): "LoadWavePattern",
-    (0x00, 0x3903): "SetFlowPointer",
     (0x00, 0x390D): "RunFlowScript",
     (0x00, 0x39C3): "NegateObjectWord",
     (0x00, 0x39CC): "ApplyVelocity",
@@ -109,15 +104,12 @@ NAMES = {
     (0x00, 0x3BC8): "GetPlayerDistanceX",
     (0x00, 0x3BE1): "MoveTowardsX",
     (0x00, 0x3C07): "MoveTowardsY",
-    (0x00, 0x3CF3): "LoadBGPaletteSet",
     (0x00, 0x3FD5): "RestoreBankAndReturn",
     # most-called helpers in the object banks
     (0x09, 0x4401): "CheckPlayerContact",      # object vs player, using Hitboxes; result in [$ffa7]
-    (0x08, 0x40E3): "CollideWithTerrain",      # GetTerrainUnderObject, then land on or slide along it
     (0x09, 0x67B2): "SetPlayerAnimation",      # a = animation number (+1 entry for the second Kong, [$c30f] bit 0)
     (0x0A, 0x4063): "SaveObjectPosition",      # x, y and two terrain bytes to [$ffb2]-[$ffb7]
     (0x0A, 0x4086): "MoveObjectToSavedPosition",
-    (0x09, 0x5CFA): "HurtPlayer",              # the touch handlers of harmful objects end here
     # objects (banks $08-$0A): start handlers named after the object, identified
     # from their sprites; states by what the code does
     (0x08, 0x4028): "Obj_Idle",
@@ -135,18 +127,14 @@ NAMES = {
     (0x0A, 0x47B4): "BossDefeated",            # a beaten boss falls; then the giant banana
     (0x0A, 0x4458): "MasterNecky",             # also Master Necky Snr (MasterNeckySnr_Init)
     (0x0A, 0x4659): "QueenB",
-    (0x0A, 0x4864): "DumbDrum",
     (0x0A, 0x4B57): "KingKRool",
     (0x0A, 0x5529): "KongLetter",
     (0x0A, 0x561B): "DKBarrel_Wait",
     (0x0A, 0x5649): "DKBarrel2",
     (0x0A, 0x5791): "RunKritterScript",
     (0x0A, 0x5852): "Kritter_Walk",
-    (0x0A, 0x5939): "Kritter_Jump",
     (0x0A, 0x5969): "Kritter_Jump_Loop",
-    (0x0A, 0x59AE): "Zinger_Move",
     (0x0A, 0x59D2): "Zinger_Move_Loop",
-    (0x0A, 0x59EA): "Zinger_Move2",
     (0x0A, 0x5A0E): "Zinger_Move2_Loop",
     (0x0A, 0x5A46): "Zinger_Patrol",
     (0x0A, 0x5AA6): "RunNeckyScript",
@@ -155,14 +143,7 @@ NAMES = {
     (0x0A, 0x61A8): "Necky_Fly",
     (0x0A, 0x61B4): "Necky_FlyPatrol",
     (0x0A, 0x5EB5): "Army",
-    (0x0A, 0x5FD2): "Bitesize",
-    (0x0A, 0x5FEE): "Bitesize_Swim",
-    (0x0A, 0x5FE0): "Bitesize_Wave",
     (0x0A, 0x5FFE): "Bitesize_Wave_Loop",
-    (0x0A, 0x602F): "Chomps",
-    (0x0A, 0x603C): "Chomps_Swim",
-    (0x0A, 0x605B): "ChompsJr",
-    (0x0A, 0x6068): "ChompsJr_Swim",
     (0x0A, 0x60F5): "RunClamboScript",
     (0x0A, 0x6191): "Clambo",
     (0x0A, 0x66ED): "RunMankyKongScript",
@@ -172,7 +153,6 @@ NAMES = {
     (0x0A, 0x6AAA): "Millstone_Roll",
     (0x0A, 0x6AC2): "Millstone_UpdateRider",
     (0x0A, 0x6AFE): "RunMillstoneScript",
-    (0x0A, 0x6B8E): "Millstone_Scripted",
     (0x0A, 0x6B9A): "Millstone_Wait",
     (0x0A, 0x6BC9): "Millstone_Move",
     (0x0A, 0x6DFA): "ExtraLifeBalloon",
@@ -188,20 +168,15 @@ NAMES = {
     (0x0A, 0x4334): "VeryGnawty_Hit",
     (0x0A, 0x5166): "GiantBanana",
     (0x09, 0x47F9): "QueenB_Touch",              # counts barrel hits
-    (0x09, 0x4884): "KingKRool_Touch",
     # identified with a set of labelled DKC GBC sprites
     (0x09, 0x400D): "Gnawty_Red",
     (0x09, 0x4026): "Gnawty",
-    (0x09, 0x7903): "Rockkroc",
-    (0x0A, 0x5A58): "Krusha",
-    (0x0A, 0x6543): "Klump",
+    (0x0A, 0x5A75): "Krusha",
     (0x0A, 0x6566): "Klump2",
-    (0x0A, 0x61CA): "Klaptrap",
     (0x0A, 0x60B2): "Squidge",
     (0x0A, 0x65F8): "MiniNecky",
     (0x0A, 0x67A9): "Mincer",
-    (0x0A, 0x6CEA): "BlackDrum",               # spawns enemies (ObjScript, RunBlackDrumScript)
-    (0x08, 0x5615): "AnimalCrate",
+    (0x09, 0x7CD8): "AnimalCrate",
     (0x0A, 0x620C): "Elevator",
     # object states
     (0x0A, 0x6C75): "RunBlackDrumScript",
@@ -221,10 +196,7 @@ NAMES = {
     (0x0A, 0x47E3): "QueenB_SetSpeed",           # from ObjXVelTable_0a_481d
     (0x0A, 0x46CE): "QueenB_Hit",
     (0x0A, 0x470E): "QueenB_HitRise",
-    (0x0A, 0x483E): "QueenB_CycleColour",        # flashes through Cycle_0a_4871
-    (0x0A, 0x4827): "QueenB_SetHitColour",
     (0x0A, 0x4310): "VeryGnawty_Recoil",
-    (0x09, 0x7190): "BarrelCannon",              # 16 directions (OBJ_ANIM_WORD); OBJ_VAR_3C bit 3: blast barrel frames
     (0x09, 0x7238): "BarrelCannon_Idle",
     (0x09, 0x75B3): "BarrelCannon_SetFrame",     # FrameTable_08_5522
     (0x09, 0x7617): "BarrelCannon_Move",
@@ -244,6 +216,7 @@ NAMES = {
     (0x0A, 0x45D5): "MasterNecky_Pause",
     (0x0A, 0x45E7): "MasterNecky_Withdraw",  # the head pulls back (after spitting or being hit)
     (0x0A, 0x4727): "QueenB_Charge",  # after a hit: flies at the player
+    (0x0A, 0x4864): "DumbDrum_BeginRound",  # drops to make = rounds done + 1
     (0x0A, 0x488B): "DumbDrum_AimAtPlayer",
     (0x0A, 0x48B7): "DumbDrum_Hover",
     (0x0A, 0x48E7): "DumbDrum_Pause",
@@ -257,7 +230,6 @@ NAMES = {
     (0x0A, 0x4CD0): "KingKRool_BeginRuns",  # after a hit: number of runs by hits taken
     (0x0A, 0x4D36): "KingKRool_RunPause",
     (0x0A, 0x4D58): "KingKRool_Run",  # speeds from WordTable_0a_4e04
-    (0x0A, 0x5060): "KingKRool_FakeDefeat",  # starts the fake "KREDITS"
     (0x09, 0x724A): "BarrelCannon_Loaded",  # the player is inside: count down, then pick the next state by type
     (0x09, 0x727D): "BarrelCannon_TurnToAim",  # towards the direction in OBJ_VAR_32's low nibble
     (0x09, 0x72DC): "BarrelCannon_Fire",
@@ -289,7 +261,7 @@ NAMES = {
     (0x0A, 0x6E65): "ExtraLifeBalloon_Count",
     # the player's states (handler of object slot 0), checked with scripted input in mGBA
     (0x09, 0x494C): "Player_EnterLevel",
-    (0x09, 0x4AC4): "Player_OnGround",  # stand, walk; A jumps, B rolls, Down crouches
+    (0x09, 0x4ACB): "Player_OnGround",  # stand, walk; A jumps, B rolls, Down crouches
     (0x09, 0x4CCD): "Player_InAir",
     (0x09, 0x4DE9): "Player_Roll",  # B; keeps rolling while B and a direction are held
     (0x09, 0x4EB1): "Player_Crawl",  # on terrain with OBJ_TERRAIN_B bit 4 (a low ceiling): walk on hands and knees (animation $1c)
@@ -300,18 +272,14 @@ NAMES = {
     (0x09, 0x590C): "Player_OnRope",
     (0x09, 0x6398): "Player_MineCartJump",
     (0x09, 0x55DE): "Player_Defeated_Fall",  # waits to land and for the jingle to end
-    (0x09, 0x55FF): "Player_Defeated_Begin",
-    (0x09, 0x5622): "Player_Defeated_Wait",
     (0x09, 0x563A): "Player_Defeated_Exit",  # the other Kong takes over, or the level ends
     (0x09, 0x6600): "Player_ExitAfterJingle",  # warps to the entrance in [$c44b]
-    (0x09, 0x65E5): "Player_ExitWait",
     (0x09, 0x5118): "PlayerRambi_InAir",
     (0x09, 0x52B7): "PlayerExpresso_InAir",
     (0x09, 0x52FE): "PlayerExpresso_Flap",
     (0x09, 0x5559): "PlayerWinky_InAir",
     (0x09, 0x4D1B): "Player_Crouch",  # Down
     (0x09, 0x4D62): "Player_HandSlap",  # Down + B
-    (0x09, 0x4DD5): "Player_HandSlapEnd",
     # --- bonus room games (bank 8) and their touch handlers (bank 9)
     (0x08, 0x442D): "SpellBonus_Main",
     (0x08, 0x44E4): "SpellBonus_Item_Circle",
@@ -325,20 +293,16 @@ NAMES = {
     (0x08, 0x46BE): "MatchBonus_Item_Stopped",
     (0x08, 0x470F): "MatchBonus_Item_FlyTogether",
     (0x09, 0x45A8): "MatchBonus_Item_Touch",
-    (0x08, 0x472E): "ShuffleBonus",  # the prize jumps between four spots; pick the one it stopped on
     (0x08, 0x47DD): "ShuffleBonus_Shuffle",
     (0x08, 0x4453): "ShuffleBonus_WaitForChoice",
     (0x08, 0x484D): "ShuffleBonus_Spot",
     (0x09, 0x4636): "ShuffleBonus_Spot_Touch",
-    (0x08, 0x4886): "StompBonus",  # stomp the Klaptraps and collect ten of the banana bunches they drop
     (0x08, 0x4925): "StompBonus_Main",
     (0x08, 0x4965): "StompBonus_Klaptrap_Walk",
-    (0x08, 0x49DE): "StompBonus_Klaptrap_Stomped",
     (0x08, 0x4AA3): "StompBonus_Bananas",
     (0x09, 0x4674): "StompBonus_Klaptrap_Touch",
     (0x09, 0x46C6): "StompBonus_Bananas_Touch",
     (0x08, 0x4B09): "SetObjectPalette",
-    (0x08, 0x4B2E): "Bonus_ShowPrize",
     (0x08, 0x4BA3): "BonusCoin_FlyToHUD",
     (0x08, 0x4BC5): "BonusCoin_Count",
     (0x09, 0x46E5): "BonusCoin_Touch",
@@ -356,25 +320,19 @@ NAMES = {
     (0x08, 0x5242): "SetLevelFlag",
     # --- stickers
     (0x08, 0x51B7): "StickerBananaBunch",  # banana bunch, green while the sticker of this place is not found
-    (0x08, 0x51E0): "StickerPad",
     (0x08, 0x51F6): "Sticker_Appear",
     (0x09, 0x7863): "StickerPad_Touch",
-    (0x09, 0x787B): "Sticker_Touch",
     # --- mine carts
     (0x08, 0x53D9): "MineCart",
     (0x08, 0x53F8): "MineCart_Ridden",
-    (0x08, 0x537A): "MineCartKrash_Parked",  # Krash sitting in a standing cart
     (0x08, 0x5487): "MineCartKrash_Parked_Main",
-    (0x08, 0x53AF): "MineCartKrash",  # Krash riding towards the player
     (0x08, 0x544A): "MineCartKrash_Main",
     (0x08, 0x54A1): "MineCart_SetSlopeVelocity",
     (0x08, 0x558A): "MineCart_SetSlopeAnim",
     (0x08, 0x55DC): "MineCartKrash_SetSlopeFrame",
-    (0x09, 0x7C0C): "MineCart_Touch",
     (0x09, 0x7BE1): "MineCartKrash_Parked_Touch",
     (0x09, 0x7BD5): "MineCartKrash_Touch",
     # --- Squawks, animal tokens
-    (0x09, 0x7D02): "SquawksCrate",
     (0x09, 0x7C82): "SquawksCrate_Touch",
     (0x08, 0x5AA6): "MiniAnimalToken",  # animal bonus levels
     (0x08, 0x5A51): "MiniAnimalToken_Collected",
@@ -395,7 +353,6 @@ NAMES = {
     (0x09, 0x425E): "Obj_MoveOnTerrain",
     (0x09, 0x4269): "Obj_TurnAround",
     (0x09, 0x5C24): "CheckPlayerAttack",  # carry set: the player's stomp or roll beats the object; else the player is hurt
-    (0x09, 0x5F2D): "BouncePlayer",
     (0x09, 0x60B7): "Player_DropCarried",
     (0x09, 0x586E): "Player_ThrowCarried",
     (0x09, 0x58D2): "Player_PickUp",
@@ -422,24 +379,18 @@ NAMES = {
     (0x09, 0x706E): "Tire_SmallBounce_Touch",
     (0x09, 0x7091): "Tire_Touch",
     (0x09, 0x7143): "Tire_Top_Touch",
-    (0x09, 0x71D2): "BarrelCannon_Touch",
-    (0x09, 0x721D): "Army_Touch",
-    (0x09, 0x767A): "Squidge_Touch",
-    (0x09, 0x768B): "Chomps_Touch",
-    (0x09, 0x76AD): "ChompsJr_Touch",
+    (0x09, 0x7190): "Tire_BouncePlayer",
     (0x09, 0x76BE): "Fish_HandleContact",
     (0x09, 0x78C7): "Klaptrap_Touch",
-    (0x09, 0x79A7): "Platform_Touch",
     (0x09, 0x79B6): "BlackDrum_Touch",
     (0x09, 0x7B5E): "Nut_Touch",
     (0x09, 0x7B7F): "Nut",
     (0x09, 0x7B8B): "MankyKong_Touch",
     (0x09, 0x7BA9): "MankyBarrel_Touch",
     (0x09, 0x7C6D): "AnimalCrate_Touch",
-    (0x09, 0x7CD8): "AnimalCrate_Open",
+    (0x09, 0x7D02): "AnimalCrate_Open",
     (0x09, 0x7D99): "SwitchBarrel_Touch",
     (0x09, 0x7DDC): "ExtraLifeBalloon_Touch",
-    (0x00, 0x3C2D): "SwingingRope_Touch",
     # --- player
     (0x09, 0x56E1): "Player_Hurt",
     (0x09, 0x5B55): "Player_OnSwingingRope",
@@ -451,7 +402,6 @@ NAMES = {
     (0x0A, 0x5BA8): "BouncingCoconut_Fall",
     (0x0A, 0x570F): "StarBarrel",  # one per level; a DK barrel when OBJ_VAR_2E is 0
     (0x0A, 0x560A): "StarBarrel_Sparkle",
-    (0x0A, 0x5665): "BarrelSupply",  # puts a new barrel down a while after the last was used (boss rooms)
     (0x0A, 0x56B8): "BarrelSupply_Wait",
     (0x0A, 0x5C14): "Rope",
     (0x0A, 0x5BF5): "Rope_Held",
@@ -477,13 +427,9 @@ NAMES = {
     (0x0A, 0x6DE8): "OilDrum_Burn",
     (0x08, 0x4338): "SpellBonus",  # letters circle a centre; touch them in order to spell the word (SpellWord_08_... rows)
     (0x08, 0x44B0): "SpellBonus_Item_Spread",  # letters and bananas move out from the centre
-    (0x08, 0x4575): "MatchBonus",  # a row of items that each cycle through pictures (MatchPattern_08_...); stop them all on the same one
     (0x08, 0x460B): "MatchBonus_Main",
-    (0x09, 0x6D88): "FuelBarrel_Touch",  # Tanked Up Trouble: adds OBJ_VAR_2E to the fuel count
-    (0x0A, 0x63E7): "FuelPlatform_Wait",  # Tanked Up Trouble
     (0x0A, 0x63BE): "TrackPlatform_Wait",  # Trick Track Trek: starts when stood on, then follows its script
     (0x0A, 0x633A): "Platform_RunScript",
-    (0x0A, 0x64FF): "Platform_Register",  # adds the platform to the list the player is checked against
     (0x0A, 0x64BB): "ArrowPlatform_Wait",  # Platform Perils
     (0x09, 0x7ACC): "ArrowPlatform_Move",
     (0x0A, 0x64F0): "ArrowPlatform_Fall",
@@ -501,17 +447,14 @@ NAMES = {
     (0x08, 0x5AF3): "SpawnObjectDigits",
     (0x08, 0x5B77): "MiniAnimalToken_Draw",
     (0x08, 0x5BAF): "AnimalBonus_DrawCount",
-    (0x0A, 0x4832): "QueenB_SetYellow",
     (0x0A, 0x50F0): "KingKRool_AimCamera",
     (0x0A, 0x5523): "Obj_Move",
     (0x0A, 0x59A1): "Player_ReverseX",
     (0x0A, 0x5C9E): "Rope_Slide",
     (0x0A, 0x5CF2): "SwingingRope_SetFrame",
     (0x0A, 0x5EA3): "SwingingRope_Advance",
-    (0x0A, 0x5FA0): "Army_StopRolling",
     (0x0A, 0x66D0): "Obj_FacePlayer",
     (0x0A, 0x682F): "MankyKong_RemoveBarrel",
-    (0x0A, 0x6A53): "LevelFadeIn_SetBrightness",
     (0x0A, 0x53F4): "HUD_Items_Draw",
     (0x0A, 0x543B): "HUD_Items_Reward",  # all KONG letters, a set of animal tokens...: the prize
     (0x0A, 0x5862): "Kritter_Scripted",
@@ -530,12 +473,8 @@ NAMES = {
     (0x09, 0x55B8): "Player_LeaveAnimal",
     (0x09, 0x56F3): "Player_HoldBarrel",
     (0x09, 0x57CD): "Player_HoldBarrel_InAir",
-    (0x09, 0x5819): "Player_LiftBarrel",
-    (0x09, 0x584E): "Player_ThrowBarrel",
     (0x09, 0x58AF): "Player_PutDownBarrel",
-    (0x09, 0x58FB): "Player_BeginThrow",
     (0x09, 0x5AB7): "Player_LetGoOfRope",
-    (0x09, 0x5ADD): "Player_GrabRope",
     (0x09, 0x5C13): "Player_UpdateBlink",
     (0x09, 0x5FCB): "Player_Jump",
     (0x09, 0x6069): "Player_SteerX",
@@ -620,19 +559,16 @@ NAMES = {
     (0xF0, 0x52BD): "FE_ClearOAM",
     (0xF0, 0x52CB): "FE_InstallSoundRoutines",
     (0xF0, 0x52E1): "FE_UpdateSound_Code",  # runs at $c930
-    (0xF0, 0x52FC): "FE_PlaySong_Code",  # runs at $c94b
     (0xF0, 0x698C): "FE_DrawTextFromPointer",
     (0xF0, 0x69FB): "FE_DrawTextOnMap",  # text into the BG map copy in WRAM bank 2
     (0xF0, 0x6A6D): "FE_DrawBox",  # a frame of tiles $7d-... around the text area
     (0xF0, 0x6B17): "FE_DrawTextInBox",
     # --- front end, bank $F1: entry, menus (rings), save files, sound test, printer, sticker book
-    (0xF1, 0x4000): "FE_Enter",  # from the main game: saves its stack pointer ($c803) and HRAM, then FE_Main
-    (0xF1, 0x4128): "FE_RestoreStateAndReturn",
     (0xF1, 0x41D5): "FE_LoadGradientColours",  # $659a -> $db00: the colours FE_VBlank_Menu/FE_STAT_Gradient draw down the screen
     (0xF1, 0x41E4): "FE_ClearGradientColours",
     (0xF1, 0x41EF): "FE_SetGradientColoursWhite",
     (0xF1, 0x41FB): "FE_SetBGPalettesWhite",
-    (0xF1, 0x4207): "FE_SetOBJPalettesWhite",
+    (0xF1, 0x4207): "FE_LoadMenuOBJPalettes",  # $65e8 -> $c846
     (0xF1, 0x4216): "FE_InitMenuState",
     (0xF1, 0x422E): "FE_ReadSaveFilesUsed",  # bit 7 of each file's status byte ($c341/$c345/$c349) -> $c99a-$c99c
     (0xF1, 0x424A): "FE_StickerBook_Reset",
@@ -658,7 +594,6 @@ NAMES = {
     (0xF1, 0x47A9): "FE_RingRule_SaveFiles",
     (0xF1, 0x47AC): "FE_RingRule_UsedFilesOnly",
     (0xF1, 0x47AF): "FE_RingRule_EmptyFilesOnly",
-    (0xF1, 0x47B2): "FE_HideCopyErase",  # Erase when no file is used; Copy also when all three are
     (0xF1, 0x4800): "FE_HideUnusedFile",
     (0xF1, 0x4813): "FE_HideUsedFile",
     (0xF1, 0x4826): "FE_TurnRingLeft",
@@ -679,7 +614,6 @@ NAMES = {
     (0xF1, 0x4AB2): "FE_Action_StartGame8A",  # no ring item uses action $8a
     (0xF1, 0x4AB5): "FE_Action_SoundTest",
     (0xF1, 0x4AB8): "FE_Action_HiScore",
-    (0xF1, 0x5674): "FE_ViewItems_Start",
     (0xF1, 0x4D7B): "FE_CrosshairCranky_Start",  # leaves the front end (main game stack) with the game number in d and e
     (0xF1, 0x4AED): "FE_SoundTest_DrawNumber",
     (0xF1, 0x4B0E): "FE_SoundTest_Previous",
@@ -696,8 +630,6 @@ NAMES = {
     (0xF1, 0x4E4A): "FE_ReadSaveFileStatus",
     (0xF1, 0x4E87): "FE_DrawSaveFileInfo",
     (0xF1, 0x4F77): "FE_DrawRingLabelPicture",
-    (0xF1, 0x500D): "FE_AdvanceFarPointer_F1",
-    (0xF1, 0x5030): "FE_HDMAAcrossBanks_F1",
     (0xF1, 0x5055): "FE_LoadLanguageWords",
     (0xF1, 0x505D): "FE_DrawRingExtras",
     (0xF1, 0x514C): "FE_AskSure",  # Yes/No box; [$c994] = answer
@@ -730,10 +662,10 @@ NAMES = {
     (0xF1, 0x563D): "FE_EnableInterrupts_Handshake",
     (0xF1, 0x564A): "FE_EnableInterrupts_SerialFlag",
     (0xF1, 0x565B): "FE_WaitForLinkPartner",  # sends $ea and waits for the other Game Boy
+    (0xF1, 0x5674): "FE_ViewItems",
     (0xF1, 0x5746): "FE_LoadViewItemsScreen",
     (0xF1, 0x57C5): "FE_CopyTilesToMap2",
     (0xF1, 0x57DE): "FE_CopyTileRows",
-    (0xF1, 0x5888): "FE_ViewItems_DrawItem",
     (0xF1, 0x59FC): "FE_Printer_InitPackets",  # packet templates and the serial routine (copied to $ce87)
     (0xF1, 0x5A44): "FE_Printer_InitInitPacket",
     (0xF1, 0x5A51): "FE_Printer_InitStatusPacket",
@@ -767,7 +699,6 @@ NAMES = {
     (0xF1, 0x5F29): "FE_FillBytes_F1",  # de bytes of b at hl
     (0xF1, 0x5F31): "FE_DelayLoop",  # about bc / 8 iterations
     (0xF1, 0x5F48): "FE_BuildPointerList",
-    (0xF1, 0x5F55): "FE_Printer_Init",  # palette $e4, exposure $24
     (0xF1, 0x5F63): "FE_PrintWRAMImage",
     (0xF1, 0x5FCC): "FE_PrintPicture",  # a front-end picture, through FE_LoadPictureForPrinter
     (0xF1, 0x6065): "FE_PrintStickerPage",  # by the page's job list at $6586
@@ -857,17 +788,16 @@ NAMES = {
     (0xF1, 0x757C): "FE_SetBitN_6",
     (0xF1, 0x75B6): "FE_TestBitN_6",
     # --- front end, bank $F2: Alphabet, Make Flag, infrared, link play
-    (0xF2, 0x4000): "FE_Alphabet",  # Print -> Alphabet: a letter with its character, printed
     (0xF1, 0x7A2F): "FE_Alphabet_Loop",
     (0xF1, 0x7A6A): "FE_Alphabet_DrawArrows",
     (0xF1, 0x7AC0): "FE_Alphabet_Next",  # 52 pictures, PictureByItem
     (0xF1, 0x7AD1): "FE_Alphabet_Previous",
     (0xF1, 0x7AE2): "FE_Alphabet_ShowLetter",
     (0xF1, 0x7B11): "FE_Alphabet_OpenMenu",
-    (0xF1, 0x7B6D): "FE_Alphabet_OpenPrintMenu",
     (0xF1, 0x7BAA): "FE_Alphabet_Print",  # "Printing...", through FE_PrintPicture
     (0xF1, 0x7C1B): "FE_ClearBGMap9C00AndTiles",
     (0xF1, 0x7C41): "FE_ClearBGMap9C00_Loop",
+    (0xF2, 0x4000): "FE_MakeFlag",  # Print -> Make Flag: type a two-line banner, print it in big letters
     (0xF2, 0x4135): "FE_MakeFlag_Input",
     (0xF2, 0x4179): "FE_MakeFlag_DrawCursor",
     (0xF2, 0x4209): "FE_MakeFlag_MoveUp",  # through the key links in MenuItemRecords
@@ -960,7 +890,8 @@ NAMES = {
     (0xF2, 0x66EB): "FE_LinkResult_Zero",
     (0xF2, 0x68FC): "FE_DrawText_YouDraw",
     (0xF2, 0x6914): "FE_DrawText_YouWin",
-    (0xF2, 0x692C): "FE_DrawText_GameOver",
+    (0xF2, 0x692C): "FE_DrawText_YouLose",
+    (0xF2, 0x6945): "FE_DrawText_GameOver",
     (0xF2, 0x695D): "FE_DrawText_Player1Wins",
     (0xF2, 0x6975): "FE_DrawText_Player1Loses",
     (0xF2, 0x698D): "FE_DrawText_Player1Draws",
@@ -968,9 +899,7 @@ NAMES = {
     (0xF2, 0x69BE): "FE_DrawText_Player2Loses",
     (0xF2, 0x69D6): "FE_DrawText_Player2Draws",
     (0xF2, 0x6A72): "FE_Link",  # main menu -> Link: connects, then the link ring
-    (0xF2, 0x6C49): "FE_LinkFishing1_Return",
     (0xF2, 0x6C65): "FE_LinkFishing1_Start",  # Funky's Fishing ($50:4000) over the link cable
-    (0xF2, 0x6DAC): "FE_LinkFishing2_Return",
     (0xF2, 0x6E25): "FE_Link_Nop",
     (0xF2, 0x6E26): "FE_Link_ShowScreen",
     (0xF2, 0x6E95): "FE_LinkMenu",
@@ -991,10 +920,7 @@ NAMES = {
     (0xF4, 0x4082): "Cranky_LoadPictureTiles_8800",
     (0xF4, 0x40AF): "Cranky_LoadPictureTiles_9000",
     (0xF4, 0x40B6): "Cranky_HDMAAcrossBanks",
-    (0xF4, 0x412E): "Cranky_UploadBGMap",
-    (0xF4, 0x4161): "Cranky_UploadBGMap9C00",
     (0xF4, 0x4194): "Cranky_InstallSpriteCopy",  # copies Cranky_FarCopySprites_Code to $ccdc
-    (0xF4, 0x41A3): "Cranky_ClearPalettes",
     (0xF4, 0x41C3): "Cranky_FadeIn",
     (0xF4, 0x41FA): "Cranky_FadeOut",
     (0xF4, 0x4223): "Cranky_UploadPalettes",
@@ -1002,7 +928,6 @@ NAMES = {
     (0xF4, 0x4248): "Cranky_CopyOAM",  # 160 bytes to $fe00
     (0xF4, 0x442E): "Cranky_FarCopySprites_Code",  # runs at $ccdc
     (0xF4, 0x4473): "Cranky_StartHBlankDMA",
-    (0xF4, 0x448F): "Cranky_RestoreBGMap",
     (0xF4, 0x44BC): "Cranky_SetWRAMBank1",
     (0xF4, 0x44D6): "Cranky_DimForPause",
     (0xF4, 0x450C): "Cranky_UndimAfterPause",
@@ -1016,13 +941,9 @@ NAMES = {
     (0xFE, 0x42C0): "Cranky_SetUpLink_Wanted",
     (0xFE, 0x42C3): "Cranky_SetUpLink_KremlingKrackdown",
     (0xFE, 0x42C6): "Cranky_SetUpLink_KremlingsAndKongs",
-    (0xFE, 0x42CC): "Cranky_SetUpLink_BuddiesBeware_Body",
-    (0xFE, 0x42F3): "Cranky_SetUpLink_BarrelOKremlings_Body",
     (0xFE, 0x430F): "Cranky_SetUpLink_Wanted_Body",
-    (0xFE, 0x4340): "Cranky_SetUpLink_KremlingKrackdown_Body",
     (0xFE, 0x43AB): "Cranky_LoadBackground",  # the game's picture and song from CrankyBackgrounds
     (0xFE, 0x44CA): "Cranky_LoadFont",
-    (0xFE, 0x41A6): "Cranky_UpdateTileAnims",
     (0xFE, 0x46FF): "Cranky_Shoot_BuddiesBeware",
     (0xFE, 0x4702): "Cranky_Shoot_BarrelOKremlings",
     (0xFE, 0x4705): "Cranky_Shoot_Wanted",
@@ -1102,12 +1023,8 @@ NAMES = {
     #     $cbf1-$cbf3; shots left $cbee; game number [$cbbf]
     (0xFE, 0x407D): "Cranky_MainLoop",
     (0xFE, 0x40D2): "Cranky_GalleonGunner_CheckLost",
-    (0xFE, 0x40F9): "Cranky_CheckAllTargetsDown",
     (0xFE, 0x4107): "Cranky_BarrelOKremlings_UseBarrel",
     (0xFE, 0x4115): "Cranky_CheckGameOver",  # time up: tally, fade out, results
-    (0xFE, 0x420E): "Cranky_GetScores",
-    (0xFE, 0x4AE6): "Cranky_IsTallyDone",
-    (0xFE, 0x4658): "Cranky_Input",  # Start pauses, the d-pad moves between targets, A shoots, B reloads
     (0xFE, 0x4711): "Cranky_Shoot_BuddiesBeware_Body",
     (0xFE, 0x474F): "Cranky_Shoot_BarrelOKremlings_Body",
     (0xFE, 0x47B2): "Cranky_Shoot_Wanted_Body",
@@ -1117,11 +1034,8 @@ NAMES = {
     (0xFE, 0x47C7): "Cranky_LinkHit_Wanted_Body",
     (0xFE, 0x48D6): "Cranky_LinkHit_Kremlings_Body",
     (0xFE, 0x4965): "Cranky_Reload",  # B, by game number (jp table at $4fe4)
-    (0xFE, 0x498B): "Cranky_Reload_BuddiesBeware_Body",
-    (0xFE, 0x49B3): "Cranky_ReloadOne",
     (0xFE, 0x49CE): "Cranky_GetTargetRecord",  # this player's target [$cbc0] in the game's position list ($789b)
-    (0xFE, 0x4E4A): "Cranky_UpdateTargets",  # by game number, jp table at $50ac
-    (0xFE, 0x4A0B): "Cranky_UpdateTargets_BuddiesBeware_Body",
+    (0xFE, 0x49EA): "Cranky_UpdateTargets",  # by game number, jp table at $50ac
     (0xFE, 0x4A34): "Cranky_UpdateTargets_None",
     (0xFE, 0x4A35): "Cranky_TestBitN",
     (0xFE, 0x4A4E): "Cranky_TestBitN_Body",
@@ -1143,19 +1057,17 @@ NAMES = {
     (0xFE, 0x4D6E): "Cranky_DrawScore",
     (0xFE, 0x4E2D): "Cranky_DigitBlinkDown",
     (0xFE, 0x4E37): "Cranky_DigitRollUp",
-    (0xFE, 0x4EA4): "Cranky_SetAmmoIcon",  # by game number, jr table at $55c1
+    (0xFE, 0x4E4A): "Cranky_SetAmmoIcon",  # by game number, jr table at $55c1
     (0xFE, 0x4E61): "Cranky_SetAmmoIcon_Common",
-    (0xFE, 0x4EC3): "Cranky_Pause",  # Start: the pause menu (CrankyPauseText): continue / quit
-    (0xFE, 0x4FEE): "Cranky_PauseLoop",
     (0xFE, 0x5016): "Cranky_PauseNext",
     (0xFE, 0x502C): "Cranky_PausePrevious",
     (0xFE, 0x5042): "Cranky_PauseShowCursor",
     (0xFE, 0x508A): "Cranky_PauseHideCursor",
     (0xFE, 0x50D2): "Cranky_PauseSetItem",
     (0xFE, 0x50E7): "Cranky_DrawPauseText",
-    (0xFE, 0x59B3): "Cranky_CheckQuit",
     (0xFE, 0x43CE): "Cranky_DrawTargets",
     (0xFE, 0x4497): "Cranky_DrawTarget",
+    (0xFE, 0x420E): "Cranky_LoadPalettes",  # the game's eight sprite palettes from $7ba9
     (0xFE, 0x51BC): "Cranky_RunActors",  # each of the 32 actors by type, jp table at $5cd8
     (0xFE, 0x51D8): "Cranky_NextActor",
     (0xFE, 0x5215): "Cranky_Actor_BuddiesBeware_Pop",  # types 1-3
@@ -1183,16 +1095,14 @@ NAMES = {
     (0xFE, 0x592F): "Cranky_DrawActors",
     (0xFE, 0x5954): "Cranky_DrawActor",
     (0xFE, 0x598C): "Cranky_FindFreeActor",
+    (0xFE, 0x59B3): "Cranky_Spawn",  # by game number, jp table at $6946
     (0xFE, 0x59E6): "Cranky_Spawn_BuddiesBeware_Body",
     (0xFE, 0x5A81): "Cranky_BuddiesBeware_CountActors",
     (0xFE, 0x5AB7): "Cranky_BuddiesBeware_SpawnBuddy",
     (0xFE, 0x5B16): "Cranky_BuddiesBeware_SpawnKremling",
     (0xFE, 0x5B74): "Cranky_BuddiesBeware_SpawnOther",
     (0xFE, 0x5C4A): "Cranky_InitActor",
-    (0xFE, 0x5CB7): "Cranky_Spawn_BarrelOKremlings_Body",
     (0xFE, 0x5CF5): "Cranky_BarrelOKremlings_SpawnBarrel",
-    (0xFE, 0x5DB7): "Cranky_Spawn_Wanted_Body",
-    (0xFE, 0x5F1E): "Cranky_Wanted_PosterFrames",
     (0xFE, 0x5F55): "Cranky_Wanted_SpawnSuspect",
     (0xFE, 0x5F68): "Cranky_Wanted_SpawnWanted",
     (0xFE, 0x5F74): "Cranky_Wanted_SpawnRandom",
@@ -1202,36 +1112,26 @@ NAMES = {
     #     16 bytes at $dda8 ([$de28] in use); 8 slots of 12 bytes at $de2c for hooked fish ([$de8c]);
     #     score BCD $de9b-$de9e, points to add $de9f; line meter [$deb1] (0-$4f)
     (0x50, 0x4000): "Fishing_Start",  # far-jumped to from the front end: saves the stack, installs the runtime, loads the screen
-    (0x50, 0x4091): "Fishing_LinkGame",  # set-up and loop for two players; with no partner ([$ffc2] = $ff) the one-player loop
     (0x50, 0x418B): "Fishing_InstallRuntime",  # FishingRuntime ($51:42f4) -> $cb00
     (0x50, 0x41AD): "Fishing_LinkFrame",
-    (0x50, 0x4240): "Fishing_LinkDrawCharacters",
     (0x50, 0x4246): "Fishing_LinkFinishOAM",
-    (0x50, 0x48AA): "Fishing_StartFanfare",
-    (0x50, 0x4BAF): "Fishing_CheckScore500",
     (0x50, 0x4251): "Fishing_SetSTATHandler",
-    (0x50, 0x4263): "Fishing_InitScroll",  # the water drifts
     (0x50, 0x428E): "Fishing_InitCharacters",  # Funky (anim $0d), the rod (9), the hook ($0e)
-    (0x50, 0x42F5): "Fishing_Init",
     (0x50, 0x437B): "Fishing_LinkSendState",  # score and meter to the other Game Boy
     (0x50, 0x447D): "Fishing_LinkReceiveState",
-    (0x50, 0x44B1): "Fishing_LinkApplyReceived",
     (0x50, 0x4560): "Fishing_LinkCheckPacket",  # checksum of the 14 bytes received
-    (0x50, 0x458D): "Fishing_LinkVBlankWork",
     (0x50, 0x45A1): "Fishing_CopyOAM",
     (0x50, 0x4790): "Fishing_AnimateAll",
     (0x50, 0x47A3): "Fishing_MoveRod",
     (0x50, 0x4817): "Fishing_MoveHook",
-    (0x50, 0x4893): "Fishing_HookFollowScroll",
     (0x50, 0x4913): "Fishing_DrawFunky",
     (0x50, 0x4948): "Fishing_DrawRod",
     (0x50, 0x497D): "Fishing_Return51C1",
     (0x50, 0x497E): "Fishing_DrawHook",
     (0x50, 0x49B3): "Fishing_Return51F7",
     (0x50, 0x49EE): "Fishing_HookPhysics",
-    (0x50, 0x4AC4): "Fishing_ReelInHookedFish",
+    (0x50, 0x4AC4): "Fishing_ReelHook",  # the hook moves towards its target depth
     (0x50, 0x4C75): "Fishing_StartHDMA",
-    (0x50, 0x4C85): "Fishing_PlayMeterSample",  # speech by the meter's level
     (0x50, 0x4D01): "Fishing_FadeIn",
     (0x50, 0x4D17): "Fishing_FadeOut",
     (0x50, 0x4D2A): "Fishing_ClearRestOfOAM",
@@ -1246,10 +1146,8 @@ NAMES = {
     (0x50, 0x4E1A): "Fishing_FindButton",
     (0x50, 0x4E27): "Fishing_SetDoubleSpeed",
     (0x50, 0x4E49): "Fishing_ToggleCPUSpeed",
-    (0x50, 0x4E67): "Fishing_InitLCD",  # also copies the OAM DMA routine to $ff80
     (0x50, 0x4E85): "Fishing_ClearWRAM",
     (0x50, 0x4E93): "Fishing_ClearVRAM",
-    (0x50, 0x4EB8): "Fishing_ClearHRAM",
     (0x50, 0x4EC3): "Fishing_ClearOAMBuffer",
     (0x50, 0x4ECE): "Fishing_OAMDMA_Code",  # runs at $ff80
     (0x50, 0x4ED8): "Fishing_HighestBitMask",
@@ -1293,13 +1191,10 @@ NAMES = {
     (0x50, 0x57BA): "Fishing_DrawPauseWindow",
     (0x50, 0x5837): "Fishing_DrawPauseText",
     (0x50, 0x5854): "Fishing_DrawPauseCursor",
-    (0x50, 0x59C6): "Fishing_LinkWaitForPartner",
-    (0x50, 0x5A6E): "Fishing_Pause",  # Start: CONTINUE / QUIT
     (0x50, 0x5B22): "Fishing_PauseInput",
     (0x50, 0x5C29): "Fishing_DimForPause",
     (0x50, 0x5C4F): "Fishing_UndimAfterPause",
     (0x50, 0x5C70): "Fishing_PauseFade",
-    (0x50, 0x5C97): "Fishing_InitPause",
     (0x51, 0x4000): "Fishing_LoadScreen",  # one-player screen ($6a90) or the two-player one ($6d60), palettes, box
     (0x51, 0x409D): "Fishing_UploadScreenMap",
     (0x51, 0x40FE): "Fishing_LoadTiles",
@@ -1324,10 +1219,7 @@ NAMES = {
     (0x05, 0x4001): "WorldMap_DrawMetasprite",  # from WorldMapMetasprites
     (0x05, 0x4167): "WorldMap_DrawKong",  # Donkey Kong, Diddy or both, by $c30f and $c310
     (0x05, 0x419F): "WorldMap_DrawLevelMarkers",
-    (0x05, 0x41DE): "WorldMap_DrawShopSign",
     (0x05, 0x41F7): "WorldMap_DrawCursor",
-    (0x05, 0x4269): "WorldMap_LoadSignTiles",
-    (0x07, 0x4001): "Title_Init",  # palettes by [$b0c1], interrupts
     (0x07, 0x4192): "Title_UpdatePalettes",  # the colour changes listed at $cf00
     (0x07, 0x43AF): "Title_StartHDMA",
     (0x09, 0x4DC5): "HandSlap_Hitbox",  # spawned by Player_HandSlap: hits what it touches for 16 frames
@@ -1335,14 +1227,11 @@ NAMES = {
     (0x09, 0x5162): "PlayerRambi_Bounce",
     (0x09, 0x529A): "PlayerExpresso_Jump",
     (0x09, 0x5537): "PlayerWinky_Jump",
-    (0x09, 0x5B4C): "Player_ResetAnim",
     (0x09, 0x5EB4): "Player_HurtExitToEntrance",
     (0x09, 0x5ED1): "Player_LetGoWhenHurt",  # by what the player holds (OBJ_VAR_37): barrel, rope, cart...
-    (0x09, 0x602F): "Player_Recoil",  # pushed back from the facing direction
     (0x09, 0x623E): "SwapKongs_Partner",  # the Kong that steps aside when the two swap
     (0x09, 0x628B): "Player_ApplySlope",  # by the terrain under the player (TerrainTable_09_63c6/63d6)
     (0x09, 0x6446): "Player_RidingBarrel",
-    (0x09, 0x64DF): "Player_StartBarrelRide",
     (0x09, 0x6735): "Player_SetFacingBits",
     (0x09, 0x6789): "Player_StoreFacing",
     (0x09, 0x679D): "Obj_KnockAway",  # sends the object away from the player
@@ -1358,13 +1247,11 @@ NAMES = {
     (0x0A, 0x4422): "VeryGnawty_TurnAtEdge",
     (0x0A, 0x45AF): "MasterNecky_Bob",  # sine bob around OBJ_VAR_31
     (0x0A, 0x4888): "Obj_DoNothing_0A",
-    (0x0A, 0x4DDA): "KingKRool_Hop",
     (0x0A, 0x4E2C): "KingKRool_HopInAir",
     (0x0A, 0x4E3F): "KingKRool_Hopping",
     (0x0A, 0x4F01): "KingKRool_HopPause",
     (0x0A, 0x4F0E): "KingKRool_WaitForProjectiles",  # until every object of his spawn group is gone
     (0x0A, 0x4F20): "KingKRool_SpawnProjectile",
-    (0x0A, 0x4F64): "KingKRool_StartThrowPause",
     (0x0A, 0x4F7A): "KingKRool_ThrowPause",  # then throws at a speed from WordTable_0a_5005
     (0x0A, 0x4FDB): "KingKRool_TurnAtEdge",
     (0x0A, 0x503A): "KingKRool_RunAcross",
@@ -1373,34 +1260,27 @@ NAMES = {
     (0x0A, 0x6595): "MiniNecky_RunScript",
     (0x0A, 0x68D7): "Croctopus_SetSpinAnim",
     (0x0A, 0x68F0): "Croctopus_SetMoveAnim",
-    (0x0A, 0x6A02): "LightsFlicker",  # level kind 6: the lights go out and come back every 64 frames
     # --- bank $00: game states (the jp table at $0301; the number is what $ff84 holds)
-    (0x00, 0x264E): "State_LoadLevel",  # $01: from wLevelEntrance
-    (0x00, 0x261F): "State_EnterLevel",  # $04: start or Star Barrel entrance (LevelTable), which Kong
-    (0x00, 0x25A6): "State_TitleInit",  # $07
     (0x00, 0x2618): "State_NewGame",  # $0a
-    (0x00, 0x1B45): "State_WorldMapInit",  # $0d
     (0x00, 0x2C59): "State_RareLogoInit",  # $10
     (0x00, 0x2C71): "State_RareLogoLoad",  # $13
     (0x00, 0x0F51): "State_ClearOAM",  # $16
     (0x00, 0x3971): "State_PlaySong",  # $19: song from the flow script
-    (0x00, 0x2E64): "State_BeginFade",  # $1c
     (0x00, 0x05EF): "State_EnterShop",  # $22: by the location type [$c30c]
-    (0x00, 0x0698): "State_EnterBananaHoard",  # $2e
-    (0x00, 0x1C7B): "State_ChooseEndingMessage",  # $31: 101% -> the hoard picture, else the hint in wLanguage
     # DK's banana hoard, the room Entrance_BananaHoard leads to after the game
     (0x0C, 0x7E9A): "LevelObjects_BananaHoard",
     # two data leftovers no rule names
     (0x5B, 0x77F8): "PicturePalettes_Black",   # all black; no picture record points here
     # the ending (flow script, bank $0D): credits, then the end message
-    (0x00, 0x25B3): "State_WorldMapWalk",  # $37
-    (0x00, 0x1D3F): "State_WorldMapScroll",  # $3a
-    (0x00, 0x27E7): "State_Level",  # $40: one frame of play (pause with Start)
-    (0x00, 0x2E7A): "State_Fading",  # $43
-    (0x00, 0x395B): "State_RareLogo",  # $46
-    (0x00, 0x1C28): "State_WorldMapLook",  # $49
-    (0x00, 0x397A): "State_WaitForMusic",  # $4f
-    (0x00, 0x3981): "State_WaitForButton",  # $52
+    (0x00, 0x1C7B): "State_WorldMapWalk",  # $31
+    (0x00, 0x1D3F): "State_WorldMapScroll",  # $34
+    (0x00, 0x25B3): "State_Title",  # $37
+    (0x00, 0x2E7A): "State_Fading",  # $3d
+    (0x00, 0x2C80): "State_RareLogo",  # $40
+    (0x00, 0x1C28): "State_WorldMapLook",  # $43
+    (0x00, 0x395B): "State_Wait",  # $46
+    (0x00, 0x397A): "State_WaitForMusic",  # $49
+    (0x00, 0x3981): "State_WaitForButton",  # $4c
     # --- bank $00: other routines
     (0x00, 0x13DB): "HUD_DrawBananas",
     (0x00, 0x142B): "HUD_DrawLives",
@@ -1413,13 +1293,11 @@ NAMES = {
     (0x00, 0x21BB): "WorldMap_UpdateNodeSong",
     (0x00, 0x2924): "SpawnHUD",
     (0x00, 0x297E): "SpawnStopGoTimer",  # level kind 4
-    (0x00, 0x2990): "SpawnLightsFlicker",  # level kind 6
     (0x00, 0x29A8): "SpawnSnowflakes",  # level kind 7
     (0x00, 0x29BC): "SpawnAnimalMask",  # animal bonus levels
     (0x00, 0x29DB): "SpawnMineCart",  # level kind 1 entered by cart
     (0x00, 0x2BC5): "DrawPauseScreen",
     (0x00, 0x2C15): "Pause_LoadPalette",
-    (0x00, 0x2C36): "ResetPlatformList",
     (0x00, 0x3290): "Music_JumpHL",
     (0x00, 0x3301): "Music_UpdateVibrato",
     (0x00, 0x333F): "Music_UpdatePitchSlide",
@@ -1439,12 +1317,10 @@ NAMES = {
     (0x0F, 0x4364): "Shop_LeaveTimer",
     (0x0F, 0x437D): "Shop_FlyAwayTimer",
     (0x0F, 0x439B): "Shop_Update",
-    (0x0F, 0x44D8): "Shop_Leave",  # Funky's Flights: to the chosen world's entrance (Entrances_0f_4595)
     (0x0F, 0x4507): "Shop_SetDestination",
     (0x0F, 0x4517): "NewGame_InitState",  # five lives, counters cleared
     (0x0F, 0x4598): "Save_MarkLevelCleared",
     (0x0F, 0x4681): "Save_CheckFiles",  # at start-up: each file against its checksum, from the backup copies when needed
-    (0x0F, 0x469D): "Save_WriteFile",  # with its checksum, to the three copies
     (0x0F, 0x46A7): "Save_Checksum",  # seeded with $aa55
     (0x0F, 0x46C1): "Save_EraseFile",
     (0x0A, 0x6BDB): "Millstone_Despawn",

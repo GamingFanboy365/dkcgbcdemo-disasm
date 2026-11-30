@@ -60,7 +60,7 @@ Obj_MoveAndAnimate::
 Obj_FallThenIdle::
 	call UpdateVelocity
 	call ApplyVelocity
-	rst_farcall CollideWithTerrain
+	rst_farcall Func_08_40e3
 	ld hl, wObjects + OBJ_VAR_0A
 	add hl, bc
 	bit 0, [hl]
@@ -79,7 +79,7 @@ Obj_FallThenIdle::
 Obj_FallThenAnimate::
 	call UpdateVelocity
 	call ApplyVelocity
-	rst_farcall CollideWithTerrain
+	rst_farcall Func_08_40e3
 	ld hl, wObjects + OBJ_VAR_0A
 	add hl, bc
 	bit 0, [hl]
@@ -159,7 +159,7 @@ Obj_SetIdle::
 	ret
 
 
-CollideWithTerrain::
+Func_08_40e3::
 	xor a
 	ld hl, wObjects + OBJ_VAR_0A
 	add hl, bc
@@ -740,22 +740,17 @@ ObjInit_08_441f::
 SpellBonus_Main::
 	ld a, [wPlayer + OBJ_VAR_0A]
 	rrca
-	jr nc, .skip
+	jr nc, .skip_4439
 	ld hl, wObjects + OBJ_ANIM_WORD
 	add hl, bc
 	ld [hl], $00
-.skip:
+.skip_4439:
 	ld hl, wObjects + OBJ_VAR_31
 	add hl, bc
 	ld a, [hli]
 	ld d, [hl]
 	ld e, a
-
-ObjInit_08_4440::
-	obj_byte OBJ_FRAME + 1, $34
-	obj_end $c8
-
-Func_08_4443::
+	ld hl, wObjects + OBJ_VAR_34
 	add hl, bc
 	ld a, [hl]
 	add a, e
@@ -781,7 +776,7 @@ Func_08_4443::
 	jp .else_4477
 
 .else_4469:
-	call Bonus_ShowPrize
+	call Func_08_4b2e
 	jr .else_4477
 
 .else_446e:
@@ -858,7 +853,7 @@ SpellBonus_Item_Spread::
 	add hl, bc
 	inc [hl]
 .skip:
-	jp Func_08_4443.run
+	jp SpellBonus_Main.run
 
 
 SpellBonus_Item_Circle::
@@ -874,7 +869,7 @@ SpellBonus_Item_Circle::
 	jr z, .else_450a
 	cp $02
 	jr z, .else_44fb
-	jp Func_08_4443.run
+	jp SpellBonus_Main.run
 
 .else_44fb:
 	ld hl, wObjects + OBJ_BANK
@@ -918,7 +913,7 @@ SpellBonus_Item_WinPause::
 	ld hl, wObjects + OBJ_VAR_37
 	add hl, bc
 	dec [hl]
-	jp nz, Func_08_4443.run
+	jp nz, SpellBonus_Main.run
 	ld hl, wObjects + OBJ_BANK
 	add hl, bc
 	ld [hl], $08
@@ -957,10 +952,10 @@ SpellBonus_Item_Gather::
 	add hl, bc
 	dec [hl]
 .skip:
-	jp Func_08_4443.run
+	jp SpellBonus_Main.run
 
 
-MatchBonus::
+Func_08_4575::
 	ld hl, wObjects + OBJ_BANK
 	add hl, bc
 	ld [hl], $08
@@ -1078,7 +1073,7 @@ MatchBonus_Main::
 	ldh a, [hCameraX + 1]
 	adc a, $00
 	ld [hli], a
-	call Bonus_ShowPrize
+	call Func_08_4b2e
 	jr .continue
 
 .else_4639:
@@ -1247,7 +1242,7 @@ MatchBonus_Item_FlyTogether::
 	jp RunObjects.else
 
 
-ShuffleBonus::
+Func_08_472e::
 	ld hl, wObjects + OBJ_BANK
 	add hl, bc
 	ld [hl], $08
@@ -1430,7 +1425,7 @@ Func_08_480d::
 	add hl, bc
 	ld [hli], a
 	ld [hl], d
-	call Bonus_ShowPrize
+	call Func_08_4b2e
 	jr .continue
 
 .else_4843:
@@ -1481,7 +1476,7 @@ ShuffleBonus_Spot::
 	jp RunObjects.else
 
 
-StompBonus::
+Func_08_4886::
 	ld hl, wObjects + OBJ_BANK
 	add hl, bc
 	ld [hl], $08
@@ -1604,7 +1599,7 @@ StompBonus_Main::
 	ldh a, [hCameraY + 1]
 	adc a, $00
 	ld [hli], a
-	call Bonus_ShowPrize
+	call Func_08_4b2e
 	jr .continue
 
 .else_495b:
@@ -1686,7 +1681,7 @@ ObjInit_Obj_Animate_2::
 	obj_byte OBJ_COLLISION, $00
 	obj_end
 
-StompBonus_Klaptrap_Stomped::
+Func_08_49de::
 	ld hl, wObjects + OBJ_X
 	add hl, bc
 	ld a, [hli]
@@ -1879,12 +1874,12 @@ SetObjectPalette::
 	ld hl, wObjects + OBJ_PALETTE
 	add hl, bc
 	ld a, [hl]
-	call FreeObjPalette
+	call Func_00_2d7a
 	pop af
 	ld hl, wObjects + OBJ_PALETTE
 	add hl, bc
 	ld [hl], a
-	call AllocObjPalette
+	call Func_00_2d0c
 	ld e, a
 	ld hl, wObjects + OBJ_OAM_ATTR
 	add hl, bc
@@ -1896,7 +1891,7 @@ SetObjectPalette::
 	ret
 
 
-Bonus_ShowPrize::
+Func_08_4b2e::
 	ld hl, wObjects + OBJ_FLAGS
 	add hl, bc
 	ld [hl], $11
@@ -2022,7 +2017,7 @@ BonusCoin_Count::
 	ld h, $b0
 	set 6, [hl]
 	push bc
-	rst_farcall Save_WriteFile
+	rst_farcall Func_0f_469d
 	pop bc
 	call DeleteObjectForGood
 .continue:
@@ -2044,37 +2039,263 @@ ObjInit_ExtraLifeBalloon_1::
 	obj_word OBJ_YVEL, $0100
 	obj_word OBJ_YACCEL, $0005
 	obj_end
-	INCBIN "baserom.gbc", $020cc5, $0085 ; $4cc5
 
-
-ObjInit_08_4d4a::
-	obj_word OBJ_VAR_0B, $102e
+ObjInit_ExtraLifeBalloon_2::
+	obj_include ObjInit_ExtraLifeBalloon_1
+	obj_byte OBJ_PALETTE, $04
+	obj_byte OBJ_VAR_2E, $01
 	obj_end
-	INCBIN "baserom.gbc", $020d4e, $02e1 ; $4d4e
+
+ObjInit_ExtraLifeBalloon_3::
+	obj_include ObjInit_ExtraLifeBalloon_1
+	obj_byte OBJ_PALETTE, $06
+	obj_byte OBJ_VAR_2E, $02
+	obj_end
+
+ObjInit_ExtraLifeBalloon_4::
+	obj_include ObjInit_ExtraLifeBalloon_1
+	obj_byte OBJ_PALETTE, $05
+	obj_byte OBJ_VAR_2E, $03
+	obj_end
+
+ObjInit_AnimalToken_1::
+	obj_byte OBJ_FLAGS, $15
+	obj_byte OBJ_BANK, BANK(Obj_FallThenIdle)
+	obj_word OBJ_HANDLER, Obj_FallThenIdle
+	obj_word OBJ_TOUCH_HANDLER, AnimalToken_Touch
+	obj_byte OBJ_COLLISION, $02
+	obj_byte OBJ_HITBOX, $01
+	obj_byte OBJ_VAR_2E, $08
+	obj_byte OBJ_LAYER, $02
+	obj_word OBJ_TARGET_YVEL, $07ff
+	obj_word OBJ_YACCEL, $0050
+	obj_end
+
+ObjInit_AnimalToken_2::
+	obj_include ObjInit_AnimalToken_1
+	obj_word OBJ_FRAME, Frame_AnimalToken_7
+	obj_word OBJ_ANIM, Anim_04_546f
+	obj_byte OBJ_VAR_2F, $03
+	obj_byte OBJ_VAR_30, $20
+	obj_end
+
+ObjInit_AnimalToken_3::
+	obj_include ObjInit_AnimalToken_1
+	obj_word OBJ_FRAME, Frame_AnimalToken_5
+	obj_word OBJ_ANIM, Anim_04_5461
+	obj_byte OBJ_VAR_2F, $01
+	obj_byte OBJ_VAR_30, $08
+	obj_end
+
+ObjInit_AnimalToken_4::
+	obj_include ObjInit_AnimalToken_1
+	obj_word OBJ_FRAME, Frame_AnimalToken_6
+	obj_word OBJ_ANIM, Anim_04_547d
+	obj_byte OBJ_VAR_2F, $00
+	obj_byte OBJ_VAR_30, $04
+	obj_end
+
+ObjInit_AnimalToken_5::
+	obj_include ObjInit_AnimalToken_1
+	obj_word OBJ_FRAME, Frame_AnimalToken_4
+	obj_word OBJ_ANIM, Anim_04_5453
+	obj_byte OBJ_VAR_2F, $02
+	obj_byte OBJ_VAR_30, $10
+	obj_end
+
+ObjInit_KongLetter_1::
+	obj_byte OBJ_FLAGS, $15
+	obj_byte OBJ_BANK, BANK(Obj_FallThenIdle)
+	obj_word OBJ_HANDLER, Obj_FallThenIdle
+	obj_word OBJ_TOUCH_HANDLER, KongLetter_Touch
+	obj_byte OBJ_COLLISION, $02
+	obj_byte OBJ_HITBOX, $01
+	obj_byte OBJ_LAYER, $02
+	obj_word OBJ_TARGET_YVEL, $07ff
+	obj_word OBJ_YACCEL, $0050
+	obj_end
+
+ObjInit_KongLetter_2::
+	obj_include ObjInit_KongLetter_1
+	obj_word OBJ_FRAME, Frame_Letter_K
+	obj_byte OBJ_VAR_2E, $10
+	obj_end
+
+ObjInit_KongLetter_3::
+	obj_include ObjInit_KongLetter_1
+	obj_word OBJ_FRAME, Frame_Letter_O
+	obj_byte OBJ_VAR_2E, $20
+	obj_end
+
+ObjInit_KongLetter_4::
+	obj_include ObjInit_KongLetter_1
+	obj_word OBJ_FRAME, Frame_Letter_N
+	obj_byte OBJ_VAR_2E, $40
+	obj_end
+
+ObjInit_KongLetter_5::
+	obj_include ObjInit_KongLetter_1
+	obj_word OBJ_FRAME, Frame_Letter_G
+	obj_byte OBJ_VAR_2E, $80
+	obj_end
+
+ObjInit_BananaBunch_1::
+	obj_byte OBJ_FLAGS, $15
+	obj_word OBJ_TOUCH_HANDLER, BananaBunch_Touch
+	obj_byte OBJ_PALETTE, $00
+	obj_byte OBJ_COLLISION, $02
+	obj_byte OBJ_HITBOX, $01
+	obj_word OBJ_TARGET_YVEL, $07ff
+	obj_word OBJ_YACCEL, $0050
+	obj_end
+
+ObjInit_BananaBunch_2::
+	obj_include ObjInit_BananaBunch_1
+	obj_byte OBJ_BANK, BANK(Obj_FallThenIdle)
+	obj_word OBJ_HANDLER, Obj_FallThenIdle
+	obj_word OBJ_FRAME, Frame_20_5f50
+	obj_byte OBJ_VAR_2E, $01
+	obj_end
+
+ObjInit_08_4d89::
+	obj_include ObjInit_BananaBunch_1
+	obj_byte OBJ_BANK, BANK(Obj_FallThenAnimate)
+	obj_word OBJ_HANDLER, Obj_FallThenAnimate
+	obj_word OBJ_ANIM, Anim_StompBonus_Bananas_1
+	obj_byte OBJ_VAR_2E, $0a
+	obj_end
+
+ObjInit_Barrel_1::
+	obj_byte OBJ_FLAGS, $15
+	obj_word OBJ_TOUCH_HANDLER, Barrel_Touch
+	obj_byte OBJ_BANK, BANK(Obj_FallThenIdle)
+	obj_word OBJ_HANDLER, Obj_FallThenIdle
+	obj_word OBJ_TARGET_YVEL, $07ff
+	obj_word OBJ_YACCEL, $0080
+	obj_byte OBJ_LAYER, $02
+	obj_byte OBJ_COLLISION, $08
+	obj_byte OBJ_HITBOX, $07
+	obj_word OBJ_FRAME, Frame_SpawnCollectedBanana_28
+	obj_byte OBJ_PALETTE, $01
+	obj_byte OBJ_VAR_2E, $01
+	obj_byte OBJ_VAR_2C, $0c
+	obj_end
+
+ObjInit_BonusCoin_1::
+	obj_byte OBJ_FLAGS, $15
+	obj_byte OBJ_BANK, BANK(Obj_FallThenAnimate)
+	obj_word OBJ_HANDLER, Obj_FallThenAnimate
+	obj_word OBJ_TOUCH_HANDLER, BonusCoin_Touch
+	obj_word OBJ_TARGET_YVEL, $07ff
+	obj_word OBJ_YACCEL, $0080
+	obj_byte OBJ_LAYER, $02
+	obj_byte OBJ_COLLISION, $08
+	obj_byte OBJ_HITBOX, $07
+	obj_byte OBJ_PALETTE, $00
+	obj_end
+
+ObjInit_08_4dd0::
+	obj_include ObjInit_BonusCoin_1
+	obj_word OBJ_ANIM, Anim_04_566f
+	obj_word OBJ_VAR_2E, $0000
+	obj_end
+
+ObjInit_08_4dda::
+	obj_include ObjInit_BonusCoin_1
+	obj_word OBJ_ANIM, Anim_04_566f
+	obj_word OBJ_VAR_2E, $0001
+	obj_end
+	INCBIN "baserom.gbc", $020de4, $01d8 ; $4de4
 
 
-ObjInit_08_502f::
-	obj_byte OBJ_GROUND_Y + 1, $34
-	obj_byte OBJ_ANIM_SPEED, $75
-	obj_byte OBJ_PALETTE, $4e
+ObjInit_08_4fbc::
+	obj_byte OBJ_FLAGS, $01
+	obj_byte OBJ_BANK, BANK(SpellBonus)
+	obj_word OBJ_HANDLER, SpellBonus
+	obj_byte OBJ_VAR_2E, $0c
+	obj_byte OBJ_VAR_30, $14
+	obj_word OBJ_VAR_31, $0100
+	obj_byte OBJ_VAR_33, $05
+	obj_byte OBJ_VAR_34, $33
+	obj_word OBJ_VAR_35, $4ebf
+	obj_word OBJ_VAR_3B, $4fd5
+	obj_end
+
+ObjInit_SpellBonus_2::
+	obj_byte OBJ_FLAGS, $01
+	obj_byte OBJ_BANK, BANK(SpellBonus)
+	obj_word OBJ_HANDLER, SpellBonus
+	obj_byte OBJ_VAR_2E, $0d
+	obj_byte OBJ_VAR_30, $14
+	obj_word OBJ_VAR_31, $0100
+	obj_byte OBJ_VAR_33, $08
+	obj_byte OBJ_VAR_34, $20
+	obj_word OBJ_VAR_35, $4ea7
+	obj_word OBJ_VAR_3B, $4fee
+	obj_end
+
+ObjInit_SpellBonus_3::
+	obj_byte OBJ_FLAGS, $01
+	obj_byte OBJ_BANK, BANK(SpellBonus)
+	obj_word OBJ_HANDLER, SpellBonus
+	obj_byte OBJ_VAR_2E, $0b
+	obj_byte OBJ_VAR_30, $14
+	obj_word OBJ_VAR_31, $0100
+	obj_byte OBJ_VAR_33, $08
+	obj_byte OBJ_VAR_34, $20
+	obj_word OBJ_VAR_35, $4e8f
 	obj_word OBJ_VAR_3B, $0000
 	obj_end
-	db $00, $01, $01, $08, $42, $38, $43, $2e, $06, $30, $14, $71, $00, $02, $33
 
-
-ObjInit_08_5048::
-	obj_byte OBJ_TERRAIN_A, $34
-	obj_byte OBJ_FRAME, $75
-	obj_byte OBJ_HANDLER, $4f
-	obj_word OBJ_VAR_3B, $5052
+ObjInit_SpellBonus_4::
+	obj_byte OBJ_FLAGS, $01
+	obj_byte OBJ_BANK, BANK(SpellBonus)
+	obj_word OBJ_HANDLER, SpellBonus
+	obj_byte OBJ_VAR_2E, $06
+	obj_byte OBJ_VAR_30, $14
+	obj_word OBJ_VAR_31, $0100
+	obj_byte OBJ_VAR_33, $04
+	obj_byte OBJ_VAR_34, $40
+	obj_word OBJ_VAR_35, $4e1e
+	obj_word OBJ_VAR_3B, $5020
 	obj_end
-	db $00, $01, $01, $08, $42, $38, $43, $2e, $0f, $30, $14, $71, $80, $02, $33
 
+ObjInit_SpellBonus_5::
+	obj_byte OBJ_FLAGS, $01
+	obj_byte OBJ_BANK, BANK(SpellBonus)
+	obj_word OBJ_HANDLER, SpellBonus
+	obj_byte OBJ_VAR_2E, $07
+	obj_byte OBJ_VAR_30, $14
+	obj_word OBJ_VAR_31, $0100
+	obj_byte OBJ_VAR_33, $07
+	obj_byte OBJ_VAR_34, $24
+	obj_word OBJ_VAR_35, $4e2a
+	obj_word OBJ_VAR_3B, $0000
+	obj_end
 
-ObjInit_08_5061::
-	obj_byte OBJ_VAR_0C, $34
-	obj_byte OBJ_X + 1, $75
-	obj_byte OBJ_X, $4f
+ObjInit_SpellBonus_6::
+	obj_byte OBJ_FLAGS, $01
+	obj_byte OBJ_BANK, BANK(SpellBonus)
+	obj_word OBJ_HANDLER, SpellBonus
+	obj_byte OBJ_VAR_2E, $06
+	obj_byte OBJ_VAR_30, $14
+	obj_word OBJ_VAR_31, $0200
+	obj_byte OBJ_VAR_33, $08
+	obj_byte OBJ_VAR_34, $20
+	obj_word OBJ_VAR_35, $4f02
+	obj_word OBJ_VAR_3B, ObjInit_SpellBonus_7
+	obj_end
+
+ObjInit_SpellBonus_7::
+	obj_byte OBJ_FLAGS, $01
+	obj_byte OBJ_BANK, BANK(SpellBonus)
+	obj_word OBJ_HANDLER, SpellBonus
+	obj_byte OBJ_VAR_2E, $0f
+	obj_byte OBJ_VAR_30, $14
+	obj_word OBJ_VAR_31, $0280
+	obj_byte OBJ_VAR_33, $0c
+	obj_byte OBJ_VAR_34, $15
+	obj_word OBJ_VAR_35, $4f14
 	obj_word OBJ_VAR_3B, $0000
 	obj_end
 
@@ -2083,57 +2304,24 @@ OpenedWall::
 	add hl, bc
 	ld a, [hl]
 	or a
-	jr z, Func_08_5099
+	jr z, .continue
 	call GetBitMask
 	ld a, $04
 	ldh [rSVBK], a
-
-ObjInit_08_507a::
-	obj_end $fa
-	INCBIN "baserom.gbc", $02107b, $0018 ; $507b
-
-
-ObjInit_08_5093::
-	obj_word OBJ_VAR_2F, $c4b4
-	obj_end $c9
-	db $0d, $c1
-
-
-Func_08_5099::
-	call DeleteObjectForGood
-	jp RunObjects.else
-
-
-BreakableWall::
-	ld hl, wObjects + OBJ_VAR_35
-	add hl, bc
-	ld a, [hl]
-	or a
-	jr z, Func_08_50be
-	call GetBitMask
-	ld a, $04
-
-ObjInit_08_50ac::
-	obj_end $e0
-	INCBIN "baserom.gbc", $0210ad, $0011 ; $50ad
-
-
-Func_08_50be::
-	rst_farcall Obj_SetIdle
-	jp RunObjects.else
-
-
-ObjInit_08_50c5::
-	obj_byte OBJ_FRAME + 1, $27
-	obj_end $c8
-
-Func_08_50c8::
-	add hl, bc
+	ld a, [wLevel]
+	add a, a
+	add a, a
 	ld l, a
-	ld h, $a8
-	bit 2, [hl]
-	jr nz, .continue
-	set 2, [hl]
+	ld h, $d4
+	ld a, [hli]
+	and e
+	jr nz, .else
+	ld a, [hl]
+	and d
+	jr nz, .else
+	jr .continue
+
+.else:
 	push bc
 	ld hl, wObjects + OBJ_VAR_32
 	add hl, bc
@@ -2144,6 +2332,52 @@ Func_08_50c8::
 	call nz, ApplyMapPatch
 	pop bc
 .continue:
+	call DeleteObjectForGood
+	jp RunObjects.else
+
+
+BreakableWall::
+	ld hl, wObjects + OBJ_VAR_35
+	add hl, bc
+	ld a, [hl]
+	or a
+	jr z, .continue_50be
+	call GetBitMask
+	ld a, $04
+	ldh [rSVBK], a
+	ld a, [wLevel]
+	add a, a
+	add a, a
+	ld l, a
+	ld h, $d4
+	ld a, [hli]
+	and e
+	jr nz, .else
+	ld a, [hl]
+	and d
+	jr nz, .else
+.continue_50be:
+	rst_farcall Obj_SetIdle
+	jp RunObjects.else
+
+.else:
+	ld hl, wObjects + OBJ_SPAWN_INDEX
+	add hl, bc
+	ld l, a
+	ld h, $a8
+	bit 2, [hl]
+	jr nz, .continue_50df
+	set 2, [hl]
+	push bc
+	ld hl, wObjects + OBJ_VAR_32
+	add hl, bc
+	ld a, [hli]
+	ld h, [hl]
+	ld l, a
+	or h
+	call nz, ApplyMapPatch
+	pop bc
+.continue_50df:
 	ld hl, wObjects + OBJ_VAR_35
 	add hl, bc
 	inc [hl]
@@ -2293,7 +2527,7 @@ StickerBananaBunch::
 	add hl, bc
 	ld a, $06
 	ld [hl], a
-	call AllocObjPalette
+	call Func_00_2d0c
 	ld hl, wObjects + OBJ_OAM_ATTR
 	add hl, bc
 	or [hl]
@@ -2309,7 +2543,7 @@ StickerBananaBunch::
 	jp RunObjects.else
 
 
-StickerPad::
+Func_08_51e0::
 	ld hl, wObjects + OBJ_VAR_2E
 	add hl, bc
 	ld a, [hl]
@@ -2564,7 +2798,7 @@ ObjInit_KongLetter_10::
 	obj_byte OBJ_VAR_2E, $08
 	obj_end
 
-MineCartKrash_Parked::
+Func_08_537a::
 	ld hl, wObjects + OBJ_BANK
 	add hl, bc
 	ld [hl], $08
@@ -2597,7 +2831,7 @@ ObjInit_MineCartKrash_Parked_1::
 	obj_word OBJ_FRAME, Frame_MineCartKrash_SetSlopeFrame_1
 	obj_end
 
-MineCartKrash::
+Func_08_53af::
 	ld hl, wObjects + OBJ_BANK
 	add hl, bc
 	ld [hl], $08
@@ -2629,7 +2863,7 @@ ObjInit_MineCartKrash_1::
 MineCart::
 	call UpdateVelocity
 	call ApplyVelocity
-	rst_farcall CollideWithTerrain
+	rst_farcall Func_08_40e3
 	ld hl, wObjects + OBJ_VAR_0A
 	add hl, bc
 	bit 0, [hl]
@@ -2644,7 +2878,7 @@ MineCart::
 MineCart_Ridden::
 	call UpdateVelocity
 	call ApplyVelocity
-	rst_farcall CollideWithTerrain
+	rst_farcall Func_08_40e3
 	ld hl, wObjects + OBJ_VAR_0A
 	add hl, bc
 	bit 0, [hl]
@@ -2690,7 +2924,7 @@ MineCart_Ridden::
 MineCartKrash_Main::
 	call UpdateVelocity
 	call ApplyVelocity
-	rst_farcall CollideWithTerrain
+	rst_farcall Func_08_40e3
 	ld hl, wObjects + OBJ_VAR_0A
 	add hl, bc
 	bit 0, [hl]
@@ -2832,21 +3066,11 @@ MineCartKrash_SetSlopeFrame::
 
 FrameTable_MineCartKrash_SetSlopeFrame::
 	dw Frame_MineCartKrash_SetSlopeFrame_1, Frame_MineCartKrash_SetSlopeFrame_6, Frame_MineCartKrash_SetSlopeFrame_7, Frame_MineCartKrash_SetSlopeFrame_7
-	dw Frame_MineCartKrash_SetSlopeFrame_8, Frame_MineCartKrash_SetSlopeFrame_8
-	db $a0
+	dw Frame_MineCartKrash_SetSlopeFrame_8, Frame_MineCartKrash_SetSlopeFrame_8, Frame_MineCartKrash_SetSlopeFrame_9, Frame_MineCartKrash_SetSlopeFrame_9
+	dw Frame_MineCartKrash_SetSlopeFrame_1, Frame_MineCartKrash_SetSlopeFrame_2, Frame_MineCartKrash_SetSlopeFrame_3, Frame_MineCartKrash_SetSlopeFrame_3
+	dw Frame_MineCartKrash_SetSlopeFrame_4, Frame_MineCartKrash_SetSlopeFrame_4, Frame_MineCartKrash_SetSlopeFrame_5, Frame_MineCartKrash_SetSlopeFrame_5
 
-
-ObjInit_08_5602::
-	obj_word OBJ_TARGET_YVEL + 1, $57a0
-	obj_word OBJ_VAR_30, $7657
-	obj_word OBJ_TARGET_YVEL + 1, $577c
-	obj_word OBJ_VAR_3C, $8257
-	obj_word OBJ_TARGET_YVEL + 1, $5782
-	obj_end $88
-	db $57, $88, $57
-
-
-AnimalCrate::
+Func_08_5615::
 	ld hl, wObjects + OBJ_VAR_2E
 	add hl, bc
 	ld a, [hl]

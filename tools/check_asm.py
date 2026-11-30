@@ -276,7 +276,7 @@ class Asm:
                 return bytes([0x1F, v & 0xFF, v >> 8, self.label_bank(a[0], scope)])
             if m == "flow_wait":
                 v = ev(a[0])
-                return bytes([0x4C, v & 0xFF, v >> 8])
+                return bytes([0x46, v & 0xFF, v >> 8])  # FLOW_WAIT ($4c in the retail game)
             return bytes([0x19 if m == "flow_play_song" else 0x1C, ev(a[0])])
         if m == "rgb":
             a = [ev(x) for x in split_args(rest)]

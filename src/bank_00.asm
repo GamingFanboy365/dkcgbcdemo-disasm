@@ -4,45 +4,58 @@ INCLUDE "include/common.inc"
 SECTION "rst00", ROM0[$0000]
 
 OldFarCall::
-	db $e1
-	db $fa
-	flow_jump $f540
-	INCBIN "baserom.gbc", $000005, $0015 ; $0005
-
+	pop hl
+	ld a, [$4000]
+	push af
+	ld a, [hli]
+	ld [wOldFarCallTrampoline + 1], a
+	ld a, [hli]
+	ld [wOldFarCallTrampoline + 2], a
+	ld a, [hli]
+	ld [rROMB0], a
+	push hl
+	call wOldFarCallTrampoline
+	pop hl
+	pop af
+	ld [rROMB0], a
 
 CallHL::
 	jp hl
 
-	db $e0
+
+OAMDMARoutine::
+	ldh [rDMA], a
+	ld a, $28
+.loop:
+	dec a
+	jr nz, .loop
+	ret
 
 
-Flow_00_001c::
-	db $46
-	db $3e
-	db $28
-	db $3d
-	db $20
-	db $fd
-	db $c9
-	db $1a
-	db $22
-	db $13
-	db $0b
-	db $78
-	db $b1
-	db $20
-	db $f8
-	db $c9
-	db $57
-	db $7a
-	db $22
-	db $0b
-	db $78
-	db $b1
-	db $20
-	db $f9
-	db $c9
-	flow_jump OldFarCall
+CopyBytes::
+	ld a, [de]
+	ld [hli], a
+	inc de
+	dec bc
+	ld a, b
+	or c
+	jr nz, CopyBytes
+	ret
+
+
+FillMemory::
+	ld d, a
+.loop:
+	ld a, d
+	ld [hli], a
+	dec bc
+	ld a, b
+	or c
+	jr nz, .loop
+	ret
+
+	db $00, $00, $00
+
 
 Rst38::
 	nop
@@ -73,11 +86,12 @@ EmptyInterrupt::
 TimerInterrupt::
 	jp wTimerTrampoline
 
-	db $00, $00, $00, $00, $00, $c3, $fa
+	ds 5, $00 ; $0053
 
 
-ObjInit_00_005a::
-	obj_end $cf
+SerialInterrupt::
+	jp wSerialTrampoline
+
 	ds 5, $00 ; $005b
 
 
@@ -227,13 +241,13 @@ Init::
 	xor a
 	ld hl, $8000
 	ld bc, $2000
-	call $002c
+	call FillMemory
 	ld a, $01
 	ldh [rSVBK], a
 	xor a
 	ld hl, wShadowOAM
 	ld bc, $2000
-	call $002c
+	call FillMemory
 	xor a
 	ld c, $80
 .loop_019c:
@@ -271,14 +285,14 @@ Init::
 	xor a
 	ld hl, wBGPalettes
 	ld bc, $0040
-	call $002c
+	call FillMemory
 	ld a, $ff
 	ld hl, wBGPalettesOut
 	ld bc, $0040
-	call $002c
-	call InstallInterruptTrampolines
+	call FillMemory
+	call Func_00_0233
 	ld de, Flow_Init
-	call SetFlowPointer
+	call Func_00_3903
 	ei
 .loop_01f2:
 	call ReadJoypad
@@ -323,7 +337,7 @@ Init::
 	jp .loop_01f2
 
 
-InstallInterruptTrampolines::
+Func_00_0233::
 	ld hl, wVBlankTrampoline
 	ld a, $c3
 	ld [hli], a
@@ -382,7 +396,7 @@ NotGBC::
 	ld de, $4a28
 	ld hl, $8000
 	ld bc, $1000
-	call $0023
+	call CopyBytes
 	ld de, $48c0
 	ld hl, $9800
 	call CopyScreenTileMap
@@ -437,7 +451,7 @@ GameState_1C::
 
 
 GameState_1F::
-	jp GetFlowRecord
+	jp State_LoadScreen
 
 
 GameState_22::
@@ -445,7 +459,7 @@ GameState_22::
 
 
 GameState_25::
-	jp Func_00_3d23
+	jp State_FrontEndMainMenu
 
 
 GameState_28::
@@ -453,15 +467,15 @@ GameState_28::
 
 
 GameState_2B::
-	jp LoadBGPaletteSet
+	jp State_FrontEndLanguageSelect
 
 
 GameState_2E::
-	jp State_EnterBananaHoard
+	jp State_Shop
 
 
 GameState_31::
-	jp State_ChooseEndingMessage
+	jp State_WorldMapWalk
 
 
 GameState_34::
@@ -469,7 +483,7 @@ GameState_34::
 
 
 GameState_37::
-	jp State_WorldMapWalk
+	jp State_Title
 
 
 GameState_3A::
@@ -481,7 +495,7 @@ GameState_3D::
 
 
 GameState_40::
-	jp Func_00_2c80
+	jp State_RareLogo
 
 
 GameState_43::
@@ -489,7 +503,7 @@ GameState_43::
 
 
 GameState_46::
-	jp State_RareLogo
+	jp State_Wait
 
 
 GameState_49::
@@ -500,7 +514,7 @@ GameState_4C::
 	jp State_WaitForButton
 
 
-CharToTile::
+Func_00_034f::
 	sub $20
 	ld bc, $04ff
 	add a, c
@@ -652,7 +666,7 @@ Func_00_0423::
 	xor a
 	ld bc, $0400
 	ld hl, wWRAMX
-	call $002c
+	call FillMemory
 	pop hl
 	xor a
 	ldh [rVBK], a
@@ -680,7 +694,7 @@ LoadScreen::
 	push hl
 	ld hl, wBGPalettes
 	ld bc, $0060
-	call $0023
+	call CopyBytes
 	pop hl
 	ld a, [hli]
 	ld e, a
@@ -841,7 +855,7 @@ State_EnterShop::
 	ld a, $08
 	ld bc, $0400
 	ld hl, wWRAMX
-	call $002c
+	call FillMemory
 	ld de, wWRAMX
 	ld hl, $1c00
 	ld bc, $0024
@@ -893,7 +907,7 @@ State_EnterShop::
 	jp RunFlowScript
 
 
-State_EnterBananaHoard::
+State_Shop::
 	ld a, $0f
 	ld [rROMB0], a
 	call Shop_Update
@@ -1007,7 +1021,7 @@ LoadTextString::
 	ld a, $80
 	ld bc, $0400
 	ld hl, wWRAMX
-	call $002c
+	call FillMemory
 	pop de
 	sla e
 	ld a, [$b0c0]
@@ -1032,7 +1046,7 @@ LoadTextString::
 	jr z, .else_0766
 	cp $20
 	jr z, .skip
-	call CharToTile
+	call Func_00_034f
 	or $80
 	ld [de], a
 .skip:
@@ -1804,7 +1818,7 @@ LoadMapRow_Vertical::
 	ret
 
 
-LoadMap::
+Func_00_0bc2::
 	ld a, $04
 	ld [rROMB0], a
 	ld a, [hli]
@@ -3917,11 +3931,11 @@ InitObjectSlots::
 	xor a
 	ld hl, wPlayer + OBJ_FLAGS
 	ld bc, $0800
-	call $002c
+	call FillMemory
 	xor a
 	ld hl, sWorkRAM
 	ld bc, $1000
-	call $002c
+	call FillMemory
 	ret
 
 
@@ -4237,7 +4251,7 @@ InitObject::
 	ld hl, wObjects + OBJ_PALETTE
 	add hl, bc
 	ld a, [hl]
-	call AllocObjPalette
+	call Func_00_2d0c
 	ld hl, wObjects + OBJ_OAM_ATTR
 	add hl, bc
 	or [hl]
@@ -4425,7 +4439,7 @@ DeleteObject::
 	ld hl, wObjects + OBJ_PALETTE
 	add hl, bc
 	ld a, [hl]
-	call FreeObjPalette
+	call Func_00_2d7a
 	ld a, [wObjectFreeCount]
 	add a, a
 	add a, $00
@@ -4661,7 +4675,7 @@ State_WorldMapInit::
 	ld de, $5380
 	ld hl, wOBJPalettes
 	ld bc, $0040
-	call $0023
+	call CopyBytes
 	ld a, $00
 	ldh [rVBK], a
 	call InitWorldMapGraphics
@@ -4728,7 +4742,7 @@ State_WorldMapInit::
 	push hl
 	ld hl, wBGPalettes
 	ld bc, $0080
-	call $0023
+	call CopyBytes
 	pop hl
 	ld a, [hli]
 	ld e, a
@@ -4746,7 +4760,7 @@ State_WorldMapInit::
 	ld a, $05
 	ld [rROMB0], a
 	call Func_00_1f40
-	call WorldMap_LoadSignTiles
+	call Func_05_4269
 	call WorldMap_ReadNode
 	call DrawWorldMapScreen
 	call UpdateWorldMapSprites
@@ -4813,7 +4827,7 @@ State_WorldMapLook::
 	ret
 
 
-State_ChooseEndingMessage::
+State_WorldMapWalk::
 	ld a, $05
 	ld [rROMB0], a
 	call DrawWorldMapColumn
@@ -5131,13 +5145,13 @@ WorldMap_ReadNode::
 	ld hl, wMapFlags
 	res 7, [hl]
 	ld de, Flow_0d_5f8f
-	jp SetFlowPointer
+	jp Func_00_3903
 
 .else_1e65:
 	ld a, e
 	ld [wMapLocation], a
 	ld de, Flow_0d_5f89
-	jp SetFlowPointer
+	jp Func_00_3903
 
 .else_1e6f:
 	ld a, e
@@ -5145,7 +5159,7 @@ WorldMap_ReadNode::
 	ld hl, wMapFlags
 	res 7, [hl]
 	ld de, Flow_0d_5f92
-	jp SetFlowPointer
+	jp Func_00_3903
 
 	db $c9
 
@@ -5803,7 +5817,7 @@ WorldMap_UpdateNodeSong::
 	ld [hl], c
 	inc hl
 	push bc
-	call CharToTile
+	call Func_00_034f
 	pop bc
 	ld [hli], a
 	ld a, $0b
@@ -5893,7 +5907,7 @@ UpdateWorldMapSprites::
 	call WorldMap_DrawKong
 	call WorldMap_DrawLevelMarkers
 	call WorldMap_DrawCursor
-	call WorldMap_DrawShopSign
+	call Func_05_41de
 	ld a, l
 .loop:
 	cp $a0
@@ -6443,13 +6457,13 @@ GetTerrainUnderObject::
 State_TitleInit::
 	ld a, $07
 	ld [rROMB0], a
-	call Title_Init
+	call Func_07_4001
 	ld a, $37
 	ldh [hGameState], a
 	ret
 
 
-State_WorldMapWalk::
+State_Title::
 	ld a, $07
 	ld [rROMB0], a
 	call Title_UpdatePalettes
@@ -6573,7 +6587,7 @@ State_LoadLevel::
 	ld [wLevelFlags], a
 	call InitObjectSlots
 	call LoadCommonSpriteTiles
-	call ResetPlatformList
+	call Func_00_2c36
 	ld hl, wLevelEntrance
 	ld a, [hli]
 	ld h, [hl]
@@ -6598,7 +6612,7 @@ State_LoadLevel::
 	ld [rROMB0], a
 	ld hl, wBGPalettes
 	ld bc, $0080
-	call $0023
+	call CopyBytes
 	pop hl
 	ld a, $04
 	ld [rROMB0], a
@@ -6620,7 +6634,7 @@ State_LoadLevel::
 	push hl
 	ld h, d
 	ld l, e
-	call LoadMap
+	call Func_00_0bc2
 	pop hl
 	ld a, $04
 	ld [rROMB0], a
@@ -6659,7 +6673,7 @@ State_LoadLevel::
 	xor a
 	ld hl, wSpawnRangeX
 	ld bc, $0008
-	call $002c
+	call FillMemory
 	call SpawnObjectsOnScroll
 	ld a, [wLevelKind]
 	and $0f
@@ -6693,7 +6707,7 @@ State_LoadLevel::
 .else_2740:
 	cp $06
 	jr nz, .else_2749
-	call SpawnLightsFlicker
+	call Func_00_2990
 	jr .skip_2750
 
 .else_2749:
@@ -6789,23 +6803,17 @@ State_Level::
 	call WriteScrollEdges
 	ld a, [wLevelFlags]
 	bit 1, a
-	jr nz, Func_00_2803.continue_2853
+	jr nz, .continue
 	bit 0, a
-	jr nz, Func_00_2803.continue_2829
+	jr nz, .else_2829
 	bit 4, a
 	jr z, .skip
 	ldh a, [hJoyPressed]
 	bit 3, a
-	jr nz, Func_00_2803.continue_2818
+	jr nz, .else_2818
 .skip:
 	call Func_00_2a2f
-
-ObjInit_00_2802::
-	obj_end $cd
-
-Func_00_2803::
-	scf
-	rrca
+	call ResetOAMBuffers
 	call RunObjects
 	call Func_00_2c3c
 	call BuildOAM
@@ -6814,7 +6822,7 @@ Func_00_2803::
 	call UpdateMapScroll
 	ret
 
-.continue_2818:
+.else_2818:
 	ld hl, wLevelFlags
 	set 0, [hl]
 	ld a, $0c
@@ -6823,7 +6831,7 @@ Func_00_2803::
 	call Pause_LoadPalette
 	ret
 
-.continue_2829:
+.else_2829:
 	ldh a, [hJoyPressed]
 	bit 3, a
 	jr nz, .else_283c
@@ -6847,11 +6855,11 @@ Func_00_2803::
 	ld a, [wLevelFlags]
 	bit 5, a
 	ret z
-.continue_2853:
+.continue:
 	xor a
 	ld hl, wBGPalettesOut
 	ld bc, $0100
-	call $002c
+	call FillMemory
 	call UploadBGPalettes
 	call UploadOBJPalettes
 	ld hl, rLCDC
@@ -6931,11 +6939,11 @@ Func_00_2803::
 	bit 6, a
 	jp nz, State_EnterLevel.enter
 	ld de, Flow_0d_5f8b
-	jp SetFlowPointer
+	jp Func_00_3903
 
 .else_28f1:
 	ld de, Flow_0d_5f9b
-	jp SetFlowPointer
+	jp Func_00_3903
 
 
 InitPlayerObject::
@@ -7012,20 +7020,14 @@ SpawnHUD::
 	ld [hli], a
 	ld [hl], $0a
 	inc l
-	db $36
-
-
-ObjInit_00_2968::
-	obj_end $ba
-
-Func_00_2969::
+	ld [hl], LOW(Func_0a_52ba)
 	inc l
-	ld [hl], $52
+	ld [hl], HIGH(Func_0a_52ba)
 	ld a, $02
 	ld hl, wObjects + OBJ_PALETTE
 	add hl, bc
 	ld [hl], a
-	call AllocObjPalette
+	call Func_00_2d0c
 	ld hl, wObjects + OBJ_OAM_ATTR
 	add hl, bc
 	or $08
@@ -7046,7 +7048,7 @@ ObjInit_StopGoTimer::
 	obj_word OBJ_HANDLER, Func_0a_6a1e
 	obj_end
 
-SpawnLightsFlicker::
+Func_00_2990::
 	call AllocObject
 	ld hl, ObjInit_LightsTimer
 	call ApplyObjInit
@@ -7059,8 +7061,8 @@ SpawnLightsFlicker::
 
 ObjInit_LightsTimer::
 	obj_byte OBJ_FLAGS, $01
-	obj_byte OBJ_BANK, BANK(LightsFlicker)
-	obj_word OBJ_HANDLER, LightsFlicker
+	obj_byte OBJ_BANK, BANK(Func_0a_6a02)
+	obj_word OBJ_HANDLER, Func_0a_6a02
 	obj_end
 
 SpawnSnowflakes::
@@ -7093,8 +7095,8 @@ SpawnAnimalMask::
 
 ObjInit_AnimalBonus_LoadMask::
 	obj_byte OBJ_FLAGS, $01
-	obj_byte OBJ_BANK, BANK(AnimalCrate)
-	obj_word OBJ_HANDLER, AnimalCrate
+	obj_byte OBJ_BANK, BANK(Func_08_5615)
+	obj_word OBJ_HANDLER, Func_08_5615
 	obj_end
 
 SpawnMineCart::
@@ -7130,9 +7132,9 @@ SpawnMineCart::
 	ld [hl], HIGH(MineCart)
 	ld hl, wObjects + OBJ_TOUCH_HANDLER
 	add hl, bc
-	ld [hl], LOW(MineCart_Touch)
+	ld [hl], LOW(Func_09_7c0c)
 	inc l
-	ld [hl], HIGH(MineCart_Touch)
+	ld [hl], HIGH(Func_09_7c0c)
 	ld a, [wLevel]
 	cp $0b
 	ret nz
@@ -7500,7 +7502,7 @@ Pause_LoadPalette::
 	ret
 
 
-ResetPlatformList::
+Func_00_2c36::
 	xor a
 	ldh [$ffc2], a
 	ldh [$ffc3], a
@@ -7552,7 +7554,7 @@ State_RareLogoLoad::
 	jp RunFlowScript
 
 
-Func_00_2c80::
+State_RareLogo::
 	ld a, [wObjectFreeList + 2]
 	sub $01
 	ld [wObjectFreeList + 2], a
@@ -7568,7 +7570,7 @@ Func_00_2c80::
 	ret
 
 
-GetFlowRecord::
+State_LoadScreen::
 	ld hl, wFlowArg1
 	ld a, [hli]
 	ld e, a
@@ -7589,10 +7591,10 @@ PreloadObjPalettes::
 	ld de, $5c57
 	ld hl, $b800
 	ld bc, $0200
-	call $0023
+	call CopyBytes
 	ld hl, $b700
 	ld bc, $0080
-	call $002c
+	call FillMemory
 	pop hl
 	ld a, $80
 	ld [rROMB0], a
@@ -7651,7 +7653,7 @@ PreloadObjPalettes::
 	ret
 
 
-AllocObjPalette::
+Func_00_2d0c::
 	add a, a
 	ret z
 	ld h, $b7
@@ -7743,7 +7745,7 @@ AllocObjPalette::
 	ret
 
 
-FreeObjPalette::
+Func_00_2d7a::
 	add a, a
 	ret z
 	ld h, $b7
@@ -8010,7 +8012,7 @@ State_Fading::
 	xor a
 	ld hl, wBGPalettesOut + $38
 	ld bc, $0008
-	call $002c
+	call FillMemory
 .return:
 	ret
 
@@ -8113,10 +8115,26 @@ Func_00_2f43::
 InitSound::
 	ld a, $04
 	ldh [rSVBK], a
-
-ObjInit_00_2f54::
-	obj_end $af
-	INCBIN "baserom.gbc", $002f55, $002a ; $2f55
+	xor a
+	ld hl, wWRAMX
+	ld bc, $0400
+	call FillMemory
+	xor a
+	ldh [rNR10], a
+	ld a, $80
+	ldh [rNR30], a
+	ld a, $8f
+	ldh [rNR52], a
+	ld a, $77
+	ldh [rNR50], a
+	ld a, $ff
+	ldh [rNR51], a
+	xor a
+	ld [wSFXQueue], a
+	ld [wSFXQueue + 1], a
+	ld [wSFXQueue + 2], a
+	ld [wSFXQueue + 3], a
+	ret
 
 
 IsMusicPlaying::
@@ -8186,7 +8204,7 @@ UpdateSFXChannel::
 	ld a, [hli]
 	add a, [hl]
 	ld [hli], a
-	jr nc, Func_00_302a.continue_303b
+	jr nc, .else_303b
 	dec [hl]
 	ret nz
 	ld l, $40
@@ -8199,9 +8217,9 @@ UpdateSFXChannel::
 	dec l
 	ld [hl], e
 	cp $80
-	jr c, Func_00_302a
+	jr c, .else_302a
 	and $7f
-	jr z, .continue
+	jr z, .continue_2ffc
 	add a, a
 	add a, $43
 	ld e, a
@@ -8220,33 +8238,41 @@ UpdateSFXChannel::
 	ld [hl], a
 	ld l, $3f
 	ld a, [hl]
-.continue:
+.continue_2ffc:
 	ld l, $3e
 	ld [hl], a
 	ld l, $48
+	ld a, [hli]
+	srl a
+	adc a, $00
+	ld [hl], a
+	ld l, $3d
+	ld a, [hl]
+	and a
+	jr nz, .continue_3017
+	ld l, $40
+	ld a, [hli]
+	ld d, [hl]
+	ld e, a
+	ld a, [de]
+	inc de
+	ld [hl], d
+	dec l
+	ld [hl], e
+.continue_3017:
+	ld l, $3c
+	ld [hl], a
+	ld l, $56
+	ld [hl], $80
+	ld l, $51
+	ld [hl], $0f
+.loop:
+	ld l, $3e
+	ld c, [hl]
+	ld l, $4d
+	jp Sound_WriteChannelRegisters.copy_regs
 
-ObjInit_00_3001::
-	obj_byte OBJ_PALETTE, $cb
-	obj_byte OBJ_VAR_3F, $ce
-	obj_byte OBJ_FLAGS, $77
-	obj_byte OBJ_VAR_2E, $3d
-	obj_word OBJ_VAR_3E, $20a7
-	obj_byte OBJ_VAR_0A, $2e
-	obj_word OBJ_FLAGS, $562a
-	obj_word OBJ_OAM_ATTR, $131a
-	obj_word OBJ_VAR_32, $732d
-	obj_byte OBJ_VAR_2E, $3c
-	obj_word OBJ_VAR_37, $562e
-	obj_byte OBJ_VAR_36, $80
-	obj_byte OBJ_VAR_2E, $51
-	obj_byte OBJ_VAR_36, $0f
-	obj_byte OBJ_VAR_2E, $3e
-	obj_word OBJ_TARGET_XVEL + 1, $4d2e
-	obj_end $c3
-	db $83, $33
-
-
-Func_00_302a::
+.else_302a:
 	add a, $00
 	ld e, a
 	ld d, $3f
@@ -8262,7 +8288,7 @@ Func_00_302a::
 	ld d, [hl]
 	ret
 
-.continue_303b:
+.else_303b:
 	ld l, $42
 	ld a, [hl]
 	and a
@@ -8316,10 +8342,10 @@ Func_00_302a::
 	ld l, $48
 	ld a, [hl]
 	and a
-	jp z, $3022
+	jp z, .loop
 	ld l, $4b
 	dec [hl]
-	jp nz, $3022
+	jp nz, .loop
 	inc l
 	ld a, [hld]
 	ld [hld], a
@@ -8340,14 +8366,14 @@ Func_00_302a::
 	ld [hl], a
 	ld l, $49
 	dec [hl]
-	jp nz, $3022
+	jp nz, .loop
 	dec l
 	ld a, [hli]
 	ld [hli], a
 	xor a
 	sub [hl]
 	ld [hl], a
-	jp $3022
+	jp .loop
 
 
 SfxCmd_End::
@@ -8455,7 +8481,7 @@ PlaySong::
 	xor a
 	ld hl, wWRAMX
 	ld bc, $0400
-	call $002c
+	call FillMemory
 	pop af
 	ld c, a
 	xor a
@@ -8654,7 +8680,7 @@ UpdateMusicChannel::
 	jr z, .else
 	ld a, [hli]
 	dec [hl]
-	jr Music_JumpHL.set_period
+	jr Music_JumpHL.continue_3298
 
 .else:
 	ld l, $21
@@ -8688,7 +8714,7 @@ Music_JumpHL::
 	ld [hl], e
 	inc l
 	ld [hl], d
-.set_period:
+.continue_3298:
 	ld l, $5a
 	add a, [hl]
 	ld l, $28
@@ -8717,12 +8743,12 @@ Music_JumpHL::
 	ld l, $2a
 	and $f0
 	ld [hli], a
-	jr .continue
+	jr .continue_32c4
 
 .else_32c1:
 	ld l, $2b
 	ld a, [hld]
-.continue:
+.continue_32c4:
 	ld [hl], a
 .loop:
 	ld l, $39
@@ -8883,6 +8909,7 @@ Sound_WriteChannelRegisters::
 	ld l, $2a
 	ld c, [hl]
 	ld l, $23
+.copy_regs:
 	ld d, h
 	ld e, $52
 	ld a, [hli]
@@ -8969,7 +8996,7 @@ MusCmd_Wave::
 
 
 MusCmd_PanLeft::
-	call GetChannelPanMask
+	call Func_00_33f0
 	and $f0
 .set_pan:
 	ld c, a
@@ -8981,17 +9008,17 @@ MusCmd_PanLeft::
 
 
 MusCmd_PanRight::
-	call GetChannelPanMask
+	call Func_00_33f0
 	and $0f
 	jr MusCmd_PanLeft.set_pan
 
 
 MusCmd_PanCenter::
-	call GetChannelPanMask
+	call Func_00_33f0
 	jr MusCmd_PanLeft.set_pan
 
 
-GetChannelPanMask::
+Func_00_33f0::
 	ld h, b
 	ld a, h
 	sub $d0
@@ -9220,7 +9247,7 @@ MusCmd_SubRetTransposeOff::
 
 
 MusCmd_SubRetPanCenter::
-	call GetChannelPanMask
+	call Func_00_33f0
 	ld c, a
 	ldh a, [rNR51]
 	and b
@@ -9260,7 +9287,7 @@ MusCmd_RetTransposeOff::
 
 
 MusCmd_RetPanCenter::
-	call GetChannelPanMask
+	call Func_00_33f0
 	ld c, a
 	ldh a, [rNR51]
 	and b
@@ -9714,7 +9741,7 @@ LoadWavePattern::
 	INCBIN "baserom.gbc", $003734, $01cf ; $3734
 
 
-SetFlowPointer::
+Func_00_3903::
 	ld hl, wFlowPointer
 	ld a, e
 	ld [hli], a
@@ -9777,7 +9804,7 @@ RunFlowScript::
 	jr .done
 
 
-State_RareLogo::
+State_Wait::
 	ld a, [wFlowArg1]
 	sub $01
 	ld [wFlowArg1], a
@@ -10371,7 +10398,7 @@ MoveTowardsY::
 	ret
 
 
-SwingingRope_Touch::
+Func_00_3c2d::
 	ld a, [wPlayer + OBJ_COLLISION]
 	and $01
 	jp z, $4512
@@ -10502,13 +10529,13 @@ SwingingRope_Touch::
 	jp CheckPlayerContact.next_object
 
 
-LoadBGPaletteSet::
+State_FrontEndLanguageSelect::
 	ld a, [$b0c0]
 	ld l, a
 	ld d, $01
 	ld a, $f1
 	ld [rROMB0], a
-	call FE_Enter
+	call Func_f1_4000
 	di
 	ld a, l
 	ld [$b0c0], a
@@ -10518,26 +10545,26 @@ LoadBGPaletteSet::
 	ld [sTitlePicture], a
 	ld a, $03
 	ld [wSaveFile], a
-	rst_farcall Save_WriteFile
-	call InstallInterruptTrampolines
+	rst_farcall Func_0f_469d
+	call Func_00_0233
 	ld a, $01
 	ldh [rIE], a
 	ei
 	jp RunFlowScript
 
 
-Func_00_3d23::
+State_FrontEndMainMenu::
 	call Func_00_2edd
 	ld a, [$b0c0]
 	ld l, a
 	ld d, $00
 	ld a, $f1
 	ld [rROMB0], a
-	call FE_Enter
+	call Func_f1_4000
 	di
 	ld a, e
 	ld [wSaveFile], a
-	call InstallInterruptTrampolines
+	call Func_00_0233
 	ld a, $01
 	ldh [rIE], a
 	ei

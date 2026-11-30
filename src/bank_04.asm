@@ -3621,8 +3621,8 @@ LevelEntrance_NeckyNutmare_2::
 	dw LevelDesc_NeckyNutmare
 	db $03, $ca, $06, $39, $00, $00
 
-LevelEntrance_04_5839::
-	dw LevelDesc_04_5fa1
+LevelEntrance_JungleHijinxs_Area1_0::
+	dw LevelDesc_JungleHijinxs_Area1
 	db $03, $30, $00, $5d, $00, $00
 
 LevelEntrance_ReptileRumble_Area1_0::
@@ -3946,31 +3946,31 @@ LevelEntrance_JungleHijinxs_5::
 	db $03, $64, $00, $0b, $01, $00
 
 LevelEntrance_OrangUtanGang_0::
-	dw $5ebd
+	dw LevelDesc_OrangUtanGang
 	db $01, $76, $00, $88, $00, $00
 
 LevelEntrance_OrangUtanGang_1::
-	dw $5ebd
+	dw LevelDesc_OrangUtanGang
 	db $02, $b1, $0a, $a3, $00, $03
 
 LevelEntrance_OrangUtanGang_2::
-	dw $5ebd
+	dw LevelDesc_OrangUtanGang
 	db $03, $1f, $15, $37, $00, $00
 
 LevelEntrance_OrangUtanGang_3::
-	dw $5ebd
+	dw LevelDesc_OrangUtanGang
 	db $03, $ec, $0f, $81, $00, $00
 
 LevelEntrance_OrangUtanGang_4::
-	dw $5ebd
+	dw LevelDesc_OrangUtanGang
 	db $03, $1d, $16, $67, $00, $00
 
 LevelEntrance_OrangUtanGang_5::
-	dw $5ebd
+	dw LevelDesc_OrangUtanGang
 	db $03, $7f, $16, $92, $00, $00
 
 LevelEntrance_OrangUtanGang_6::
-	dw $5ebd
+	dw LevelDesc_OrangUtanGang
 	db $03, $4c, $19, $89, $00, $00
 
 LevelEntrance_RopeyRampage_0::
@@ -4013,8 +4013,8 @@ LevelEntrance_LevelTable_5::
 	dw LevelDesc_04_5ee1
 	db $02, $8a, $00, $72, $00, $03
 
-LevelEntrance_04_5b49::
-	dw LevelDesc_04_5eed
+LevelEntrance_OrangUtanGang_Area1_0::
+	dw LevelDesc_OrangUtanGang_Area1
 	db $03, $6f, $00, $88, $00, $00
 
 LevelEntrance_RopeyRampage_Area1_0::
@@ -4025,8 +4025,8 @@ LevelEntrance_BarrelCannonCanyon_Area1_0::
 	dw LevelDesc_BarrelCannonCanyon_Area1
 	db $03, $70, $00, $1c, $01, $00
 
-LevelEntrance_04_5b61::
-	dw LevelDesc_04_5f11
+LevelEntrance_OrangUtanGang_Area2_0::
+	dw LevelDesc_OrangUtanGang_Area2
 	db $03, $3a, $00, $66, $00, $00
 
 LevelEntrance_MineCartCarnage_0::
@@ -4357,8 +4357,8 @@ LevelEntrance_TorchlightTrouble_Area2_0::
 	dw LevelDesc_TorchlightTrouble_Area2
 	db $03, $1e, $00, $7e, $00, $00
 
-LevelEntrance_04_5df9::
-	dw LevelDesc_04_6379
+LevelEntrance_JungleHijinxs_Area2_0::
+	dw LevelDesc_JungleHijinxs_Area2
 	db $43, $81, $00, $7e, $00, $00
 
 LevelEntrance_TreeTopTown_Area2_0::
@@ -4393,8 +4393,8 @@ LevelEntrance_RopeyRampage_Area2_0::
 	dw LevelDesc_RopeyRampage_Area2
 	db $03, $14, $00, $7f, $00, $00
 
-LevelEntrance_04_5e41::
-	dw LevelDesc_04_6439
+LevelEntrance_JungleHijinxs_Area4_0::
+	dw LevelDesc_JungleHijinxs_Area4
 	db $03, $3d, $00, $69, $00, $00
 
 LevelEntrance_BlackoutBasement_Area2_0::
@@ -4405,16 +4405,16 @@ LevelEntrance_OilDrumAlley_Area4_0::
 	dw LevelDesc_OilDrumAlley_Area4
 	db $03, $3d, $00, $69, $00, $00
 
-LevelEntrance_04_5e59::
-	dw LevelDesc_04_645d
+LevelEntrance_OrangUtanGang_Area3_0::
+	dw LevelDesc_OrangUtanGang_Area3
 	db $03, $3d, $00, $69, $00, $00
 
-LevelEntrance_04_5e61::
-	dw LevelDesc_04_6469
+LevelEntrance_OrangUtanGang_Area4_0::
+	dw LevelDesc_OrangUtanGang_Area4
 	db $03, $3d, $00, $69, $00, $00
 
-LevelEntrance_04_5e69::
-	dw LevelDesc_04_6475
+LevelEntrance_OrangUtanGang_Area5_0::
+	dw LevelDesc_OrangUtanGang_Area5
 	db $03, $3d, $00, $69, $00, $00
 
 LevelEntrance_VeryGnawtysLair_0::
@@ -4445,21 +4445,25 @@ LevelEntrance_GangPlankGalleon_0::
 	dw LevelDesc_GangPlankGalleon
 	db $21, $40, $00, $84, $00, $00
 
-LevelEntrance_04_5ea9::
-	dw LevelDesc_04_63f1
+LevelEntrance_JungleHijinxs_Area3_0::
+	dw LevelDesc_JungleHijinxs_Area3
 	db $43, $84, $00, $71, $00, $00
 
 LevelDesc_JungleHijinxs::
-	dw OldFarCall
-	db $46, $38, $5c, $9e, $65, $53
+	db $00
+	dw BGPaletteSet_18 ; BG palettes
+	dw ObjPalPreload_80_5c38 ; OBJ palettes to preload
+	dw MapHeader_04_659e, LevelObjects_JungleHijinxs ; map header (LoadMap), level objects (LoadLevelObjects)
+	db BANK(LevelObjects_JungleHijinxs) ; bank of the level objects
+	db $02, $00
 
-LevelEntrance_04_5eb9::
-	dw $0c44
-	db $02, $00, $00, $c0, $46, $38
-
-LevelEntrance_04_5ec1::
-	dw $ad5c
-	db $65, $7c, $46, $0c, $02, $00
+LevelDesc_OrangUtanGang::
+	db $00
+	dw BGPaletteSet_1B ; BG palettes
+	dw ObjPalPreload_80_5c38 ; OBJ palettes to preload
+	dw MapHeader_04_65ad, LevelObjects_OrangUtanGang ; map header (LoadMap), level objects (LoadLevelObjects)
+	db BANK(LevelObjects_OrangUtanGang) ; bank of the level objects
+	db $02, $00
 
 LevelDesc_RopeyRampage::
 	db $00
@@ -4485,7 +4489,7 @@ LevelDesc_04_5ee1::
 	db BANK(LevelObjects_0c_506f) ; bank of the level objects
 	db $0b, $00
 
-LevelDesc_04_5eed::
+LevelDesc_OrangUtanGang_Area1::
 	db $88
 	dw BGPaletteSet_1B ; BG palettes
 	dw ObjPalPreload_80_5c38 ; OBJ palettes to preload
@@ -4509,7 +4513,7 @@ LevelDesc_BarrelCannonCanyon_Area1::
 	db BANK(LevelObjects_0c_5169) ; bank of the level objects
 	db $0b, $00
 
-LevelDesc_04_5f11::
+LevelDesc_OrangUtanGang_Area2::
 	db $80
 	dw BGPaletteSet_1B ; BG palettes
 	dw ObjPalPreload_80_5c38 ; OBJ palettes to preload
@@ -4605,7 +4609,7 @@ LevelDesc_NeckyNutmare::
 	db BANK(LevelObjects_NeckyNutmare) ; bank of the level objects
 	db $07, $00
 
-LevelDesc_04_5fa1::
+LevelDesc_JungleHijinxs_Area1::
 	db $80
 	dw BGPaletteSet_38 ; BG palettes
 	dw ObjPalPreload_80_5c38 ; OBJ palettes to preload
@@ -5261,7 +5265,7 @@ LevelDesc_TorchlightTrouble_Area2::
 	db BANK(LevelObjects_TorchlightTrouble_Area2) ; bank of the level objects
 	db $0b, $00
 
-LevelDesc_04_6379::
+LevelDesc_JungleHijinxs_Area2::
 	db $88
 	dw BGPaletteSet_3D ; BG palettes
 	dw ObjPalPreload_80_5c38 ; OBJ palettes to preload
@@ -5341,7 +5345,7 @@ LevelDesc_GangPlankGalleon::
 	db BANK(LevelObjects_GangPlankGalleon) ; bank of the level objects
 	db $06, $00
 
-LevelDesc_04_63f1::
+LevelDesc_JungleHijinxs_Area3::
 	db $00
 	dw BGPaletteSet_10 ; BG palettes
 	dw ObjPalPreload_80_5c38 ; OBJ palettes to preload
@@ -5389,7 +5393,7 @@ LevelDesc_RopeyRampage_Area2::
 	db BANK(LevelObjects_RopeyRampage_Area2) ; bank of the level objects
 	db $0b, $00
 
-LevelDesc_04_6439::
+LevelDesc_JungleHijinxs_Area4::
 	db $88
 	dw BGPaletteSet_1D ; BG palettes
 	dw ObjPalPreload_80_5c38 ; OBJ palettes to preload
@@ -5413,7 +5417,7 @@ LevelDesc_OilDrumAlley_Area4::
 	db BANK(LevelObjects_OilDrumAlley_Area4) ; bank of the level objects
 	db $0b, $00
 
-LevelDesc_04_645d::
+LevelDesc_OrangUtanGang_Area3::
 	db $80
 	dw BGPaletteSet_1B ; BG palettes
 	dw ObjPalPreload_80_5c38 ; OBJ palettes to preload
@@ -5421,7 +5425,7 @@ LevelDesc_04_645d::
 	db BANK(LevelObjects_OrangUtanGang_Area3) ; bank of the level objects
 	db $0b, $00
 
-LevelDesc_04_6469::
+LevelDesc_OrangUtanGang_Area4::
 	db $80
 	dw BGPaletteSet_1B ; BG palettes
 	dw ObjPalPreload_80_5c38 ; OBJ palettes to preload
@@ -5429,7 +5433,7 @@ LevelDesc_04_6469::
 	db BANK(LevelObjects_OrangUtanGang_Area4) ; bank of the level objects
 	db $0b, $00
 
-LevelDesc_04_6475::
+LevelDesc_OrangUtanGang_Area5::
 	db $80
 	dw BGPaletteSet_1B ; BG palettes
 	dw ObjPalPreload_80_5c38 ; OBJ palettes to preload
@@ -5583,8 +5587,22 @@ MapHeader_04_6589::
 	db BANK(LevelMap_MineCartCarnage0)
 	dw LevelMap_MineCartCarnage0, LevelMap_MineCartCarnage1, LevelMap_MineCartCarnage2 ; block numbers, block attributes, terrain
 	dw LevelMap_MineCartCarnage3, LevelMap_MineCartCarnage4, LevelMap_MineCartCarnage5 ; same, second half
-	INCBIN "baserom.gbc", $01259e, $001e ; $659e
 
+MapHeader_04_659e::
+	db BANK(LevelBlocks_9c), BANK(LevelTerrain_9e), $00 ; block bank, terrain bank, flags
+	dw CameraRegions_JungleHijinxs ; camera regions (wCameraRegion)
+	db BANK(BGTiles_JungleHijinxs)
+	dw BGTiles_JungleHijinxs ; tileset
+	db BANK(LevelMap_JungleHijinxs_2)
+	dw LevelMap_JungleHijinxs_2, LevelMap_JungleHijinxs_3, LevelMap_JungleHijinxs_1 ; block numbers, block attributes, terrain
+
+MapHeader_04_65ad::
+	db BANK(LevelBlocks_9c), BANK(LevelTerrain_9e), $00 ; block bank, terrain bank, flags
+	dw CameraRegions_OrangUtanGang ; camera regions (wCameraRegion)
+	db BANK(BGTiles_JungleHijinxs)
+	dw BGTiles_JungleHijinxs ; tileset
+	db BANK(LevelMap_OrangUtanGang_2)
+	dw LevelMap_OrangUtanGang_2, LevelMap_OrangUtanGang_3, LevelMap_OrangUtanGang_1 ; block numbers, block attributes, terrain
 
 MapHeader_04_65bc::
 	db BANK(LevelBlocks_9c), BANK(LevelTerrain_9e), $00 ; block bank, terrain bank, flags
