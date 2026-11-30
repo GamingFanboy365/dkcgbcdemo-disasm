@@ -152,10 +152,10 @@ ScreenMap_Init_2::
 Screen_State_Level::
 	dw ScreenPalettes_State_Level, ScreenMap_State_Level, BGTiles_State_Level ; palettes, tile map, tiles
 
-Screen_44_5f66::
+Screen_Init_1::
 	dw ScreenPalettes_Init, ScreenMap_Init_1, BGTiles_Init ; palettes, tile map, tiles
 
-Screen_44_5f6c::
+Screen_Init_2::
 	dw ScreenPalettes_Init, ScreenMap_Init_2, BGTiles_Init ; palettes, tile map, tiles
 	ds 8334, $00 ; $5f72
 

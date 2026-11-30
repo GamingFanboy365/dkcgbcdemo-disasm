@@ -230,11 +230,11 @@ Flow_Init::
 	flow_wait 120
 	flow_fade $00
 	db FLOW_CLEAR_OAM
-	flow_load_screen Screen_44_5f66
+	flow_load_screen Screen_Init_1
 	flow_fade $01
 	flow_wait 120
 	flow_fade $00
-	flow_load_screen Screen_44_5f6c
+	flow_load_screen Screen_Init_2
 	flow_fade $01
 	db FLOW_WAIT_MUSIC_END
 	flow_fade $08

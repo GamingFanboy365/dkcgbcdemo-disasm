@@ -56,6 +56,8 @@ NAMES = {
     (0, 0x3CF3): "State_FrontEndLanguageSelect",  # $2b: d = 1
     (0, 0x27E7): "State_Level",          # $3a
     (0, 0x0698): "State_Shop",           # $2e ($34 in the retail game)
+    (0x44, 0x5F66): "Screen_Init_1",     # same picture as the retail game's (Nintendo presents)
+    (0x44, 0x5F6C): "Screen_Init_2",
     (0, 0x2CAB): "PreloadObjPalettes",   # hl = preload list (bank $80)
     (0x00, 0x0000): "OldFarCall",       # rst $00 far call with inline args (appears unused)
     (0x00, 0x001A): "CallHL",           # "call CallHL" = call [hl]
@@ -254,12 +256,12 @@ FARJUMP_HL_STACK = []
 # VRAM bank, destination).
 FISHING = {
     "bank": 0x51,
-    "tiles": [(0x4D00, 0x7E, 0, 0x8000), (0x54E0, 0x80, 0, 0x9000), (0x5CE0, 0x78, 0, 0x8800),
-              (0x6460, 0x02, 1, 0x9000), (0x6480, 0x36, 1, 0x8CA0), (0x67E0, 0x2B, 1, 0x8800)],
-    "screens": [0x6A90, 0x6D60],   # one player; link play
-    "box": 0x7030,                 # 12x4: 48 attributes, then 48 tiles, drawn at $98b4
-    "bg_palettes": 0x7090,
-    "obj_palettes": 0x70D0,
+    "tiles": [(0x4430, 0x7C, 0, 0x8000), (0x4BF0, 0x80, 0, 0x9000), (0x53F0, 0x80, 0, 0x8800),
+              (0x5BF0, 0x03, 1, 0x9000), (0x5C20, 0x1C, 1, 0x8E40)],
+    "screens": [0x5DE0],           # one player only (the retail game adds a link-play screen)
+    "box": 0x60B0,                 # 12x4: 48 attributes, then 48 tiles, drawn at $98b4
+    "bg_palettes": 0x6110,
+    "obj_palettes": 0x6150,
 }
 
 # Title screen pictures (bank $07, Title_Init). [$b0c1] & 3 picks one of
@@ -337,6 +339,10 @@ FE_TEXT_RUNS = []  # not located in the demo yet
 # Framed thumbnails in bank $f3, listed by an 18-record table in bank $f1
 # (slot, x, y, bank, tiles little-endian, width, height in tiles); read while
 # browsing stickers
+# Letter pieces for FE_DrawBigLetter: (bank, table, count); 8 bytes each
+# (picture, x, y, width, height, ...). $F2:5574 in the retail game.
+LETTER_PIECES = (0xF2, 0x51A9, 61)
+
 THUMBNAILS = {"table": (0xF1, 0x6632), "count": 18}  # $F1:693A in the retail game. The demo has a
 # "call $6692" at $F1:4130 that lands in the 13th record (a leftover, it seems)
 

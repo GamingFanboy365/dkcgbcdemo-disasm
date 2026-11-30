@@ -340,10 +340,11 @@ def pictures(rom):
         # w*h tile numbers when there is room for both before the next map
         r["h"] = rom[off(b, pt["heights"] + r["index"])]
         r["w"] = rom[off(b, pt["widths"] + r["index"])]
-        # the letter pieces at $F2:5574 (picture, x, y, w, h, ...) cut letters
-        # out of the font sheets and reach rows below the screen height
-        for k in range(61):
-            lp = rom[off(0xF2, 0x5574 + 8 * k):off(0xF2, 0x5574 + 8 * k) + 5]
+        # the letter pieces (hints.LETTER_PIECES: picture, x, y, w, h, ...) cut
+        # letters out of the font sheets and reach rows below the screen height
+        lb, la, ln = hints.LETTER_PIECES
+        for k in range(ln):
+            lp = rom[off(lb, la + 8 * k):off(lb, la + 8 * k) + 5]
             if lp[0] == r["index"] and lp[0]:
                 r["h"] = max(r["h"], lp[2] + lp[4])
         n = r["w"] * r["h"] or 360

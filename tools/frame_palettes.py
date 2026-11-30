@@ -200,14 +200,14 @@ class FramePalettes:
                         self.sources[fr].add(o)
 
     def _player_palettes(self):
-        """The player object's palette is set by SetPlayerPalette ($09:68a5)
+        """The player object's palette is set by SetPlayerPalette ($09:6770)
         with a constant in a, just before the code applies the initialiser
         list that switches the player into a form (an animal buddy, say).
         Vote that palette for the frames of that list's handler."""
         t = self.t
         found = []
         for o, i in t.insns.items():
-            if i.flow != "call" or i.target != 0x68A5 or o // BANK_SIZE != 0x09:
+            if i.flow != "call" or i.target != 0x6770 or o // BANK_SIZE != 0x09:
                 continue
             prev = t.insns.get(o - 2)
             if prev is None or prev.op != 0x3E:
@@ -360,10 +360,25 @@ class FramePalettes:
                     self._observed[int(a, 16)] = [int(x) for x in rest.split()[0::2]]
         return self._observed
 
+    def retail(self):
+        """{frame header addr: palette} that the retail disassembly's tools give
+        the same graphics (tools/emu/retail_frame_palettes.txt)."""
+        if getattr(self, "_retail", None) is None:
+            self._retail = {}
+            path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "emu", "retail_frame_palettes.txt")
+            if os.path.exists(path):
+                for line in open(path):
+                    if line.startswith("#") or ":" not in line:
+                        continue
+                    a, rest = line.split(":", 1)
+                    self._retail[int(a, 16)] = int(rest.split()[0])
+        return self._retail
+
     def palette_of(self, header_addr):
         """(palette ID, inferred?) for the frame header at header_addr in
         bank $20, or (None, False). A palette seen in the running game wins
-        over one worked out from the code."""
+        over one worked out from the code; then comes the retail game's
+        palette for the same graphics, then a guess from nearby scripts."""
         seen = self.observed().get(header_addr)
         if seen:
             return seen[0], False
@@ -371,6 +386,8 @@ class FramePalettes:
         v = self.votes.get(o)
         if v:
             return v.most_common(1)[0][0], False
+        if header_addr in self.retail():
+            return self.retail()[header_addr], False
         inf = getattr(self, "inferred", None)
         if inf is None:
             inf = self.infer()
@@ -384,9 +401,9 @@ class FramePalettes:
     # so on these screens the colours come from the next entries of the
     # list, not from the next palette numbers (checked in mGBA at Funky's
     # Flights: Funky's second slot holds palette 1, Donkey Kong's).
-    SCREEN_PRELOADS = [(0x4001, 0x424E),   # Candy's Challenge
-                       (0x40A9, 0x423C),   # Cranky's Cabin
-                       (0x412E, 0x4245)]   # Funky's Flights
+    SCREEN_PRELOADS = [(0x4001, 0x5C4E),   # Candy's Challenge
+                       (0x40BE, 0x5C3C),   # Cranky's Cabin
+                       (0x4135, 0x5C45)]   # Funky's Flights
 
     def _screen_slots(self):
         """{frame offset: preload list} for frames of objects set up by the
@@ -436,7 +453,8 @@ class FramePalettes:
 
     def colors(self, pal_id):
         """The 4 colors of an object palette as (r, g, b) 0-255."""
-        pb, (base, _) = self.t.palette_bank, (0x4000, 64)
+        import hints
+        pb, (base, _) = self.t.palette_bank, hints.PALETTES["obj_palettes"]
         o = off(pb, base + 8 * pal_id)
         out = []
         for c in range(4):

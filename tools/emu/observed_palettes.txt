@@ -1,5 +1,7 @@
-# Object palettes seen in the running game, per sprite frame header (bank $20).
-# Written by tools/emu/analyze.py from an mGBA harvest of every level; read by
+# Object palettes seen in the running retail game, per sprite frame header (bank $20),
+# carried over to the demo's frame headers by aligning the two frame lists by their
+# graphics (tiles and sprite offsets); the demo lacks a few of the retail frames.
+# Written by tools/emu/analyze.py from an mGBA harvest of the retail game, read by
 # tools/frame_palettes.py. frame: palette number x times seen, most seen first.
 4000: 27 x480 4 x79
 4006: 0 x862
@@ -158,14 +160,6 @@
 4414: 1 x177
 441a: 1 x112
 4420: 1 x108
-4426: 1 x444 2 x5 20 x1
-442c: 1 x422
-4432: 1 x1047
-4438: 1 x993
-443e: 1 x927 2 x3 17 x2
-4444: 1 x884 2 x1 17 x1
-444a: 1 x861 17 x1 19 x1
-4450: 1 x719 19 x1 17 x1
 446e: 1 x3339 3 x1
 4474: 1 x3284
 447a: 1 x106
@@ -870,9 +864,6 @@
 5974: 1 x132
 597a: 1 x290
 5980: 1 x294
-598c: 3 x6
-5998: 3 x5
-599e: 3 x11
 59a4: 1 x155
 59aa: 1 x152
 59b0: 1 x150
@@ -1002,144 +993,81 @@
 5cbc: 46 x11
 5cc2: 46 x11
 5cc8: 46 x11
-5d46: 3 x1
-5d4c: 3 x1
-5d52: 3 x1
-5d58: 3 x1
-5d5e: 3 x1
-5d64: 3 x1
-5d6a: 3 x2
-5d88: 3 x1
-5d8e: 3 x1
-5d94: 3 x1
-5d9a: 3 x1
-5da0: 3 x1
-5da6: 0 x5
-5dac: 0 x5
-5db2: 0 x9
-5db8: 0 x9
-5dbe: 0 x6
-5dc4: 0 x6
-5dca: 0 x10
-5dd0: 0 x14
-5dd6: 1 x70
-5ddc: 1 x70
-5de2: 1 x65
-5de8: 1 x65
-5dee: 1 x65
-5df4: 1 x65
-5dfa: 1 x64
-5e00: 1 x64
-5e06: 1 x64
-5e0c: 1 x136
-5e12: 1 x106
-5e24: 1 x13
+5d8e: 0 x5
+5d94: 0 x5
+5d9a: 0 x9
+5da0: 0 x9
+5da6: 0 x6
+5dac: 0 x6
+5db2: 0 x10
+5db8: 0 x14
+5dbe: 1 x70
+5dc4: 1 x70
+5dca: 1 x65
+5dd0: 1 x65
+5dd6: 1 x65
+5ddc: 1 x65
+5de2: 1 x64
+5de8: 1 x64
+5dee: 1 x64
+5df4: 1 x136
+5dfa: 1 x106
+5e0c: 1 x13
+5e12: 1 x13
+5e18: 1 x39
+5e1e: 1 x65
+5e24: 1 x39
 5e2a: 1 x13
-5e30: 1 x39
-5e36: 1 x65
-5e3c: 1 x39
-5e42: 1 x13
+5e30: 1 x13
+5e36: 1 x39
+5e3c: 1 x65
+5e42: 1 x39
 5e48: 1 x13
-5e4e: 1 x39
-5e54: 1 x65
-5e5a: 1 x39
+5e4e: 1 x13
+5e54: 1 x33
+5e5a: 1 x26
 5e60: 1 x13
-5e66: 1 x13
-5e6c: 1 x33
-5e72: 1 x26
-5e78: 1 x13
+5e66: 2 x1
+5e6c: 2 x1
+5e72: 2 x1
+5e78: 2 x1
 5e7e: 2 x1
 5e84: 2 x1
-5e8a: 2 x1
-5e90: 2 x1
+5e8a: 2 x2
 5e96: 2 x1
 5e9c: 2 x1
 5ea2: 2 x2
-5eae: 2 x1
-5eb4: 2 x1
-5eba: 2 x2
-5ec0: 2 x1
-5ecc: 2 x19
-5ed2: 2 x19
+5ea8: 2 x1
+5eb4: 2 x19
+5eba: 2 x19
+5ec0: 2 x18
+5ec6: 2 x18
+5ecc: 2 x18
+5ed2: 2 x18
 5ed8: 2 x18
 5ede: 2 x18
 5ee4: 2 x18
 5eea: 2 x18
-5ef0: 2 x18
+5ef0: 2 x22
 5ef6: 2 x18
 5efc: 2 x18
 5f02: 2 x18
-5f08: 2 x22
-5f0e: 2 x18
-5f14: 2 x18
-5f1a: 2 x18
-5f20: 2 x18
-5f26: 2 x1
-5f2c: 2 x1
-5f32: 2 x1
-5f38: 2 x1
-5f3e: 2 x1
-5f44: 2 x1
-5f4a: 2 x1
-5f50: 2 x1
-5f56: 2 x18
-5f5c: 2 x18
-5f62: 2 x18
-5f68: 0 x161 4 x2
-5f6e: 5 x155 6 x82
-5f74: 0 x1
-5f7a: 0 x1
-5f80: 0 x1
-5f86: 0 x1
-5f8c: 0 x1
-5f92: 0 x1
-5f98: 0 x1
-5f9e: 0 x1
-5fa4: 0 x1
-5faa: 0 x1
-5fb0: 0 x2
-5fd4: 0 x4
-5fda: 0 x2
-5fe0: 0 x2
-5fe6: 0 x2
-5fec: 0 x2
-5ff2: 0 x2
-5ff8: 0 x2
-5ffe: 0 x2
-6004: 0 x2
-600a: 0 x2
-6010: 0 x2
-6016: 0 x2
-601c: 0 x2
-6022: 0 x2
-6028: 0 x2
-602e: 0 x2
-6034: 0 x2
-603a: 0 x2
-6040: 0 x2
-6046: 0 x4
-604c: 58 x12
-6052: 58 x22
-6058: 58 x11
-605e: 17 x280 7 x32 8 x8
-6064: 0 x67 17 x6
-606a: 0 x44
-6070: 0 x83
-6076: 0 x88
-607c: 0 x76
-6082: 0 x71
-6088: 0 x65
-608e: 0 x62
-6094: 0 x59
-609a: 0 x55
-60a0: 0 x39
-60a6: 0 x38
-60f4: 17 x18 6 x6
-60fa: 6 x21
-6100: 6 x21
-6106: 6 x21
-610c: 6 x21
-6112: 6 x21
-6118: 6 x21
-611e: 6 x6
-6124: 6 x6
+5f08: 2 x18
+5f50: 0 x161 4 x2
+5f56: 5 x155 6 x82
+6004: 58 x12
+600a: 58 x22
+6010: 58 x11
+6016: 17 x280 7 x32 8 x8
+601c: 0 x67 17 x6
+6022: 0 x44
+6028: 0 x83
+602e: 0 x88
+6034: 0 x76
+603a: 0 x71
+6040: 0 x65
+6046: 0 x62
+604c: 0 x59
+6052: 0 x55
+6058: 0 x39
+605e: 0 x38

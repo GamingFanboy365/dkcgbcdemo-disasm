@@ -47,6 +47,35 @@ The ROM is built as `dkc_demo.gbc` and checked against `rom.sha1`. Set `RGBDS=/p
 
 `make check` reassembles every file with `tools/check_asm.py`, so you can check your changes without RGBDS. `make generate` rewrites `src/` from `baserom.gbc` with `tools/emit.py`.
 
+## Extracting the graphics
+
+To get the demo's graphics as ordinary PNG files, put your own `baserom.gbc` in place and run:
+
+```bash
+make assets
+```
+
+This needs only Python 3 and takes about two minutes. It writes `assets/`:
+
+| Folder | What is in it |
+|---|---|
+| `sprites/frames/` | every sprite frame (1,393), at the Game Boy's own resolution. Each is an indexed-colour PNG with its game palette inside it (index = Game Boy colour number, colour 0 transparent; large frames whose sprites use several palettes get them all, 4 colours each). `index.csv` gives each frame's header, size, where the object's origin is in the image, its palette and how that palette was found |
+| `sprites/palettes/frames/` | each frame's palette on its own: `NAME.pal` (JASC-PAL, which most pixel editors load) and `NAME.png` (swatches) |
+| `sprites/anims/` | every animation script as a strip of equal cells with the origin at the same place in each, plus `index.csv` with the frames in order and frames per step. Their palettes are in `sprites/palettes/anims/` |
+| `tilesets/<kind>/<name>/` | one folder per background tileset (levels, world maps, title, screens, pictures, Funky's Fishing): `vram.png` (tiles 0–255 of both VRAM banks as the maps number them, 16 to a row, each in the palette it is drawn with), `vram_raw.png` (the same in four greys), `palettes.png`, and for levels `blocks.png` (every 32×32 block the maps use, assembled) |
+| `backgrounds/` | whole level maps, world maps, title screens, full screens, front-end pictures and the Funky's Fishing screen |
+| `palettes/obj_palettes.png` | the 64 object palettes |
+
+The palettes come from what was seen in the running game, from the code, or from the retail game's palette for the same graphics. 93 frames that nothing is known to use are drawn in grey and marked `none` in `index.csv`.
+
+With a checkout of the retail disassembly and the retail ROM you can also see what changed:
+
+```bash
+make compare-retail RETAIL_REPO=../dkcgbc-disasm RETAIL_ROM=../dkcgbc-disasm/baserom.gbc
+```
+
+This writes `assets/compare/`: for each sprite frame, animation, level map, screen, world map, title screen or picture that does not look the same in the demo, one picture `retail | demo | changes` at native resolution, with the changed pixels in magenta. Pictures found only in one game go to `retail_only/` and `demo_only/`. Pairs that differ only in colour go to `palette_only/`. `compare/index.csv` lists them all.
+
 ## How the sources were made
 
 The generator is the retail project's own: `tools/emit.py` traces the code from entry points, follows bank switches and far calls, decodes the data it knows about and writes one `src/bank_XX.asm` per bank with code. The retail README explains the engine (objects, animation scripts, the flow script, the sound driver, level data). Most of it applies to the demo too.

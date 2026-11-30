@@ -4,6 +4,9 @@
 #   make check    re-assemble with tools/check_asm.py (no RGBDS needed)
 #   make generate regenerate src/ from baserom.gbc with tools/emit.py
 #   make extract  write missing PNGs (gfx/) and level data (data/) from baserom.gbc
+#   make assets   export the graphics as ordinary PNGs into assets/ (tools/extract_assets.py)
+#   make compare-retail RETAIL_REPO=... RETAIL_ROM=...
+#                 side-by-side pictures of what looks different from the retail game
 
 ROM     := dkc_demo.gbc
 BASEROM := baserom.gbc
@@ -20,7 +23,7 @@ include layout.mk
 
 INCS := $(wildcard include/*.inc)
 
-.PHONY: all compare check generate extract clean
+.PHONY: all compare check generate extract clean assets compare-retail
 
 # Never delete intermediate files (extracted or hand-edited PNGs in particular).
 .SECONDARY:
@@ -89,6 +92,15 @@ check: $(BASEROM) | gfx/frames/.extracted
 
 generate: $(BASEROM)
 	$(PYTHON) tools/emit.py $(BASEROM)
+
+assets: $(BASEROM)
+	$(PYTHON) tools/extract_assets.py $(BASEROM) assets
+
+# RETAIL_REPO: a built checkout of the retail disassembly; RETAIL_ROM: its ROM
+RETAIL_REPO ?= ../dkcgbc-disasm
+RETAIL_ROM  ?= $(RETAIL_REPO)/baserom.gbc
+compare-retail: $(BASEROM)
+	$(PYTHON) tools/compare_assets.py $(RETAIL_REPO) $(RETAIL_ROM) $(BASEROM) assets
 
 clean:
 	rm -f $(ROM) $(ROM:.gbc=.sym) $(ROM:.gbc=.map) $(OBJS) $(GFX)

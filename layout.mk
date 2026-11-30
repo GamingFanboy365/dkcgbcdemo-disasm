@@ -662,16 +662,13 @@ GFX := \
 	gfx/bgtiles/45/4000.2bpp \
 	gfx/bgtiles/45/4000_end.2bpp \
 	gfx/bgtiles/45/5f50.2bpp \
-	gfx/bgtiles/51/4d00.2bpp \
-	gfx/bgtiles/51/4d00_end.2bpp \
-	gfx/bgtiles/51/54e0.2bpp \
-	gfx/bgtiles/51/5ce0.2bpp \
-	gfx/bgtiles/51/5ce0_end.2bpp \
-	gfx/bgtiles/51/6460.2bpp \
-	gfx/bgtiles/51/6480.2bpp \
-	gfx/bgtiles/51/6480_end.2bpp \
-	gfx/bgtiles/51/67e0.2bpp \
-	gfx/bgtiles/51/67e0_end.2bpp \
+	gfx/bgtiles/51/4430.2bpp \
+	gfx/bgtiles/51/4430_end.2bpp \
+	gfx/bgtiles/51/4bf0.2bpp \
+	gfx/bgtiles/51/53f0.2bpp \
+	gfx/bgtiles/51/5bf0.2bpp \
+	gfx/bgtiles/51/5c20.2bpp \
+	gfx/bgtiles/51/5c20_end.2bpp \
 	gfx/bgtiles/5b/7800.2bpp \
 	gfx/bgtiles/5c/4000.2bpp \
 	gfx/bgtiles/5c/4000_end.2bpp \
@@ -2515,7 +2512,7 @@ src/bank_42.o: gfx/bgtiles/42/4000.2bpp gfx/bgtiles/42/5300.2bpp gfx/bgtiles/42/
 src/bank_43.o: gfx/bgtiles/43/4000.2bpp gfx/bgtiles/43/4000_end.2bpp gfx/bgtiles/43/4e60.2bpp gfx/bgtiles/43/4e60_end.2bpp
 src/bank_44.o: gfx/bgtiles/44/4000.2bpp gfx/bgtiles/44/4000_end.2bpp gfx/bgtiles/44/4c30.2bpp gfx/bgtiles/44/4c30_end.2bpp
 src/bank_45.o: gfx/bgtiles/45/4000.2bpp gfx/bgtiles/45/4000_end.2bpp gfx/bgtiles/45/5f50.2bpp
-src/bank_51.o: gfx/bgtiles/51/4d00.2bpp gfx/bgtiles/51/4d00_end.2bpp gfx/bgtiles/51/54e0.2bpp gfx/bgtiles/51/5ce0.2bpp gfx/bgtiles/51/5ce0_end.2bpp gfx/bgtiles/51/6460.2bpp gfx/bgtiles/51/6480.2bpp gfx/bgtiles/51/6480_end.2bpp gfx/bgtiles/51/67e0.2bpp gfx/bgtiles/51/67e0_end.2bpp
+src/bank_51.o: gfx/bgtiles/51/4430.2bpp gfx/bgtiles/51/4430_end.2bpp gfx/bgtiles/51/4bf0.2bpp gfx/bgtiles/51/53f0.2bpp gfx/bgtiles/51/5bf0.2bpp gfx/bgtiles/51/5c20.2bpp gfx/bgtiles/51/5c20_end.2bpp
 src/bank_5b.o: gfx/bgtiles/5b/7800.2bpp
 src/bank_5c.o: gfx/bgtiles/5c/4000.2bpp gfx/bgtiles/5c/4000_end.2bpp gfx/bgtiles/5c/4aa0.2bpp gfx/bgtiles/5c/4aa0_end.2bpp gfx/bgtiles/5c/5880.2bpp gfx/bgtiles/5c/5880_end.2bpp gfx/bgtiles/5c/6700.2bpp gfx/bgtiles/5c/6700_end.2bpp gfx/bgtiles/5c/74a0.2bpp gfx/bgtiles/5c/74a0_end.2bpp
 src/bank_5d.o: gfx/bgtiles/5d/4000.2bpp gfx/bgtiles/5d/4000_end.2bpp gfx/bgtiles/5d/43c0.2bpp gfx/bgtiles/5d/43c0_end.2bpp gfx/bgtiles/5d/5220.2bpp gfx/bgtiles/5d/5220_end.2bpp gfx/bgtiles/5d/6800.2bpp gfx/bgtiles/5d/6800_end.2bpp gfx/bgtiles/5d/7e80.2bpp gfx/bgtiles/5d/7e80_end.2bpp
