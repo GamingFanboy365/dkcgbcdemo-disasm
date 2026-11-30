@@ -2,11 +2,17 @@
 """Check tools/extract_assets.py against the running game, in PyBoy.
 
   pip install pyboy
-  python3 tools/emu/check_assets_pyboy.py [baserom.gbc] [assets]
+  python3 tools/emu/check_assets_pyboy.py [--level N] [--samples K] [baserom.gbc] [assets]
+  python3 tools/emu/check_assets_pyboy.py --all [baserom.gbc] [assets]
 
 Boots the demo headless, goes through the menus into Jungle Hijinxs (the
 same button presses every time), then walks right, jumping now and then,
-and once a second compares the screen with the exported graphics:
+and once a second compares the screen with the exported graphics. With
+--level N (a level number, as in LevelTable) the emulator runs a copy of
+the ROM, made in memory and never saved, whose LevelTable entry for
+Jungle Hijinxs points at level N's entrances, so the same button presses
+lead into level N instead; --all checks every level, four at a time, and
+prints a table.
 
   tiles       every BG tile in both VRAM banks against the level's tileset
   background  the screen against the level map render at the camera position
@@ -38,23 +44,31 @@ OBJECTS, OBJ_SIZE = 0xC800, 0x40
 HCAMERA = 0xFF89
 
 
-def main():
+def check(rom_path, assets, level=JUNGLE_HIJINXS, nsamples=60, quiet=False):
+    """Returns a dict of the results for one level."""
+    import io
     from pyboy import PyBoy
     from PIL import Image
-    rom_path = sys.argv[1] if len(sys.argv) > 1 else os.path.join(ROOT, "baserom.gbc")
-    assets = sys.argv[2] if len(sys.argv) > 2 else os.path.join(ROOT, "assets")
+    say = (lambda *a: None) if quiet else print
     frames_dir = os.path.join(assets, "sprites", "frames")
     idx = {r["frame_header"]: r for r in csv.DictReader(open(os.path.join(frames_dir, "index.csv")))}
-    rom = open(rom_path, "rb").read()
+    rom = bytearray(open(rom_path, "rb").read())
     import hints
     lt = hints.LEVELS["table"][1]
+    if level != JUNGLE_HIJINXS:
+        src, dst = bg.off(4, lt + 4 * level), bg.off(4, lt + 4 * JUNGLE_HIJINXS)
+        rom[dst:dst + 4] = rom[src:src + 4]
+        if not rom[dst + 2] | rom[dst + 3]:  # one entrance only (boss levels): use it for both
+            rom[dst + 2:dst + 4] = rom[dst:dst + 2]
+    rom = bytes(rom)
     entrance = rom[bg.off(4, lt + 4 * JUNGLE_HIJINXS)] | rom[bg.off(4, lt + 4 * JUNGLE_HIJINXS + 1)] << 8
     desc = rom[bg.off(4, entrance)] | rom[bg.off(4, entrance + 1)] << 8
     hdr = next(v[0] for v in bg.map_headers(rom).values() if desc in v[1])
     d = rom[bg.off(4, desc):bg.off(4, desc) + 12]
     canvas, w, h = bg.render_level(rom, hdr, d[1] | d[2] << 8)
+    res = {"level": level, "desc": desc}
 
-    pb = PyBoy(rom_path, window="null", cgb=True, sound_emulated=False)
+    pb = PyBoy(io.BytesIO(rom), window="null", cgb=True, sound_emulated=False)
     pb.set_emulation_speed(0)
     m = pb.memory
     # Rare logo, language, title, Adventure, file 1, world map, into the level
@@ -65,8 +79,9 @@ def main():
             pb.tick(5)
     pb.tick(300)
     if m[0xC30D] != JUNGLE_HIJINXS:
-        print("did not reach Jungle Hijinxs (wLevel = $%02x)" % m[0xC30D])
-        return 1
+        say("did not reach the level (wLevel = $%02x)" % m[0xC30D])
+        res["error"] = "not reached"
+        return res
 
     # tiles
     vram = [bytes(m[b, 0x8000:0x9FFF]) + bytes([m[b, 0x9FFF]]) for b in (0, 1)]
@@ -77,13 +92,14 @@ def main():
             va = (0x1000 + t * 16) if t < 128 else (0x800 + (t - 128) * 16)
             ra = bg.off(hdr["ts_bank"], ts.tile_addr(vb, t))
             same += vram[vb][va:va + 16] == rom[ra:ra + 16]
-    print("tiles: %d of 512 in VRAM are the tileset's" % same)
+    res["tiles"] = same
+    say("tiles: %d of 512 in VRAM are the tileset's" % same)
 
     q = lambda c: tuple(x >> 3 for x in c[:3])  # noqa: E731
     per_frame = defaultdict(lambda: [0, 0])
     bg_same = bg_all = samples = skipped = 0
     pb.button_press("right")
-    for k in range(60):
+    for k in range(nsamples):
         if k % 3 == 0:
             pb.button("a")
         pb.tick(60)
@@ -156,13 +172,69 @@ def main():
         samples += 1
     hit = sum(v[0] for v in per_frame.values())
     tot = sum(v[1] for v in per_frame.values())
-    print("samples: %d (%d skipped while fading)" % (samples, skipped))
-    print("background: %d of %d pixels the same (%.2f%%)" % (bg_same, bg_all, 100 * bg_same / max(bg_all, 1)))
-    print("sprites: %d of %d pixels the same (%.2f%%), %d frames seen" % (hit, tot, 100 * hit / max(tot, 1),
-                                                                          len(per_frame)))
+    res.update(samples=samples, skipped=skipped, bg=(bg_same, bg_all), sprites=(hit, tot),
+               frames=len(per_frame), worst=sorted(((a / b, f, a, b) for f, (a, b) in per_frame.items() if a < b))[:5])
+    say("samples: %d (%d skipped while fading)" % (samples, skipped))
+    say("background: %d of %d pixels the same (%.2f%%)" % (bg_same, bg_all, 100 * bg_same / max(bg_all, 1)))
+    say("sprites: %d of %d pixels the same (%.2f%%), %d frames seen" % (hit, tot, 100 * hit / max(tot, 1),
+                                                                        len(per_frame)))
     for f, (a, b) in sorted(per_frame.items(), key=lambda kv: kv[1][0] / kv[1][1]):
         if a < b:
-            print("  %-40s %d of %d" % (f, a, b))
+            say("  %-40s %d of %d" % (f, a, b))
+    return res
+
+
+def _one(args):
+    rom_path, assets, level, n = args
+    try:
+        return check(rom_path, assets, level, n, quiet=True)
+    except Exception as e:  # keep going with the other levels
+        return {"level": level, "error": repr(e)}
+
+
+def main():
+    args = sys.argv[1:]
+    level, n, every = JUNGLE_HIJINXS, 60, False
+    if "--all" in args:
+        every = True
+        args.remove("--all")
+    for opt in ("--level", "--samples"):
+        if opt in args:
+            k = args.index(opt)
+            v = int(args[k + 1], 0)
+            del args[k:k + 2]
+            if opt == "--level":
+                level = v
+            else:
+                n = v
+    rom_path = args[0] if args else os.path.join(ROOT, "baserom.gbc")
+    assets = args[1] if len(args) > 1 else os.path.join(ROOT, "assets")
+    if not every:
+        res = check(rom_path, assets, level, n)
+        return 1 if "error" in res else 0
+    import levelnames
+    from multiprocessing import Pool
+    rom = open(rom_path, "rb").read()
+    names = levelnames.tables(rom)[2]
+    import hints
+    lt = hints.LEVELS["table"][1]
+    levels = [lv for lv in range(hints.LEVELS["table"][2])
+              if rom[bg.off(4, lt + 4 * lv)] | rom[bg.off(4, lt + 4 * lv + 1)]]
+    with Pool(4) as pool:
+        results = pool.map(_one, [(rom_path, assets, lv, n) for lv in levels])
+    print("%-5s %-24s %6s %8s %10s %10s %7s" % ("level", "name", "tiles", "samples", "background", "sprites", "frames"))
+    for r in results:
+        name = names.get(r["level"], "?")
+        if "error" in r:
+            print("$%02x   %-24s %s" % (r["level"], name, r["error"]))
+            continue
+        b, s = r["bg"], r["sprites"]
+        print("$%02x   %-24s %3d/512 %4d (%2d) %9.2f%% %9.2f%% %7d" % (
+            r["level"], name, r["tiles"], r["samples"], r["skipped"], 100 * b[0] / max(b[1], 1),
+            100 * s[0] / max(s[1], 1), r["frames"]))
+    for r in results:
+        for q_, f, a, b in r.get("worst", []):
+            print("  $%02x %-40s %d of %d sprite pixels" % (r["level"], f, a, b))
     return 0
 
 
