@@ -1,6 +1,6 @@
-# Donkey Kong Country (GBC) disassembly
+# Donkey Kong Country (GBC) display demo disassembly
 #
-#   make          build dkc.gbc and compare it with the original ROM
+#   make          build dkc_demo.gbc and compare it with the original ROM
 #   make check    re-assemble with tools/check_asm.py (no RGBDS needed)
 #   make generate regenerate src/ from baserom.gbc with tools/emit.py
 #   make extract  write missing PNGs (gfx/) and level data (data/) from baserom.gbc
