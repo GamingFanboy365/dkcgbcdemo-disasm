@@ -68,6 +68,8 @@ This needs only Python 3 and takes about two minutes. It writes `assets/`:
 
 The palettes come from what was seen in the running game, from the code, or from the retail game's palette for the same graphics. 93 frames that nothing is known to use are drawn in grey and marked `none` in `index.csv`.
 
+The export has been checked against the game running in an emulator. `tools/emu/check_assets_pyboy.py` (which needs `pip install pyboy`) boots the demo, plays into Jungle Hijinxs and compares the screen with the exported graphics once a second. All 512 tiles in VRAM are the exported tileset's, 99.1% of background pixels match (the rest are the HUD's digits), and the sprites on screen are the exported frames in the same colours. The only misses are objects partly off the edge of the screen.
+
 With a checkout of the retail disassembly and the retail ROM you can also see what changed:
 
 ```bash
