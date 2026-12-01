@@ -61,6 +61,7 @@ This needs only Python 3 and takes about two minutes. It writes `assets/`:
 |---|---|
 | `sprites/frames/` | every sprite frame (1,393), at the Game Boy's own resolution. Each is an indexed-colour PNG with its game palette inside it (index = Game Boy colour number, colour 0 transparent; large frames whose sprites use several palettes get them all, 4 colours each). `index.csv` gives each frame's header, size, where the object's origin is in the image, its palette and how that palette was found |
 | `sprites/palettes/frames/` | each frame's palette on its own: `NAME.pal` (JASC-PAL, which most pixel editors load) and `NAME.png` (swatches) |
+| `sprites/variants/` | frames the game draws in more than one palette (Kritters, Klumps and the like come in several colours): the frame once more in each other palette seen in the running game, `NAME__palNN.png`, with palette files in `sprites/palettes/variants/` |
 | `sprites/anims/` | every animation script as a strip of equal cells with the origin at the same place in each, plus `index.csv` with the frames in order and frames per step. Their palettes are in `sprites/palettes/anims/` |
 | `tilesets/<kind>/<name>/` | one folder per background tileset (levels, world maps, title, screens, pictures, Funky's Fishing): `vram.png` (tiles 0–255 of both VRAM banks as the maps number them, 16 to a row, each in the palette it is drawn with), `vram_raw.png` (the same in four greys), `palettes.png`, and for levels `blocks.png` (the 32×32 blocks as the game holds them: 8 sets by attribute, 128 blocks each in block-number order; blocks no level uses are faded) |
 | `backgrounds/` | whole level maps, world maps, title screens, full screens, front-end pictures and the Funky's Fishing screen |
@@ -68,7 +69,77 @@ This needs only Python 3 and takes about two minutes. It writes `assets/`:
 
 The palettes come from what was seen in the running game, from the code, or from the retail game's palette for the same graphics. 93 frames that nothing is known to use are drawn in grey and marked `none` in `index.csv`.
 
-The export has been checked against the game running in an emulator. `tools/emu/check_assets_pyboy.py` (which needs `pip install pyboy`) boots the demo, plays into Jungle Hijinxs and compares the screen with the exported graphics once a second. All 512 tiles in VRAM are the exported tileset's, 99.1% of background pixels match (the rest are the HUD's digits), and the sprites on screen are the exported frames in the same colours. The only misses are objects partly off the edge of the screen.
+### Checked against the running game
+
+`tools/emu/check_assets_pyboy.py` (it needs `pip install pyboy`) checks the export against the demo running in the PyBoy emulator. It boots the game and goes through the menus to the world map. There it runs a copy of the ROM, made in memory and never saved, in which the first level's entry in `LevelTable` points at the level being checked. Then it walks right, jumping now and then, and once a second compares the screen with the export:
+
+- **VRAM tiles:** the 512 BG tiles in VRAM against the level's exported tileset.
+- **Background:** the screen against the exported level map at the camera position.
+- **Sprites (export):** each object on screen against its current frame's exported PNG, in the exported colours.
+- **Sprites (game palette):** the same, but with the palette the game actually used. The frame is lined up by its shape, and all 64 object palettes are tried, separately for each palette offset in large frames.
+
+The two sprite columns differ where an object type comes in several colours with the same frames (Kritters, Klumps, Klap Traps): the export gives each frame one palette, and `sprites/variants/` has the others. Colours are compared as the hardware's 5-bit values. Positions may be up to 6 pixels off, because the RAM the script reads is a frame ahead of the screen. Samples taken while the screen fades (after a death, say) are skipped; the number skipped is in brackets.
+
+```bash
+python3 tools/emu/check_assets_pyboy.py --all --samples 40
+```
+
+Results with 40 samples per level:
+
+| Level | Name | VRAM tiles | Samples | Background | Sprites (export) | Sprites (game palette) |
+|---|---|---|---|---|---|---|
+| `$01` | Ropey Rampage | 512/512 | 30 | 98.79% | 90.96% | 90.96% |
+| `$02` | Orang-utan Gang | 512/512 | 31 | 98.79% | 69.14% | 98.13% |
+| `$03` | Barrel Cannon Canyon | 512/512 | 28 | 99.24% | 93.79% | 93.79% |
+| `$04` | Reptile Rumble | 512/512 | 35 | 99.04% | 96.39% | 96.39% |
+| `$05` | Bouncy Bonanza | 512/512 | 31 | 98.89% | 95.83% | 95.83% |
+| `$06` | Manic Mincers | 512/512 | 27 | 99.19% | 100.00% | 100.00% |
+| `$07` | Elevator Antics | 512/512 | 30 | 98.97% | 98.92% | 98.92% |
+| `$08` | Platform Perils | 512/512 | 28 | 99.41% | 97.50% | 97.56% |
+| `$09` | Trick Track Trek | 512/512 | 32 | 99.38% | 94.29% | 94.29% |
+| `$0A` | Tanked Up Trouble | 512/512 | 29 | 89.86% | 74.59% | 77.87% |
+| `$0B` | Mine Cart Madness | 512/512 | 32 | 97.38% | 86.50% | 89.15% |
+| `$0C` | Winky's Walkway | 512/512 | 31 | 99.10% | 94.71% | 94.71% |
+| `$0D` | Misty Mine | 512/512 | 32 | 99.49% | 98.40% | 98.42% |
+| `$0E` | Stop & Go Station | 512/512 | 33 | 99.37% | 98.85% | 98.85% |
+| `$0F` | Loopy Lights | 512/512 | 31 | 98.65% | 94.48% | 98.63% |
+| `$10` | Mine Cart Carnage | 512/512 | 33 | 96.02% | 96.10% | 96.10% |
+| `$11` | Poison Pond | 512/512 | 31 | 99.25% | 99.66% | 99.66% |
+| `$12` | Croctopus Chase | 512/512 | 40 | 98.99% | 100.00% | 100.00% |
+| `$13` | Coral Capers | 512/512 | 35 | 99.23% | 97.51% | 97.51% |
+| `$14` | Clam City | 512/512 | 34 | 99.24% | 96.14% | 96.14% |
+| `$15` | Millstone Mayhem | 512/512 | 40 | 99.90% | 94.73% | 94.77% |
+| `$16` | Temple Tempest | 512/512 | 28 | 99.10% | 96.23% | 96.23% |
+| `$17` | Snow Barrel Blast | 512/512 | 38 | 99.43% | 92.58% | 92.58% |
+| `$18` | Ice Age Alley | 512/512 | 37 | 99.42% | 93.94% | 93.94% |
+| `$19` | Tree Top Town | 512/512 | 27 | 99.38% | 96.83% | 96.83% |
+| `$1A` | Rope Bridge Rumble | 512/512 | 29 | 98.15% | 99.34% | 99.34% |
+| `$1B` | Vulture Culture | 512/512 | 31 | 99.04% | 94.46% | 94.46% |
+| `$1C` | Forest Frenzy | 512/512 | 33 | 99.21% | 88.50% | 97.47% |
+| `$1D` | Slipslide Ride | 512/512 | 36 | 99.45% | 99.11% | 99.11% |
+| `$1E` | Torchlight Trouble | 512/512 | 36 | 98.51% | 99.22% | 99.22% |
+| `$1F` | Oil Drum Alley | 512/512 | 31 | 98.89% | 97.76% | 97.76% |
+| `$20` | Blackout Basement | 512/512 | 20 | 96.97% | 92.65% | 92.65% |
+| `$21` | Jungle Hijinxs | 512/512 | 31 | 99.06% | 98.07% | 98.21% |
+| `$22` | Necky Nutmare | 512/512 | 32 | 99.20% | 95.36% | 95.38% |
+| `$23` | Very Gnawty's Lair | 512/512 | 34 | 99.48% | 50.26% | 82.68% |
+| `$24` | Necky's Nuts | 512/512 | 34 | 99.32% | 88.40% | 89.68% |
+| `$25` | Bumble B Rumble | 512/512 | 34 | 99.46% | 85.37% | 85.66% |
+| `$26` | Really Gnawty Rampage | 512/512 | 32 | 99.28% | 76.67% | 78.31% |
+| `$27` | Boss Dumb Drum | 512/512 | 32 | 99.18% | 63.11% | 79.01% |
+| `$28` | Necky's Revenge | 512/512 | 34 | 99.32% | 61.01% | 91.20% |
+| `$29` | Gang-Plank Galleon | 512/512 | 33 | 99.21% | 78.97% | 80.15% |
+
+Averaged over the 41 levels: background 98.8%, sprites 90.6% in the exported colours and 93.8% in the palette the game used.
+
+What is left:
+
+- **HUD:** the banana and lives digits are drawn outside the frame table. They count against the background.
+- **Off-screen and flickering objects:** objects partly off the screen edge, and objects blinking after a hit.
+- **Bosses:** they flash when hit, and their large frames' second palettes were found only for the frames the run showed (`tools/emu/observed_sprite_palettes_demo.txt`).
+- **Tanked Up Trouble:** both its background (89.9%) and its sprites score lower, and the moving fuel platform has not been matched yet.
+
+`--record` writes the palettes the game was seen using to `tools/emu/observed_palettes_demo.txt` and `observed_sprite_palettes_demo.txt`. The export uses them before any other source.
 
 With a checkout of the retail disassembly and the retail ROM you can also see what changed:
 
