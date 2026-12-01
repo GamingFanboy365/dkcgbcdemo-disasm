@@ -1,0 +1,19 @@
+# For frames whose sprites add an offset to the object's palette slot (large
+# frames): the palette the demo drew the sprites with each offset in, seen in
+# PyBoy by tools/emu/check_assets_pyboy.py --all --record.
+# frame header offset: palette number x times seen, most seen first.
+5a34 0: 9 x1
+5a46 0: 9 x3
+5a46 1: 33 x3
+5a8e 0: 9 x4
+5a8e 1: 33 x15
+5a94 0: 9 x2
+5a94 1: 33 x3 37 x1
+5a9a 0: 9 x4
+5a9a 1: 33 x4
+5aa0 1: 37 x3
+5ab2 0: 2 x2
+5b7e 0: 22 x16
+5b7e 1: 41 x16
+5b96 0: 22 x1
+5b96 1: 41 x8 35 x1
