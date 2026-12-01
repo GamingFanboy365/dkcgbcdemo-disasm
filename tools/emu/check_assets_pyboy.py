@@ -125,6 +125,27 @@ def check(rom_path, assets, level=JUNGLE_HIJINXS, nsamples=60, quiet=False):
             images[key] = pts
         return images[key]
 
+    sprite_ex = []
+
+    def add_points(fr, flip):
+        """For frames whose sprites carry palette offsets: [(x, y, colour, offset)]."""
+        key = ("add", fr, flip)
+        if key not in images:
+            if not sprite_ex:
+                sys.path.insert(0, os.path.dirname(HERE))
+                from extract_assets import SpriteExtractor
+                sprite_ex.append(SpriteExtractor(rom))
+            pts = []
+            for sx, sy, px, add in sprite_ex[0].sprites(fr):
+                for r_ in range(16):
+                    for c_ in range(8):
+                        if px[r_][c_]:
+                            dxp = sx + c_
+                            pts.append((-dxp if flip else dxp, sy + r_, px[r_][c_], add))
+            images[key] = pts
+        return images[key]
+
+    seen_add = defaultdict(lambda: defaultdict(int))  # (frame, offset) -> palette -> times
     per_frame = defaultdict(lambda: [0, 0])     # exported palette: pixels the same, pixels
     drawing = defaultdict(lambda: [0, 0])       # best of the 64 palettes: pixels the same, pixels
     seen = defaultdict(lambda: defaultdict(int))  # frame header -> palette the game drew it in -> times
@@ -189,6 +210,37 @@ def check(rom_path, assets, level=JUNGLE_HIJINXS, nsamples=60, quiet=False):
                 continue
             _, hit, tot, dx, dy = best
             dhit, dtot, pid = hit, tot, None
+            if hit < 0.9 * tot and not one_palette:
+                # sprites with palette offsets: line up by shape, then fit each offset's palette
+                apts = add_points(fr, bool(m[o + 0x1F] & 0x20))
+                bestp = None
+                for dy2 in range(-6, 7):
+                    for dx2 in range(-6, 7):
+                        n = t = 0
+                        for px, py, v, a_ in apts:
+                            sx, sy = x + px + dx2, y + py + dy2
+                            if 0 <= sx < 160 and 0 <= sy < 144:
+                                t += 1
+                                n += scr[sy][sx] != bg_at(sx, sy)
+                        if t and (bestp is None or n > bestp[0]):
+                            bestp = (n, dx2, dy2)
+                if bestp:
+                    _, dx2, dy2 = bestp
+                    on = [(px, py, v, a_) for px, py, v, a_ in apts
+                          if 0 <= x + px + dx2 < 160 and 0 <= y + py + dy2 < 144]
+                    n_all, fits = 0, {}
+                    for a_ in sorted(set(t_[3] for t_ in on)):
+                        grp = [t_ for t_ in on if t_[3] == a_]
+                        bp = max(range(64), key=lambda p: sum(scr[y + py + dy2][x + px + dx2] == objpals[p][v]
+                                                               for px, py, v, _ in grp))
+                        nn = sum(scr[y + py + dy2][x + px + dx2] == objpals[bp][v] for px, py, v, _ in grp)
+                        n_all += nn
+                        if nn >= 0.9 * len(grp):
+                            fits[a_] = bp
+                    if on and n_all / len(on) > dhit / dtot:
+                        dhit, dtot, dx, dy = n_all, len(on), dx2, dy2
+                        for a_, bp in fits.items():
+                            seen_add[(fr, a_)][bp] += 1
             if hit < 0.9 * tot and one_palette:
                 # 2. by shape: where the screen is not the map, then the palette that fits best
                 bestp = None
@@ -233,6 +285,7 @@ def check(rom_path, assets, level=JUNGLE_HIJINXS, nsamples=60, quiet=False):
     dt = sum(v[1] for v in drawing.values())
     res.update(samples=samples, skipped=skipped, bg=(bg_same, bg_all), sprites=(hit, tot), drawing=(dh, dt),
                frames=len(per_frame), seen={f: dict(v) for f, v in seen.items()},
+               seen_add={f: dict(v) for f, v in seen_add.items()},
                worst=sorted(((a / b, f, a, b) for f, (a, b) in drawing.items() if a < 0.9 * b))[:5])
     say("samples: %d (%d skipped while fading)" % (samples, skipped))
     say("background: %d of %d pixels the same (%.2f%%)" % (bg_same, bg_all, 100 * bg_same / max(bg_all, 1)))
@@ -315,6 +368,20 @@ def main():
                 pals = sorted(total[fr].items(), key=lambda kv: -kv[1])
                 f.write("%04x: %s\n" % (fr, " ".join("%d x%d" % pn for pn in pals)))
         print("wrote %d frames to tools/emu/observed_palettes_demo.txt" % len(total))
+        total = defaultdict(lambda: defaultdict(int))
+        for r in results:
+            for fa, pals in r.get("seen_add", {}).items():
+                for p_, n_ in pals.items():
+                    total[fa][p_] += n_
+        with open(os.path.join(HERE, "observed_sprite_palettes_demo.txt"), "w") as f:
+            f.write("# For frames whose sprites add an offset to the object's palette slot (large\n"
+                    "# frames): the palette the demo drew the sprites with each offset in, seen in\n"
+                    "# PyBoy by tools/emu/check_assets_pyboy.py --all --record.\n"
+                    "# frame header offset: palette number x times seen, most seen first.\n")
+            for fr, a_ in sorted(total):
+                pals = sorted(total[(fr, a_)].items(), key=lambda kv: -kv[1])
+                f.write("%04x %d: %s\n" % (fr, a_, " ".join("%d x%d" % pn for pn in pals)))
+        print("wrote %d frame offsets to tools/emu/observed_sprite_palettes_demo.txt" % len(total))
     return 0
 
 

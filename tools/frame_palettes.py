@@ -456,10 +456,28 @@ class FramePalettes:
                     self._slots[fr] = order
         return self._slots
 
+    def observed_sprite_palettes(self):
+        """{(frame header addr, offset): palette} seen in the demo
+        (tools/emu/observed_sprite_palettes_demo.txt)."""
+        if getattr(self, "_obs_add", None) is None:
+            self._obs_add = {}
+            path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "emu", "observed_sprite_palettes_demo.txt")
+            if os.path.exists(path):
+                for line in open(path):
+                    if line.startswith("#") or ":" not in line:
+                        continue
+                    k, rest = line.split(":")
+                    a, add = k.split()
+                    self._obs_add[(int(a, 16), int(add))] = int(rest.split()[0])
+        return self._obs_add
+
     def sprite_palette(self, header_addr, pal_id, add):
-        """Palette a sprite of a large frame is drawn with: the object's
-        palette pal_id plus the sprite's value add, counted in hardware
-        slots."""
+        """Palette a sprite of a large frame is drawn with: what the demo was
+        seen using for that frame and offset, else the object's palette
+        pal_id plus the sprite's value add, counted in hardware slots."""
+        seen = self.observed_sprite_palettes().get((header_addr, add))
+        if seen is not None:
+            return seen
         order = self._screen_slots().get(off(self.t.frame_bank, header_addr))
         if order and pal_id in order and order.index(pal_id) + add < len(order):
             return order[order.index(pal_id) + add]
