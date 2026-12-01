@@ -12,7 +12,13 @@ and once a second compares the screen with the exported graphics. With
 the ROM, made in memory and never saved, whose LevelTable entry for
 Jungle Hijinxs points at level N's entrances, so the same button presses
 lead into level N instead; --all checks every level, four at a time, and
-prints a table.
+prints a table; with --record it also writes the palette every frame
+was drawn in to tools/emu/observed_palettes_demo.txt.
+
+"sprites" counts pixels drawn in the exported palette; "drawing" in the
+palette the game used, found by lining the frame up by its shape and
+trying all 64 object palettes (objects such as Kritters come in several
+colours with the same frames, and the export gives each frame one).
 
   tiles       every BG tile in both VRAM banks against the level's tileset
   background  the screen against the level map render at the camera position
@@ -96,7 +102,32 @@ def check(rom_path, assets, level=JUNGLE_HIJINXS, nsamples=60, quiet=False):
     say("tiles: %d of 512 in VRAM are the tileset's" % same)
 
     q = lambda c: tuple(x >> 3 for x in c[:3])  # noqa: E731
-    per_frame = defaultdict(lambda: [0, 0])
+    pb_, pa_, _ = hints.PALETTES["bank"], hints.PALETTES["obj_palettes"][0], hints.PALETTES["obj_palettes"][1]
+    objpals = [[q(c) for c in bg.palettes_at(rom, pb_, pa_ + 8 * k, 1)[0]] for k in range(64)]
+    images = {}
+
+    def frame_points(r, flip):
+        """[(x, y, colour index in the PNG, 5-bit colour)] of the frame's drawn pixels."""
+        key = (r["file"], flip)
+        if key not in images:
+            im = Image.open(os.path.join(frames_dir, r["file"]))
+            pal = im.getpalette()
+            ox, oy = int(r["origin_x"]), int(r["origin_y"])
+            if flip:
+                im = im.transpose(Image.FLIP_LEFT_RIGHT)
+                ox = im.width - 1 - ox
+            pts = []
+            for yy in range(im.height):
+                for xx in range(im.width):
+                    v = im.getpixel((xx, yy))
+                    if v % 4:
+                        pts.append((xx - ox, yy - oy, v, q(pal[3 * v:3 * v + 3])))
+            images[key] = pts
+        return images[key]
+
+    per_frame = defaultdict(lambda: [0, 0])     # exported palette: pixels the same, pixels
+    drawing = defaultdict(lambda: [0, 0])       # best of the 64 palettes: pixels the same, pixels
+    seen = defaultdict(lambda: defaultdict(int))  # frame header -> palette the game drew it in -> times
     bg_same = bg_all = samples = skipped = 0
     pb.button_press("right")
     for k in range(nsamples):
@@ -106,8 +137,30 @@ def check(rom_path, assets, level=JUNGLE_HIJINXS, nsamples=60, quiet=False):
         if m[0xC30D] != JUNGLE_HIJINXS:
             break
         shot = pb.screen.image.convert("RGB")
+        scr = [[q(shot.getpixel((x, y))) for x in range(160)] for y in range(144)]
         cam = (m[HCAMERA] | m[HCAMERA + 1] << 8, m[HCAMERA + 2] | m[HCAMERA + 3] << 8)
-        sprite_px, pending = set(), []
+        # line the map up with the screen first (sprites cover little of it)
+        best = (-1, 0, 0)
+        for dy in range(-6, 7):
+            for dx in range(-6, 7):
+                e = t = 0
+                for yy in range(0, 144, 3):
+                    for xx in range(0, 160, 3):
+                        cy, cx = cam[1] + yy + dy, cam[0] + xx + dx
+                        if 0 <= cy < len(canvas) and 0 <= cx < w:
+                            t += 1
+                            e += scr[yy][xx] == q(canvas[cy][cx])
+                if t and e / t > best[0]:
+                    best = (e / t, dx, dy)
+        if best[0] < 0.5:  # fading, or another screen
+            skipped += 1
+            continue
+        _, bdx, bdy = best
+
+        def bg_at(sx, sy):
+            cy, cx = cam[1] + sy + bdy, cam[0] + sx + bdx
+            return q(canvas[cy][cx]) if 0 <= cy < len(canvas) and 0 <= cx < w else None
+        sprite_px = set()
         for slot in range(32):
             o = OBJECTS + OBJ_SIZE * slot
             if not m[o]:
@@ -118,68 +171,76 @@ def check(rom_path, assets, level=JUNGLE_HIJINXS, nsamples=60, quiet=False):
             y = (m[o + 0x1D] | m[o + 0x1E] << 8) - cam[1]
             if not r or not (-48 < x < 208 and -48 < y < 192):
                 continue
-            im = Image.open(os.path.join(frames_dir, r["file"])).convert("RGBA")
-            ox, oy = int(r["origin_x"]), int(r["origin_y"])
-            if m[o + 0x1F] & 0x20:
-                im = im.transpose(Image.FLIP_LEFT_RIGHT)
-                ox = im.width - 1 - ox
-            pts = [(xx, yy, q(im.getpixel((xx, yy)))) for yy in range(im.height) for xx in range(im.width)
-                   if im.getpixel((xx, yy))[3]]
+            pts = frame_points(r, bool(m[o + 0x1F] & 0x20))
+            one_palette = r.get("palettes_in_file", "1") == "1"
+            # 1. with the exported colours, allowing the position to be a few pixels off
             best = None
             for dy in range(-6, 7):
                 for dx in range(-6, 7):
                     hit = tot = 0
-                    for xx, yy, c in pts:
-                        sx, sy = x - ox + xx + dx, y - oy + yy + dy
+                    for px, py, v, c in pts:
+                        sx, sy = x + px + dx, y + py + dy
                         if 0 <= sx < 160 and 0 <= sy < 144:
                             tot += 1
-                            hit += q(shot.getpixel((sx, sy))) == c
+                            hit += scr[sy][sx] == c
                     if tot and (best is None or hit / tot > best[0]):
                         best = (hit / tot, hit, tot, dx, dy)
             if best is None:
                 continue
             _, hit, tot, dx, dy = best
-            for xx, yy, c in pts:
-                sx, sy = x - ox + xx + dx, y - oy + yy + dy
+            dhit, dtot, pid = hit, tot, None
+            if hit < 0.9 * tot and one_palette:
+                # 2. by shape: where the screen is not the map, then the palette that fits best
+                bestp = None
+                for dy2 in range(-6, 7):
+                    for dx2 in range(-6, 7):
+                        n = t = 0
+                        for px, py, v, c in pts:
+                            sx, sy = x + px + dx2, y + py + dy2
+                            if 0 <= sx < 160 and 0 <= sy < 144:
+                                t += 1
+                                n += scr[sy][sx] != bg_at(sx, sy)
+                        if t and (bestp is None or n > bestp[0]):
+                            bestp = (n, dx2, dy2)
+                _, dx2, dy2 = bestp
+                on = [(px, py, v) for px, py, v, c in pts if 0 <= x + px + dx2 < 160 and 0 <= y + py + dy2 < 144]
+                for p in range(64):
+                    n = sum(scr[y + py + dy2][x + px + dx2] == objpals[p][v % 4] for px, py, v in on)
+                    if on and n / len(on) > dhit / dtot:
+                        dhit, dtot, pid, dx, dy = n, len(on), p, dx2, dy2
+            elif one_palette and hit >= 0.9 * tot and r["palette"] != "":
+                pid = int(r["palette"])
+            if pid is not None and dhit >= 0.9 * dtot:
+                seen[fr][pid] += 1
+            for px, py, v, c in pts:
+                sx, sy = x + px + dx, y + py + dy
                 if 0 <= sx < 160 and 0 <= sy < 144:
                     sprite_px.add((sx, sy))
-            pending.append((r["file"], hit, tot))
-        best = (-1, 0, 0)
-        for dy in range(-6, 7):
-            for dx in range(-6, 7):
-                e = t = 0
-                for yy in range(0, 144, 3):
-                    for xx in range(0, 160, 3):
-                        cy, cx = cam[1] + yy + dy, cam[0] + xx + dx
-                        if (xx, yy) not in sprite_px and 0 <= cy < len(canvas) and 0 <= cx < w:
-                            t += 1
-                            e += q(shot.getpixel((xx, yy))) == q(canvas[cy][cx])
-                if t and e / t > best[0]:
-                    best = (e / t, dx, dy)
-        if best[0] < 0.5:  # fading, or another screen
-            skipped += 1
-            continue
-        _, bdx, bdy = best
-        for f, hit, tot in pending:
-            per_frame[f][0] += hit
-            per_frame[f][1] += tot
+            per_frame[r["file"]][0] += hit
+            per_frame[r["file"]][1] += tot
+            drawing[r["file"]][0] += dhit
+            drawing[r["file"]][1] += dtot
         for yy in range(144):
             for xx in range(160):
-                cy, cx = cam[1] + yy + bdy, cam[0] + xx + bdx
-                if (xx, yy) not in sprite_px and 0 <= cy < len(canvas) and 0 <= cx < w:
+                b_ = bg_at(xx, yy)
+                if (xx, yy) not in sprite_px and b_ is not None:
                     bg_all += 1
-                    bg_same += q(shot.getpixel((xx, yy))) == q(canvas[cy][cx])
+                    bg_same += scr[yy][xx] == b_
         samples += 1
     hit = sum(v[0] for v in per_frame.values())
     tot = sum(v[1] for v in per_frame.values())
-    res.update(samples=samples, skipped=skipped, bg=(bg_same, bg_all), sprites=(hit, tot),
-               frames=len(per_frame), worst=sorted(((a / b, f, a, b) for f, (a, b) in per_frame.items() if a < b))[:5])
+    dh = sum(v[0] for v in drawing.values())
+    dt = sum(v[1] for v in drawing.values())
+    res.update(samples=samples, skipped=skipped, bg=(bg_same, bg_all), sprites=(hit, tot), drawing=(dh, dt),
+               frames=len(per_frame), seen={f: dict(v) for f, v in seen.items()},
+               worst=sorted(((a / b, f, a, b) for f, (a, b) in drawing.items() if a < 0.9 * b))[:5])
     say("samples: %d (%d skipped while fading)" % (samples, skipped))
     say("background: %d of %d pixels the same (%.2f%%)" % (bg_same, bg_all, 100 * bg_same / max(bg_all, 1)))
-    say("sprites: %d of %d pixels the same (%.2f%%), %d frames seen" % (hit, tot, 100 * hit / max(tot, 1),
-                                                                        len(per_frame)))
-    for f, (a, b) in sorted(per_frame.items(), key=lambda kv: kv[1][0] / kv[1][1]):
-        if a < b:
+    say("sprites in the exported palettes: %d of %d pixels the same (%.2f%%), %d frames seen" % (
+        hit, tot, 100 * hit / max(tot, 1), len(per_frame)))
+    say("sprites in the palette the game used: %d of %d pixels the same (%.2f%%)" % (dh, dt, 100 * dh / max(dt, 1)))
+    for f, (a, b) in sorted(drawing.items(), key=lambda kv: kv[1][0] / kv[1][1]):
+        if a < 0.9 * b:
             say("  %-40s %d of %d" % (f, a, b))
     return res
 
@@ -194,7 +255,10 @@ def _one(args):
 
 def main():
     args = sys.argv[1:]
-    level, n, every = JUNGLE_HIJINXS, 60, False
+    level, n, every, record = JUNGLE_HIJINXS, 60, False, False
+    if "--record" in args:
+        record = True
+        args.remove("--record")
     if "--all" in args:
         every = True
         args.remove("--all")
@@ -222,19 +286,35 @@ def main():
               if rom[bg.off(4, lt + 4 * lv)] | rom[bg.off(4, lt + 4 * lv + 1)]]
     with Pool(4) as pool:
         results = pool.map(_one, [(rom_path, assets, lv, n) for lv in levels])
-    print("%-5s %-24s %6s %8s %10s %10s %7s" % ("level", "name", "tiles", "samples", "background", "sprites", "frames"))
+    print("%-5s %-24s %7s %8s %10s %10s %10s %7s" % ("level", "name", "tiles", "samples", "background",
+                                                       "sprites", "drawing", "frames"))
     for r in results:
         name = names.get(r["level"], "?")
         if "error" in r:
             print("$%02x   %-24s %s" % (r["level"], name, r["error"]))
             continue
-        b, s = r["bg"], r["sprites"]
-        print("$%02x   %-24s %3d/512 %4d (%2d) %9.2f%% %9.2f%% %7d" % (
+        b, s, dr = r["bg"], r["sprites"], r["drawing"]
+        print("$%02x   %-24s %3d/512 %4d (%2d) %9.2f%% %9.2f%% %9.2f%% %7d" % (
             r["level"], name, r["tiles"], r["samples"], r["skipped"], 100 * b[0] / max(b[1], 1),
-            100 * s[0] / max(s[1], 1), r["frames"]))
+            100 * s[0] / max(s[1], 1), 100 * dr[0] / max(dr[1], 1), r["frames"]))
     for r in results:
         for q_, f, a, b in r.get("worst", []):
             print("  $%02x %-40s %d of %d sprite pixels" % (r["level"], f, a, b))
+    if record:
+        # the palettes each frame was drawn in, over all levels (for tools/frame_palettes.py)
+        total = defaultdict(lambda: defaultdict(int))
+        for r in results:
+            for f, pals in r.get("seen", {}).items():
+                for p_, n_ in pals.items():
+                    total[f][p_] += n_
+        with open(os.path.join(HERE, "observed_palettes_demo.txt"), "w") as f:
+            f.write("# Object palettes the demo's sprite frames were drawn in, seen in PyBoy by\n"
+                    "# tools/emu/check_assets_pyboy.py --all --record (each level, walking right).\n"
+                    "# frame header: palette number x times seen, most seen first.\n")
+            for fr in sorted(total):
+                pals = sorted(total[fr].items(), key=lambda kv: -kv[1])
+                f.write("%04x: %s\n" % (fr, " ".join("%d x%d" % pn for pn in pals)))
+        print("wrote %d frames to tools/emu/observed_palettes_demo.txt" % len(total))
     return 0
 
 

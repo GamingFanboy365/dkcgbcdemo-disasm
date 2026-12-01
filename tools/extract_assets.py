@@ -19,6 +19,11 @@ Writes into outdir (default assets/, not part of the build):
   sprites/frames/index.csv   per frame: file, frame header, size, where the
                              object's origin is in the image, palette, and how
                              the palette was found
+  sprites/variants/NAME__palNN.png
+                             frames the game draws in more than one palette (Kritters,
+                             Klumps... come in several colours): the same frame in
+                             each other palette seen in the running game, with
+                             sprites/palettes/variants/ and an index.csv
   sprites/anims/NAME.png     every animation script (bank $04) as a strip of
                              equal cells, one per step, with the object's origin
                              at the same place in each cell
@@ -44,12 +49,14 @@ Writes into outdir (default assets/, not part of the build):
                              level uses are faded
   tilesets/index.csv         where each tileset is and what uses it
 
-Palettes come from tools/frame_palettes.py, in this order: the palette seen
-in the running retail game for the same graphics (tools/emu/observed_palettes.txt),
+Palettes come from tools/frame_palettes.py, in this order: the palette the
+demo was seen drawing the frame in (tools/emu/observed_palettes_demo.txt, from
+tools/emu/check_assets_pyboy.py), the palette seen in the running retail game
+for the same graphics (tools/emu/observed_palettes.txt),
 the one the demo's code gives the object, the one the retail disassembly's
 tools give the same graphics (tools/emu/retail_frame_palettes.txt), or one
-inferred from the scripts next to it. index.csv says which ("observed",
-"object", "retail", "inferred"). Frames no object is known to
+inferred from the scripts next to it. index.csv says which ("demo",
+"observed", "object", "retail", "inferred"). Frames no object is known to
 use are drawn in the four greys and marked "none".
 
 Frames whose sprites carry their own palette offset (large frames, 3-byte
@@ -162,6 +169,8 @@ class SpriteExtractor:
         pid, inferred = self.fp.palette_of(header)
         if pid is None:
             return None, "none"
+        if header in getattr(self.fp, "observed_demo", dict)():
+            return pid, "demo"
         if header in self.fp.observed():
             return pid, "observed"
         if not inferred and off(self.fbank, header) not in self.fp.votes and \
@@ -238,6 +247,45 @@ class SpriteExtractor:
                          "palette", "palette_source", "palettes_in_file"])
             wr.writerows(rows)
         return count, rows
+
+    def write_variants(self, outdir, paldir):
+        """Frames the game draws in more than one palette (Kritters, Klumps and
+        the like come in several colours with the same frames): one more
+        indexed PNG per extra palette seen in the running game, NAME__palNN.png,
+        and its palette files. Frames whose sprites carry their own palette
+        offsets are left out."""
+        rows = []
+        names = {}
+        for header in sorted(self.headers):
+            seen = self.fp.observed().get(header, [])
+            if len(seen) < 2 or self.bbox(header) is None:
+                continue
+            if any(add for _, _, _, add in self.sprites(header)):
+                continue
+            x0, y0, x1, y1 = self.bbox(header)
+            w, h = x1 - x0, y1 - y0
+            name = self.frame_name(header)
+            names[name] = names.get(name, 0) + 1
+            if names[name] > 1:
+                name += "_%d" % names[name]
+            for pid in seen[1:]:
+                canvas = [[0] * w for _ in range(h)]
+                for x, y, px, add in self.sprites(header):
+                    for r in range(16):
+                        for c in range(8):
+                            if px[r][c]:
+                                canvas[y - y0 + r][x - x0 + c] = px[r][c]
+                cols = [tuple(self.fp.colors(pid))]
+                fname = "%s__pal%02d" % (name, pid)
+                write_indexed_png(os.path.join(outdir, fname + ".png"), w, h, canvas, cols)
+                write_palette_files(os.path.join(paldir, fname), cols)
+                rows.append([fname + ".png", "$%04x" % header, w, h, -x0, -y0, pid])
+        if rows:
+            with open(os.path.join(outdir, "index.csv"), "w", newline="") as f:
+                wr = csv.writer(f)
+                wr.writerow(["file", "frame_header", "width", "height", "origin_x", "origin_y", "palette"])
+                wr.writerows(rows)
+        return len(rows)
 
     # ------------------------------------------------------------ animations
     def scripts(self):
@@ -512,6 +560,8 @@ def main():
     nf, rows = ex.write_frames(os.path.join(out, "sprites", "frames"), os.path.join(out, "sprites", "palettes", "frames"))
     known = sum(1 for r in rows if r[-2] != "none")
     print("sprite frames: %d (%d with their palette)" % (nf, known))
+    print("palette variants: %d" % ex.write_variants(os.path.join(out, "sprites", "variants"),
+                                                      os.path.join(out, "sprites", "palettes", "variants")))
     print("animations: %d" % ex.write_anims(os.path.join(out, "sprites", "anims"),
                                             os.path.join(out, "sprites", "palettes", "anims")))
     ex.write_palettes(os.path.join(out, "palettes", "obj_palettes.png"))

@@ -346,18 +346,32 @@ class FramePalettes:
                 if len(group) > 1:
                     fill(group)
 
+    @staticmethod
+    def _read_observed(name):
+        out = {}
+        path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "emu", name)
+        if os.path.exists(path):
+            for line in open(path):
+                if line.startswith("#") or ":" not in line:
+                    continue
+                a, rest = line.split(":")
+                out[int(a, 16)] = [int(x) for x in rest.split()[0::2]]
+        return out
+
+    def observed_demo(self):
+        """{frame header addr: [palette, ...]}: what the demo was seen drawing each
+        frame in (tools/emu/observed_palettes_demo.txt), most seen first."""
+        if getattr(self, "_observed_demo", None) is None:
+            self._observed_demo = self._read_observed("observed_palettes_demo.txt")
+        return self._observed_demo
+
     def observed(self):
-        """{frame header addr: [palette, ...]} from tools/emu/observed_palettes.txt:
-        what the running game used, most seen first."""
+        """{frame header addr: [palette, ...]}: what the running game used, most
+        seen first: the demo's own observations where there are any, else the
+        retail game's for the same graphics (tools/emu/observed_palettes.txt)."""
         if getattr(self, "_observed", None) is None:
-            self._observed = {}
-            path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "emu", "observed_palettes.txt")
-            if os.path.exists(path):
-                for line in open(path):
-                    if line.startswith("#") or ":" not in line:
-                        continue
-                    a, rest = line.split(":")
-                    self._observed[int(a, 16)] = [int(x) for x in rest.split()[0::2]]
+            self._observed = self._read_observed("observed_palettes.txt")
+            self._observed.update(self.observed_demo())
         return self._observed
 
     def retail(self):
