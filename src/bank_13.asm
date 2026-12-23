@@ -4,12 +4,12 @@ INCLUDE "include/common.inc"
 SECTION "Bank $13", ROMX[$4000], BANK[$13]
 
 TextGroups_13::
-	dw TextGroup_13_4020, TextGroup_13_40a8, TextGroup_13_405e, TextGroup_13_40be
-	dw TextGroup_13_40f4, TextGroup_13_4136, TextGroup_13_4174, TextGroup_13_4176
-	dw TextGroup_13_4184, TextGroup_13_4186, TextGroup_13_4190, TextGroup_13_4194
-	dw TextGroup_13_4198, TextGroup_13_41b2, TextGroup_13_41c2, TextGroup_13_41c6
+	dw TextGroup_Italian_00, TextGroup_Italian_02, TextGroup_Italian_01, TextGroup_Italian_03
+	dw TextGroup_Italian_04, TextGroup_Italian_05, TextGroup_Italian_06, TextGroup_Italian_07
+	dw TextGroup_Italian_08, TextGroup_Italian_09, TextGroup_Italian_10, TextGroup_Italian_11
+	dw TextGroup_Italian_12, TextGroup_Italian_13, TextGroup_Italian_14, TextGroup_Italian_15
 
-TextGroup_13_4020::
+TextGroup_Italian_00::
 	dw Text_WellWellDidntExpect_Italian
 	dw Text_YoureDoingPrettyGood_Italian
 	dw Text_SoYouFoundMe_Italian
@@ -42,7 +42,7 @@ TextGroup_13_4020::
 	dw Text_IAintGotNothin_Italian
 	dw Text_BetchaWontGetMuch_Italian
 
-TextGroup_13_405e::
+TextGroup_Italian_01::
 	dw Text_TheKidsOfToday_Italian
 	dw Text_TheVideoGamesIn_Italian
 	dw Text_AllThisFunCant_Italian
@@ -81,7 +81,7 @@ TextGroup_13_405e::
 	dw Text_IWouldntBeSeen_Italian
 	dw Text_YouCantBetterThe_Italian
 
-TextGroup_13_40a8::
+TextGroup_Italian_02::
 	dw Text_SoYerBackAgain_Italian
 	dw Text_TooQuickIDidnt_Italian
 	dw Text_ImJustWastingMy_Italian
@@ -94,7 +94,7 @@ TextGroup_13_40a8::
 	dw Text_DyaExpectMeTo_Italian
 	dw Text_HowDareYouShow_Italian
 
-TextGroup_13_40be::
+TextGroup_Italian_03::
 	dw Text_InJungleHijinxsStick_Italian
 	dw Text_FindTheFunJust_Italian
 	dw Text_ALeapOfFaith_Italian
@@ -123,7 +123,7 @@ TextGroup_13_40be::
 	dw Text_ASingleBananaIs_Italian
 	dw Text_GetDownWithThe_Italian
 
-TextGroup_13_40f4::
+TextGroup_Italian_04::
 	dw Text_AHandSlapCan_Italian
 	dw Text_HeCantReallyFly_Italian
 	dw Text_EnguardeSwordfishWillHelp_Italian
@@ -158,7 +158,7 @@ TextGroup_13_40f4::
 	dw Text_GnawtyBeaverCanBe_Italian
 	dw Text_INeverLikedThose_Italian
 
-TextGroup_13_4136::
+TextGroup_Italian_05::
 	dw Text_ThatsAllSheWrote_Italian
 	dw Text_TheresNothingMoreI_Italian
 	dw Text_YouKnowAllThat_Italian
@@ -191,10 +191,10 @@ TextGroup_13_4136::
 	dw Text_SeeYaLaterAlligator_Italian
 	dw Text_AfterAWhileCrocodile_Italian
 
-TextGroup_13_4174::
+TextGroup_Italian_06::
 	dw Text_HiImCandyKong_Italian
 
-TextGroup_13_4176::
+TextGroup_Italian_07::
 	dw Text_HelloGuysDoYou_Italian
 	dw Text_CanIHelpYou_Italian
 	dw Text_HowWouldYouLike_Italian
@@ -203,40 +203,40 @@ TextGroup_13_4176::
 	dw Text_YouGuysAreReally_Italian
 	dw Text_SeeYaLaterBoys_Italian
 
-TextGroup_13_4184::
+TextGroup_Italian_08::
 	dw Text_WhoaDudesImFunky_Italian
 
-TextGroup_13_4186::
+TextGroup_Italian_09::
 	dw Text_YeahKongsLikeJump_Italian
 	dw Text_NeedSomeLivesGet_Italian
 	dw Text_YoGorillasSeekThe_Italian
 	dw Text_LookinGoodKongsBelt_Italian
 	dw Text_HeyDudesTellCandy_Italian
 
-TextGroup_13_4190::
+TextGroup_Italian_10::
 	dw Text_FancyAFlightDk_Italian
 	dw Text_DudeskiYourBudHas_Italian
 
-TextGroup_13_4194::
+TextGroup_Italian_11::
 	dw Text_YoDiddyLostThe_Italian
 	dw Text_WheresYourPalTry_Italian
 
-TextGroup_13_4198::
+TextGroup_Italian_12::
 	dw Text_WellDoneMyBoy_Italian
-	dw Text_13_6a35
-	dw Text_13_6a50
-	dw Text_13_6a86
-	dw Text_13_6ac3
-	dw Text_13_6afd
+	dw Text_GreatJobRedTeam_Italian
+	dw Text_YouBeatTheCrafty_Italian
+	dw Text_WhatHappenedToTheYellowTeam_Italian
+	dw Text_WhatHappenedToTheRedTeam_Italian
+	dw Text_HoorahYellowTeam_Italian
 	dw Text_IfIWasPlaying_Italian
-	dw Text_13_6b43
+	dw Text_ThereMustBeSome_Italian
 	dw Text_WhatAPlayerDk_Italian
-	dw Text_13_6bdc
-	dw Text_13_6c12
-	dw Text_13_6c47
-	dw Text_13_6c7c
+	dw Text_WellWellRedTeam_Italian
+	dw Text_TheYellowTeamFinished_Italian
+	dw Text_WellWellYellowTeam_Italian
+	dw Text_TheRedTeamFinished_Italian
 
-TextGroup_13_41b2::
+TextGroup_Italian_13::
 	dw Text_DkMyBoyWhere_Italian
 	dw Text_DkYouYoungWhippersnapper_Italian
 	dw Text_DonkeyBoyItSeems_Italian
@@ -246,11 +246,11 @@ TextGroup_13_41b2::
 	dw Text_WellYouveAmazedYour_Italian
 	dw Text_AtLastYouveCome_Italian
 
-TextGroup_13_41c2::
+TextGroup_Italian_14::
 	dw Text_DiddyMyBoyWheres_Italian
 	dw Text_DiddyMyYoungPup_Italian
 
-TextGroup_13_41c6::
+TextGroup_Italian_15::
 	dw Text_Error_Italian
 	dw Text_RopeyRampage_Italian
 	dw Text_OrangUtanGang_Italian
@@ -308,8 +308,8 @@ TextGroup_13_41c6::
 	dw Text_BuddiesBeware_Italian
 	dw Text_CrosshairCranky_Italian
 	dw Text_NeckyNutmare_Italian
-	dw Text_13_728f
-	dw Text_13_7291
+	dw Text_ReturnToIslandMap_Italian_Blank
+	dw Text_GalleonGunner_Italian_Blank
 
 Text_WellWellDidntExpect_Italian::
 	db "Bene, bene! Non mi", $0d
@@ -1248,26 +1248,26 @@ Text_WellDoneMyBoy_Italian::
 	db "le tue cose! Magari", $0d
 	db "trovi una sorpresa!", $00
 
-Text_13_6a35::
+Text_GreatJobRedTeam_Italian::
 	db "Bel lavoro,", $0d
 	db "Squadra Rossa!", $00
 
-Text_13_6a50::
+Text_YouBeatTheCrafty_Italian::
 	db "Avete battuto quei", $0d
 	db "viscidi coccodrilli", $0d
 	db "e avete vinto!", $00
 
-Text_13_6a86::
+Text_WhatHappenedToTheYellowTeam_Italian::
 	db "Che ", $8a, " successo alla", $0d
 	db "Squadra Gialla? Qui", $0d
 	db "serve pi", $97, " esercizio!", $00
 
-Text_13_6ac3::
+Text_WhatHappenedToTheRedTeam_Italian::
 	db "Che ", $8a, " successo alla", $0d
 	db "Squadra Rossa? Qui", $0d
 	db "serve pi", $97, " pratica!", $00
 
-Text_13_6afd::
+Text_HoorahYellowTeam_Italian::
 	db "Fantastico,", $0d
 	db "Squadra Gialla!", $00
 
@@ -1275,7 +1275,7 @@ Text_IfIWasPlaying_Italian::
 	db "Se avessi giocato io", $0d
 	db "avrei trovato tutto!", $00
 
-Text_13_6b43::
+Text_ThereMustBeSome_Italian::
 	db "Ci deve pur essere", $0d
 	db "qualche bonus", $0d
 	db "ancora da scoprire!", $00
@@ -1287,22 +1287,22 @@ Text_WhatAPlayerDk_Italian::
 	db "Sei quasi bravo come", $0d
 	db "me! QUASI, per", $95, ", eh!", $00
 
-Text_13_6bdc::
+Text_WellWellRedTeam_Italian::
 	db "Guarda chi si vede!", $0d
 	db "La Squadra Rossa!", $0d
 	db "Che ", $8a, " successo?", $00
 
-Text_13_6c12::
+Text_TheYellowTeamFinished_Italian::
 	db "I gialli hanno", $0d
 	db "finito da una vita!", $0d
 	db "No, non ci siamo!", $00
 
-Text_13_6c47::
+Text_WellWellYellowTeam_Italian::
 	db "Oh, guarda chi si", $0d
 	db "vede! I gialli!", $0d
 	db "Ma che ", $8a, " successo?", $00
 
-Text_13_6c7c::
+Text_TheRedTeamFinished_Italian::
 	db "La Squadra Rossa ha", $0d
 	db "finito da una vita!", $0d
 	db "Che vittoria, gente!", $00
@@ -1633,11 +1633,11 @@ Text_CrosshairCranky_Italian::
 	db "Mirino di Cranky", $0d
 	db $00
 
-Text_13_728f::
+Text_ReturnToIslandMap_Italian_Blank::
 	db $0d
 	db $00
 
-Text_13_7291::
+Text_GalleonGunner_Italian_Blank::
 	db $0d
 	db $00
 

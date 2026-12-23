@@ -91,7 +91,7 @@ def claim(t, rom):
              "=FishingSineTable")  # $51:44F1 in the retail game, the same
 
     # Bank $51
-    t._claim(0x51, 0x442F, 1, "rows", [("db", ["$00"], "padding")], "=Padding_51_442f")
+    t._claim(0x51, 0x442F, 1, "rows", [("db", ["$00"], "padding")], "=Padding_FishingSineTable")
     t._claim(0x51, 0x6190, 16, "palette", 2, "=FishingUnusedPalettes")  # no reader found; zeros at this place in the retail game
 
     # Bank $52: sprite animations (tools/fishanim.py)

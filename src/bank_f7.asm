@@ -471,7 +471,7 @@ FESprites_SpriteAnim39_0::
 FESprites_SpriteAnim39_1::
 	INCBIN "gfx/frames/f7/7ec0.2bpp"
 
-BGTiles_f7_7f60::
+BGTiles_MenuCursor::
 	INCBIN "gfx/bgtiles/f7/7f60.2bpp"
 	ds 96, $00 ; $7fa0
 

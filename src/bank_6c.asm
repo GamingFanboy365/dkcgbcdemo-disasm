@@ -3,11 +3,11 @@ INCLUDE "include/common.inc"
 
 SECTION "Bank $6c", ROMX[$4000], BANK[$6c]
 
-BGTiles_6c_4000::
+BGTiles_Picture085_Cont::
 	INCBIN "gfx/bgtiles/6c/4000.2bpp"
 	INCBIN "gfx/bgtiles/6c/4000_end.2bpp"
 
-BGTiles_6c_44f0::
+BGTiles_Picture086::
 	INCBIN "gfx/bgtiles/6c/44f0.2bpp"
 	INCBIN "gfx/bgtiles/6c/44f0_end.2bpp"
 
@@ -15,11 +15,11 @@ BGTiles_Picture087::
 	INCBIN "gfx/bgtiles/6c/4e40.2bpp"
 	INCBIN "gfx/bgtiles/6c/4e40_end.2bpp"
 
-BGTiles_6c_55f0::
+BGTiles_Picture088::
 	INCBIN "gfx/bgtiles/6c/55f0.2bpp"
 	INCBIN "gfx/bgtiles/6c/55f0_end.2bpp"
 
-BGTiles_6c_5800::
+BGTiles_Picture089::
 	INCBIN "gfx/bgtiles/6c/5800.2bpp"
 
 BGTiles_Picture090::

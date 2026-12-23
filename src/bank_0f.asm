@@ -83,7 +83,7 @@ ObjInit_Shop_SpawnOnce::
 	obj_word OBJ_HANDLER, Shop_SpawnOnce
 	obj_byte OBJ_OAM_ATTR, $30
 	obj_byte OBJ_PALETTE, $31
-	obj_word OBJ_ANIM, Anim_04_559b
+	obj_word OBJ_ANIM, Anim_Shop_SpawnOnce_1
 	obj_byte OBJ_ANIM_FLAGS, $80
 	obj_word OBJ_X, $0082
 	obj_word OBJ_Y, $0067
@@ -258,7 +258,7 @@ ObjInit_Shop_SpawnKong_1::
 ObjInit_Shop_SpawnKong_2::
 	obj_byte OBJ_FLAGS, $19
 	obj_byte OBJ_PALETTE, $02
-	obj_word OBJ_ANIM, Anim_SetPlayerAnimation_52
+	obj_word OBJ_ANIM, Anim_Diddy_Idle
 	obj_byte OBJ_ANIM_FLAGS, $01
 	obj_end
 
@@ -275,7 +275,7 @@ ObjInit_Obj_Animate_7::
 	obj_word OBJ_HANDLER, Obj_Animate
 	obj_word OBJ_X, $0094
 	obj_word OBJ_Y, $0014
-	obj_word OBJ_ANIM, Anim_04_5661
+	obj_word OBJ_ANIM, Anim_Obj_Animate_3
 	obj_byte OBJ_OAM_ATTR, $07
 	obj_end
 
@@ -732,7 +732,7 @@ Shop_Leave::
 	ld hl, wLevelEntrance
 	ld [hli], a
 	ld [hl], d
-	ld de, Flow_0d_5fa9
+	ld de, Flow_CandysChallenge
 	jp SetFlowPointer
 
 	db $29, $59, $41, $59, $29, $59, $29, $59, $29, $59, $29, $59

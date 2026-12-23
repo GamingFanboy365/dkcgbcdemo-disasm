@@ -6101,7 +6101,7 @@ CrankyBackground_KremlingsAndKongs::
 CrankyBackground_GalleonGunner::
 	db 143, $06 ; picture, song
 
-CrankyData_fe_63cc::
+CrankyData_CrankyObjPaletteSet::
 	db $09, $08, $09, $0a, $09, $0a, $09, $0b, $09, $0b ; no reader found
 
 CrankyRecordTable::

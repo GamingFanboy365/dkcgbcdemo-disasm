@@ -3,7 +3,7 @@ INCLUDE "include/common.inc"
 
 SECTION "Bank $64", ROMX[$4000], BANK[$64]
 
-BGTiles_64_4000::
+BGTiles_Picture034_Cont::
 	INCBIN "gfx/bgtiles/64/4000.2bpp"
 	INCBIN "gfx/bgtiles/64/4000_end.2bpp"
 

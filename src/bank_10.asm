@@ -4,12 +4,12 @@ INCLUDE "include/common.inc"
 SECTION "Bank $10", ROMX[$4000], BANK[$10]
 
 TextGroups_10::
-	dw TextGroup_10_4020, TextGroup_10_40a8, TextGroup_10_405e, TextGroup_10_40be
-	dw TextGroup_10_40f4, TextGroup_10_4136, TextGroup_10_4174, TextGroup_10_4176
-	dw TextGroup_10_4184, TextGroup_10_4186, TextGroup_10_4190, TextGroup_10_4194
-	dw TextGroup_10_4198, TextGroup_10_41b2, TextGroup_10_41c2, TextGroup_10_41c6
+	dw TextGroup_English_00, TextGroup_English_02, TextGroup_English_01, TextGroup_English_03
+	dw TextGroup_English_04, TextGroup_English_05, TextGroup_English_06, TextGroup_English_07
+	dw TextGroup_English_08, TextGroup_English_09, TextGroup_English_10, TextGroup_English_11
+	dw TextGroup_English_12, TextGroup_English_13, TextGroup_English_14, TextGroup_English_15
 
-TextGroup_10_4020::
+TextGroup_English_00::
 	dw Text_WellWellDidntExpect
 	dw Text_YoureDoingPrettyGood
 	dw Text_SoYouFoundMe
@@ -42,7 +42,7 @@ TextGroup_10_4020::
 	dw Text_IAintGotNothin
 	dw Text_BetchaWontGetMuch
 
-TextGroup_10_405e::
+TextGroup_English_01::
 	dw Text_TheKidsOfToday
 	dw Text_TheVideoGamesIn
 	dw Text_AllThisFunCant
@@ -81,7 +81,7 @@ TextGroup_10_405e::
 	dw Text_IWouldntBeSeen
 	dw Text_YouCantBetterThe
 
-TextGroup_10_40a8::
+TextGroup_English_02::
 	dw Text_SoYerBackAgain
 	dw Text_TooQuickIDidnt
 	dw Text_ImJustWastingMy
@@ -94,7 +94,7 @@ TextGroup_10_40a8::
 	dw Text_DyaExpectMeTo
 	dw Text_HowDareYouShow
 
-TextGroup_10_40be::
+TextGroup_English_03::
 	dw Text_InJungleHijinxsStick
 	dw Text_FindTheFunJust
 	dw Text_ALeapOfFaith
@@ -123,7 +123,7 @@ TextGroup_10_40be::
 	dw Text_ASingleBananaIs
 	dw Text_GetDownWithThe
 
-TextGroup_10_40f4::
+TextGroup_English_04::
 	dw Text_AHandSlapCan
 	dw Text_HeCantReallyFly
 	dw Text_EnguardeSwordfishWillHelp
@@ -158,7 +158,7 @@ TextGroup_10_40f4::
 	dw Text_GnawtyBeaverCanBe
 	dw Text_INeverLikedThose
 
-TextGroup_10_4136::
+TextGroup_English_05::
 	dw Text_ThatsAllSheWrote
 	dw Text_TheresNothingMoreI
 	dw Text_YouKnowAllThat
@@ -191,10 +191,10 @@ TextGroup_10_4136::
 	dw Text_SeeYaLaterAlligator
 	dw Text_AfterAWhileCrocodile
 
-TextGroup_10_4174::
+TextGroup_English_06::
 	dw Text_HiImCandyKong
 
-TextGroup_10_4176::
+TextGroup_English_07::
 	dw Text_HelloGuysDoYou
 	dw Text_CanIHelpYou
 	dw Text_HowWouldYouLike
@@ -203,40 +203,40 @@ TextGroup_10_4176::
 	dw Text_YouGuysAreReally
 	dw Text_SeeYaLaterBoys
 
-TextGroup_10_4184::
+TextGroup_English_08::
 	dw Text_WhoaDudesImFunky
 
-TextGroup_10_4186::
+TextGroup_English_09::
 	dw Text_YeahKongsLikeJump
 	dw Text_NeedSomeLivesGet
 	dw Text_YoGorillasSeekThe
 	dw Text_LookinGoodKongsBelt
 	dw Text_HeyDudesTellCandy
 
-TextGroup_10_4190::
+TextGroup_English_10::
 	dw Text_FancyAFlightDk
 	dw Text_DudeskiYourBudHas
 
-TextGroup_10_4194::
+TextGroup_English_11::
 	dw Text_YoDiddyLostThe
 	dw Text_WheresYourPalTry
 
-TextGroup_10_4198::
+TextGroup_English_12::
 	dw Text_WellDoneMyBoy
-	dw Text_10_69c8
-	dw Text_10_69dd
-	dw Text_10_6a1a
-	dw Text_10_6a55
-	dw Text_10_6a93
+	dw Text_GreatJobRedTeam
+	dw Text_YouBeatTheCrafty
+	dw Text_WhatHappenedToTheYellowTeam
+	dw Text_WhatHappenedToTheRedTeam
+	dw Text_HoorahYellowTeam
 	dw Text_IfIWasPlaying
-	dw Text_10_6ad5
+	dw Text_ThereMustBeSome
 	dw Text_WhatAPlayerDk
-	dw Text_10_6b76
-	dw Text_10_6bab
-	dw Text_10_6be1
-	dw Text_10_6c15
+	dw Text_WellWellRedTeam
+	dw Text_TheYellowTeamFinished
+	dw Text_WellWellYellowTeam
+	dw Text_TheRedTeamFinished
 
-TextGroup_10_41b2::
+TextGroup_English_13::
 	dw Text_DkMyBoyWhere
 	dw Text_DkYouYoungWhippersnapper
 	dw Text_DonkeyBoyItSeems
@@ -246,11 +246,11 @@ TextGroup_10_41b2::
 	dw Text_WellYouveAmazedYour
 	dw Text_AtLastYouveCome
 
-TextGroup_10_41c2::
+TextGroup_English_14::
 	dw Text_DiddyMyBoyWheres
 	dw Text_DiddyMyYoungPup
 
-TextGroup_10_41c6::
+TextGroup_English_15::
 	dw Text_Error
 	dw Text_RopeyRampage
 	dw Text_OrangUtanGang
@@ -308,8 +308,8 @@ TextGroup_10_41c6::
 	dw Text_BuddiesBeware
 	dw Text_CrosshairCranky
 	dw Text_NeckyNutmare
-	dw Text_10_720e
-	dw Text_10_7210
+	dw Text_ReturnToIslandMap_Blank
+	dw Text_GalleonGunner_Blank
 
 Text_WellWellDidntExpect::
 	db "Well, well! Didn't", $0d
@@ -1244,25 +1244,25 @@ Text_WellDoneMyBoy::
 	db "I think you'll be", $0d
 	db "in for a surprise!", $00
 
-Text_10_69c8::
+Text_GreatJobRedTeam::
 	db "Great job, Red Team!", $00
 
-Text_10_69dd::
+Text_YouBeatTheCrafty::
 	db "You beat the crafty", $0d
 	db "crocodiles and were", $0d
 	db "first past the post!", $00
 
-Text_10_6a1a::
+Text_WhatHappenedToTheYellowTeam::
 	db "What happened to the", $0d
 	db "Yellow Team? They", $0d
 	db "need more practice!", $00
 
-Text_10_6a55::
+Text_WhatHappenedToTheRedTeam::
 	db "What happened to the", $0d
 	db "Red Team? Those guys", $0d
 	db "need more practice!", $00
 
-Text_10_6a93::
+Text_HoorahYellowTeam::
 	db "Hoorah, Yellow Team!", $00
 
 Text_IfIWasPlaying::
@@ -1270,7 +1270,7 @@ Text_IfIWasPlaying::
 	db "I'd have found", $0d
 	db "everything!", $00
 
-Text_10_6ad5::
+Text_ThereMustBeSome::
 	db "There must be some", $0d
 	db "bonus rooms you", $0d
 	db "haven't found!", $00
@@ -1283,22 +1283,22 @@ Text_WhatAPlayerDk::
 	db "nearly as good as I", $0d
 	db "used to be!", $00
 
-Text_10_6b76::
+Text_WellWellRedTeam::
 	db "Well, well, if it", $0d
 	db "isn't the Red Team!", $0d
 	db "What happened?", $00
 
-Text_10_6bab::
+Text_TheYellowTeamFinished::
 	db "The Yellow Team", $0d
 	db "finished ages ago!", $0d
 	db "Not up to scratch?", $00
 
-Text_10_6be1::
+Text_WellWellYellowTeam::
 	db "Well, well, if it", $0d
 	db "isn't the Yellows!", $0d
 	db "What happened?", $00
 
-Text_10_6c15::
+Text_TheRedTeamFinished::
 	db "The Red Team", $0d
 	db "finished ages ago!", $0d
 	db "The best team won!", $00
@@ -1628,11 +1628,11 @@ Text_CrosshairCranky::
 	db "Crosshair Cranky", $0d
 	db $00
 
-Text_10_720e::
+Text_ReturnToIslandMap_Blank::
 	db $0d
 	db $00
 
-Text_10_7210::
+Text_GalleonGunner_Blank::
 	db $0d
 	db $00
 

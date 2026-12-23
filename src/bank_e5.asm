@@ -3,7 +3,7 @@ INCLUDE "include/common.inc"
 
 SECTION "Bank $e5", ROMX[$4000], BANK[$e5]
 
-LevelMap_e5_4000::
+LevelMap_OilDrumAlley_1::
 	INCBIN "data/maps/e5_4000_terrain.lz"
 
 LevelMap_OilDrumAlley_2::
@@ -30,7 +30,7 @@ LevelMap_BlackoutBasement3::
 LevelMap_BlackoutBasement4::
 	INCBIN "data/maps/e5_631c_attrs.lz"
 
-LevelMap_e5_6450::
+LevelMap_BlackoutBasement_Area1_1::
 	INCBIN "data/maps/e5_6450_terrain.lz"
 
 LevelMap_BlackoutBasement_Area1_2::

@@ -3,15 +3,15 @@ INCLUDE "include/common.inc"
 
 SECTION "Bank $44", ROMX[$4000], BANK[$44]
 
-BGTiles_State_Level::
+BGTiles_GameOver::
 	INCBIN "gfx/bgtiles/44/4000.2bpp"
 	INCBIN "gfx/bgtiles/44/4000_end.2bpp"
 
-BGTiles_Init::
+BGTiles_NintendoPresents::
 	INCBIN "gfx/bgtiles/44/4c30.2bpp"
 	INCBIN "gfx/bgtiles/44/4c30_end.2bpp"
 
-ScreenPalettes_State_Level::
+ScreenPalettes_GameOver::
 	rgb  0,  0,  0,   9,  6,  3,  29, 16,  8,  31, 22, 13
 	rgb  8,  5,  4,  15,  8,  6,  22, 13, 11,  27, 17, 13
 	rgb  2,  0,  0,  19, 11,  9,  13,  1,  1,  23,  2,  1
@@ -81,7 +81,7 @@ ScreenPalettesUnused_State_Level::
 	rgb 31, 31, 31,  31, 31, 31,  31, 31, 31,  31, 31, 31
 	rgb 31, 31, 31,  31, 31, 31,  31, 31, 31,  31, 31, 31
 
-ScreenMap_State_Level::
+ScreenMap_GameOver::
 	db $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00 ; attributes
 	db $00, $00, $00, $00, $00, $00, $00, $04, $00, $04, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00
 	db $00, $00, $00, $00, $00, $00, $00, $04, $00, $04, $04, $04, $04, $04, $04, $04, $00, $00, $00, $00
@@ -119,7 +119,7 @@ ScreenMap_State_Level::
 	db $00, $00, $00, $00, $b2, $b3, $b4, $b5, $00, $b6, $b7, $b8, $b9, $ba, $bb, $bc, $00, $00, $00, $00
 	db $00, $00, $00, $00, $00, $bd, $be, $bf, $00, $c0, $c1, $c2, $00, $00, $00, $00, $00, $00, $00, $00
 
-ScreenPalettes_Init::
+ScreenPalettes_NintendoPresents::
 	rgb  0,  0,  0,   0,  9,  0,   0, 15,  0,   0, 31,  0
 	rgb  0,  0,  0,  10,  7,  2,  31, 31,  9,  31, 31, 31
 	rgb  0,  0,  0,   5,  6, 13,  14, 18, 31,  31, 31, 31
@@ -189,7 +189,7 @@ ScreenPalettesUnused_Init::
 	rgb  6,  5,  4,   7,  7,  6,  10, 10,  9,  14, 13, 12
 	rgb 16, 16, 14,  19, 18, 16,  23, 22, 19,  26, 25, 23
 
-ScreenMap_Init_1::
+ScreenMap_NintendoPresents::
 	db $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00 ; attributes
 	db $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00
 	db $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00
@@ -227,7 +227,7 @@ ScreenMap_Init_1::
 	db $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00
 	db $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00
 
-ScreenMap_Init_2::
+ScreenMap_Copyright::
 	db $02, $02, $02, $02, $02, $02, $02, $02, $02, $02, $02, $02, $02, $02, $02, $02, $02, $02, $02, $02 ; attributes
 	db $02, $02, $02, $02, $02, $02, $02, $02, $02, $02, $02, $02, $02, $02, $02, $02, $02, $02, $02, $02
 	db $02, $02, $02, $02, $02, $02, $02, $02, $02, $02, $02, $02, $02, $02, $02, $02, $02, $02, $02, $02
@@ -265,13 +265,13 @@ ScreenMap_Init_2::
 	db $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00
 	db $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00
 
-Screen_State_Level::
-	dw ScreenPalettes_State_Level, ScreenMap_State_Level, BGTiles_State_Level ; palettes, tile map, tiles
+Screen_GameOver::
+	dw ScreenPalettes_GameOver, ScreenMap_GameOver, BGTiles_GameOver ; palettes, tile map, tiles
 
 Screen_Init_1::
-	dw ScreenPalettes_Init, ScreenMap_Init_1, BGTiles_Init ; palettes, tile map, tiles
+	dw ScreenPalettes_NintendoPresents, ScreenMap_NintendoPresents, BGTiles_NintendoPresents ; palettes, tile map, tiles
 
 Screen_Init_2::
-	dw ScreenPalettes_Init, ScreenMap_Init_2, BGTiles_Init ; palettes, tile map, tiles
+	dw ScreenPalettes_NintendoPresents, ScreenMap_Copyright, BGTiles_NintendoPresents ; palettes, tile map, tiles
 	ds 8334, $00 ; $5f72
 

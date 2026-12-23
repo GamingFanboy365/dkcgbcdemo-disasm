@@ -230,7 +230,7 @@ ScreenMap_CrankysCabin::
 Screen_CandysChallenge::
 	dw ScreenPalettes_CandysChallenge, ScreenMap_CandysChallenge, BGTiles_CandysChallenge ; palettes, tile map, tiles
 
-Screen_43_6a26::
+Screen_CrankysCabin::
 	dw ScreenPalettes_CrankysCabin, ScreenMap_CrankysCabin, BGTiles_CrankysCabin ; palettes, tile map, tiles
 	ds 5588, $00 ; $6a2c
 

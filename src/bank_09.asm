@@ -326,12 +326,12 @@ Enemy_HandleContact::
 	db $00, $00
 
 
-AnimTable_09_41d4::
+AnimTable_Enemy_HandleContact_1::
 	dw Anim_Enemy_HandleContact_3, Anim_Enemy_HandleContact_1, Anim_Enemy_HandleContact_7
 	ds 8, $00 ; $41da
 
 
-AnimTable_09_41e2::
+AnimTable_Enemy_HandleContact_2::
 	dw Anim_Enemy_HandleContact_5, Anim_Enemy_HandleContact_11, Anim_Enemy_HandleContact_9
 
 DefeatObject::
@@ -459,7 +459,7 @@ Obj_TurnAround::
 	db $00, $00
 
 
-AnimTable_09_42a1::
+AnimTable_Obj_TurnAround::
 	dw Anim_Obj_TurnAround_2, Anim_Obj_TurnAround_1, Anim_Obj_TurnAround_4, Anim_Obj_TurnAround_3
 	dw Anim_Obj_TurnAround_7, Anim_Obj_TurnAround_5, Anim_Obj_TurnAround_6
 
@@ -1169,21 +1169,21 @@ ObjInit_VeryGnawty_Hit::
 	obj_byte OBJ_BANK, BANK(VeryGnawty_Hit)
 	obj_word OBJ_HANDLER, VeryGnawty_Hit
 	obj_byte OBJ_ANIM_FLAGS, $80
-	obj_word OBJ_ANIM, Anim_04_51df
+	obj_word OBJ_ANIM, Anim_VeryGnawty_Hit
 	obj_word OBJ_XVEL, $0000
 	obj_end
 
 ObjInit_MasterNecky_Withdraw_1::
 	obj_byte OBJ_BANK, BANK(MasterNecky_Withdraw)
 	obj_word OBJ_HANDLER, MasterNecky_Withdraw
-	obj_word OBJ_ANIM, Anim_04_52d5
+	obj_word OBJ_ANIM, Anim_MasterNecky_Withdraw
 	obj_byte OBJ_ANIM_FLAGS, $80
 	obj_end
 
 ObjInit_BossDefeated_1::
 	obj_byte OBJ_BANK, BANK(BossDefeated)
 	obj_word OBJ_HANDLER, BossDefeated
-	obj_word OBJ_ANIM, Anim_04_5193
+	obj_word OBJ_ANIM, Anim_BossDefeated_1
 	obj_byte OBJ_COLLISION, $00
 	obj_word OBJ_XVEL, $0000
 	obj_end
@@ -1191,7 +1191,7 @@ ObjInit_BossDefeated_1::
 ObjInit_MasterNecky_Defeated::
 	obj_byte OBJ_BANK, BANK(BossDefeated)
 	obj_word OBJ_HANDLER, BossDefeated
-	obj_word OBJ_ANIM, Anim_04_527b
+	obj_word OBJ_ANIM, Anim_MasterNecky_Defeated_1
 	obj_byte OBJ_COLLISION, $00
 	obj_word OBJ_XVEL, $0000
 	obj_word OBJ_YVEL, $0000
@@ -1203,11 +1203,11 @@ ObjInit_VeryGnawty_Recoil::
 	obj_byte OBJ_BANK, BANK(VeryGnawty_Recoil)
 	obj_word OBJ_HANDLER, VeryGnawty_Recoil
 	obj_word OBJ_XVEL, $0000
-	obj_word OBJ_ANIM, Anim_04_5135
+	obj_word OBJ_ANIM, Anim_VeryGnawty_Recoil
 	obj_end
 
 ObjInit_MasterNecky_Recoil::
-	obj_word OBJ_ANIM, Anim_04_5269
+	obj_word OBJ_ANIM, Anim_MasterNecky_Recoil
 	obj_end
 
 QueenB_Touch::
@@ -1265,7 +1265,7 @@ QueenB_Touch::
 ObjInit_QueenB_Hit::
 	obj_byte OBJ_BANK, BANK(QueenB_Hit)
 	obj_word OBJ_HANDLER, QueenB_Hit
-	obj_word OBJ_ANIM, Anim_04_522f
+	obj_word OBJ_ANIM, Anim_QueenB_Hit
 	obj_byte OBJ_VAR_2F, $01
 	obj_byte OBJ_VAR_30, $50
 	obj_byte OBJ_COLLISION, $00
@@ -1279,7 +1279,7 @@ ObjInit_QueenB_Hit::
 ObjInit_BossDefeated_2::
 	obj_byte OBJ_BANK, BANK(BossDefeated)
 	obj_word OBJ_HANDLER, BossDefeated
-	obj_word OBJ_ANIM, Anim_04_520f
+	obj_word OBJ_ANIM, Anim_BossDefeated_3
 	obj_word OBJ_YVEL, $fd00
 	obj_word OBJ_TARGET_XVEL, $0000
 	obj_word OBJ_TARGET_YVEL, $07ff
@@ -1346,7 +1346,7 @@ ObjInit_KingKRool_BeginRuns_1::
 	obj_word OBJ_HANDLER, KingKRool_BeginRuns
 	obj_byte OBJ_COLLISION, $00
 	obj_byte OBJ_VAR_30, $1e
-	obj_word OBJ_ANIM, Anim_04_5309
+	obj_word OBJ_ANIM, Anim_KingKRool_BeginRuns_1
 	obj_byte OBJ_ANIM_FLAGS, $80
 	obj_end
 
@@ -2638,9 +2638,9 @@ PlayerExpresso::
 	jr z, .loop_51f2
 	ld [hl], a
 	ld hl, wPlayer + OBJ_ANIM
-	ld [hl], LOW(Anim_04_478f)
+	ld [hl], LOW(Anim_PlayerExpresso_Start)
 	inc l
-	ld [hl], HIGH(Anim_04_478f)
+	ld [hl], HIGH(Anim_PlayerExpresso_Start)
 .loop_51f2:
 	call Player_ApplySlope_Entry
 	ld a, $5e
@@ -5442,7 +5442,7 @@ ObjInit_Player_ExitAfterJingle_1::
 ObjInit_Player_ExitAfterJingle_2::
 	obj_byte OBJ_BANK, BANK(Player_ExitAfterJingle)
 	obj_word OBJ_HANDLER, Player_ExitAfterJingle
-	obj_word OBJ_ANIM, Anim_04_4687
+	obj_word OBJ_ANIM, Anim_Player_ExitAfterJingle_7
 	obj_byte OBJ_ANIM_TIMER, $00
 	obj_word OBJ_TARGET_XVEL, $0000
 	obj_word OBJ_XVEL, $0000
@@ -5881,25 +5881,25 @@ SetPlayerAnimation::
 
 
 AnimTable_SetPlayerAnimation_1::
-	dw Anim_04_4001, Anim_SetPlayerAnimation_52, Anim_SetPlayerAnimation_3, Anim_SetPlayerAnimation_54
-	dw Anim_SetPlayerAnimation_5, Anim_SetPlayerAnimation_56, Anim_SetPlayerAnimation_7, Anim_SetPlayerAnimation_58
-	dw Anim_SetPlayerAnimation_8, Anim_SetPlayerAnimation_59, Anim_SetPlayerAnimation_10, Anim_SetPlayerAnimation_61
-	dw Anim_SetPlayerAnimation_12, Anim_SetPlayerAnimation_63, Anim_SetPlayerAnimation_14, Anim_SetPlayerAnimation_65
-	dw Anim_SetPlayerAnimation_16, Anim_SetPlayerAnimation_67, Anim_SetPlayerAnimation_17, Anim_SetPlayerAnimation_68
-	dw Anim_SetPlayerAnimation_21, Anim_SetPlayerAnimation_72, Anim_SetPlayerAnimation_23, Anim_SetPlayerAnimation_74
-	dw Anim_SetPlayerAnimation_25, Anim_SetPlayerAnimation_76, Anim_SetPlayerAnimation_27, Anim_SetPlayerAnimation_78
-	dw Anim_SetPlayerAnimation_28, Anim_SetPlayerAnimation_79, Anim_SetPlayerAnimation_30, Anim_SetPlayerAnimation_81
-	dw Anim_SetPlayerAnimation_32, Anim_SetPlayerAnimation_83, Anim_SetPlayerAnimation_34, Anim_SetPlayerAnimation_85
-	dw Anim_SetPlayerAnimation_36, Anim_SetPlayerAnimation_87, Anim_SetPlayerAnimation_37, Anim_SetPlayerAnimation_88
-	dw Anim_SetPlayerAnimation_37, Anim_SetPlayerAnimation_90, Anim_SetPlayerAnimation_42, Anim_SetPlayerAnimation_95
-	dw Anim_SetPlayerAnimation_44, Anim_SetPlayerAnimation_97, Anim_SetPlayerAnimation_39, Anim_SetPlayerAnimation_92
-	dw Anim_SetPlayerAnimation_41, Anim_SetPlayerAnimation_94, Anim_SetPlayerAnimation_19, Anim_SetPlayerAnimation_70
-	dw Anim_SetPlayerAnimation_49, Anim_SetPlayerAnimation_102, Anim_SetPlayerAnimation_51
+	dw Anim_DK_Idle, Anim_Diddy_Idle, Anim_DK_Walk, Anim_Diddy_Walk
+	dw Anim_DK_Run, Anim_Diddy_Run, Anim_DK_Roll, Anim_Diddy_Roll
+	dw Anim_DK_RollOn, Anim_Diddy_RollOn, Anim_DK_ArmsOut, Anim_Diddy_ArmsOut
+	dw Anim_DK_Jump, Anim_Diddy_Jump, Anim_DK_Fall, Anim_Diddy_Fall
+	dw Anim_DK_Turn, Anim_Diddy_Turn, Anim_DK_Hurt, Anim_Diddy_Hurt
+	dw Anim_DK_Bounce, Anim_Diddy_Bounce, Anim_DK_PickUp, Anim_Diddy_PickUp
+	dw Anim_DK_PutDown, Anim_Diddy_PutDown, Anim_DK_Throw, Anim_Diddy_Throw
+	dw Anim_DK_CarryWalk, Anim_Diddy_CarryWalk, Anim_DK_Carry, Anim_Diddy_Carry
+	dw Anim_DK_CarryJump, Anim_Diddy_CarryJump, Anim_DK_RopeHang, Anim_Diddy_RopeHang
+	dw Anim_DK_RopeTurn, Anim_Diddy_RopeTurn, Anim_DK_RopeClimbUp, Anim_Diddy_RopeClimbUp
+	dw Anim_DK_RopeClimbUp, Anim_Diddy_RopeSlideDown, Anim_DK_Swim, Anim_Diddy_Swim
+	dw Anim_DK_SwimStroke, Anim_Diddy_SwimStroke, Anim_DK_Crouch, Anim_Diddy_Crouch
+	dw Anim_DK_StandUp, Anim_Diddy_StandUp, Anim_DK_Recoil, Anim_Diddy_Recoil
+	dw Anim_DK_BarrelRide, Anim_Diddy_BarrelRide, Anim_DK_HandSlap
 	db $00, $00
 
 
 AnimTable_SetPlayerAnimation_2::
-	dw Anim_SetPlayerAnimation_45, Anim_SetPlayerAnimation_98, Anim_SetPlayerAnimation_47, Anim_SetPlayerAnimation_100
+	dw Anim_DK_Crawl, Anim_Diddy_Crawl, Anim_DK_CrawlStop, Anim_Diddy_CrawlStop
 
 Player_ApplySlope_Entry::
 	call Player_ApplySlope
@@ -6368,15 +6368,15 @@ SpawnCollectedBanana::
 	ret
 
 
-AnimTable_09_6b3f::
-	dw Anim_04_4fd3, Anim_04_4fe9, Anim_04_4ff9
+AnimTable_SpawnCollectedBanana_1::
+	dw Anim_SpawnCollectedBanana_13, Anim_SpawnCollectedBanana_15, Anim_SpawnCollectedBanana_17
 	db $00, $00
 
 
-AnimTable_09_6b47::
-	dw Anim_04_4f85, Anim_04_4f9b, Anim_04_4fad, Anim_04_4fbd
-	dw Anim_04_4f49, Anim_04_4f51, Anim_04_4f63, Anim_04_4f73
-	dw Anim_04_5009, Anim_04_5011, Anim_04_5023
+AnimTable_SpawnCollectedBanana_2::
+	dw Anim_SpawnCollectedBanana_8, Anim_SpawnCollectedBanana_10, Anim_SpawnCollectedBanana_12, Anim_Mincer_2
+	dw Anim_SpawnCollectedBanana_1, Anim_SpawnCollectedBanana_3, Anim_SpawnCollectedBanana_5, Anim_SpawnCollectedBanana_6
+	dw Anim_SpawnCollectedBanana_18, Anim_SpawnCollectedBanana_20, Anim_SpawnCollectedBanana_22
 	db $00, $00
 
 
@@ -6687,9 +6687,9 @@ DKBarrel_Touch::
 	ld [hl], HIGH(StarBarrel_Sparkle)
 	ld hl, wObjects + OBJ_ANIM
 	add hl, bc
-	ld [hl], LOW(Anim_04_5077)
+	ld [hl], LOW(Anim_DKBarrel_Touch_1)
 	inc l
-	ld [hl], HIGH(Anim_04_5077)
+	ld [hl], HIGH(Anim_DKBarrel_Touch_1)
 	ld hl, wObjects + OBJ_VAR_2E
 	add hl, bc
 	ld [hl], $64
@@ -6843,7 +6843,7 @@ ObjInit_BarrelBreak_Effect::
 	obj_byte OBJ_BANK, BANK(BarrelBreak_Effect)
 	obj_word OBJ_HANDLER, BarrelBreak_Effect
 	obj_byte OBJ_ANIM_FLAGS, $80
-	obj_word OBJ_ANIM, Anim_04_505f
+	obj_word OBJ_ANIM, Anim_BarrelBreak_Effect_1
 	obj_byte OBJ_VAR_2C, $0e
 	obj_byte OBJ_COLLISION, $00
 	obj_byte OBJ_HITBOX, $0d
@@ -6859,9 +6859,9 @@ SpawnBarrelDebris::
 	call InitBarrelDebris
 	ld hl, wObjects + OBJ_ANIM
 	add hl, bc
-	ld [hl], LOW(Anim_04_5033)
+	ld [hl], LOW(Anim_SpawnBarrelDebris_1)
 	inc l
-	ld [hl], HIGH(Anim_04_5033)
+	ld [hl], HIGH(Anim_SpawnBarrelDebris_1)
 	ld hl, wObjects + OBJ_XVEL
 	add hl, bc
 	ld [hl], $00
@@ -6871,9 +6871,9 @@ SpawnBarrelDebris::
 	call InitBarrelDebris
 	ld hl, wObjects + OBJ_ANIM
 	add hl, bc
-	ld [hl], LOW(Anim_04_5033)
+	ld [hl], LOW(Anim_SpawnBarrelDebris_1)
 	inc l
-	ld [hl], HIGH(Anim_04_5033)
+	ld [hl], HIGH(Anim_SpawnBarrelDebris_1)
 	ld hl, wObjects + OBJ_XVEL
 	add hl, bc
 	ld [hl], $00
@@ -6886,9 +6886,9 @@ SpawnBarrelDebris::
 	call InitBarrelDebris
 	ld hl, wObjects + OBJ_ANIM
 	add hl, bc
-	ld [hl], LOW(Anim_04_5049)
+	ld [hl], LOW(Anim_SpawnBarrelDebris_3)
 	inc l
-	ld [hl], HIGH(Anim_04_5049)
+	ld [hl], HIGH(Anim_SpawnBarrelDebris_3)
 	ld hl, wObjects + OBJ_XVEL
 	add hl, bc
 	ld [hl], $00
@@ -6968,9 +6968,9 @@ Zinger_Touch::
 .loop_6f46:
 	ld hl, wObjects + OBJ_ANIM
 	add hl, bc
-	ld [hl], LOW(Anim_04_49bd)
+	ld [hl], LOW(Anim_Zinger_Touch_1)
 	inc l
-	ld [hl], HIGH(Anim_04_49bd)
+	ld [hl], HIGH(Anim_Zinger_Touch_1)
 	call DefeatObject
 	ld a, $3e
 	ld [wSFXQueue], a
@@ -7131,9 +7131,9 @@ TireHalf_Touch::
 	ld [hl], $80
 	ld hl, wObjects + OBJ_ANIM
 	add hl, bc
-	ld [hl], LOW(Anim_04_4eff)
+	ld [hl], LOW(Anim_TireHalf_Touch_1)
 	inc l
-	ld [hl], HIGH(Anim_04_4eff)
+	ld [hl], HIGH(Anim_TireHalf_Touch_1)
 .skip:
 	jp CheckPlayerContact.next_object
 
@@ -7166,9 +7166,9 @@ Tire_SmallBounce_Touch::
 	ld [hl], a
 	ld hl, wObjects + OBJ_ANIM
 	add hl, bc
-	ld [hl], LOW(Anim_04_4eff)
+	ld [hl], LOW(Anim_TireHalf_Touch_1)
 	inc hl
-	ld [hl], HIGH(Anim_04_4eff)
+	ld [hl], HIGH(Anim_TireHalf_Touch_1)
 .no_contact:
 	jp CheckPlayerContact.next_object
 
@@ -7267,7 +7267,7 @@ Tire::
 	rrca
 	ld e, a
 	ld d, $00
-	ld hl, FrameTable_09_713b
+	ld hl, FrameTable_Tire
 	add hl, de
 	ld a, [hli]
 	ld d, [hl]
@@ -7284,7 +7284,7 @@ Tire::
 	jr .loop
 
 
-FrameTable_09_713b::
+FrameTable_Tire::
 	dw Frame_Tire_1, Frame_Tire_2, Frame_Tire_3, Frame_Tire_4
 
 Tire_Top_Touch::
@@ -7315,9 +7315,9 @@ Tire_Top_Touch::
 	ld [hl], $80
 	ld hl, wObjects + OBJ_ANIM
 	add hl, bc
-	ld [hl], LOW(Anim_04_4eb5)
+	ld [hl], LOW(Anim_Tire_Top_Touch)
 	inc hl
-	ld [hl], HIGH(Anim_04_4eb5)
+	ld [hl], HIGH(Anim_Tire_Top_Touch)
 	jp CheckPlayerContact.next_object
 
 
@@ -7963,7 +7963,7 @@ BarrelCannon_SetFrame::
 .skip:
 	ld e, a
 	ld d, $00
-	ld hl, FrameTable_09_75d7
+	ld hl, FrameTable_BarrelCannon_SetFrame
 	add hl, de
 	ld a, [hli]
 	ld d, [hl]
@@ -7974,7 +7974,7 @@ BarrelCannon_SetFrame::
 	ret
 
 
-FrameTable_09_75d7::
+FrameTable_BarrelCannon_SetFrame::
 	dw Frame_BarrelCannon_SetFrame_17, Frame_BarrelCannon_SetFrame_18, Frame_BarrelCannon_SetFrame_19, Frame_BarrelCannon_SetFrame_20
 	dw Frame_BarrelCannon_SetFrame_21, Frame_BarrelCannon_SetFrame_22, Frame_BarrelCannon_SetFrame_23, Frame_BarrelCannon_SetFrame_24
 	dw Frame_BarrelCannon_SetFrame_25, Frame_BarrelCannon_SetFrame_26, Frame_BarrelCannon_SetFrame_27, Frame_BarrelCannon_SetFrame_28
@@ -8017,9 +8017,9 @@ Army_Touch::
 .loop:
 	ld hl, wObjects + OBJ_ANIM
 	add hl, bc
-	ld [hl], LOW(Anim_04_4a23)
+	ld [hl], LOW(Anim_Army_Touch_1)
 	inc hl
-	ld [hl], HIGH(Anim_04_4a23)
+	ld [hl], HIGH(Anim_Army_Touch_1)
 	call DefeatObject
 	jr .continue_7663
 
@@ -8041,7 +8041,7 @@ Army_Touch::
 
 
 ObjInit_Army_Roll::
-	obj_word OBJ_ANIM, Anim_04_4a33
+	obj_word OBJ_ANIM, Anim_Army_Roll
 	obj_byte OBJ_BANK, BANK(Army_Roll)
 	obj_word OBJ_HANDLER, Army_Roll
 	obj_byte OBJ_VAR_32, $14

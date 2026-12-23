@@ -4,12 +4,12 @@ INCLUDE "include/common.inc"
 SECTION "Bank $11", ROMX[$4000], BANK[$11]
 
 TextGroups_11::
-	dw TextGroup_11_4020, TextGroup_11_40a8, TextGroup_11_405e, TextGroup_11_40be
-	dw TextGroup_11_40f4, TextGroup_11_4136, TextGroup_11_4174, TextGroup_11_4176
-	dw TextGroup_11_4184, TextGroup_11_4186, TextGroup_11_4190, TextGroup_11_4194
-	dw TextGroup_11_4198, TextGroup_11_41b2, TextGroup_11_41c2, TextGroup_11_41c6
+	dw TextGroup_German_00, TextGroup_German_02, TextGroup_German_01, TextGroup_German_03
+	dw TextGroup_German_04, TextGroup_German_05, TextGroup_German_06, TextGroup_German_07
+	dw TextGroup_German_08, TextGroup_German_09, TextGroup_German_10, TextGroup_German_11
+	dw TextGroup_German_12, TextGroup_German_13, TextGroup_German_14, TextGroup_German_15
 
-TextGroup_11_4020::
+TextGroup_German_00::
 	dw Text_WellWellDidntExpect_German
 	dw Text_YoureDoingPrettyGood_German
 	dw Text_SoYouFoundMe_German
@@ -42,7 +42,7 @@ TextGroup_11_4020::
 	dw Text_IAintGotNothin_German
 	dw Text_BetchaWontGetMuch_German
 
-TextGroup_11_405e::
+TextGroup_German_01::
 	dw Text_TheKidsOfToday_German
 	dw Text_TheVideoGamesIn_German
 	dw Text_AllThisFunCant_German
@@ -81,7 +81,7 @@ TextGroup_11_405e::
 	dw Text_IWouldntBeSeen_German
 	dw Text_YouCantBetterThe_German
 
-TextGroup_11_40a8::
+TextGroup_German_02::
 	dw Text_SoYerBackAgain_German
 	dw Text_TooQuickIDidnt_German
 	dw Text_ImJustWastingMy_German
@@ -94,7 +94,7 @@ TextGroup_11_40a8::
 	dw Text_DyaExpectMeTo_German
 	dw Text_HowDareYouShow_German
 
-TextGroup_11_40be::
+TextGroup_German_03::
 	dw Text_InJungleHijinxsStick_German
 	dw Text_FindTheFunJust_German
 	dw Text_ALeapOfFaith_German
@@ -105,7 +105,7 @@ TextGroup_11_40be::
 	dw Text_JumpEarlyToGet_German
 	dw Text_RollingRubberWillPut_German
 	dw Text_OnSnowBarrelBlast_German
-	dw Text_11_54e8
+	dw Text_OnCroctopusChaseA_German
 	dw Text_ToGetYourWings_German
 	dw Text_BouncingTheBouncerSlides_German
 	dw Text_TheTntGivesWall_German
@@ -123,7 +123,7 @@ TextGroup_11_40be::
 	dw Text_ASingleBananaIs_German
 	dw Text_GetDownWithThe_German
 
-TextGroup_11_40f4::
+TextGroup_German_04::
 	dw Text_AHandSlapCan_German
 	dw Text_HeCantReallyFly_German
 	dw Text_EnguardeSwordfishWillHelp_German
@@ -158,8 +158,8 @@ TextGroup_11_40f4::
 	dw Text_GnawtyBeaverCanBe_German
 	dw Text_INeverLikedThose_German
 
-TextGroup_11_4136::
-	dw Text_11_5f64
+TextGroup_German_05::
+	dw Text_ThatsAllSheWrote_German
 	dw Text_TheresNothingMoreI_German
 	dw Text_YouKnowAllThat_German
 	dw Text_ComeBackAndSee_German
@@ -191,10 +191,10 @@ TextGroup_11_4136::
 	dw Text_SeeYaLaterAlligator_German
 	dw Text_AfterAWhileCrocodile_German
 
-TextGroup_11_4174::
+TextGroup_German_06::
 	dw Text_HiImCandyKong_German
 
-TextGroup_11_4176::
+TextGroup_German_07::
 	dw Text_HelloGuysDoYou_German
 	dw Text_CanIHelpYou_German
 	dw Text_HowWouldYouLike_German
@@ -203,40 +203,40 @@ TextGroup_11_4176::
 	dw Text_YouGuysAreReally_German
 	dw Text_SeeYaLaterBoys_German
 
-TextGroup_11_4184::
+TextGroup_German_08::
 	dw Text_WhoaDudesImFunky_German
 
-TextGroup_11_4186::
+TextGroup_German_09::
 	dw Text_YeahKongsLikeJump_German
 	dw Text_NeedSomeLivesGet_German
 	dw Text_YoGorillasSeekThe_German
 	dw Text_LookinGoodKongsBelt_German
 	dw Text_HeyDudesTellCandy_German
 
-TextGroup_11_4190::
+TextGroup_German_10::
 	dw Text_FancyAFlightDk_German
 	dw Text_DudeskiYourBudHas_German
 
-TextGroup_11_4194::
+TextGroup_German_11::
 	dw Text_YoDiddyLostThe_German
 	dw Text_WheresYourPalTry_German
 
-TextGroup_11_4198::
+TextGroup_German_12::
 	dw Text_WellDoneMyBoy_German
-	dw Text_11_6a94
-	dw Text_11_6aa7
-	dw Text_11_6ae2
-	dw Text_11_6b10
-	dw Text_11_6b3d
+	dw Text_GreatJobRedTeam_German
+	dw Text_YouBeatTheCrafty_German
+	dw Text_WhatHappenedToTheYellowTeam_German
+	dw Text_WhatHappenedToTheRedTeam_German
+	dw Text_HoorahYellowTeam_German
 	dw Text_IfIWasPlaying_German
-	dw Text_11_6b7f
+	dw Text_ThereMustBeSome_German
 	dw Text_WhatAPlayerDk_German
-	dw Text_11_6c24
-	dw Text_11_6c49
-	dw Text_11_6c7a
-	dw Text_11_6ca0
+	dw Text_WellWellRedTeam_German
+	dw Text_TheYellowTeamFinished_German
+	dw Text_WellWellYellowTeam_German
+	dw Text_TheRedTeamFinished_German
 
-TextGroup_11_41b2::
+TextGroup_German_13::
 	dw Text_DkMyBoyWhere_German
 	dw Text_DkYouYoungWhippersnapper_German
 	dw Text_DonkeyBoyItSeems_German
@@ -246,11 +246,11 @@ TextGroup_11_41b2::
 	dw Text_WellYouveAmazedYour_German
 	dw Text_AtLastYouveCome_German
 
-TextGroup_11_41c2::
+TextGroup_German_14::
 	dw Text_DiddyMyBoyWheres_German
 	dw Text_DiddyMyYoungPup_German
 
-TextGroup_11_41c6::
+TextGroup_German_15::
 	dw Text_Error_German
 	dw Text_RopeyRampage_German
 	dw Text_OrangUtanGang_German
@@ -302,14 +302,14 @@ TextGroup_11_41c6::
 	dw Text_FunkysFlights_German
 	dw Text_CandysChallenge_German
 	dw Text_KremlingKrackdown_German
-	dw Text_11_7278
-	dw Text_11_728b
+	dw Text_KremlingsAndKongs_German
+	dw Text_BarrelOKremlings_German_Blank
 	dw Text_Wanted_German
 	dw Text_BuddiesBeware_German
 	dw Text_CrosshairCranky_German
 	dw Text_NeckyNutmare_German
-	dw Text_11_72b9
-	dw Text_11_72bb
+	dw Text_ReturnToIslandMap_German_Blank
+	dw Text_GalleonGunner_German_Blank
 
 Text_WellWellDidntExpect_German::
 	db "Na sowas! Mit DIR", $0d
@@ -748,7 +748,7 @@ Text_OnSnowBarrelBlast_German::
 	db "Gletscher ist nicht", $0d
 	db "jede Grube gleich!", $00
 
-Text_11_54e8::
+Text_OnCroctopusChaseA_German::
 	db "2 F", $84, "sser der Kroct.-", $0d
 	db "Safari markieren", $0d
 	db "eine Geheim-Passage!", $00
@@ -988,7 +988,7 @@ Text_GnawtyBeaverCanBe_German::
 	db "springe auf Biber,", $0d
 	db "um sie zu besiegen!", $00
 
-Text_11_5f64::
+Text_ThatsAllSheWrote_German::
 	db "Mehr hat sie", $0d
 	db "nicht geschrieben!", $00
 
@@ -1251,25 +1251,25 @@ Text_WellDoneMyBoy_German::
 	db "Dort wartet eine", $0d
 	db $9a, "berraschung!", $00
 
-Text_11_6a94::
+Text_GreatJobRedTeam_German::
 	db "Prima, Rotes Team!", $00
 
-Text_11_6aa7::
+Text_YouBeatTheCrafty_German::
 	db "Alle fiesen Krokos", $0d
 	db "sind besiegt und das", $0d
 	db "Ziel ist erreicht!", $00
 
-Text_11_6ae2::
+Text_WhatHappenedToTheYellowTeam_German::
 	db "Das Gelbe Team", $0d
 	db "muss wohl noch", $0d
 	db "ein wenig ", $81, "ben!", $00
 
-Text_11_6b10::
+Text_WhatHappenedToTheRedTeam_German::
 	db "Das Rote Team", $0d
 	db "muss wohl noch", $0d
 	db "ein wenig ", $81, "ben!", $00
 
-Text_11_6b3d::
+Text_HoorahYellowTeam_German::
 	db "Prima, Gelbes Team!", $00
 
 Text_IfIWasPlaying_German::
@@ -1277,7 +1277,7 @@ Text_IfIWasPlaying_German::
 	db "dir h", $84, "tte ich", $0d
 	db "ALLES gefunden!", $00
 
-Text_11_6b7f::
+Text_ThereMustBeSome_German::
 	db "Du hast noch nicht", $0d
 	db "s", $84, "mtliche Bonus-", $0d
 	db "R", $84, "ume gefunden!", $00
@@ -1290,20 +1290,20 @@ Text_WhatAPlayerDk_German::
 	db "verf", $81, "gst ann", $84, "hernd", $0d
 	db $81, "ber meine Klasse!", $00
 
-Text_11_6c24::
+Text_WellWellRedTeam_German::
 	db "Ah! Das Rote Team!", $0d
 	db "Was ist passiert?", $00
 
-Text_11_6c49::
+Text_TheYellowTeamFinished_German::
 	db "Das Gelbe Team ist", $0d
 	db "schon vor Stunden", $0d
 	db "angekommen!", $00
 
-Text_11_6c7a::
+Text_WellWellYellowTeam_German::
 	db "Ah! Das Gelbe Team!", $0d
 	db "Was ist passiert?", $00
 
-Text_11_6ca0::
+Text_TheRedTeamFinished_German::
 	db "Das Rote Team ist", $0d
 	db "schon seit Ewig-", $0d
 	db "keiten am Ziel!", $00
@@ -1614,11 +1614,11 @@ Text_KremlingKrackdown_German::
 	db "Kremling-Kong-Stop", $0d
 	db $00
 
-Text_11_7278::
+Text_KremlingsAndKongs_German::
 	db "Kremlings & Kongs", $0d
 	db $00
 
-Text_11_728b::
+Text_BarrelOKremlings_German_Blank::
 	db $0d
 	db $00
 
@@ -1634,11 +1634,11 @@ Text_CrosshairCranky_German::
 	db "Cranky-Crash", $0d
 	db $00
 
-Text_11_72b9::
+Text_ReturnToIslandMap_German_Blank::
 	db $0d
 	db $00
 
-Text_11_72bb::
+Text_GalleonGunner_German_Blank::
 	db $0d
 	db $00
 

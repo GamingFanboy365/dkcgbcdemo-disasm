@@ -54,7 +54,7 @@ CameraRegions_MillstoneMayhem_Area1::
 	dw $0000, $0010, $0000, $00b0, $0000, $0168, $0000, $01f8
 	dw $0000, $0000, $0000, $0320, $0000, $0230, $0000, $02c0
 
-CameraRegions_06_42d0::
+CameraRegions_MillstoneMayhem_Area2::
 	dw $0000, $0020, $0000, $00c0, $0000, $0000, $0000, $0090 ; left, right, top, bottom
 
 CameraRegions_TempleTempest_Area2::
@@ -71,7 +71,7 @@ CameraRegions_TreeTopTown::
 	dw $4303, $18f8, $4313, $1a50, $0000, $0030, $0000, $00d0
 	dw $0000, $1a50, $0000, $1bc0, $4313, $00f0, $0000, $0140
 
-CameraRegions_06_4360::
+CameraRegions_RopeBridgeRumble::
 	dw $0000, $0020, $4373, $01d0, $0000, $0070, $0000, $0100 ; left, right, top, bottom
 	dw $4363, $01d0, $4383, $0708, $0000, $0070, $0000, $0138
 	dw $4373, $0708, $4393, $07d0, $0000, $0070, $0000, $0150
@@ -86,7 +86,7 @@ CameraRegions_RopeBridgeRumble_Area1::
 	dw $0000, $0380, $0000, $0480, $0000, $0008, $0000, $00e8
 	dw $0000, $04c0, $0000, $0560, $0000, $0000, $0000, $0140
 
-CameraRegions_06_4410::
+CameraRegions_UnusedRoom2::
 	dw $0000, $0000, $0000, $00c0, $0000, $0008, $0000, $0098 ; left, right, top, bottom
 
 CameraRegions_TreeTopTown_Area1::
@@ -153,7 +153,7 @@ CameraRegions_SlipslideRide_Area2::
 CameraRegions_SlipslideRide_Area3::
 	dw $0000, $0010, $0000, $0210, $0000, $0008, $0000, $00d8 ; left, right, top, bottom
 
-CameraRegions_Shop_Leave4::
+CameraRegions_CandysChallenge5::
 	dw $0000, $0018, $0000, $01e0, $0000, $0000, $0000, $0130 ; left, right, top, bottom
 
 CameraRegions_MineCartCarnage::
@@ -231,7 +231,7 @@ CameraRegions_RopeyRampage::
 	dw $4b93, $14a8, $4bb3, $1610, $0000, $0098, $0000, $0138
 	dw $4ba3, $1610, $0000, $1730, $0000, $0080, $0000, $0150
 
-CameraRegions_06_4bc0::
+CameraRegions_BarrelCannonCanyon::
 	dw $4c43, $0148, $4c33, $04b8, $0000, $0000, $0000, $0160 ; left, right, top, bottom
 	dw $4c23, $0930, $4be3, $0b08, $0000, $0008, $0000, $0130
 	dw $4bd3, $0b08, $4bf3, $0d70, $0000, $0008, $0000, $0180
@@ -248,7 +248,7 @@ CameraRegions_LevelTable_2::
 	dw $0000, $01d8, $0000, $0288, $0000, $0000, $0000, $0098
 	dw $0000, $02d8, $0000, $05a8, $0000, $0000, $0000, $00b0
 
-CameraRegions_06_4c90::
+CameraRegions_OrangUtanGang_Area1::
 	dw $0000, $0020, $0000, $00c0, $0000, $0000, $0000, $00a0 ; left, right, top, bottom
 
 CameraRegions_RopeyRampage_Area1::
@@ -307,7 +307,7 @@ CameraRegions_ClamCity::
 	dw $4f53, $0228, $4e83, $02c8, $0000, $0160, $0000, $02e8
 	dw $0000, $0048, $4ea3, $0100, $4eb3, $0188, $0000, $02e8
 
-CameraRegions_06_4f80::
+CameraRegions_CroctopusChase::
 	dw $0000, $0190, $0000, $0268, $4fd3, $01c0, $5013, $0350 ; left, right, top, bottom
 	dw $0000, $0050, $5121, $0188, $0000, $0150, $0000, $0270
 	dw $0000, $0350, $4fe3, $03c8, $51b3, $01c0, $0000, $0230
@@ -346,7 +346,7 @@ CameraRegions_06_4f80::
 	dw $4fd3, $0300, $0000, $03c8, $0000, $0128, $4fa3, $01c0
 	dw $0000, $01a8, $50e3, $0238, $0000, $0730, $5183, $07c0
 
-CameraRegions_06_51d0::
+CameraRegions_PoisonPond::
 	dw $0000, $0078, $51e3, $0148, $0000, $09b0, $0000, $0a98 ; left, right, top, bottom
 	dw $51d1, $0148, $51f3, $01f0, $0000, $0930, $0000, $0a98
 	dw $51e3, $01f0, $0000, $04a8, $5203, $0990, $0000, $0a98
@@ -384,7 +384,7 @@ CameraRegions_06_51d0::
 	dw $53e3, $0238, $5293, $0408, $0000, $04a0, $0000, $05a0
 	dw $5353, $01b8, $5343, $0298, $0000, $02e8, $0000, $03c8
 
-CameraRegions_06_5410::
+CameraRegions_EnguardeBonus::
 	dw $0000, $0048, $5423, $0100, $0000, $0040, $5433, $0100 ; left, right, top, bottom
 	dw $5413, $0100, $0000, $01c0, $0000, $0040, $5443, $0100
 	dw $0000, $0048, $5443, $0100, $5413, $0100, $0000, $01c0
@@ -441,7 +441,7 @@ CameraRegions_OilDrumAlley::
 	dw $5733, $1e08, $5753, $1ee8, $0000, $00f8, $0000, $0190
 	dw $5743, $1ee8, $0000, $1fe0, $0000, $00d8, $0000, $0190
 
-CameraRegions_06_5760::
+CameraRegions_BlackoutBasement::
 	dw $5873, $1180, $5883, $12d0, $0000, $00a8, $0000, $0138 ; left, right, top, bottom
 	dw $0000, $0008, $5793, $00a8, $0000, $0048, $0000, $00d8
 	dw $5793, $01a0, $57a3, $0240, $0000, $00c8, $0000, $0158
@@ -491,13 +491,13 @@ CameraRegions_OilDrumAlley_Area3::
 	dw $0000, $0000, $0000, $00a0, $0000, $0028, $0000, $00d0 ; left, right, top, bottom
 	dw $0000, $0150, $0000, $0228, $0000, $0000, $0000, $00d8
 
-CameraRegions_06_59e0::
+CameraRegions_UnusedRoom3::
 	dw $0000, $0010, $0000, $00f0, $0000, $0008, $0000, $00d8 ; left, right, top, bottom
 
-CameraRegions_LevelTable_4::
+CameraRegions_UnusedRoom4::
 	dw $0000, $0018, $0000, $00e8, $0000, $0028, $0000, $00d8 ; left, right, top, bottom
 
-CameraRegions_Shop_Leave5::
+CameraRegions_CandysChallenge6::
 	dw $0000, $0008, $0000, $0298, $0000, $0000, $0000, $0270 ; left, right, top, bottom
 
 CameraRegions_VultureCulture::
@@ -509,7 +509,7 @@ CameraRegions_VultureCulture::
 	dw $5a73, $18f0, $5a33, $1a00, $0000, $0040, $0000, $00f8
 	dw $5a53, $16f0, $5a63, $18f0, $0000, $0028, $0000, $00f8
 
-CameraRegions_06_5a80::
+CameraRegions_ForestFrenzy::
 	dw $5ad3, $0660, $5ae3, $06b0, $0000, $0050, $0000, $0100 ; left, right, top, bottom
 	dw $5b03, $1c90, $5aa3, $1d58, $0000, $0020, $0000, $0100
 	dw $5a93, $1d58, $5ab3, $1e28, $0000, $0000, $0000, $00a0
@@ -532,7 +532,7 @@ CameraRegions_VultureCulture_Area3::
 CameraRegions_ForestFrenzy_Area2::
 	dw $0000, $0008, $0000, $0160, $0000, $0010, $0000, $0120 ; left, right, top, bottom
 
-CameraRegions_06_5b50::
+CameraRegions_SnowBarrelBlast::
 	dw $5bf3, $00a0, $5b63, $0170, $0000, $0080, $0000, $0188 ; left, right, top, bottom
 	dw $5b53, $0170, $5b73, $0218, $0000, $0038, $0000, $0158
 	dw $5b63, $0218, $5b83, $04d0, $0000, $0038, $0000, $0100
@@ -578,7 +578,7 @@ CameraRegions_SnowBarrelBlast_Area1::
 	dw $0000, $0000, $0000, $02c0, $0000, $0160, $0000, $0200
 	dw $0000, $0000, $0000, $0160, $0000, $0220, $0000, $0360
 
-CameraRegions_06_5dd0::
+CameraRegions_SnowBarrelBlast_Area2::
 	dw $0000, $0010, $0000, $02b0, $0000, $0010, $0000, $00a0 ; left, right, top, bottom
 
 CameraRegions_IceAgeAlley_Area1::
@@ -794,7 +794,7 @@ CameraRegions_ManicMincers_Area2::
 CameraRegions_MineCartMadness_Area1::
 	dw $0000, $0000, $0000, $02c0, $0000, $0000, $0000, $0090 ; left, right, top, bottom
 
-CameraRegions_06_6890::
+CameraRegions_TrickTrackTrek::
 	dw $6ac3, $0088, $68a3, $0350, $0000, $00c0, $0000, $0150 ; left, right, top, bottom
 	dw $6893, $0350, $68b3, $0448, $0000, $00c0, $0000, $0190
 	dw $68a3, $0448, $68d3, $0510, $0000, $0100, $0000, $0190
@@ -832,7 +832,7 @@ CameraRegions_06_6890::
 	dw $6a13, $2398, $6a23, $2438, $0000, $0060, $0000, $0130
 	dw $0000, $0020, $6893, $0088, $0000, $00c0, $0000, $0158
 
-CameraRegions_06_6ad0::
+CameraRegions_PlatformPerils::
 	dw $0000, $0000, $6ae3, $0e30, $0000, $0000, $6b21, $01b8 ; left, right, top, bottom
 	dw $6ad3, $0e30, $6af3, $1170, $0000, $0048, $0000, $01e0
 	dw $6ae3, $1170, $6b03, $20d8, $0000, $0000, $0000, $0198
@@ -840,7 +840,7 @@ CameraRegions_06_6ad0::
 	dw $0000, $20f0, $0000, $2278, $6b03, $0158, $0000, $01f8
 	dw $0000, $0000, $0000, $0128, $6ad3, $01b8, $0000, $01e0
 
-CameraRegions_06_6b30::
+CameraRegions_TankedUpTrouble::
 	dw $0000, $0030, $6b43, $0220, $0000, $00d8, $0000, $01b8 ; left, right, top, bottom
 	dw $6b33, $0220, $6b53, $0380, $0000, $00d8, $0000, $0180
 	dw $6b43, $0380, $6b63, $0420, $0000, $0098, $0000, $0180
@@ -993,7 +993,7 @@ CameraRegions_MistyMine_Area1::
 	dw $0000, $0160, $0000, $0200, $0000, $0360, $0000, $04a0
 	dw $0000, $0000, $0000, $0120, $0000, $0360, $0000, $0490
 
-CameraRegions_06_7340::
+CameraRegions_MistyMine_Area2::
 	dw $0000, $0010, $0000, $00b0, $0000, $0010, $0000, $00a0 ; left, right, top, bottom
 
 CameraRegions_LoopyLights_Area1::
@@ -1005,7 +1005,7 @@ CameraRegions_StopAndGoStation_Area1::
 CameraRegions_StopAndGoStation_Area2::
 	dw $0000, $0000, $0000, $00a0, $0000, $0008, $0000, $0128 ; left, right, top, bottom
 
-CameraRegions_06_7380::
+CameraRegions_LoopyLights_Area2::
 	dw $0000, $0000, $7393, $0090, $0000, $0138, $0000, $01c8 ; left, right, top, bottom
 	dw $7383, $0090, $73a3, $0130, $0000, $0118, $0000, $01c8
 	dw $7393, $0130, $73b3, $01d0, $0000, $00f8, $0000, $01a8
@@ -1029,7 +1029,7 @@ CameraRegions_WinkyBonus::
 	dw $7423, $01c0, $0000, $07d0, $0000, $0000, $7413, $0090
 	dw $0000, $00b8, $0000, $01b0, $7423, $0090, $7433, $00c0
 
-CameraRegions_BreakableWall_21::
+CameraRegions_CaveMatchBonus::
 	dw $0000, $0000, $0000, $00a0, $0000, $0000, $0000, $0090 ; left, right, top, bottom
 
 CameraRegions_BouncyBonanza_Area3::

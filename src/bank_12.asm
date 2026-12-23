@@ -4,12 +4,12 @@ INCLUDE "include/common.inc"
 SECTION "Bank $12", ROMX[$4000], BANK[$12]
 
 TextGroups_12::
-	dw TextGroup_12_4020, TextGroup_12_40a8, TextGroup_12_405e, TextGroup_12_40be
-	dw TextGroup_12_40f4, TextGroup_12_4136, TextGroup_12_4174, TextGroup_12_4176
-	dw TextGroup_12_4184, TextGroup_12_4186, TextGroup_12_4190, TextGroup_12_4194
-	dw TextGroup_12_4198, TextGroup_12_41b2, TextGroup_12_41c2, TextGroup_12_41c6
+	dw TextGroup_French_00, TextGroup_French_02, TextGroup_French_01, TextGroup_French_03
+	dw TextGroup_French_04, TextGroup_French_05, TextGroup_French_06, TextGroup_French_07
+	dw TextGroup_French_08, TextGroup_French_09, TextGroup_French_10, TextGroup_French_11
+	dw TextGroup_French_12, TextGroup_French_13, TextGroup_French_14, TextGroup_French_15
 
-TextGroup_12_4020::
+TextGroup_French_00::
 	dw Text_WellWellDidntExpect_French
 	dw Text_YoureDoingPrettyGood_French
 	dw Text_SoYouFoundMe_French
@@ -42,7 +42,7 @@ TextGroup_12_4020::
 	dw Text_IAintGotNothin_French
 	dw Text_BetchaWontGetMuch_French
 
-TextGroup_12_405e::
+TextGroup_French_01::
 	dw Text_TheKidsOfToday_French
 	dw Text_TheVideoGamesIn_French
 	dw Text_AllThisFunCant_French
@@ -81,7 +81,7 @@ TextGroup_12_405e::
 	dw Text_IWouldntBeSeen_French
 	dw Text_YouCantBetterThe_French
 
-TextGroup_12_40a8::
+TextGroup_French_02::
 	dw Text_SoYerBackAgain_French
 	dw Text_TooQuickIDidnt_French
 	dw Text_ImJustWastingMy_French
@@ -94,14 +94,14 @@ TextGroup_12_40a8::
 	dw Text_DyaExpectMeTo_French
 	dw Text_HowDareYouShow_French
 
-TextGroup_12_40be::
+TextGroup_French_03::
 	dw Text_InJungleHijinxsStick_French
 	dw Text_FindTheFunJust_French
 	dw Text_ALeapOfFaith_French
 	dw Text_GoBananasInThe_French
 	dw Text_CroctopusCornersCrocksOf_French
 	dw Text_BurnRubberForThe_French
-	dw Text_12_50a0
+	dw Text_TheBananasInStop_French
 	dw Text_JumpEarlyToGet_French
 	dw Text_RollingRubberWillPut_French
 	dw Text_OnSnowBarrelBlast_French
@@ -113,7 +113,7 @@ TextGroup_12_40be::
 	dw Text_TheGnawtyGnowsA_French
 	dw Text_MineCartMadnessIs_French
 	dw Text_OnceInThePoison_French
-	dw Text_12_52fa
+	dw Text_BlackoutBasementsSinkingFeeling_French
 	dw Text_LetDiddyHoldOut_French
 	dw Text_TakeEnoughRopeAnd_French
 	dw Text_TheLoopyLightsVultures_French
@@ -123,7 +123,7 @@ TextGroup_12_40be::
 	dw Text_ASingleBananaIs_French
 	dw Text_GetDownWithThe_French
 
-TextGroup_12_40f4::
+TextGroup_French_04::
 	dw Text_AHandSlapCan_French
 	dw Text_HeCantReallyFly_French
 	dw Text_EnguardeSwordfishWillHelp_French
@@ -158,7 +158,7 @@ TextGroup_12_40f4::
 	dw Text_GnawtyBeaverCanBe_French
 	dw Text_INeverLikedThose_French
 
-TextGroup_12_4136::
+TextGroup_French_05::
 	dw Text_ThatsAllSheWrote_French
 	dw Text_TheresNothingMoreI_French
 	dw Text_YouKnowAllThat_French
@@ -191,10 +191,10 @@ TextGroup_12_4136::
 	dw Text_SeeYaLaterAlligator_French
 	dw Text_AfterAWhileCrocodile_French
 
-TextGroup_12_4174::
+TextGroup_French_06::
 	dw Text_HiImCandyKong_French
 
-TextGroup_12_4176::
+TextGroup_French_07::
 	dw Text_HelloGuysDoYou_French
 	dw Text_CanIHelpYou_French
 	dw Text_HowWouldYouLike_French
@@ -203,40 +203,40 @@ TextGroup_12_4176::
 	dw Text_YouGuysAreReally_French
 	dw Text_SeeYaLaterBoys_French
 
-TextGroup_12_4184::
+TextGroup_French_08::
 	dw Text_WhoaDudesImFunky_French
 
-TextGroup_12_4186::
+TextGroup_French_09::
 	dw Text_YeahKongsLikeJump_French
 	dw Text_NeedSomeLivesGet_French
 	dw Text_YoGorillasSeekThe_French
 	dw Text_LookinGoodKongsBelt_French
 	dw Text_HeyDudesTellCandy_French
 
-TextGroup_12_4190::
+TextGroup_French_10::
 	dw Text_FancyAFlightDk_French
 	dw Text_DudeskiYourBudHas_French
 
-TextGroup_12_4194::
+TextGroup_French_11::
 	dw Text_YoDiddyLostThe_French
 	dw Text_WheresYourPalTry_French
 
-TextGroup_12_4198::
+TextGroup_French_12::
 	dw Text_WellDoneMyBoy_French
-	dw Text_12_63c5
-	dw Text_12_63da
-	dw Text_12_640a
-	dw Text_12_6431
-	dw Text_12_6458
+	dw Text_GreatJobRedTeam_French
+	dw Text_YouBeatTheCrafty_French
+	dw Text_WhatHappenedToTheYellowTeam_French
+	dw Text_WhatHappenedToTheRedTeam_French
+	dw Text_HoorahYellowTeam_French
 	dw Text_IfIWasPlaying_French
-	dw Text_12_6491
+	dw Text_ThereMustBeSome_French
 	dw Text_WhatAPlayerDk_French
-	dw Text_12_6521
-	dw Text_12_654f
-	dw Text_12_6579
-	dw Text_12_65a7
+	dw Text_WellWellRedTeam_French
+	dw Text_TheYellowTeamFinished_French
+	dw Text_WellWellYellowTeam_French
+	dw Text_TheRedTeamFinished_French
 
-TextGroup_12_41b2::
+TextGroup_French_13::
 	dw Text_DkMyBoyWhere_French
 	dw Text_DkYouYoungWhippersnapper_French
 	dw Text_DonkeyBoyItSeems_French
@@ -246,11 +246,11 @@ TextGroup_12_41b2::
 	dw Text_WellYouveAmazedYour_French
 	dw Text_AtLastYouveCome_French
 
-TextGroup_12_41c2::
+TextGroup_French_14::
 	dw Text_DiddyMyBoyWheres_French
 	dw Text_DiddyMyYoungPup_French
 
-TextGroup_12_41c6::
+TextGroup_French_15::
 	dw Text_Error_French
 	dw Text_RopeyRampage_French
 	dw Text_OrangUtanGang_French
@@ -300,16 +300,16 @@ TextGroup_12_41c6::
 	dw Text_GangPlankGalleon_French
 	dw Text_CrankysCabin_French
 	dw Text_FunkysFlights_French
-	dw Text_12_6a6e
+	dw Text_CandysChallenge_French
 	dw Text_KremlingKrackdown_French
 	dw Text_KremlingsAndKongs_French
-	dw Text_12_6ab1
+	dw Text_BarrelOKremlings_French_Blank
 	dw Text_Wanted_French
-	dw Text_12_6abe
+	dw Text_BuddiesBeware_French
 	dw Text_CrosshairCranky_French
 	dw Text_NeckyNutmare_French
-	dw Text_12_6ade
-	dw Text_12_6ae0
+	dw Text_ReturnToIslandMap_French_Blank
+	dw Text_GalleonGunner_French_Blank
 
 Text_WellWellDidntExpect_French::
 	db "Et bien...", $0d
@@ -722,7 +722,7 @@ Text_BurnRubberForThe_French::
 	db "pour un rhino d'or", $0d
 	db "dans Butin Barouf.", $00
 
-Text_12_50a0::
+Text_TheBananasInStop_French::
 	db "Mettre des bananes", $0d
 	db $85, " droite dans", $0d
 	db "Station Stop!", $00
@@ -782,7 +782,7 @@ Text_OnceInThePoison_French::
 	db "ne veut pas aller", $0d
 	db $85, " droite.", $00
 
-Text_12_52fa::
+Text_BlackoutBasementsSinkingFeeling_French::
 	db "La Cave Noire", $0d
 	db "veut aller toujours", $0d
 	db "plus haut!", $00
@@ -1087,7 +1087,7 @@ Text_AllThisGamePlay_French::
 	db "Ce jeu est trop", $0d
 	db "fort. Je vais me", $00
 
-UnusedText_12_5ddd::
+UnusedText_AllThisGamePlay_French::
 	db "coucher.", $00
 
 Text_RememberTheOriginalDonkey_French::
@@ -1245,25 +1245,25 @@ Text_WellDoneMyBoy_French::
 	db "Tu vas avoir une", $0d
 	db "belle surprise!", $00
 
-Text_12_63c5::
+Text_GreatJobRedTeam_French::
 	db "Bravo, ", $82, "quipe rouge!", $00
 
-Text_12_63da::
+Text_YouBeatTheCrafty_French::
 	db "Les crocos sont", $0d
 	db "battus et dans un", $0d
 	db "temps record!", $00
 
-Text_12_640a::
+Text_WhatHappenedToTheYellowTeam_French::
 	db "O", $97, " est l'", $82, "quipe", $0d
 	db "jaune? Elle est", $0d
 	db "nulle!", $00
 
-Text_12_6431::
+Text_WhatHappenedToTheRedTeam_French::
 	db "O", $97, " est l'", $82, "quipe", $0d
 	db "rouge? Elle est", $0d
 	db "nulle!", $00
 
-Text_12_6458::
+Text_HoorahYellowTeam_French::
 	db "Bravo, ", $82, "quipe jaune!", $00
 
 Text_IfIWasPlaying_French::
@@ -1271,7 +1271,7 @@ Text_IfIWasPlaying_French::
 	db "trouv", $82, "...", $0d
 	db "H", $82, " oui!", $00
 
-Text_12_6491::
+Text_ThereMustBeSome_French::
 	db "Il reste des bonus", $0d
 	db "quelque part...", $0d
 	db "C'est s", $96, "r!", $00
@@ -1284,22 +1284,22 @@ Text_WhatAPlayerDk_French::
 	db "presque aussi fort", $0d
 	db "que moi!", $00
 
-Text_12_6521::
+Text_WellWellRedTeam_French::
 	db "Ben tiens! Voil", $85, $0d
 	db "l'", $82, "quipe rouge!", $0d
 	db "Un probl", $8a, "me?", $00
 
-Text_12_654f::
+Text_TheYellowTeamFinished_French::
 	db "L'", $82, "quipe jaune a", $0d
 	db "fini il y a une", $0d
 	db "heure!!!", $00
 
-Text_12_6579::
+Text_WellWellYellowTeam_French::
 	db "Ben tiens! Voil", $85, $0d
 	db "l'", $82, "quipe jaune!", $0d
 	db "Un probl", $8a, "me?", $00
 
-Text_12_65a7::
+Text_TheRedTeamFinished_French::
 	db "L'", $82, "quipe rouge a", $0d
 	db "fini il y a une", $0d
 	db "heure!!!", $00
@@ -1594,7 +1594,7 @@ Text_FunkysFlights_French::
 	db "Funky", $0d
 	db $00
 
-Text_12_6a6e::
+Text_CandysChallenge_French::
 	db "Sauv. de", $0d
 	db "Candy", $0d
 	db $00
@@ -1612,7 +1612,7 @@ Text_KremlingsAndKongs_French::
 	db "Kremlings et Kongs", $0d
 	db $00
 
-Text_12_6ab1::
+Text_BarrelOKremlings_French_Blank::
 	db $0d
 	db $00
 
@@ -1620,7 +1620,7 @@ Text_Wanted_French::
 	db "Recherch", $e9, $0d
 	db $00
 
-Text_12_6abe::
+Text_BuddiesBeware_French::
 	db "Conseil d'ami", $0d
 	db $00
 
@@ -1628,11 +1628,11 @@ Text_CrosshairCranky_French::
 	db "Cible de Cranky", $0d
 	db $00
 
-Text_12_6ade::
+Text_ReturnToIslandMap_French_Blank::
 	db $0d
 	db $00
 
-Text_12_6ae0::
+Text_GalleonGunner_French_Blank::
 	db $0d
 	db $00
 

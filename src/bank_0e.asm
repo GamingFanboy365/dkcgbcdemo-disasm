@@ -430,7 +430,7 @@ ObjInit_Kritter_Walk_1::
 	obj_byte OBJ_VAR_2C, $02
 	obj_byte OBJ_COLLISION, $04
 	obj_byte OBJ_OAM_ATTR, $20
-	obj_word OBJ_ANIM, Anim_04_48bf
+	obj_word OBJ_ANIM, Anim_RunKritterScript_1
 	obj_word OBJ_YACCEL, $0025
 	obj_word OBJ_XACCEL, $0020
 	obj_word OBJ_TARGET_YVEL, $07ff
@@ -532,7 +532,7 @@ ObjInit_Zinger_1::
 	obj_byte OBJ_HITBOX, $34
 	obj_byte OBJ_PALETTE, $0a
 	obj_byte OBJ_OAM_ATTR, $20
-	obj_word OBJ_ANIM, Anim_04_49ab
+	obj_word OBJ_ANIM, Anim_Zinger_1
 	obj_byte OBJ_LAYER, $01
 	obj_end
 
@@ -812,7 +812,7 @@ ObjInit_Croctopus_1::
 	obj_byte OBJ_BANK, BANK(Croctopus)
 	obj_word OBJ_HANDLER, Croctopus
 	obj_word OBJ_TOUCH_HANDLER, Touch_Hurt
-	obj_word OBJ_ANIM, Anim_04_4d4b
+	obj_word OBJ_ANIM, Anim_Croctopus_SetMoveAnim_1
 	obj_byte OBJ_COLLISION, $04
 	obj_byte OBJ_PALETTE, $16
 	obj_byte OBJ_LAYER, $01
@@ -823,7 +823,7 @@ ObjInit_Tire_Top_1::
 	obj_byte OBJ_BANK, BANK(Obj_Patrol)
 	obj_word OBJ_HANDLER, Obj_Patrol
 	obj_word OBJ_TOUCH_HANDLER, Tire_Top_Touch
-	obj_word OBJ_ANIM, Anim_04_4ef7
+	obj_word OBJ_ANIM, Anim_Tire_1
 	obj_byte OBJ_PALETTE, $03
 	obj_byte OBJ_LAYER, $02
 	obj_byte OBJ_COLLISION, $08
@@ -936,7 +936,7 @@ ObjInit_DKBarrel2::
 	obj_word OBJ_TOUCH_HANDLER, DKBarrel_Touch
 	obj_byte OBJ_FLAGS, $11
 	obj_byte OBJ_PALETTE, $02
-	obj_word OBJ_ANIM, Anim_04_4fd3
+	obj_word OBJ_ANIM, Anim_SpawnCollectedBanana_13
 	obj_byte OBJ_LAYER, $02
 	obj_byte OBJ_COLLISION, $02
 	obj_byte OBJ_HITBOX, $07
@@ -965,7 +965,7 @@ ObjInit_Obj_AnimateAndDespawn_2::
 	obj_byte OBJ_BANK, BANK(Obj_AnimateAndDespawn)
 	obj_word OBJ_HANDLER, Obj_AnimateAndDespawn
 	obj_byte OBJ_FLAGS, $11
-	obj_word OBJ_ANIM, Anim_04_4f41
+	obj_word OBJ_ANIM, Anim_TireHalf_Touch_2
 	obj_byte OBJ_PALETTE, $03
 	obj_byte OBJ_LAYER, $02
 	obj_byte OBJ_COLLISION, $08
@@ -1013,7 +1013,7 @@ ObjInit_StickerPad_1::
 	obj_word OBJ_TOUCH_HANDLER, StickerPad_Touch
 	obj_byte OBJ_COLLISION, $80
 	obj_byte OBJ_HITBOX, $10
-	obj_word OBJ_ANIM, Anim_04_54a1
+	obj_word OBJ_ANIM, Anim_Sticker_Appear_1
 	obj_byte OBJ_VAR_2F, $01
 	obj_end
 
@@ -1025,7 +1025,7 @@ ObjInit_VeryGnawty::
 	obj_byte OBJ_OAM_ATTR, $30
 	obj_byte OBJ_COLLISION, $04
 	obj_byte OBJ_HITBOX, $4e
-	obj_word OBJ_ANIM, Anim_04_518b
+	obj_word OBJ_ANIM, Anim_VeryGnawty_Hop_2
 	obj_byte OBJ_LAYER, $02
 	obj_word OBJ_TARGET_YVEL, $07ff
 	obj_word OBJ_YACCEL, $0050
@@ -1057,7 +1057,7 @@ QueenB_Init::
 	obj_byte OBJ_COLLISION, $04
 	obj_byte OBJ_HITBOX, $4f
 	obj_byte OBJ_PALETTE, $2c
-	obj_word OBJ_ANIM, Anim_04_51f9
+	obj_word OBJ_ANIM, Anim_QueenB_Init_1
 	obj_byte OBJ_LAYER, $02
 	obj_byte OBJ_VAR_32, $01
 	obj_byte OBJ_VAR_36, $2d
@@ -1072,7 +1072,7 @@ ObjInit_MasterNecky::
 	obj_byte OBJ_OAM_ATTR, $10
 	obj_byte OBJ_COLLISION, $04
 	obj_byte OBJ_HITBOX, $4d
-	obj_word OBJ_ANIM, Anim_04_5249
+	obj_word OBJ_ANIM, Anim_MasterNecky_1
 	obj_byte OBJ_LAYER, $02
 	obj_byte OBJ_VAR_35, $01
 	obj_end
@@ -1180,7 +1180,7 @@ ObjInit_DKBarrel_1::
 	obj_word OBJ_HANDLER, DKBarrel_Wait
 	obj_byte OBJ_VAR_2C, $0c
 	obj_byte OBJ_PALETTE, $02
-	obj_word OBJ_ANIM, Anim_04_4fd3
+	obj_word OBJ_ANIM, Anim_SpawnCollectedBanana_13
 	obj_byte OBJ_LAYER, $02
 	obj_byte OBJ_HITBOX, $07
 	obj_byte OBJ_VAR_2E, $00
@@ -1236,42 +1236,42 @@ ObjInit_KongLetter_15::
 ObjInit_AnimalCrate_2::
 	obj_include ObjInit_AnimalCrate_1
 	obj_word OBJ_FRAME, Frame_AnimalCrate_5
-	obj_word OBJ_ANIM, Anim_04_508b
+	obj_word OBJ_ANIM, Anim_AnimalCrate_1
 	obj_word OBJ_VAR_2E, $0000
 	obj_end
 
 ObjInit_AnimalCrate_3::
 	obj_include ObjInit_AnimalCrate_1
 	obj_word OBJ_FRAME, Frame_AnimalCrate_3
-	obj_word OBJ_ANIM, Anim_04_50a1
+	obj_word OBJ_ANIM, Anim_AnimalCrate_3
 	obj_word OBJ_VAR_2E, $0001
 	obj_end
 
 ObjInit_AnimalCrate_4::
 	obj_include ObjInit_AnimalCrate_1
 	obj_word OBJ_FRAME, Frame_AnimalCrate_9
-	obj_word OBJ_ANIM, Anim_04_50cd
+	obj_word OBJ_ANIM, Anim_AnimalCrate_7
 	obj_word OBJ_VAR_2E, $0002
 	obj_end
 
 ObjInit_AnimalCrate_5::
 	obj_include ObjInit_AnimalCrate_1
 	obj_word OBJ_FRAME, Frame_AnimalCrate_1
-	obj_word OBJ_ANIM, Anim_04_50b7
+	obj_word OBJ_ANIM, Anim_AnimalCrate_5
 	obj_word OBJ_VAR_2E, $0003
 	obj_end
 
 ObjInit_AnimalCrate_Squawks::
 	obj_include ObjInit_AnimalCrate_1
 	obj_word OBJ_FRAME, Frame_SquawksCrate_1
-	obj_word OBJ_ANIM, Anim_04_50e3
+	obj_word OBJ_ANIM, Anim_SquawksCrate_1
 	obj_word OBJ_VAR_2E, $0004
 	obj_end
 
 ObjInit_AnimalToken_10::
 	obj_include ObjInit_AnimalToken_9
 	obj_word OBJ_FRAME, Frame_AnimalToken_6
-	obj_word OBJ_ANIM, Anim_04_547d
+	obj_word OBJ_ANIM, Anim_AnimalToken_7
 	obj_byte OBJ_VAR_2F, $00
 	obj_byte OBJ_VAR_30, $04
 	obj_end
@@ -1279,7 +1279,7 @@ ObjInit_AnimalToken_10::
 ObjInit_AnimalToken_11::
 	obj_include ObjInit_AnimalToken_9
 	obj_word OBJ_FRAME, Frame_AnimalToken_5
-	obj_word OBJ_ANIM, Anim_04_5461
+	obj_word OBJ_ANIM, Anim_AnimalToken_3
 	obj_byte OBJ_VAR_2E, $08
 	obj_byte OBJ_VAR_2F, $01
 	obj_byte OBJ_VAR_30, $08
@@ -1288,7 +1288,7 @@ ObjInit_AnimalToken_11::
 ObjInit_AnimalToken_12::
 	obj_include ObjInit_AnimalToken_9
 	obj_word OBJ_FRAME, Frame_AnimalToken_4
-	obj_word OBJ_ANIM, Anim_04_5453
+	obj_word OBJ_ANIM, Anim_AnimalToken_1
 	obj_byte OBJ_VAR_2F, $02
 	obj_byte OBJ_VAR_30, $10
 	obj_end
@@ -1296,7 +1296,7 @@ ObjInit_AnimalToken_12::
 ObjInit_AnimalToken_13::
 	obj_include ObjInit_AnimalToken_9
 	obj_word OBJ_FRAME, Frame_AnimalToken_7
-	obj_word OBJ_ANIM, Anim_04_546f
+	obj_word OBJ_ANIM, Anim_AnimalToken_5
 	obj_byte OBJ_VAR_2F, $03
 	obj_byte OBJ_VAR_30, $20
 	obj_end
@@ -2627,7 +2627,7 @@ ObjInit_Army_3::
 	obj_word OBJ_TOUCH_HANDLER, Army_Touch
 	obj_byte OBJ_COLLISION, $04
 	obj_byte OBJ_FLAGS, $11
-	obj_word OBJ_ANIM, Anim_04_4a07
+	obj_word OBJ_ANIM, Anim_Army_4
 	obj_word OBJ_PALETTE, $0000
 	obj_byte OBJ_LAYER, $01
 	obj_byte OBJ_OAM_ATTR, $20
@@ -5273,25 +5273,25 @@ ObjInit_DKBarrel_2::
 
 ObjInit_FuelBarrel_2::
 	obj_include ObjInit_FuelBarrel_1
-	obj_word OBJ_FRAME, Frame_20_5986
+	obj_word OBJ_FRAME, Frame_FuelBarrel_1
 	obj_word OBJ_VAR_2E, $0500
 	obj_end
 
 ObjInit_FuelBarrel_3::
 	obj_include ObjInit_FuelBarrel_1
-	obj_word OBJ_FRAME, Frame_20_598c
+	obj_word OBJ_FRAME, Frame_FuelBarrel_2
 	obj_word OBJ_VAR_2E, $0400
 	obj_end
 
 ObjInit_FuelBarrel_4::
 	obj_include ObjInit_FuelBarrel_1
-	obj_word OBJ_FRAME, Frame_20_5998
+	obj_word OBJ_FRAME, Frame_FuelBarrel_3
 	obj_word OBJ_VAR_2E, $0200
 	obj_end
 
 ObjInit_FuelBarrel_5::
 	obj_include ObjInit_FuelBarrel_1
-	obj_word OBJ_FRAME, Frame_20_599e
+	obj_word OBJ_FRAME, Frame_FuelBarrel_4
 	obj_word OBJ_VAR_2E, $0100
 	obj_end
 
@@ -5408,7 +5408,7 @@ ObjInit_StickerPad_4::
 ObjInit_Obj_Idle_2::
 	obj_include ObjInit_Obj_Idle_1
 	obj_byte OBJ_PALETTE, $01
-	obj_word OBJ_FRAME, Frame_20_44ec
+	obj_word OBJ_FRAME, Frame_Obj_Idle_2
 	obj_end
 
 ObjInit_Obj_Idle_3::
@@ -5420,7 +5420,7 @@ ObjInit_Obj_Idle_3::
 ObjInit_Obj_Idle_4::
 	obj_include ObjInit_Obj_Idle_1
 	obj_byte OBJ_PALETTE, $01
-	obj_word OBJ_FRAME, Frame_20_5968
+	obj_word OBJ_FRAME, Frame_Obj_Idle_3
 	obj_byte OBJ_LAYER, $02
 	obj_end
 
@@ -5447,7 +5447,7 @@ ObjInit_Tire_2::
 	obj_word OBJ_HANDLER, Tire
 	obj_word OBJ_TOUCH_HANDLER, Tire_Touch
 	obj_byte OBJ_FLAGS, $11
-	obj_word OBJ_ANIM, Anim_04_4ef7
+	obj_word OBJ_ANIM, Anim_Tire_1
 	obj_byte OBJ_PALETTE, $03
 	obj_byte OBJ_LAYER, $01
 	obj_byte OBJ_COLLISION, $08
@@ -6047,7 +6047,7 @@ ObjInit_Entrance_23::
 
 ObjInit_BreakableWall_21::
 	obj_include ObjInit_BreakableWall_1
-	obj_word OBJ_VAR_2E, LevelEntrance_BreakableWall_21
+	obj_word OBJ_VAR_2E, LevelEntrance_CaveMatchBonus
 	obj_word OBJ_VAR_30, LevelEntrance_ManicMincers_4
 	obj_word OBJ_VAR_32, MapPatch_BreakableWall_21
 	obj_byte OBJ_VAR_34, $20
@@ -6373,7 +6373,7 @@ ObjInit_Entrance_45::
 
 ObjInit_Entrance_46::
 	obj_include ObjInit_Entrance_3
-	obj_word OBJ_VAR_2E, LevelEntrance_BreakableWall_21
+	obj_word OBJ_VAR_2E, LevelEntrance_CaveMatchBonus
 	obj_word OBJ_VAR_30, LevelEntrance_ElevatorAntics_2
 	obj_byte OBJ_VAR_34, $10
 	obj_byte OBJ_VAR_35, $04
@@ -8023,7 +8023,7 @@ ObjInit_BonusCoin_4::
 	obj_byte OBJ_COLLISION, $08
 	obj_byte OBJ_HITBOX, $07
 	obj_byte OBJ_PALETTE, $00
-	obj_word OBJ_ANIM, Anim_04_566f
+	obj_word OBJ_ANIM, Anim_BonusCoin
 	obj_end
 
 ObjInit_MiniAnimalToken_2::

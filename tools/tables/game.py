@@ -11,7 +11,7 @@ NAMES = {
     (0x00, 0x00F8): "Vector_00f8",
     (0x00, 0x0385): "WaitFrames_Unused",
     (0x00, 0x20B7): "WorldMapAnimTileSources",
-    (0x00, 0x2271): "UnusedBytes_00_2271",
+    (0x00, 0x2271): "ByteTable_UpdateWorldMapScroll",
     (0x00, 0x2ED8): "Save_EraseFile_Far",   # file d; then falls into Save_ComputeSummaries
     (0x00, 0x36C1): "NoiseNotes",
     # the names their counterparts have in the retail game
@@ -157,7 +157,7 @@ def home(t, rom):
     # font's dash, E grave and (R): the font is the same, retail has $7e, $7f, $7d.
     t._claim(0, 0x4FF, 224, "rows", [("db", ["$%02x" % v for v in rd(0x4FF + k, 16)], "characters $%02x-$%02x" % (0x20 + k, 0x2F + k))
                                      for k in range(0, 224, 16)], "=CharTileTable")
-    t._claim(0, 0x5DF, 16, "palette", 2, "=UnusedPalettes_00_05df")  # no reader found, and not in the retail game
+    t._claim(0, 0x5DF, 16, "palette", 2, "=UnusedPalettes_CharTileTable")  # no reader found, and not in the retail game
     t._claim(0, 0x4D7, 2, "rows", [("db", ["$18", "$ed"], "jr $04c6, never reached")], "=.unreached_04d7")
     t._claim(0, 0x1E7E, 1, "rows", [("db", ["$c9"], "ret, never reached")], "=.unreached_1e7e")
     t._claim(0, 0x2837, 5, "rows", [("db", ["$3e", "$01", "$ea", "$09", "$c3"],

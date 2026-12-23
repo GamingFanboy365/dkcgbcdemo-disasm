@@ -455,9 +455,9 @@ VeryGnawty_Hop::
 	ld [hl], d
 	ld hl, wObjects + OBJ_ANIM
 	add hl, bc
-	ld [hl], LOW(Anim_04_5173)
+	ld [hl], LOW(Anim_VeryGnawty_Hop_1)
 	inc l
-	ld [hl], HIGH(Anim_04_5173)
+	ld [hl], HIGH(Anim_VeryGnawty_Hop_1)
 	ld hl, wObjects + OBJ_ANIM_TIMER
 	add hl, bc
 	ld [hl], $00
@@ -619,9 +619,9 @@ VeryGnawty_AngryHop::
 	ld [hl], $f9
 	ld hl, wObjects + OBJ_ANIM
 	add hl, bc
-	ld [hl], LOW(Anim_04_5173)
+	ld [hl], LOW(Anim_VeryGnawty_Hop_1)
 	inc l
-	ld [hl], HIGH(Anim_04_5173)
+	ld [hl], HIGH(Anim_VeryGnawty_Hop_1)
 	ld hl, wObjects + OBJ_ANIM_TIMER
 	add hl, bc
 	ld [hl], $00
@@ -814,9 +814,9 @@ MasterNecky_BeginSpit::
 	ld [hl], HIGH(MasterNecky_Spit)
 	ld hl, wObjects + OBJ_ANIM
 	add hl, bc
-	ld [hl], LOW(Anim_04_5251)
+	ld [hl], LOW(Anim_MasterNecky_Spit)
 	inc l
-	ld [hl], HIGH(Anim_04_5251)
+	ld [hl], HIGH(Anim_MasterNecky_Spit)
 	ld hl, wObjects + OBJ_ANIM_FLAGS
 	add hl, bc
 	ld [hl], $80
@@ -1688,7 +1688,7 @@ ObjInit_DroppedEnemy_9::
 	obj_word OBJ_HANDLER, DroppedEnemy
 	obj_word OBJ_TOUCH_HANDLER, Touch_Enemy
 	obj_byte OBJ_VAR_2C, $02
-	obj_word OBJ_ANIM, Anim_04_48bf
+	obj_word OBJ_ANIM, Anim_RunKritterScript_1
 	obj_word OBJ_XACCEL, $0020
 	obj_word OBJ_PALETTE, $000e
 	obj_end
@@ -1734,7 +1734,7 @@ ObjInit_Army_1::
 	obj_byte OBJ_BANK, BANK(Army)
 	obj_word OBJ_HANDLER, Army
 	obj_word OBJ_TOUCH_HANDLER, Army_Touch
-	obj_word OBJ_ANIM, Anim_04_49cd
+	obj_word OBJ_ANIM, Anim_Army_1
 	obj_word OBJ_PALETTE, $0000
 	obj_word OBJ_XACCEL, $0020
 	obj_byte OBJ_VAR_2E, $28
@@ -1866,9 +1866,9 @@ KingKRool_Wait::
 	ld [hl], $80
 	ld hl, wObjects + OBJ_ANIM
 	add hl, bc
-	ld [hl], LOW(Anim_04_5327)
+	ld [hl], LOW(Anim_KingKRool_Wait_1)
 	inc l
-	ld [hl], HIGH(Anim_04_5327)
+	ld [hl], HIGH(Anim_KingKRool_Wait_1)
 .continue:
 	call AnimateObject
 	call KingKRool_AimCamera
@@ -2107,9 +2107,9 @@ KingKRool_RunPause::
 	ld [hl], HIGH(KingKRool_Run)
 	ld hl, wObjects + OBJ_ANIM
 	add hl, bc
-	ld [hl], LOW(Anim_04_52f5)
+	ld [hl], LOW(Anim_KingKRool_RunPause_1)
 	inc l
-	ld [hl], HIGH(Anim_04_52f5)
+	ld [hl], HIGH(Anim_KingKRool_RunPause_1)
 .continue:
 	call AnimateObject
 	call KingKRool_AimCamera
@@ -3026,17 +3026,17 @@ HUD_Items_Hidden::
 .else_5328:
 	ld hl, wObjects + OBJ_FRAME
 	add hl, bc
-	ld [hl], LOW(Frame_20_44f2)
+	ld [hl], LOW(Frame_AnimalToken_2)
 	inc l
-	ld [hl], HIGH(Frame_20_44f2)
+	ld [hl], HIGH(Frame_AnimalToken_2)
 	jr .loop
 
 .else_5333:
 	ld hl, wObjects + OBJ_FRAME
 	add hl, bc
-	ld [hl], LOW(Frame_20_44bc)
+	ld [hl], LOW(Frame_AnimalToken_1)
 	inc l
-	ld [hl], HIGH(Frame_20_44bc)
+	ld [hl], HIGH(Frame_AnimalToken_1)
 	jr .loop
 
 .else_533e:
@@ -3050,9 +3050,9 @@ HUD_Items_Hidden::
 .else_5349:
 	ld hl, wObjects + OBJ_ANIM
 	add hl, bc
-	ld [hl], LOW(Anim_04_566f)
+	ld [hl], LOW(Anim_BonusCoin)
 	inc l
-	ld [hl], HIGH(Anim_04_566f)
+	ld [hl], HIGH(Anim_BonusCoin)
 	jr .loop
 
 
@@ -3490,7 +3490,7 @@ AnimalToken_Count::
 
 
 AnimalBonusEntrances::
-	dw LevelEntrance_04_5e19, LevelEntrance_04_5e31, LevelEntrance_04_58e9, LevelEntrance_04_5dd1 ; wLevelEntrance by animal (OBJ_VAR_2F)
+	dw LevelEntrance_RambiBonus_0, LevelEntrance_ExpressoBonus_0, LevelEntrance_EnguardeBonus_0, LevelEntrance_WinkyBonus_0 ; wLevelEntrance by animal (OBJ_VAR_2F)
 
 Bananas::
 	call UpdateBananas
@@ -3790,9 +3790,9 @@ RunKritterScript::
 	ld [hl], $00
 	ld hl, wObjects + OBJ_ANIM
 	add hl, bc
-	ld [hl], LOW(Anim_04_48bf)
+	ld [hl], LOW(Anim_RunKritterScript_1)
 	inc l
-	ld [hl], HIGH(Anim_04_48bf)
+	ld [hl], HIGH(Anim_RunKritterScript_1)
 	ld hl, wObjects + OBJ_XACCEL
 	add hl, bc
 	ld [hl], $20
@@ -4798,9 +4798,9 @@ Army::
 	jr nz, .else_5ed4
 	ld hl, wObjects + OBJ_ANIM
 	add hl, bc
-	ld [hl], LOW(Anim_04_49f3)
+	ld [hl], LOW(Anim_Army_3)
 	inc hl
-	ld [hl], HIGH(Anim_04_49f3)
+	ld [hl], HIGH(Anim_Army_3)
 	call Army_StopRolling
 	jr .continue_5f18
 
@@ -4882,9 +4882,9 @@ Army_Idle::
 	jr c, .continue
 	ld hl, wObjects + OBJ_ANIM
 	add hl, bc
-	ld [hl], LOW(Anim_04_49dd)
+	ld [hl], LOW(Anim_Army_Idle)
 	inc hl
-	ld [hl], HIGH(Anim_04_49dd)
+	ld [hl], HIGH(Anim_Army_Idle)
 	ld hl, wObjects + OBJ_ANIM_FLAGS
 	add hl, bc
 	ld [hl], $80
@@ -6267,7 +6267,7 @@ ObjInit_MankyBarrel::
 	obj_word OBJ_HANDLER, Obj_Animate
 	obj_word OBJ_TOUCH_HANDLER, MankyBarrel_Touch
 	obj_byte OBJ_LAYER, $02
-	obj_word OBJ_ANIM, Anim_04_4f8d
+	obj_word OBJ_ANIM, Anim_MankyBarrel
 	obj_word OBJ_TARGET_YVEL, $07ff
 	obj_word OBJ_YACCEL, $0050
 	obj_byte OBJ_HITBOX, $07
@@ -6314,9 +6314,9 @@ Mincer::
 	ld [hl], a
 	ld hl, wObjects + OBJ_ANIM
 	add hl, de
-	ld [hl], LOW(Anim_04_4fbd)
+	ld [hl], LOW(Anim_Mincer_2)
 	inc l
-	ld [hl], HIGH(Anim_04_4fbd)
+	ld [hl], HIGH(Anim_Mincer_2)
 	ld hl, wObjects + OBJ_BANK
 	add hl, de
 	ld [hl], $0a
@@ -6512,9 +6512,9 @@ Croctopus_SetSpinAnim::
 	ld [hl], a
 	ld hl, wObjects + OBJ_ANIM
 	add hl, bc
-	ld [hl], LOW(Anim_04_4d25)
+	ld [hl], LOW(Anim_Croctopus_SetSpinAnim_1)
 	inc l
-	ld [hl], HIGH(Anim_04_4d25)
+	ld [hl], HIGH(Anim_Croctopus_SetSpinAnim_1)
 	ld hl, wObjects + OBJ_HITBOX
 	add hl, bc
 	ld [hl], $47
@@ -6530,9 +6530,9 @@ Croctopus_SetMoveAnim::
 	ld [hl], a
 	ld hl, wObjects + OBJ_ANIM
 	add hl, bc
-	ld [hl], LOW(Anim_04_4d4b)
+	ld [hl], LOW(Anim_Croctopus_SetMoveAnim_1)
 	inc l
-	ld [hl], HIGH(Anim_04_4d4b)
+	ld [hl], HIGH(Anim_Croctopus_SetMoveAnim_1)
 	ld hl, wObjects + OBJ_HITBOX
 	add hl, bc
 	ld [hl], $48
@@ -7382,7 +7382,7 @@ ObjInit_OilDrum_Burn_1::
 	obj_byte OBJ_BANK, BANK(OilDrum_Burn)
 	obj_word OBJ_HANDLER, OilDrum_Burn
 	obj_byte OBJ_ANIM_FLAGS, $80
-	obj_word OBJ_ANIM, Anim_04_4ea1
+	obj_word OBJ_ANIM, Anim_OilDrum_Burn_2
 	obj_end
 
 ObjInit_OilDrum_Burn_2::
@@ -8508,7 +8508,7 @@ ObjInit_Army_2::
 	obj_byte OBJ_BANK, BANK(Army)
 	obj_word OBJ_HANDLER, Army
 	obj_word OBJ_TOUCH_HANDLER, Army_Touch
-	obj_word OBJ_ANIM, Anim_04_49cd
+	obj_word OBJ_ANIM, Anim_Army_1
 	obj_word OBJ_PALETTE, $0000
 	obj_word OBJ_XACCEL, $0020
 	obj_byte OBJ_VAR_2E, $28

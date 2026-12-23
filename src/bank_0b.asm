@@ -5,7 +5,7 @@ SECTION "Bank $0b", ROMX[$4000], BANK[$0b]
 	db $00, $00, $00
 
 
-LevelObjects_0b_4003::
+LevelObjects_ReptileRumble::
 	db $01, $80
 	dw $00d8, $00a0, LevelObjBlock_SnowBarrelBlast ; x, y, block in bank $03
 	db $02, $80
@@ -1312,7 +1312,7 @@ LevelObjects_ManicMincers_Area1::
 	dw $0138, $006a, ObjInit_ReturnExit ; x, y, object (bank $0E list)
 	db 0 ; end
 
-LevelObjects_0b_53a7::
+LevelObjects_ElevatorAntics_Area2::
 	db $01, $80
 	dw $00b8, $0078, LevelObjBlock_LoopyLights_2 ; x, y, block in bank $03
 	db $02, $80
@@ -1366,7 +1366,7 @@ LevelObjects_MineCartMadness_Area1::
 	dw $02b0, $006a, ObjInit_ReturnExit ; x, y, object (bank $0E list)
 	db 0 ; end
 
-LevelObjects_0b_5469::
+LevelObjects_CoralCapers::
 	db $01, $80
 	dw $0088, $0130, LevelObjBlock_BouncyBonanza_1 ; x, y, block in bank $03
 	db $02, $80
@@ -2478,7 +2478,7 @@ LevelObjects_SlipslideRide_Area3::
 	dw $01f4, $0088, ObjInit_ReturnExit ; x, y, object (bank $0E list)
 	db 0 ; end
 
-LevelObjects_0b_64da::
+LevelObjects_CandysChallenge5::
 	db $60, $b0
 	dw $0081, $0010, ObjInit_Rope_39 ; x, y, object (bank $0E list)
 	db $61, $b0
@@ -2509,7 +2509,7 @@ LevelObjects_0b_64da::
 	dw $01d6, $0088, ObjInit_ReturnExit ; x, y, object (bank $0E list)
 	db 0 ; end
 
-LevelObjects_0b_654b::
+LevelObjects_TreeTopTown::
 	db $01, $80
 	dw $0150, $00d8, LevelObjBlock_RopeBridgeRumble ; x, y, block in bank $03
 	db $02, $80
@@ -2698,7 +2698,7 @@ LevelObjects_0b_654b::
 	dw $1e93, $00de, ObjInit_LevelExit_1 ; x, y, object (bank $0E list)
 	db 0 ; end
 
-LevelObjects_0b_6834::
+LevelObjects_RopeBridgeRumble::
 	db $01, $80
 	dw $00b0, $00d8, LevelObjBlock_RopeBridgeRumble ; x, y, block in bank $03
 	db $02, $80
@@ -2900,7 +2900,7 @@ LevelObjects_RopeBridgeRumble_Area1::
 	dw $02f5, $0082, ObjInit_ReturnExit ; x, y, object (bank $0E list)
 	db 0 ; end
 
-LevelObjects_LevelTable_1::
+LevelObjects_UnusedRoom2::
 	db 0 ; end
 
 LevelObjects_TreeTopTown_Area1::
@@ -3641,7 +3641,7 @@ LevelObjects_BlackoutBasement_Area1::
 	dw $017e, $0127, ObjInit_ReturnExit ; x, y, object (bank $0E list)
 	db 0 ; end
 
-LevelObjects_0b_7659::
+LevelObjects_OilDrumAlley_Area1::
 	db $01, $80
 	dw $00f0, $0068, LevelObjBlock_LoopyLights_2 ; x, y, block in bank $03
 	db $02, $80
@@ -3695,10 +3695,10 @@ LevelObjects_OilDrumAlley_Area2::
 	dw $0050, $011c, ObjInit_BarrelCannon_86 ; x, y, object (bank $0E list)
 	db 0 ; end
 
-LevelObjects_LevelTable_2::
+LevelObjects_UnusedRoom3::
 	db 0 ; end
 
-LevelObjects_LevelTable_3::
+LevelObjects_UnusedRoom4::
 	db 0 ; end
 
 LevelObjects_VultureCulture::
@@ -3894,7 +3894,7 @@ LevelObjects_VultureCulture::
 	dw $1f3a, $0088, ObjInit_LevelExit_1 ; x, y, object (bank $0E list)
 	db 0 ; end
 
-LevelObjects_Shop_Leave5::
+LevelObjects_CandysChallenge6::
 	db $60, $b0
 	dw $0050, $0010, ObjInit_BarrelCannon_7 ; x, y, object (bank $0E list)
 	db $61, $b0

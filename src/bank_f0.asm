@@ -2919,10 +2919,10 @@ PictureTable::
 	picture PictureMap_011, PicturePalettes_07, BGTiles_Picture019 ; 27
 	picture PictureMap_012, PicturePalettes_07, BGTiles_Picture020 ; 28
 	picture PictureMap_013, PicturePalettes_07, BGTiles_Picture021 ; 29
-	picture PictureMap_58_5d50, PicturePalettes_07, BGTiles_Picture022 ; 30
+	picture PictureMap_014, PicturePalettes_07, BGTiles_Picture022 ; 30
 	picture PictureMap_015, PicturePalettes_07, BGTiles_Picture023 ; 31
 	picture PictureMap_016, PicturePalettes_07, BGTiles_Picture023 ; 32
-	picture PictureMap_017, PicturePalettes_07, BGTiles_62_4020 ; 33
+	picture PictureMap_017, PicturePalettes_07, BGTiles_Picture024 ; 33
 	picture PictureMap_018, PicturePalettes_07, BGTiles_Picture025 ; 34
 	picture PictureMap_019, PicturePalettes_07, BGTiles_Picture026 ; 35
 	picture PictureMap_020, PicturePalettes_07, BGTiles_Picture026 ; 36
@@ -2971,27 +2971,27 @@ PictureTable::
 	picture PictureMap_047, PicturePalettes_09, BGTiles_Picture049 ; 79
 	picture PictureMap_047, PicturePalettes_09, BGTiles_Picture049 ; 80
 	picture PictureMap_048, PicturePalettes_09, BGTiles_Picture050 ; 81
-	picture PictureMap_59_61bb, PicturePalettes_09, BGTiles_Picture051 ; 82
-	picture PictureMap_054, PicturePalettes_09, BGTiles_Picture052 ; 83
-	picture PictureMap_59_648b, PicturePalettes_09, BGTiles_Picture053 ; 84
-	picture PictureMap_59_65f3, PicturePalettes_09, BGTiles_Picture054 ; 85
-	picture PictureMap_59_675b, PicturePalettes_09, BGTiles_Picture055 ; 86
-	picture PictureMap_59_68c3, PicturePalettes_09, BGTiles_Picture056 ; 87
+	picture PictureMap_049, PicturePalettes_09, BGTiles_Picture051 ; 82
+	picture PictureMap_050, PicturePalettes_09, BGTiles_Picture052 ; 83
+	picture PictureMap_051, PicturePalettes_09, BGTiles_Picture053 ; 84
+	picture PictureMap_052, PicturePalettes_09, BGTiles_Picture054 ; 85
+	picture PictureMap_053, PicturePalettes_09, BGTiles_Picture055 ; 86
+	picture PictureMap_054, PicturePalettes_09, BGTiles_Picture056 ; 87
 	picture PictureMap_055, PicturePalettes_09, BGTiles_Picture057 ; 88
 	picture PictureMap_056, PicturePalettes_09, BGTiles_Picture058 ; 89
 	picture PictureMap_057, PicturePalettes_09, BGTiles_Picture059 ; 90
 	picture PictureMap_058, PicturePalettes_09, BGTiles_Picture060 ; 91
-	picture PictureMap_5a_42d0, PicturePalettes_09, BGTiles_Picture061 ; 92
-	picture PictureMap_5a_4438, PicturePalettes_09, BGTiles_Picture062 ; 93
-	picture PictureMap_5a_45a0, PicturePalettes_09, BGTiles_68_7130 ; 94
-	picture PictureMap_5a_4708, PicturePalettes_09, BGTiles_Picture064 ; 95
+	picture PictureMap_059, PicturePalettes_09, BGTiles_Picture061 ; 92
+	picture PictureMap_060, PicturePalettes_09, BGTiles_Picture062 ; 93
+	picture PictureMap_061, PicturePalettes_09, BGTiles_Picture063 ; 94
+	picture PictureMap_062, PicturePalettes_09, BGTiles_Picture064 ; 95
 	picture PictureMap_063, PicturePalettes_09, BGTiles_Picture065 ; 96
 	picture PictureMap_064, PicturePalettes_10, BGTiles_Picture066 ; 97
 	picture PictureMap_065, PicturePalettes_11, BGTiles_Picture067 ; 98
 	picture PictureMap_066, PicturePalettes_11, BGTiles_Picture067 ; 99
 	picture PictureMap_067, PicturePalettes_11, BGTiles_Picture068 ; 100
 	picture PictureMap_068, PicturePalettes_11, BGTiles_Picture068 ; 101
-	picture PictureMap_051, PicturePalettes_11, BGTiles_Picture069 ; 102
+	picture PictureMap_069, PicturePalettes_11, BGTiles_Picture069 ; 102
 	picture PictureMap_070, PicturePalettes_11, BGTiles_Picture069 ; 103
 	picture PictureMap_071, PicturePalettes_11, BGTiles_Picture070 ; 104
 	picture PictureMap_072, PicturePalettes_11, BGTiles_Picture070 ; 105
@@ -3001,7 +3001,7 @@ PictureTable::
 	picture PictureMap_076, PicturePalettes_11, BGTiles_Picture073 ; 109
 	picture PictureMap_077, PicturePalettes_11, BGTiles_Picture074 ; 110
 	picture PictureMap_078, PicturePalettes_11, BGTiles_Picture075 ; 111
-	picture PictureMap_079, PicturePalettes_11, BGTiles_6b_4200 ; 112
+	picture PictureMap_079, PicturePalettes_11, BGTiles_Picture076 ; 112
 	picture PictureMap_080, PicturePalettes_11, BGTiles_Picture077 ; 113
 	picture PictureMap_081, PicturePalettes_11, BGTiles_Picture078 ; 114
 	picture PictureMap_082, PicturePalettes_11, BGTiles_Picture079 ; 115
@@ -3012,14 +3012,14 @@ PictureTable::
 	picture PictureMap_087, PicturePalettes_14, BGTiles_Picture084 ; 120
 	picture PictureMap_088, PicturePalettes_15, BGTiles_Picture084 ; 121
 	picture PictureMap_089, PicturePalettes_16, BGTiles_Picture085 ; 122
-	picture PictureMap_090, PicturePalettes_16, BGTiles_6c_44f0 ; 123
-	picture PictureMap_090, PicturePalettes_16, BGTiles_6c_44f0 ; 124
+	picture PictureMap_090, PicturePalettes_16, BGTiles_Picture086 ; 123
+	picture PictureMap_090, PicturePalettes_16, BGTiles_Picture086 ; 124
 	picture PictureMap_091, PicturePalettes_16, BGTiles_Picture087 ; 125
 	picture PictureMap_091, PicturePalettes_16, BGTiles_Picture087 ; 126
-	picture PictureMap_092, PicturePalettes_16, BGTiles_6c_55f0 ; 127
-	picture PictureMap_092, PicturePalettes_16, BGTiles_6c_55f0 ; 128
-	picture PictureMap_5b_5310, PicturePalettes_16, BGTiles_6c_5800 ; 129
-	picture PictureMap_5b_5310, PicturePalettes_16, BGTiles_6c_5800 ; 130
+	picture PictureMap_092, PicturePalettes_16, BGTiles_Picture088 ; 127
+	picture PictureMap_092, PicturePalettes_16, BGTiles_Picture088 ; 128
+	picture PictureMap_093, PicturePalettes_16, BGTiles_Picture089 ; 129
+	picture PictureMap_093, PicturePalettes_16, BGTiles_Picture089 ; 130
 	picture PictureMap_094, PicturePalettes_16, BGTiles_Picture090 ; 131
 	picture PictureMap_094, PicturePalettes_16, BGTiles_Picture090 ; 132
 	picture PictureMap_095, PicturePalettes_17, BGTiles_Picture091 ; 133

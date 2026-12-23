@@ -156,28 +156,28 @@ LevelMap_OrangUtanGang_Area2_2::
 LevelMap_OrangUtanGang_Area2_3::
 	INCBIN "data/maps/ec_558a_attrs.lz"
 
-LevelMap_LevelTable_13::
+LevelMap_BananaHoard_1::
 	INCBIN "data/maps/ec_5609_terrain.lz"
 
-LevelMap_LevelTable_14::
+LevelMap_BananaHoard_2::
 	INCBIN "data/maps/ec_5650_blocks.lz"
 
-LevelMap_LevelTable_15::
+LevelMap_BananaHoard_3::
 	INCBIN "data/maps/ec_56b1_attrs.lz"
 
-LevelMap_Shop_Leave4_1::
+LevelMap_CandysChallenge5_1::
 	INCBIN "data/maps/ec_56f4_terrain.lz"
 
-LevelMap_Shop_Leave4_2::
+LevelMap_CandysChallenge5_2::
 	INCBIN "data/maps/ec_579c_blocks.lz"
 
-LevelMap_Shop_Leave4_3::
+LevelMap_CandysChallenge5_3::
 	INCBIN "data/maps/ec_5898_attrs.lz"
 
-LevelMap_Shop_Leave5_1::
+LevelMap_CandysChallenge6_1::
 	INCBIN "data/maps/ec_594f_terrain.lz"
 
-LevelMap_Shop_Leave5_2::
+LevelMap_CandysChallenge6_2::
 	INCBIN "data/maps/ec_598f_blocks.lz"
 
 LevelMap_Shop_Leave5_3::

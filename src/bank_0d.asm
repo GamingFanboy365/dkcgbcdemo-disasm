@@ -9,7 +9,7 @@ Bank0D_Number::
 Bank0D_Padding::
 	ds 15, $00 ; padding
 
-BGTiles_RareLogo_Init::
+BGTiles_RareLogoCorners::
 	INCBIN "gfx/bgtiles/0d/4010.2bpp"
 
 RareLogoCornerOAM::
@@ -114,7 +114,7 @@ RareLogo_Init::
 	ld hl, wShadowOAM
 	ld bc, $0020
 	call CopyBytes
-	ld de, BGTiles_RareLogo_Init
+	ld de, BGTiles_RareLogoCorners
 	ld hl, $05a0
 	ld bc, $0010
 	call HDMACopy
@@ -161,7 +161,7 @@ RareLogo_LoadAttributes::
 	call HDMACopy
 	xor a
 	ldh [rVBK], a
-	ld de, BGTiles_RareLogo_LoadAttributes
+	ld de, BGTiles_RareLogo
 	ld hl, $c800
 	ld bc, $0580
 	call CopyBytes
@@ -3061,7 +3061,7 @@ RareLogoAnimation::
 	db $80 + 23 ; skip
 	db 0 ; end of frame 60
 
-BGTiles_RareLogo_LoadAttributes::
+BGTiles_RareLogo::
 	INCBIN "gfx/bgtiles/0d/5980.2bpp"
 	INCBIN "gfx/bgtiles/0d/5980_end.2bpp"
 
@@ -3105,39 +3105,39 @@ Flow_State_Level_Sub::
 	db $07
 	db $25
 	db $0a
-	flow_jump Flow_0d_5f8b
+	flow_jump Flow_WorldMap
 
 Flow_Unreached_5f88::
 	db $0a ; after the jump, never reached
 
-Flow_0d_5f89::
+Flow_FadeToWorldMap::
 	flow_fade $0c
 
-Flow_0d_5f8b::
+Flow_WorldMap::
 	db FLOW_WORLD_MAP_INIT
 	flow_fade $0d
 	db FLOW_WORLD_MAP
 
-Flow_0d_5f8f::
+Flow_EnterLevel::
 	flow_fade $0c
 	db $04
 
-Flow_0d_5f92::
+Flow_EnterShop::
 	flow_fade $0c
 	db FLOW_ENTER_SHOP
 	flow_fade $0d
 	db FLOW_SHOP
-	flow_jump Flow_0d_5f89
+	flow_jump Flow_FadeToWorldMap
 
-Flow_0d_5f9b::
+Flow_GameOver::
 	flow_play_song $19
-	flow_load_screen Screen_State_Level
+	flow_load_screen Screen_GameOver
 	flow_fade $09
 	db FLOW_WAIT_BUTTON
 	flow_fade $02
 	flow_jump Flow_State_Level_Sub
 
-Flow_0d_5fa9::
+Flow_CandysChallenge::
 	flow_fade $0c
 	db FLOW_LOAD_LEVEL
 	flow_jump $0000

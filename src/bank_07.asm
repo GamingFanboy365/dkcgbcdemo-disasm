@@ -134,7 +134,7 @@ Title_Init::
 	ld c, $13
 	call FarHDMACopy
 	ld b, $07
-	ld de, BGTiles_Title_Init
+	ld de, BGTiles_TitleSprites
 	ld hl, $01c0
 	ld c, $0b
 	call FarHDMACopy
@@ -159,17 +159,17 @@ Title_Init::
 TitleTables::
 	dw TitleMap_Underwater, TitleMap_Mines, TitleMap_Jungle, TitleMap_Jungle ; maps
 	dw TitlePalettes_Underwater, TitlePalettes_Mines, TitlePalettes_Jungle, TitlePalettes_Jungle ; palettes
-	db BANK(BGTiles_TitleTables_1)
-	dw BGTiles_TitleTables_1
-	db BANK(BGTiles_TitleTables_2)
-	dw BGTiles_TitleTables_2
-	db BANK(BGTiles_TitleTables_3)
-	dw BGTiles_TitleTables_3
-	db BANK(BGTiles_TitleTables_3)
-	dw BGTiles_TitleTables_3
-	dw TitlePaletteSwaps_TitleTables_1, TitlePaletteSwaps_TitleTables_2, TitlePaletteSwaps_TitleTables_3, TitlePaletteSwaps_TitleTables_3 ; palette swaps
+	db BANK(BGTiles_Title_Underwater)
+	dw BGTiles_Title_Underwater
+	db BANK(BGTiles_Title_Mines)
+	dw BGTiles_Title_Mines
+	db BANK(BGTiles_Title_Jungle)
+	dw BGTiles_Title_Jungle
+	db BANK(BGTiles_Title_Jungle)
+	dw BGTiles_Title_Jungle
+	dw TitlePaletteSwaps_Underwater, TitlePaletteSwaps_Mines, TitlePaletteSwaps_Jungle, TitlePaletteSwaps_Jungle ; palette swaps
 
-TitlePaletteSwaps_TitleTables_1::
+TitlePaletteSwaps_Underwater::
 	db 48, $90, $80 | 0 ; at line 48, palette 18 -> slot 0
 	db 94, $40, $80 | 0 ; at line 94, palette 8 -> slot 0
 	db 100, $48, $80 | 8 ; at line 100, palette 9 -> slot 1
@@ -183,7 +183,7 @@ TitlePaletteSwaps_TitleTables_1::
 	db 170, $88, $80 | 40 ; at line 170, palette 17 -> slot 5
 	db $ff
 
-TitlePaletteSwaps_TitleTables_2::
+TitlePaletteSwaps_Mines::
 	db 48, $80, $80 | 0 ; at line 48, palette 16 -> slot 0
 	db 100, $40, $80 | 0 ; at line 100, palette 8 -> slot 0
 	db 101, $48, $80 | 8 ; at line 101, palette 9 -> slot 1
@@ -195,7 +195,7 @@ TitlePaletteSwaps_TitleTables_2::
 	db 107, $78, $80 | 56 ; at line 107, palette 15 -> slot 7
 	db $ff
 
-TitlePaletteSwaps_TitleTables_3::
+TitlePaletteSwaps_Jungle::
 	db 48, $80, $80 | 0 ; at line 48, palette 16 -> slot 0
 	db 100, $40, $80 | 0 ; at line 100, palette 8 -> slot 0
 	db 101, $48, $80 | 8 ; at line 101, palette 9 -> slot 1
@@ -928,7 +928,7 @@ TitleMap_Mines::
 	ds 1269, $00 ; $5b0b
 
 
-BGTiles_Title_Init::
+BGTiles_TitleSprites::
 	INCBIN "gfx/bgtiles/07/6000.2bpp"
 	ds 8000, $00 ; $60c0
 

@@ -726,7 +726,7 @@ ObjInit_SpellBonus_BlueBanana::
 	obj_word OBJ_TOUCH_HANDLER, SpellBonus_BlueBanana_Touch
 	obj_byte OBJ_PALETTE, $05
 	obj_byte OBJ_VAR_33, $ff
-	obj_word OBJ_FRAME, Frame_20_5f56
+	obj_word OBJ_FRAME, Frame_SpellBonus_BlueBanana
 	obj_end
 
 ObjInit_SpellBonus_GreenBanana::
@@ -734,7 +734,7 @@ ObjInit_SpellBonus_GreenBanana::
 	obj_word OBJ_TOUCH_HANDLER, SpellBonus_GreenBanana_Touch
 	obj_byte OBJ_PALETTE, $06
 	obj_byte OBJ_VAR_33, $ff
-	obj_word OBJ_FRAME, Frame_20_5f56
+	obj_word OBJ_FRAME, Frame_SpellBonus_BlueBanana
 	obj_end
 
 SpellBonus_Main::
@@ -2047,7 +2047,7 @@ CarrierObjectTable::
 	dw Frame_ExtraLifeBalloon_1 ; 7: sprite frame
 	db $05, $00 ; palette, unused
 	dw $0000, ObjInit_ExtraLifeBalloon_4 ; y offset, spawned object
-	dw Frame_20_5f50 ; 8: sprite frame
+	dw Frame_CarrierObjectTable ; 8: sprite frame
 	db $00, $00 ; palette, unused
 	dw $0000, ObjInit_BananaBunch_2 ; y offset, spawned object
 	dw Frame_StompBonus_Bananas_1 ; 9: sprite frame
@@ -2065,27 +2065,27 @@ CarrierObjectTable::
 	dw Frame_AnimalToken_4 ; 13: sprite frame
 	db $00, $00 ; palette, unused
 	dw $0000, ObjInit_AnimalToken_5 ; y offset, spawned object
-	dw Frame_20_5f50 ; 14: sprite frame
+	dw Frame_CarrierObjectTable ; 14: sprite frame
 	db $00, $00 ; palette, unused
 	dw $0000, ObjInit_Barrel_1 ; y offset, spawned object
-	dw Frame_20_601c ; 15: sprite frame
+	dw Frame_HUD_Items_Hidden_17 ; 15: sprite frame
 	db $00, $00 ; palette, unused
-	dw $0000, ObjInit_BonusCoin_Unused_1 ; y offset, spawned object
-	dw Frame_20_601c ; 16: sprite frame
+	dw $0000, ObjInit_BonusCoin_Number0 ; y offset, spawned object
+	dw Frame_HUD_Items_Hidden_17 ; 16: sprite frame
 	db $00, $00 ; palette, unused
-	dw $0000, ObjInit_BonusCoin_Unused_2 ; y offset, spawned object
-	dw Frame_20_601c ; 17: sprite frame
+	dw $0000, ObjInit_BonusCoin_Number1 ; y offset, spawned object
+	dw Frame_HUD_Items_Hidden_17 ; 17: sprite frame
 	db $00, $00 ; palette, unused
-	dw $0000, ObjInit_08_4de4 ; y offset, spawned object
-	dw Frame_20_601c ; 18: sprite frame
+	dw $0000, ObjInit_BonusCoin_Number2 ; y offset, spawned object
+	dw Frame_HUD_Items_Hidden_17 ; 18: sprite frame
 	db $00, $00 ; palette, unused
-	dw $0000, ObjInit_08_4dee ; y offset, spawned object
-	dw Frame_20_601c ; 19: sprite frame
+	dw $0000, ObjInit_BonusCoin_Number3 ; y offset, spawned object
+	dw Frame_HUD_Items_Hidden_17 ; 19: sprite frame
 	db $00, $00 ; palette, unused
-	dw $0000, ObjInit_08_4df8 ; y offset, spawned object
-	dw Frame_20_6064 ; 20: sprite frame
+	dw $0000, ObjInit_BonusCoin_Number4 ; y offset, spawned object
+	dw Frame_Unused_93 ; 20: sprite frame
 	db $00, $00 ; palette, unused
-	dw $0000, ObjInit_08_4e02 ; y offset, spawned object
+	dw $0000, ObjInit_BonusCoin_Number5 ; y offset, spawned object
 
 ObjInit_ExtraLifeBalloon_1::
 	obj_byte OBJ_FLAGS, $15
@@ -2135,7 +2135,7 @@ ObjInit_AnimalToken_1::
 ObjInit_AnimalToken_2::
 	obj_include ObjInit_AnimalToken_1
 	obj_word OBJ_FRAME, Frame_AnimalToken_7
-	obj_word OBJ_ANIM, Anim_04_546f
+	obj_word OBJ_ANIM, Anim_AnimalToken_5
 	obj_byte OBJ_VAR_2F, $03
 	obj_byte OBJ_VAR_30, $20
 	obj_end
@@ -2143,7 +2143,7 @@ ObjInit_AnimalToken_2::
 ObjInit_AnimalToken_3::
 	obj_include ObjInit_AnimalToken_1
 	obj_word OBJ_FRAME, Frame_AnimalToken_5
-	obj_word OBJ_ANIM, Anim_04_5461
+	obj_word OBJ_ANIM, Anim_AnimalToken_3
 	obj_byte OBJ_VAR_2F, $01
 	obj_byte OBJ_VAR_30, $08
 	obj_end
@@ -2151,7 +2151,7 @@ ObjInit_AnimalToken_3::
 ObjInit_AnimalToken_4::
 	obj_include ObjInit_AnimalToken_1
 	obj_word OBJ_FRAME, Frame_AnimalToken_6
-	obj_word OBJ_ANIM, Anim_04_547d
+	obj_word OBJ_ANIM, Anim_AnimalToken_7
 	obj_byte OBJ_VAR_2F, $00
 	obj_byte OBJ_VAR_30, $04
 	obj_end
@@ -2159,7 +2159,7 @@ ObjInit_AnimalToken_4::
 ObjInit_AnimalToken_5::
 	obj_include ObjInit_AnimalToken_1
 	obj_word OBJ_FRAME, Frame_AnimalToken_4
-	obj_word OBJ_ANIM, Anim_04_5453
+	obj_word OBJ_ANIM, Anim_AnimalToken_1
 	obj_byte OBJ_VAR_2F, $02
 	obj_byte OBJ_VAR_30, $10
 	obj_end
@@ -2214,7 +2214,7 @@ ObjInit_BananaBunch_2::
 	obj_include ObjInit_BananaBunch_1
 	obj_byte OBJ_BANK, BANK(Obj_FallThenIdle)
 	obj_word OBJ_HANDLER, Obj_FallThenIdle
-	obj_word OBJ_FRAME, Frame_20_5f50
+	obj_word OBJ_FRAME, Frame_CarrierObjectTable
 	obj_byte OBJ_VAR_2E, $01
 	obj_end
 
@@ -2255,37 +2255,37 @@ ObjInit_BonusCoin_1::
 	obj_byte OBJ_PALETTE, $00
 	obj_end
 
-ObjInit_BonusCoin_Unused_1::
+ObjInit_BonusCoin_Number0::
 	obj_include ObjInit_BonusCoin_1
-	obj_word OBJ_ANIM, Anim_04_566f
+	obj_word OBJ_ANIM, Anim_BonusCoin
 	obj_word OBJ_VAR_2E, $0000
 	obj_end
 
-ObjInit_BonusCoin_Unused_2::
+ObjInit_BonusCoin_Number1::
 	obj_include ObjInit_BonusCoin_1
-	obj_word OBJ_ANIM, Anim_04_566f
+	obj_word OBJ_ANIM, Anim_BonusCoin
 	obj_word OBJ_VAR_2E, $0001
 	obj_end
 
-ObjInit_08_4de4::
+ObjInit_BonusCoin_Number2::
 	obj_include ObjInit_BonusCoin_1
-	obj_word OBJ_ANIM, Anim_04_566f
+	obj_word OBJ_ANIM, Anim_BonusCoin
 	obj_word OBJ_VAR_2E, $0002
 	obj_end
 
-ObjInit_08_4dee::
+ObjInit_BonusCoin_Number3::
 	obj_include ObjInit_BonusCoin_1
-	obj_word OBJ_ANIM, Anim_04_566f
+	obj_word OBJ_ANIM, Anim_BonusCoin
 	obj_word OBJ_VAR_2E, $0003
 	obj_end
 
-ObjInit_08_4df8::
+ObjInit_BonusCoin_Number4::
 	obj_include ObjInit_BonusCoin_1
-	obj_word OBJ_ANIM, Anim_04_566f
+	obj_word OBJ_ANIM, Anim_BonusCoin
 	obj_word OBJ_VAR_2E, $0004
 	obj_end
 
-ObjInit_08_4e02::
+ObjInit_BonusCoin_Number5::
 	obj_include ObjInit_BonusCoin_1
 	obj_word OBJ_ANIM, Anim_HUD_Items_Hidden_3
 	obj_word OBJ_VAR_2E, $0005
@@ -2970,7 +2970,7 @@ Sticker_Appear::
 ObjInit_Obj_AnimateAndDespawn_1::
 	obj_byte OBJ_BANK, BANK(Obj_AnimateAndDespawn)
 	obj_word OBJ_HANDLER, Obj_AnimateAndDespawn
-	obj_word OBJ_ANIM, Anim_04_54a1
+	obj_word OBJ_ANIM, Anim_Sticker_Appear_1
 	obj_byte OBJ_COLLISION, $08
 	obj_end
 
@@ -3084,7 +3084,7 @@ ObjInit_DKBarrel_Wait::
 	obj_byte OBJ_BANK, BANK(DKBarrel_Wait)
 	obj_word OBJ_HANDLER, DKBarrel_Wait
 	obj_byte OBJ_PALETTE, $02
-	obj_word OBJ_ANIM, Anim_04_4fd3
+	obj_word OBJ_ANIM, Anim_SpawnCollectedBanana_13
 	obj_byte OBJ_VAR_2E, $00
 	obj_byte OBJ_VAR_2F, $01
 	obj_end
@@ -3126,7 +3126,7 @@ ObjInit_Tire_1::
 	obj_byte OBJ_BANK, BANK(Tire)
 	obj_word OBJ_HANDLER, Tire
 	obj_word OBJ_TOUCH_HANDLER, Tire_Touch
-	obj_word OBJ_ANIM, Anim_04_4ef7
+	obj_word OBJ_ANIM, Anim_Tire_1
 	obj_byte OBJ_PALETTE, $03
 	obj_byte OBJ_LAYER, $01
 	obj_byte OBJ_COLLISION, $08
@@ -3148,7 +3148,7 @@ ObjInit_AnimalToken_6::
 ObjInit_AnimalToken_7::
 	obj_include ObjInit_AnimalToken_6
 	obj_word OBJ_FRAME, Frame_AnimalToken_7
-	obj_word OBJ_ANIM, Anim_04_546f
+	obj_word OBJ_ANIM, Anim_AnimalToken_5
 	obj_byte OBJ_VAR_2F, $03
 	obj_byte OBJ_VAR_30, $20
 	obj_end
@@ -3156,7 +3156,7 @@ ObjInit_AnimalToken_7::
 ObjInit_AnimalToken_8::
 	obj_include ObjInit_AnimalToken_6
 	obj_word OBJ_FRAME, Frame_AnimalToken_4
-	obj_word OBJ_ANIM, Anim_04_5453
+	obj_word OBJ_ANIM, Anim_AnimalToken_1
 	obj_byte OBJ_VAR_2F, $02
 	obj_byte OBJ_VAR_30, $10
 	obj_end
@@ -3469,7 +3469,7 @@ MineCart_SetSlopeAnim::
 	ld [hl], a
 	sla e
 	ld d, $00
-	ld hl, AnimTable_08_55bc
+	ld hl, AnimTable_MineCart_SetSlopeAnim
 	add hl, de
 	ld a, [hli]
 	ld d, [hl]
@@ -3484,11 +3484,11 @@ MineCart_SetSlopeAnim::
 	ret
 
 
-AnimTable_08_55bc::
-	dw Anim_04_50f9, Anim_04_5105, Anim_04_5111, Anim_04_5111
-	dw Anim_04_511d, Anim_04_511d, Anim_04_5129, Anim_04_5129
-	dw Anim_04_50f9, Anim_04_5105, Anim_04_5111, Anim_04_5111
-	dw Anim_04_511d, Anim_04_511d, Anim_04_5129, Anim_04_5129
+AnimTable_MineCart_SetSlopeAnim::
+	dw Anim_MineCart_SetSlopeAnim_1, Anim_MineCart_SetSlopeAnim_3, Anim_MineCart_SetSlopeAnim_5, Anim_MineCart_SetSlopeAnim_5
+	dw Anim_MineCart_SetSlopeAnim_7, Anim_MineCart_SetSlopeAnim_7, Anim_MineCart_SetSlopeAnim_9, Anim_MineCart_SetSlopeAnim_9
+	dw Anim_MineCart_SetSlopeAnim_1, Anim_MineCart_SetSlopeAnim_3, Anim_MineCart_SetSlopeAnim_5, Anim_MineCart_SetSlopeAnim_5
+	dw Anim_MineCart_SetSlopeAnim_7, Anim_MineCart_SetSlopeAnim_7, Anim_MineCart_SetSlopeAnim_9, Anim_MineCart_SetSlopeAnim_9
 
 MineCartKrash_SetSlopeFrame::
 	ld hl, wObjects + OBJ_TERRAIN_B
@@ -4273,5 +4273,5 @@ AnimalBonus_DrawCount::
 	ds 7081, $00 ; $5c57
 
 
-BGTiles_AnimalBonus_DrawCount::
+BGTiles_AnimalIcons::
 	INCBIN "gfx/bgtiles/08/7800.2bpp"

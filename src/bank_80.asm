@@ -1123,37 +1123,37 @@ BGPaletteSet_6F::
 	rgb 31, 31, 31,  31, 31, 31,  31, 31, 31,  31, 31, 31
 	rgb 31, 31, 31,  31, 31, 31,  31, 31, 31,  31, 31, 31
 
-ObjPalPreload_80_5c00::
+ObjPalPreload_VeryGnawtysLair::
 	obj_pal_preload 0, 1, 2, 46, 47, 32, 33
 
-ObjPalPreload_80_5c08::
+ObjPalPreload_NeckysNuts::
 	obj_pal_preload 0, 1, 2, 46, 47, 34, 35
 
-ObjPalPreload_80_5c10::
+ObjPalPreload_BumbleBRumble::
 	obj_pal_preload 0, 1, 2, 46, 47, 44, 45
 
-ObjPalPreload_80_5c18::
+ObjPalPreload_ReallyGnawtyRampage::
 	obj_pal_preload 0, 1, 2, 46, 47, 36, 37
 
-ObjPalPreload_80_5c20::
+ObjPalPreload_BossDumbDrum::
 	obj_pal_preload 0, 1, 2, 46, 47, 38, 39
 
-ObjPalPreload_80_5c28::
+ObjPalPreload_NeckysRevenge::
 	obj_pal_preload 0, 1, 2, 46, 47, 40, 41
 
-ObjPalPreload_80_5c30::
+ObjPalPreload_GangPlankGalleon::
 	obj_pal_preload 0, 1, 2, 46, 47, 42, 43
 
-ObjPalPreload_80_5c38::
+ObjPalPreload_Levels::
 	obj_pal_preload 0, 1, 2
 
-ObjPalPreload_80_5c3c::
+ObjPalPreload_Shop_1::
 	obj_pal_preload 0, 1, 2, 52, 53, 54, 63, 58
 
-ObjPalPreload_80_5c45::
+ObjPalPreload_Shop_2::
 	obj_pal_preload 0, 2, 48, 1, 55, 56, 1, 58
 
-ObjPalPreload_80_5c4e::
+ObjPalPreload_Shop_3::
 	obj_pal_preload 0, 1, 2, 49, 50, 51, 63, 58
 
 ObjPalette_00::

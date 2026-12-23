@@ -228,7 +228,7 @@ LevelObjects_ForestFrenzy::
 	dw $1fbe, $0102, ObjInit_LevelExit_1 ; x, y, object (bank $0E list)
 	db 0 ; end
 
-LevelObjects_0c_4379::
+LevelObjects_VultureCulture_Area3::
 	db $01, $80
 	dw $00c0, $0078, LevelObjBlock_LoopyLights_2 ; x, y, block in bank $03
 	db $02, $80
@@ -255,7 +255,7 @@ LevelObjects_0c_4379::
 	dw $02b9, $008a, ObjInit_ReturnExit ; x, y, object (bank $0E list)
 	db 0 ; end
 
-LevelObjects_0c_43da::
+LevelObjects_ForestFrenzy_Area2::
 	db $01, $80
 	dw $0050, $0048, LevelObjBlock_ForestFrenzy_Area2 ; x, y, block in bank $03
 	db $02, $80
@@ -1074,7 +1074,7 @@ LevelObjects_BarrelCannonCanyon::
 	dw $1e92, $012a, ObjInit_LevelExit_1 ; x, y, object (bank $0E list)
 	db 0 ; end
 
-LevelObjects_0c_506f::
+LevelObjects_UnusedRoom1::
 	db $01, $80
 	dw $0338, $0030, LevelObjBlockUnused_07 ; x, y, block in bank $03
 	db $02, $80
@@ -1142,7 +1142,7 @@ LevelObjects_RopeyRampage_Area1::
 	dw $02a2, $0088, ObjInit_ReturnExit ; x, y, object (bank $0E list)
 	db 0 ; end
 
-LevelObjects_0c_5169::
+LevelObjects_BarrelCannonCanyon_Area1::
 	db $01, $80
 	dw $0050, $0048, LevelObjBlock_BouncyBonanza_1 ; x, y, block in bank $03
 	db $02, $80
@@ -2006,7 +2006,7 @@ LevelObjects_LoopyLights_Area1::
 	dw $02ad, $00c1, ObjInit_ReturnExit ; x, y, object (bank $0E list)
 	db 0 ; end
 
-LevelObjects_0c_5e7f::
+LevelObjects_StopAndGoStation_Area1::
 	db $01, $80
 	dw $004c, $0080, LevelObjBlock_BouncyBonanza_1 ; x, y, block in bank $03
 	db $02, $80
@@ -2033,7 +2033,7 @@ LevelObjects_0c_5e7f::
 	dw $010f, $0107, ObjInit_ReturnExit ; x, y, object (bank $0E list)
 	db 0 ; end
 
-LevelObjects_0c_5ee0::
+LevelObjects_StopAndGoStation_Area2::
 	db $01, $80
 	dw $0040, $0048, LevelObjBlock_BouncyBonanza_1 ; x, y, block in bank $03
 	db $02, $80
@@ -2062,7 +2062,7 @@ LevelObjects_0c_5ee0::
 	dw $007c, $0015, ObjInit_AnimalToken_13 ; x, y, object (bank $0E list)
 	db 0 ; end
 
-LevelObjects_0c_5f49::
+LevelObjects_LoopyLights_Area2::
 	db $01, $80
 	dw $00c0, $01b8, LevelObjBlock_LoopyLights_2 ; x, y, block in bank $03
 	db $02, $80
@@ -2857,7 +2857,7 @@ LevelObjects_WinkysWalkway::
 	dw $18d9, $0035, ObjInit_LevelExit_1 ; x, y, object (bank $0E list)
 	db 0 ; end
 
-LevelObjects_0c_6b7e::
+LevelObjects_MillstoneMayhem::
 	db $01, $80
 	dw $0308, $00d8, LevelObjBlock_OrangUtanGang ; x, y, block in bank $03
 	db $02, $80
@@ -3729,7 +3729,7 @@ LevelObjects_SnowBarrelBlast_Area1::
 	dw $0050, $011d, ObjInit_BarrelCannon_86 ; x, y, object (bank $0E list)
 	db 0 ; end
 
-LevelObjects_0c_78c7::
+LevelObjects_SnowBarrelBlast_Area2::
 	db $01, $80
 	dw $00c0, $0070, LevelObjBlock_LoopyLights_2 ; x, y, block in bank $03
 	db $02, $80
@@ -3756,7 +3756,7 @@ LevelObjects_0c_78c7::
 	dw $02a1, $0060, ObjInit_ReturnExit ; x, y, object (bank $0E list)
 	db 0 ; end
 
-LevelObjects_0c_7928::
+LevelObjects_IceAgeAlley_Area1::
 	db $01, $80
 	dw $0054, $0090, LevelObjBlock_BouncyBonanza_1 ; x, y, block in bank $03
 	db $02, $80
@@ -4101,7 +4101,7 @@ LevelObjects_MillstoneMayhem_Area3::
 	dw $0024, $0038, ObjInit_ShuffleBonus_4 ; x, y, object (bank $0E list)
 	db 0 ; end
 
-LevelObjects_Shop_Leave1::
+LevelObjects_TrickTrackTrek_Area1::
 	db $01, $b0
 	dw $0024, $002c, ObjInit_MatchBonus_4 ; x, y, object (bank $0E list)
 	db 0 ; end
@@ -4131,12 +4131,12 @@ LevelObjects_TrickTrackTrek_Area3::
 	dw $0057, $0096, ObjInit_StompBonus_5 ; x, y, object (bank $0E list)
 	db 0 ; end
 
-LevelObjects_BreakableWall_21::
+LevelObjects_CaveMatchBonus::
 	db $01, $b0
 	dw $0014, $0040, ObjInit_MatchBonus_2 ; x, y, object (bank $0E list)
 	db 0 ; end
 
-LevelObjects_LevelTable_5::
+LevelObjects_UnusedShuffleBonus::
 	db $01, $b0
 	dw $0024, $002c, ObjInit_ShuffleBonus_8 ; x, y, object (bank $0E list)
 	db 0 ; end
@@ -4210,7 +4210,7 @@ LevelObjects_SlipslideRide_Area1::
 	dw $0050, $0030, ObjInit_SpellBonus_10 ; x, y, object (bank $0E list)
 	db 0 ; end
 
-LevelObjects_Shop_Leave3::
+LevelObjects_CandysChallenge4::
 	db $01, $b0
 	dw $0050, $0030, ObjInit_SpellBonus_11 ; x, y, object (bank $0E list)
 	db 0 ; end
@@ -4238,7 +4238,7 @@ LevelObjects_JungleHijinxs_Area2::
 	dw $0050, $0050, ObjInit_LoseLine ; x, y, object (bank $0E list)
 	db 0 ; end
 
-LevelObjects_0c_7ecc::
+LevelObjects_VeryGnawtysLair::
 	db $01, $b0
 	dw $00a0, $007d, VeryGnawty_Init ; x, y, object (bank $0E list)
 	db $02, $b0
@@ -4263,7 +4263,7 @@ LevelObjects_BumbleBRumble::
 	dw $00c0, $007d, ObjInit_BarrelSupply ; x, y, object (bank $0E list)
 	db 0 ; end
 
-LevelObjects_0c_7f0f::
+LevelObjects_ReallyGnawtyRampage::
 	db $01, $b0
 	dw $00a0, $007d, ReallyGnawty_Init ; x, y, object (bank $0E list)
 	db $02, $b0

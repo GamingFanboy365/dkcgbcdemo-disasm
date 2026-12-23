@@ -12,13 +12,13 @@ LevelMap_BarrelCannonCanyon_2::
 LevelMap_BarrelCannonCanyon_3::
 	INCBIN "data/maps/e3_483e_attrs.lz"
 
-LevelMap_LevelTable_1::
+LevelMap_UnusedRoom1_1::
 	INCBIN "data/maps/e3_4c36_terrain.lz"
 
-LevelMap_LevelTable_2::
+LevelMap_UnusedRoom1_2::
 	INCBIN "data/maps/e3_4c7d_blocks.lz"
 
-LevelMap_LevelTable_3::
+LevelMap_UnusedRoom1_3::
 	INCBIN "data/maps/e3_4cd6_attrs.lz"
 
 LevelMap_NeckysNuts_1::
@@ -30,7 +30,7 @@ LevelMap_NeckysNuts_2::
 LevelMap_NeckysNuts_3::
 	INCBIN "data/maps/e3_4de0_attrs.lz"
 
-LevelMap_e3_4e23::
+LevelMap_VeryGnawtysLair_1::
 	INCBIN "data/maps/e3_4e23_terrain.lz"
 
 LevelMap_VeryGnawtysLair_2::

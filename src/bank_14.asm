@@ -4,12 +4,12 @@ INCLUDE "include/common.inc"
 SECTION "Bank $14", ROMX[$4000], BANK[$14]
 
 TextGroups_14::
-	dw TextGroup_14_4020, TextGroup_14_40a8, TextGroup_14_405e, TextGroup_14_40be
-	dw TextGroup_14_40f4, TextGroup_14_4136, TextGroup_14_4174, TextGroup_14_4176
-	dw TextGroup_14_4184, TextGroup_14_4186, TextGroup_14_4190, TextGroup_14_4194
-	dw TextGroup_14_4198, TextGroup_14_41b2, TextGroup_14_41c2, TextGroup_14_41c6
+	dw TextGroup_Spanish_00, TextGroup_Spanish_02, TextGroup_Spanish_01, TextGroup_Spanish_03
+	dw TextGroup_Spanish_04, TextGroup_Spanish_05, TextGroup_Spanish_06, TextGroup_Spanish_07
+	dw TextGroup_Spanish_08, TextGroup_Spanish_09, TextGroup_Spanish_10, TextGroup_Spanish_11
+	dw TextGroup_Spanish_12, TextGroup_Spanish_13, TextGroup_Spanish_14, TextGroup_Spanish_15
 
-TextGroup_14_4020::
+TextGroup_Spanish_00::
 	dw Text_WellWellDidntExpect_Spanish
 	dw Text_YoureDoingPrettyGood_Spanish
 	dw Text_SoYouFoundMe_Spanish
@@ -42,7 +42,7 @@ TextGroup_14_4020::
 	dw Text_IAintGotNothin_Spanish
 	dw Text_BetchaWontGetMuch_Spanish
 
-TextGroup_14_405e::
+TextGroup_Spanish_01::
 	dw Text_TheKidsOfToday_Spanish
 	dw Text_TheVideoGamesIn_Spanish
 	dw Text_AllThisFunCant_Spanish
@@ -81,7 +81,7 @@ TextGroup_14_405e::
 	dw Text_IWouldntBeSeen_Spanish
 	dw Text_YouCantBetterThe_Spanish
 
-TextGroup_14_40a8::
+TextGroup_Spanish_02::
 	dw Text_SoYerBackAgain_Spanish
 	dw Text_TooQuickIDidnt_Spanish
 	dw Text_ImJustWastingMy_Spanish
@@ -94,7 +94,7 @@ TextGroup_14_40a8::
 	dw Text_DyaExpectMeTo_Spanish
 	dw Text_HowDareYouShow_Spanish
 
-TextGroup_14_40be::
+TextGroup_Spanish_03::
 	dw Text_InJungleHijinxsStick_Spanish
 	dw Text_FindTheFunJust_Spanish
 	dw Text_ALeapOfFaith_Spanish
@@ -112,7 +112,7 @@ TextGroup_14_40be::
 	dw Text_ForElevatorAnticsClimb_Spanish
 	dw Text_TheGnawtyGnowsA_Spanish
 	dw Text_MineCartMadnessIs_Spanish
-	dw Text_14_5525
+	dw Text_OnceInThePoison_Spanish
 	dw Text_BlackoutBasementsSinkingFeeling_Spanish
 	dw Text_LetDiddyHoldOut_Spanish
 	dw Text_TakeEnoughRopeAnd_Spanish
@@ -123,7 +123,7 @@ TextGroup_14_40be::
 	dw Text_ASingleBananaIs_Spanish
 	dw Text_GetDownWithThe_Spanish
 
-TextGroup_14_40f4::
+TextGroup_Spanish_04::
 	dw Text_AHandSlapCan_Spanish
 	dw Text_HeCantReallyFly_Spanish
 	dw Text_EnguardeSwordfishWillHelp_Spanish
@@ -158,7 +158,7 @@ TextGroup_14_40f4::
 	dw Text_GnawtyBeaverCanBe_Spanish
 	dw Text_INeverLikedThose_Spanish
 
-TextGroup_14_4136::
+TextGroup_Spanish_05::
 	dw Text_ThatsAllSheWrote_Spanish
 	dw Text_TheresNothingMoreI_Spanish
 	dw Text_YouKnowAllThat_Spanish
@@ -191,10 +191,10 @@ TextGroup_14_4136::
 	dw Text_SeeYaLaterAlligator_Spanish
 	dw Text_AfterAWhileCrocodile_Spanish
 
-TextGroup_14_4174::
+TextGroup_Spanish_06::
 	dw Text_HiImCandyKong_Spanish
 
-TextGroup_14_4176::
+TextGroup_Spanish_07::
 	dw Text_HelloGuysDoYou_Spanish
 	dw Text_CanIHelpYou_Spanish
 	dw Text_HowWouldYouLike_Spanish
@@ -203,40 +203,40 @@ TextGroup_14_4176::
 	dw Text_YouGuysAreReally_Spanish
 	dw Text_SeeYaLaterBoys_Spanish
 
-TextGroup_14_4184::
+TextGroup_Spanish_08::
 	dw Text_WhoaDudesImFunky_Spanish
 
-TextGroup_14_4186::
+TextGroup_Spanish_09::
 	dw Text_YeahKongsLikeJump_Spanish
 	dw Text_NeedSomeLivesGet_Spanish
 	dw Text_YoGorillasSeekThe_Spanish
 	dw Text_LookinGoodKongsBelt_Spanish
 	dw Text_HeyDudesTellCandy_Spanish
 
-TextGroup_14_4190::
+TextGroup_Spanish_10::
 	dw Text_FancyAFlightDk_Spanish
 	dw Text_DudeskiYourBudHas_Spanish
 
-TextGroup_14_4194::
+TextGroup_Spanish_11::
 	dw Text_YoDiddyLostThe_Spanish
 	dw Text_WheresYourPalTry_Spanish
 
-TextGroup_14_4198::
+TextGroup_Spanish_12::
 	dw Text_WellDoneMyBoy_Spanish
-	dw Text_14_682c
-	dw Text_14_6848
-	dw Text_14_687b
-	dw Text_14_68b1
-	dw Text_14_68e3
-	dw Text_14_68fc
-	dw Text_14_692b
+	dw Text_GreatJobRedTeam_Spanish
+	dw Text_YouBeatTheCrafty_Spanish
+	dw Text_WhatHappenedToTheYellowTeam_Spanish
+	dw Text_WhatHappenedToTheRedTeam_Spanish
+	dw Text_HoorahYellowTeam_Spanish
+	dw Text_IfIWasPlaying_Spanish
+	dw Text_ThereMustBeSome_Spanish
 	dw Text_WhatAPlayerDk_Spanish
-	dw Text_14_69d9
-	dw Text_14_6a09
-	dw Text_14_6a43
-	dw Text_14_6a7a
+	dw Text_WellWellRedTeam_Spanish
+	dw Text_TheYellowTeamFinished_Spanish
+	dw Text_WellWellYellowTeam_Spanish
+	dw Text_TheRedTeamFinished_Spanish
 
-TextGroup_14_41b2::
+TextGroup_Spanish_13::
 	dw Text_DkMyBoyWhere_Spanish
 	dw Text_DkYouYoungWhippersnapper_Spanish
 	dw Text_DonkeyBoyItSeems_Spanish
@@ -246,11 +246,11 @@ TextGroup_14_41b2::
 	dw Text_WellYouveAmazedYour_Spanish
 	dw Text_AtLastYouveCome_Spanish
 
-TextGroup_14_41c2::
+TextGroup_Spanish_14::
 	dw Text_DiddyMyBoyWheres_Spanish
 	dw Text_DiddyMyYoungPup_Spanish
 
-TextGroup_14_41c6::
+TextGroup_Spanish_15::
 	dw Text_Error_Spanish
 	dw Text_RopeyRampage_Spanish
 	dw Text_OrangUtanGang_Spanish
@@ -303,13 +303,13 @@ TextGroup_14_41c6::
 	dw Text_CandysChallenge_Spanish
 	dw Text_KremlingKrackdown_Spanish
 	dw Text_KremlingsAndKongs_Spanish
-	dw Text_14_7062
-	dw Text_14_7064
-	dw Text_14_706e
+	dw Text_BarrelOKremlings_Spanish_Blank
+	dw Text_Wanted_Spanish
+	dw Text_BuddiesBeware_Spanish
 	dw Text_CrosshairCranky_Spanish
 	dw Text_NeckyNutmare_Spanish
-	dw Text_14_7091
-	dw Text_14_7093
+	dw Text_ReturnToIslandMap_Spanish_Blank
+	dw Text_GalleonGunner_Spanish_Blank
 
 Text_WellWellDidntExpect_Spanish::
 	db $ad, "Bien, bien!", $0d
@@ -778,7 +778,7 @@ Text_MineCartMadnessIs_Spanish::
 	db "tres rebotes en", $0d
 	db "Locura en la Mina.", $00
 
-Text_14_5525::
+Text_OnceInThePoison_Spanish::
 	db "Una vez, el camino", $0d
 	db "no es correcto en", $0d
 	db "la Charca Venenosa.", $00
@@ -1089,7 +1089,7 @@ Text_AllThisGamePlay_Spanish::
 	db "Demasiado juego para", $0d
 	db "m", $a1, ". Me voy a echar", $00
 
-UnusedText_14_61a4::
+UnusedText_AllThisGamePlay_Spanish::
 	db "una siestecita.", $00
 
 Text_RememberTheOriginalDonkey_Spanish::
@@ -1246,35 +1246,35 @@ Text_WellDoneMyBoy_Spanish::
 	db $ad, "Creo que ver", $a0, "s", $0d
 	db "all", $a1, " una sorpresa!", $00
 
-Text_14_682c::
+Text_GreatJobRedTeam_Spanish::
 	db $ad, "Buen trabajo,", $0d
 	db "Equipo Rojo!", $00
 
-Text_14_6848::
+Text_YouBeatTheCrafty_Spanish::
 	db $ad, "Vencisteis a esos", $0d
 	db "cocodrilos y sois", $0d
 	db "los primeros!", $00
 
-Text_14_687b::
+Text_WhatHappenedToTheYellowTeam_Spanish::
 	db $a8, "Qu", $82, " le pas", $a2, " al", $0d
 	db "Equipo Amarillo?", $0d
 	db $ad, "Necesitan pr", $a0, "ctica!", $00
 
-Text_14_68b1::
+Text_WhatHappenedToTheRedTeam_Spanish::
 	db $a8, "Qu", $82, " le pas", $a2, " al", $0d
 	db "Equipo Rojo?", $0d
 	db $ad, "Necesitan pr", $a0, "ctica!", $00
 
-Text_14_68e3::
+Text_HoorahYellowTeam_Spanish::
 	db $ad, "Hurra,", $0d
 	db "Equipo Amarillo!", $00
 
-Text_14_68fc::
+Text_IfIWasPlaying_Spanish::
 	db $ad, "Si yo hubiera", $0d
 	db "jugado, habr", $a1, "a", $0d
 	db "encontrado todo!", $00
 
-Text_14_692b::
+Text_ThereMustBeSome_Spanish::
 	db $ad, "Hay habitaciones de", $0d
 	db "bonus que todav", $a1, "a", $0d
 	db "no has encontrado!", $00
@@ -1287,22 +1287,22 @@ Text_WhatAPlayerDk_Spanish::
 	db $ad, "Eres casi tan bueno", $0d
 	db "como sol", $a1, "a serlo yo!", $00
 
-Text_14_69d9::
+Text_WellWellRedTeam_Spanish::
 	db "Bien, bien... ", $a8, "No", $0d
 	db "es el Equipo Rojo?", $0d
 	db $a8, "Qu", $82, " pas", $a2, "?", $00
 
-Text_14_6a09::
+Text_TheYellowTeamFinished_Spanish::
 	db $ad, "El Equipo Amarillo", $0d
 	db "acab", $a2, " hace a", $a4, "os!", $0d
 	db "Como siempre... ", $a8, "No?", $00
 
-Text_14_6a43::
+Text_WellWellYellowTeam_Spanish::
 	db "Bien, bien... ", $a8, "No es", $0d
 	db "el Equipo Amarillo?", $0d
 	db $a8, "Qu", $82, " ocurri", $a2, "?", $00
 
-Text_14_6a7a::
+Text_TheRedTeamFinished_Spanish::
 	db $ad, "El Equipo Rojo", $0d
 	db "acab", $a2, " hace a", $a4, "os!", $0d
 	db $ad, "Gan", $a2, " el mejor!", $00
@@ -1618,15 +1618,15 @@ Text_KremlingsAndKongs_Spanish::
 	db "Kremlings y Kongs", $0d
 	db $00
 
-Text_14_7062::
+Text_BarrelOKremlings_Spanish_Blank::
 	db $0d
 	db $00
 
-Text_14_7064::
+Text_Wanted_Spanish::
 	db "Se busca", $0d
 	db $00
 
-Text_14_706e::
+Text_BuddiesBeware_Spanish::
 	db $a1, "Cuidado, amigos!", $0d
 	db $00
 
@@ -1634,11 +1634,11 @@ Text_CrosshairCranky_Spanish::
 	db "Mirilla Cranky", $0d
 	db $00
 
-Text_14_7091::
+Text_ReturnToIslandMap_Spanish_Blank::
 	db $0d
 	db $00
 
-Text_14_7093::
+Text_GalleonGunner_Spanish_Blank::
 	db $0d
 	db $00
 

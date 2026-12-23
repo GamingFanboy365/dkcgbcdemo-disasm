@@ -855,7 +855,7 @@ CharTileTable::
 	db $23, $78, $00, $00, $00, $00, $00, $00, $00, $29, $00, $00, $00, $00, $00, $00 ; characters $e0-$ef
 	db $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00 ; characters $f0-$ff
 
-UnusedPalettes_00_05df::
+UnusedPalettes_CharTileTable::
 	rgb  0,  0,  0,   4,  4,  4,  31, 31, 31,  31, 31, 31
 	rgb  0,  0,  0,   4,  0,  0,  31,  0,  0,  31,  0,  0
 
@@ -908,7 +908,7 @@ State_EnterShop::
 	jr z, .else_066a
 	dec a
 	jr z, .else_0681
-	ld hl, ObjPalPreload_80_5c4e
+	ld hl, ObjPalPreload_Shop_3
 	call PreloadObjPalettes
 	ld a, $20
 	call PlaySong
@@ -919,7 +919,7 @@ State_EnterShop::
 	jp RunFlowScript
 
 .else_066a:
-	ld hl, ObjPalPreload_80_5c3c
+	ld hl, ObjPalPreload_Shop_1
 	call PreloadObjPalettes
 	ld a, $11
 	call PlaySong
@@ -930,7 +930,7 @@ State_EnterShop::
 	jp RunFlowScript
 
 .else_0681:
-	ld hl, ObjPalPreload_80_5c45
+	ld hl, ObjPalPreload_Shop_2
 	call PreloadObjPalettes
 	ld a, $14
 	call PlaySong
@@ -5178,13 +5178,13 @@ WorldMap_ReadNode::
 	ld [wLevel], a
 	ld hl, wMapFlags
 	res 7, [hl]
-	ld de, Flow_0d_5f8f
+	ld de, Flow_EnterLevel
 	jp SetFlowPointer
 
 .else_1e65:
 	ld a, e
 	ld [wMapLocation], a
-	ld de, Flow_0d_5f89
+	ld de, Flow_FadeToWorldMap
 	jp SetFlowPointer
 
 .else_1e6f:
@@ -5192,7 +5192,7 @@ WorldMap_ReadNode::
 	ld [wLevel], a
 	ld hl, wMapFlags
 	res 7, [hl]
-	ld de, Flow_0d_5f92
+	ld de, Flow_EnterShop
 	jp SetFlowPointer
 
 .unreached_1e7e:
@@ -5932,7 +5932,7 @@ WorldMap_UpdateNodeSong::
 	ret
 
 
-UnusedBytes_00_2271::
+ByteTable_UpdateWorldMapScroll::
 	db 0, 3, 7, 11, 13, 15
 
 UpdateWorldMapSprites::
@@ -6974,11 +6974,11 @@ State_Level::
 	jp nz, State_LoadLevel
 	bit 6, a
 	jp nz, State_EnterLevel.enter
-	ld de, Flow_0d_5f8b
+	ld de, Flow_WorldMap
 	jp SetFlowPointer
 
 .else_28f1:
-	ld de, Flow_0d_5f9b
+	ld de, Flow_GameOver
 	jp SetFlowPointer
 
 
@@ -7503,8 +7503,8 @@ DrawPauseScreen::
 
 
 FrameTable_DrawPauseScreen::
-	dw Frame_DrawPauseScreen_1, Frame_20_593e, Frame_20_5944, Frame_20_594a
-	dw Frame_20_5950, Frame_20_5956, Frame_20_595c, Frame_20_5962
+	dw Frame_DrawPauseScreen_1, Frame_DrawPauseScreen_2, Frame_DrawPauseScreen_3, Frame_DrawPauseScreen_4
+	dw Frame_DrawPauseScreen_5, Frame_DrawPauseScreen_6, Frame_DrawPauseScreen_7, Frame_DrawPauseScreen_8
 
 Pause_RestorePalette::
 	ld hl, $5c59

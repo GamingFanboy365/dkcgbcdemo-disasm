@@ -397,15 +397,15 @@ WorldMapTileSources::
 	dw $5fd0
 	dw $5fd0
 
-WorldMap_05_4297::
+WorldMap_0::
 	db $80, $80, $7e, $43 ; scroll limit, ?, level markers (pointer)
 	dw WorldTileMap_0 ; tile map
 	dw $42f2 ; list copied to $c500
 	dw WorldPalettes_0 ; BG palettes
-	dw BGTiles_0
-	db BANK(BGTiles_0) ; tileset
+	dw BGTiles_WorldMap0
+	db BANK(BGTiles_WorldMap0) ; tileset
 
-WorldMap_05_42a4::
+WorldMap_1::
 	db $b0, $00, $86, $43 ; scroll limit, ?, level markers (pointer)
 	dw WorldTileMap_1 ; tile map
 	dw $4316 ; list copied to $c500
@@ -413,71 +413,71 @@ WorldMap_05_42a4::
 	dw BGTiles_1
 	db BANK(BGTiles_1) ; tileset
 
-WorldMap_05_42b1::
+WorldMap_2::
 	db $d8, $00, $fa, $43 ; scroll limit, ?, level markers (pointer)
 	dw WorldTileMap_2 ; tile map
 	dw $4322 ; list copied to $c500
 	dw WorldPalettes_2 ; BG palettes
-	dw BGTiles_2
-	db BANK(BGTiles_2) ; tileset
+	dw BGTiles_WorldMap2
+	db BANK(BGTiles_WorldMap2) ; tileset
 
-WorldMap_05_42be::
+WorldMap_3::
 	db $b0, $00, $72, $44 ; scroll limit, ?, level markers (pointer)
 	dw WorldTileMap_3 ; tile map
 	dw $433e ; list copied to $c500
 	dw WorldPalettes_3 ; BG palettes
-	dw BGTiles_3
-	db BANK(BGTiles_3) ; tileset
+	dw BGTiles_WorldMap3
+	db BANK(BGTiles_WorldMap3) ; tileset
 
-WorldMap_05_42cb::
+WorldMap_4::
 	db $b8, $00, $e2, $44 ; scroll limit, ?, level markers (pointer)
 	dw WorldTileMap_4 ; tile map
 	dw $4352 ; list copied to $c500
 	dw WorldPalettes_4 ; BG palettes
-	dw BGTiles_4
-	db BANK(BGTiles_4) ; tileset
+	dw BGTiles_WorldMap4
+	db BANK(BGTiles_WorldMap4) ; tileset
 
-WorldMap_05_42d8::
+WorldMap_5::
 	db $a8, $00, $4e, $45 ; scroll limit, ?, level markers (pointer)
 	dw WorldTileMap_5 ; tile map
 	dw $4366 ; list copied to $c500
 	dw WorldPalettes_5 ; BG palettes
-	dw BGTiles_5
-	db BANK(BGTiles_5) ; tileset
+	dw BGTiles_WorldMap5
+	db BANK(BGTiles_WorldMap5) ; tileset
 
-WorldMap_05_42e5::
+WorldMap_6::
 	db $88, $00, $ca, $45 ; scroll limit, ?, level markers (pointer)
 	dw WorldTileMap_6 ; tile map
 	dw $437a ; list copied to $c500
 	dw WorldPalettes_6 ; BG palettes
-	dw BGTiles_6
-	db BANK(BGTiles_6) ; tileset
+	dw BGTiles_WorldMap6
+	db BANK(BGTiles_WorldMap6) ; tileset
 
 WorldMapList_0::
 	db $14, $00, $c4, $20, $01, $a0, $60, $30, $01, $a8, $58, $38, $01, $a0, $20, $45
 	db $01, $88, $48, $47, $01, $a8, $68, $50, $01, $80, $40, $62, $01, $a0, $78, $77
 	db $01, $b8, $60, $ff
 
-WorldMapList_1::
+WorldMapList_2::
 	db $1c, $00, $c4, $34, $01, $80, $58, $6f, $01, $80, $50, $ff
 
-WorldMapList_2::
+WorldMapList_3::
 	db $14, $00, $c4, $26, $01, $80, $60, $30, $01, $88, $48, $42, $01, $a0, $40, $4b
 	db $01, $80, $00, $60, $01, $88, $58, $7d, $01, $a0, $20, $ff
 
-WorldMapList_3::
+WorldMapList_4::
 	db $1c, $00, $c4, $40, $01, $98, $58, $68, $01, $a0, $40, $6f, $01, $88, $48, $77
 	db $01, $b0, $50, $ff
 
-WorldMapList_4::
+WorldMapList_5::
 	db $08, $01, $b0, $40, $1c, $00, $c4, $48, $01, $b0, $30, $70, $01, $a0, $48, $80
 	db $01, $a0, $20, $ff
 
-WorldMapList_5::
+WorldMapList_6::
 	db $1c, $00, $c4, $30, $01, $98, $48, $50, $01, $98, $18, $60, $01, $90, $40, $7e
 	db $01, $b8, $40, $ff
 
-WorldMapList_6::
+WorldMapList_7::
 	db $14, $00, $c4, $ff
 
 WorldMapMarkers_0::
@@ -780,106 +780,106 @@ WorldMapLocationsTail::
 	db $2f, $30, $31
 
 WorldMapTable::
-	dw WorldMap_05_4297
-	dw WorldMap_05_42a4
-	dw WorldMap_05_42b1
-	dw WorldMap_05_42be
-	dw WorldMap_05_42cb
-	dw WorldMap_05_42d8
-	dw WorldMap_05_42e5
+	dw WorldMap_0
+	dw WorldMap_1
+	dw WorldMap_2
+	dw WorldMap_3
+	dw WorldMap_4
+	dw WorldMap_5
+	dw WorldMap_6
 
 WorldMapMoves::
 	dw 0, 0, 0, 0 ; location 0: down, up, left, right
-	dw 0, WorldMapPath_05_4bd6, WorldMapPath_05_4bd6, WorldMapPath_05_4bd9 ; location 1
-	dw WorldMapPath_05_4c8d, WorldMapPath_05_4c8a, WorldMapPath_05_4c8a, 0 ; location 2
-	dw 0, 0, WorldMapPath_05_4c04, WorldMapPath_05_4c07 ; location 3
-	dw 0, WorldMapPath_05_4be8, WorldMapPath_05_4be8, WorldMapPath_05_4bed ; location 4
-	dw 0, WorldMapPath_05_4c26, WorldMapPath_05_4c26, WorldMapPath_05_4c29 ; location 5
-	dw WorldMapPath_05_4d35, 0, WorldMapPath_05_4d35, WorldMapPath_05_4d3b ; location 6
-	dw WorldMapPath_05_4cf5, WorldMapPath_05_4cf0, 0, WorldMapPath_05_4cfb ; location 7
-	dw WorldMapPath_05_4d77, 0, WorldMapPath_05_4d71, WorldMapPath_05_4d6e ; location 8
-	dw WorldMapPath_05_4ceb, WorldMapPath_05_4ce8, WorldMapPath_05_4ce8, 0 ; location 9
-	dw 0, WorldMapPath_05_4d2f, 0, WorldMapPath_05_4d2f ; location 10
-	dw WorldMapPath_05_4d0f, 0, WorldMapPath_05_4d09, WorldMapPath_05_4d19 ; location 11
-	dw 0, 0, 0, WorldMapPath_05_4c1d ; location 12
-	dw 0, WorldMapPath_05_4d47, WorldMapPath_05_4d41, WorldMapPath_05_4d47 ; location 13
-	dw WorldMapPath_05_4c2e, WorldMapPath_05_4c33, WorldMapPath_05_4c33, WorldMapPath_05_4c3d ; location 14
-	dw WorldMapPath_05_4d63, 0, WorldMapPath_05_4d5e, WorldMapPath_05_4d63 ; location 15
-	dw WorldMapPath_05_4c23, 0, WorldMapPath_05_4c20, WorldMapPath_05_4c23 ; location 16
-	dw 0, 0, WorldMapPath_05_4cff, WorldMapPath_05_4d03 ; location 17
-	dw 0, 0, WorldMapPath_05_4cb4, WorldMapPath_05_4cb7 ; location 18
-	dw 0, WorldMapPath_05_4bfb, WorldMapPath_05_4bf4, 0 ; location 19
-	dw 0, WorldMapPath_05_4c9d, WorldMapPath_05_4c9d, WorldMapPath_05_4c99 ; location 20
-	dw WorldMapPath_05_4c4f, 0, WorldMapPath_05_4c4b, WorldMapPath_05_4c4f ; location 21
-	dw WorldMapPath_05_4c7c, WorldMapPath_05_4c81, WorldMapPath_05_4c7c, WorldMapPath_05_4c81 ; location 22
-	dw 0, 0, 0, WorldMapPath_05_4ca3 ; location 23
-	dw 0, WorldMapPath_05_4cad, WorldMapPath_05_4cad, WorldMapPath_05_4cb1 ; location 24
-	dw WorldMapPath_05_4c6f, 0, WorldMapPath_05_4c64, WorldMapPath_05_4c67 ; location 25
-	dw 0, 0, WorldMapPath_05_4cdf, WorldMapPath_05_4cdc ; location 26
-	dw 0, 0, 0, WorldMapPath_05_4c61 ; location 27
-	dw 0, WorldMapPath_05_4c73, 0, WorldMapPath_05_4c77 ; location 28
-	dw 0, 0, WorldMapPath_05_4ca6, WorldMapPath_05_4ca9 ; location 29
-	dw WorldMapPath_05_4cc5, 0, WorldMapPath_05_4cd1, WorldMapPath_05_4cc9 ; location 30
-	dw WorldMapPath_05_4ce5, 0, 0, WorldMapPath_05_4ce5 ; location 31
-	dw WorldMapPath_05_4d24, WorldMapPath_05_4d27, WorldMapPath_05_4d24, 0 ; location 32
-	dw WorldMapPath_05_4bd3, 0, WorldMapPath_05_4bd3, 0 ; location 33
+	dw 0, WorldMapPath_MapMoves000, WorldMapPath_MapMoves000, WorldMapPath_MapMoves001 ; location 1
+	dw WorldMapPath_MapMoves002, WorldMapPath_MapMoves003, WorldMapPath_MapMoves003, 0 ; location 2
+	dw 0, 0, WorldMapPath_MapMoves004, WorldMapPath_MapMoves005 ; location 3
+	dw 0, WorldMapPath_MapMoves006, WorldMapPath_MapMoves006, WorldMapPath_MapMoves007 ; location 4
+	dw 0, WorldMapPath_MapMoves008, WorldMapPath_MapMoves008, WorldMapPath_MapMoves009 ; location 5
+	dw WorldMapPath_MapMoves010, 0, WorldMapPath_MapMoves010, WorldMapPath_MapMoves011 ; location 6
+	dw WorldMapPath_MapMoves012, WorldMapPath_MapMoves013, 0, WorldMapPath_MapMoves014 ; location 7
+	dw WorldMapPath_MapMoves015, 0, WorldMapPath_MapMoves016, WorldMapPath_MapMoves017 ; location 8
+	dw WorldMapPath_MapMoves018, WorldMapPath_MapMoves019, WorldMapPath_MapMoves019, 0 ; location 9
+	dw 0, WorldMapPath_MapMoves020, 0, WorldMapPath_MapMoves020 ; location 10
+	dw WorldMapPath_MapMoves022, 0, WorldMapPath_MapMoves023, WorldMapPath_MapMoves024 ; location 11
+	dw 0, 0, 0, WorldMapPath_MapMoves026 ; location 12
+	dw 0, WorldMapPath_MapMoves027, WorldMapPath_MapMoves028, WorldMapPath_MapMoves027 ; location 13
+	dw WorldMapPath_MapMoves029, WorldMapPath_MapMoves030, WorldMapPath_MapMoves030, WorldMapPath_MapMoves031 ; location 14
+	dw WorldMapPath_MapMoves032, 0, WorldMapPath_MapMoves033, WorldMapPath_MapMoves032 ; location 15
+	dw WorldMapPath_MapMoves034, 0, WorldMapPath_MapMoves035, WorldMapPath_MapMoves034 ; location 16
+	dw 0, 0, WorldMapPath_MapMoves036, WorldMapPath_MapMoves037 ; location 17
+	dw 0, 0, WorldMapPath_MapMoves038, WorldMapPath_MapMoves039 ; location 18
+	dw 0, WorldMapPath_MapMoves040, WorldMapPath_MapMoves041, 0 ; location 19
+	dw 0, WorldMapPath_MapMoves042, WorldMapPath_MapMoves042, WorldMapPath_MapMoves043 ; location 20
+	dw WorldMapPath_MapMoves044, 0, WorldMapPath_MapMoves045, WorldMapPath_MapMoves044 ; location 21
+	dw WorldMapPath_MapMoves046, WorldMapPath_MapMoves047, WorldMapPath_MapMoves046, WorldMapPath_MapMoves047 ; location 22
+	dw 0, 0, 0, WorldMapPath_MapMoves049 ; location 23
+	dw 0, WorldMapPath_MapMoves050, WorldMapPath_MapMoves050, WorldMapPath_MapMoves051 ; location 24
+	dw WorldMapPath_MapMoves052, 0, WorldMapPath_MapMoves053, WorldMapPath_MapMoves054 ; location 25
+	dw 0, 0, WorldMapPath_MapMoves055, WorldMapPath_MapMoves056 ; location 26
+	dw 0, 0, 0, WorldMapPath_MapMoves058 ; location 27
+	dw 0, WorldMapPath_MapMoves059, 0, WorldMapPath_MapMoves060 ; location 28
+	dw 0, 0, WorldMapPath_MapMoves061, WorldMapPath_MapMoves062 ; location 29
+	dw WorldMapPath_MapMoves063, 0, WorldMapPath_MapMoves064, WorldMapPath_MapMoves065 ; location 30
+	dw WorldMapPath_MapMoves066, 0, 0, WorldMapPath_MapMoves066 ; location 31
+	dw WorldMapPath_MapMoves068, WorldMapPath_MapMoves069, WorldMapPath_MapMoves068, 0 ; location 32
+	dw WorldMapPath_MapMoves070, 0, WorldMapPath_MapMoves070, 0 ; location 33
 	dw 0, 0, 0, 0 ; location 34
 	dw 0, 0, 0, 0 ; location 35
 	dw 0, 0, 0, 0 ; location 36
 	dw 0, 0, 0, 0 ; location 37
 	dw 0, 0, 0, 0 ; location 38
-	dw 0, 0, WorldMapPath_05_4d54, WorldMapPath_05_4d59 ; location 39
+	dw 0, 0, WorldMapPath_MapMoves082, WorldMapPath_MapMoves083 ; location 39
 	dw 0, 0, 0, 0 ; location 40
 	dw 0, 0, 0, 0 ; location 41
-	dw 0, WorldMapPath_05_4ba3, 0, WorldMapPath_05_4ba3 ; location 42
-	dw WorldMapPath_05_4ba7, WorldMapPath_05_4bab, WorldMapPath_05_4ba7, WorldMapPath_05_4bab ; location 43
-	dw WorldMapPath_05_4bb0, WorldMapPath_05_4bb5, WorldMapPath_05_4bb5, WorldMapPath_05_4bb0 ; location 44
-	dw WorldMapPath_05_4bba, WorldMapPath_05_4bbf, WorldMapPath_05_4bbf, WorldMapPath_05_4bba ; location 45
-	dw WorldMapPath_05_4bc5, WorldMapPath_05_4bc2, WorldMapPath_05_4bc5, WorldMapPath_05_4bc2 ; location 46
-	dw WorldMapPath_05_4bcb, WorldMapPath_05_4bc8, WorldMapPath_05_4bcb, WorldMapPath_05_4bc8 ; location 47
+	dw 0, WorldMapPath_MapMoves086, 0, WorldMapPath_MapMoves086 ; location 42
+	dw WorldMapPath_MapMoves087, WorldMapPath_MapMoves088, WorldMapPath_MapMoves087, WorldMapPath_MapMoves088 ; location 43
+	dw WorldMapPath_MapMoves089, WorldMapPath_MapMoves090, WorldMapPath_MapMoves090, WorldMapPath_MapMoves089 ; location 44
+	dw WorldMapPath_MapMoves091, WorldMapPath_MapMoves092, WorldMapPath_MapMoves092, WorldMapPath_MapMoves091 ; location 45
+	dw WorldMapPath_MapMoves093, WorldMapPath_MapMoves094, WorldMapPath_MapMoves093, WorldMapPath_MapMoves094 ; location 46
+	dw WorldMapPath_MapMoves095, WorldMapPath_MapMoves096, WorldMapPath_MapMoves095, WorldMapPath_MapMoves096 ; location 47
 	dw 0, 0, 0, 0 ; location 48
 	dw 0, 0, 0, 0 ; location 49
 	dw 0, 0, 0, 0 ; location 50
 	dw 0, 0, 0, 0 ; location 51
 	dw 0, 0, 0, 0 ; location 52
 	dw 0, 0, 0, 0 ; location 53
-	dw WorldMapPath_05_4c11, 0, 0, 0 ; location 54
-	dw WorldMapPath_05_4c5c, 0, 0, 0 ; location 55
-	dw WorldMapPath_05_4ca0, 0, 0, 0 ; location 56
-	dw 0, 0, 0, WorldMapPath_05_4ce2 ; location 57
-	dw 0, 0, 0, WorldMapPath_05_4d2b ; location 58
-	dw 0, 0, WorldMapPath_05_4d7c, 0 ; location 59
-	dw 0, WorldMapPath_05_4bcf, 0, WorldMapPath_05_4bcf ; location 60
-	dw WorldMapPath_05_4be3, WorldMapPath_05_4bde, WorldMapPath_05_4bde, WorldMapPath_05_4be3 ; location 61
-	dw WorldMapPath_05_4bfe, 0, 0, WorldMapPath_05_4c01 ; location 62
-	dw 0, WorldMapPath_05_4c0d, WorldMapPath_05_4c0a, WorldMapPath_05_4c0d ; location 63
-	dw WorldMapPath_05_4c38, 0, WorldMapPath_05_4c38, 0 ; location 64
-	dw 0, 0, WorldMapPath_05_4c42, WorldMapPath_05_4c47 ; location 65
-	dw 0, 0, WorldMapPath_05_4c53, WorldMapPath_05_4c57 ; location 66
-	dw 0, WorldMapPath_05_4c91, WorldMapPath_05_4c95, WorldMapPath_05_4c91 ; location 67
-	dw 0, WorldMapPath_05_4c6b, WorldMapPath_05_4c6b, 0 ; location 68
-	dw WorldMapPath_05_4c87, 0, WorldMapPath_05_4c84, WorldMapPath_05_4c87 ; location 69
-	dw 0, WorldMapPath_05_4cc1, WorldMapPath_05_4cbc, 0 ; location 70
-	dw 0, 0, WorldMapPath_05_4cd9, WorldMapPath_05_4cd5 ; location 71
-	dw 0, 0, WorldMapPath_05_4ccd, 0 ; location 72
-	dw 0, 0, WorldMapPath_05_4d14, 0 ; location 73
-	dw 0, 0, WorldMapPath_05_4d1d, WorldMapPath_05_4d21 ; location 74
-	dw 0, WorldMapPath_05_4cf8, 0, 0 ; location 75
-	dw 0, 0, 0, WorldMapPath_05_4d74 ; location 76
-	dw WorldMapPath_05_4d4b, 0, WorldMapPath_05_4d4b, WorldMapPath_05_4d4f ; location 77
-	dw 0, WorldMapPath_05_4d67, WorldMapPath_05_4d6b, WorldMapPath_05_4d67 ; location 78
-	dw 0, WorldMapPath_05_4bd9, WorldMapPath_05_4c8d, WorldMapPath_05_4c07 ; location 79
-	dw WorldMapPath_05_4bed, WorldMapPath_05_4c29, WorldMapPath_05_4d3b, WorldMapPath_05_4cfb ; location 80
-	dw WorldMapPath_05_4d77, WorldMapPath_05_4ceb, WorldMapPath_05_4d2f, WorldMapPath_05_4d19 ; location 81
-	dw WorldMapPath_05_4c1d, WorldMapPath_05_4d47, WorldMapPath_05_4c33, WorldMapPath_05_4d63 ; location 82
-	dw WorldMapPath_05_4c23, WorldMapPath_05_4d03, WorldMapPath_05_4cb7, WorldMapPath_05_4bfb ; location 83
-	dw WorldMapPath_05_4c9d, WorldMapPath_05_4c4f, WorldMapPath_05_4c81, WorldMapPath_05_4ca3 ; location 84
-	dw WorldMapPath_05_4cb1, WorldMapPath_05_4c67, WorldMapPath_05_4cdf, WorldMapPath_05_4c61 ; location 85
-	dw WorldMapPath_05_4c77, WorldMapPath_05_4ca9, WorldMapPath_05_4cc9, WorldMapPath_05_4ce5 ; location 86
-	dw WorldMapPath_05_4d27, WorldMapPath_05_4bd3, 0, 0 ; location 87
-	dw 0, 0, 0, WorldMapPath_05_4d59 ; location 88
-	dw 0, 0, WorldMapPath_05_4ba3, WorldMapPath_05_4bab ; location 89
-	dw WorldMapPath_05_4bb5, WorldMapPath_05_4bbf, WorldMapPath_05_4bc5, WorldMapPath_05_4bcb ; location 90
+	dw WorldMapPath_MapMoves103, 0, 0, 0 ; location 54
+	dw WorldMapPath_MapMoves104, 0, 0, 0 ; location 55
+	dw WorldMapPath_MapMoves105, 0, 0, 0 ; location 56
+	dw 0, 0, 0, WorldMapPath_MapMoves106 ; location 57
+	dw 0, 0, 0, WorldMapPath_MapMoves107 ; location 58
+	dw 0, 0, WorldMapPath_MapMoves108, 0 ; location 59
+	dw 0, WorldMapPath_MapMoves109, 0, WorldMapPath_MapMoves109 ; location 60
+	dw WorldMapPath_MapMoves110, WorldMapPath_MapMoves111, WorldMapPath_MapMoves111, WorldMapPath_MapMoves110 ; location 61
+	dw WorldMapPath_MapMoves112, 0, 0, WorldMapPath_MapMoves113 ; location 62
+	dw 0, WorldMapPath_MapMoves114, WorldMapPath_MapMoves115, WorldMapPath_MapMoves114 ; location 63
+	dw WorldMapPath_MapMoves116, 0, WorldMapPath_MapMoves116, 0 ; location 64
+	dw 0, 0, WorldMapPath_MapMoves117, WorldMapPath_MapMoves118 ; location 65
+	dw 0, 0, WorldMapPath_MapMoves119, WorldMapPath_MapMoves120 ; location 66
+	dw 0, WorldMapPath_MapMoves121, WorldMapPath_MapMoves122, WorldMapPath_MapMoves121 ; location 67
+	dw 0, WorldMapPath_MapMoves123, WorldMapPath_MapMoves123, 0 ; location 68
+	dw WorldMapPath_MapMoves124, 0, WorldMapPath_MapMoves125, WorldMapPath_MapMoves124 ; location 69
+	dw 0, WorldMapPath_MapMoves126, WorldMapPath_MapMoves127, 0 ; location 70
+	dw 0, 0, WorldMapPath_MapMoves128, WorldMapPath_MapMoves129 ; location 71
+	dw 0, 0, WorldMapPath_MapMoves130, 0 ; location 72
+	dw 0, 0, WorldMapPath_MapMoves131, 0 ; location 73
+	dw 0, 0, WorldMapPath_MapMoves132, WorldMapPath_MapMoves133 ; location 74
+	dw 0, WorldMapPath_MapMoves134, 0, 0 ; location 75
+	dw 0, 0, 0, WorldMapPath_MapMoves135 ; location 76
+	dw WorldMapPath_MapMoves136, 0, WorldMapPath_MapMoves136, WorldMapPath_MapMoves137 ; location 77
+	dw 0, WorldMapPath_MapMoves138, WorldMapPath_MapMoves139, WorldMapPath_MapMoves138 ; location 78
+	dw 0, WorldMapPath_MapMoves001, WorldMapPath_MapMoves002, WorldMapPath_MapMoves005 ; location 79
+	dw WorldMapPath_MapMoves007, WorldMapPath_MapMoves009, WorldMapPath_MapMoves011, WorldMapPath_MapMoves014 ; location 80
+	dw WorldMapPath_MapMoves015, WorldMapPath_MapMoves018, WorldMapPath_MapMoves020, WorldMapPath_MapMoves024 ; location 81
+	dw WorldMapPath_MapMoves026, WorldMapPath_MapMoves027, WorldMapPath_MapMoves030, WorldMapPath_MapMoves032 ; location 82
+	dw WorldMapPath_MapMoves034, WorldMapPath_MapMoves037, WorldMapPath_MapMoves039, WorldMapPath_MapMoves040 ; location 83
+	dw WorldMapPath_MapMoves042, WorldMapPath_MapMoves044, WorldMapPath_MapMoves047, WorldMapPath_MapMoves049 ; location 84
+	dw WorldMapPath_MapMoves051, WorldMapPath_MapMoves054, WorldMapPath_MapMoves055, WorldMapPath_MapMoves058 ; location 85
+	dw WorldMapPath_MapMoves060, WorldMapPath_MapMoves062, WorldMapPath_MapMoves065, WorldMapPath_MapMoves066 ; location 86
+	dw WorldMapPath_MapMoves069, WorldMapPath_MapMoves070, 0, 0 ; location 87
+	dw 0, 0, 0, WorldMapPath_MapMoves083 ; location 88
+	dw 0, 0, WorldMapPath_MapMoves086, WorldMapPath_MapMoves088 ; location 89
+	dw WorldMapPath_MapMoves090, WorldMapPath_MapMoves092, WorldMapPath_MapMoves093, WorldMapPath_MapMoves095 ; location 90
 	dw 0, 0, 0, 0 ; location 91
 	dw 0, 0, 0, 0 ; location 92
 	dw 0, 0, 0, 0 ; location 93
@@ -971,352 +971,352 @@ WorldMapArrows::
 	db $14, $14 ; location 77
 	db $41, $41 ; location 78
 
-WorldMapPath_05_4ba3::
+WorldMapPath_MapMoves086::
 	db $01, $02, $03, $ff
 
-WorldMapPath_05_4ba7::
+WorldMapPath_MapMoves087::
 	db $02, $01, $00, $ff
 
-WorldMapPath_05_4bab::
+WorldMapPath_MapMoves088::
 	db $04, $05, $06, $07, $ff
 
-WorldMapPath_05_4bb0::
+WorldMapPath_MapMoves089::
 	db $06, $05, $04, $03, $ff
 
-WorldMapPath_05_4bb5::
+WorldMapPath_MapMoves090::
 	db $08, $09, $0a, $0b, $ff
 
-WorldMapPath_05_4bba::
+WorldMapPath_MapMoves091::
 	db $0a, $09, $08, $07, $ff
 
-WorldMapPath_05_4bbf::
+WorldMapPath_MapMoves092::
 	db $0c, $0d, $ff
 
-WorldMapPath_05_4bc2::
+WorldMapPath_MapMoves094::
 	db $0c, $0b, $ff
 
-WorldMapPath_05_4bc5::
+WorldMapPath_MapMoves093::
 	db $0e, $0f, $ff
 
-WorldMapPath_05_4bc8::
+WorldMapPath_MapMoves096::
 	db $0e, $0d, $ff
 
-WorldMapPath_05_4bcb::
+WorldMapPath_MapMoves095::
 	db $10, $11, $12, $ff
 
-WorldMapPath_05_4bcf::
+WorldMapPath_MapMoves109::
 	db $11, $10, $0f, $ff
 
-WorldMapPath_05_4bd3::
+WorldMapPath_MapMoves070::
 	db $03, $04, $ff
 
-WorldMapPath_05_4bd6::
+WorldMapPath_MapMoves000::
 	db $03, $02, $ff
 
-WorldMapPath_05_4bd9::
+WorldMapPath_MapMoves001::
 	db $05, $06, $07, $08, $ff
 
-WorldMapPath_05_4bde::
+WorldMapPath_MapMoves111::
 	db $07, $06, $05, $04, $ff
 
-WorldMapPath_05_4be3::
+WorldMapPath_MapMoves110::
 	db $09, $0a, $0b, $0c, $ff
 
-WorldMapPath_05_4be8::
+WorldMapPath_MapMoves006::
 	db $0b, $0a, $09, $08, $ff
 
-WorldMapPath_05_4bed::
+WorldMapPath_MapMoves007::
 	db $0d, $1a, $1b, $0e, $0f, $10, $ff
 
-WorldMapPath_05_4bf4::
+WorldMapPath_MapMoves041::
 	db $0f, $0e, $1b, $1a, $0d, $0c, $ff
 
-WorldMapPath_05_4bfb::
+WorldMapPath_MapMoves040::
 	db $11, $12, $ff
 
-WorldMapPath_05_4bfe::
+WorldMapPath_MapMoves112::
 	db $11, $10, $ff
 
-WorldMapPath_05_4c01::
+WorldMapPath_MapMoves113::
 	db $13, $14, $ff
 
-WorldMapPath_05_4c04::
+WorldMapPath_MapMoves004::
 	db $13, $12, $ff
 
-WorldMapPath_05_4c07::
+WorldMapPath_MapMoves005::
 	db $15, $16, $ff
 
-WorldMapPath_05_4c0a::
+WorldMapPath_MapMoves115::
 	db $15, $14, $ff
 
-WorldMapPath_05_4c0d::
+WorldMapPath_MapMoves114::
 	db $17, $18, $19, $ff
 
-WorldMapPath_05_4c11::
+WorldMapPath_MapMoves103::
 	db $18, $17, $16, $ff, $1a, $1b, $1c, $ff, $1b, $1a, $19, $ff
 
-WorldMapPath_05_4c1d::
+WorldMapPath_MapMoves026::
 	db $03, $04, $ff
 
-WorldMapPath_05_4c20::
+WorldMapPath_MapMoves035::
 	db $03, $02, $ff
 
-WorldMapPath_05_4c23::
+WorldMapPath_MapMoves034::
 	db $05, $06, $ff
 
-WorldMapPath_05_4c26::
+WorldMapPath_MapMoves008::
 	db $05, $04, $ff
 
-WorldMapPath_05_4c29::
+WorldMapPath_MapMoves009::
 	db $07, $08, $09, $0a, $ff
 
-WorldMapPath_05_4c2e::
+WorldMapPath_MapMoves029::
 	db $09, $08, $07, $06, $ff
 
-WorldMapPath_05_4c33::
+WorldMapPath_MapMoves030::
 	db $0b, $0c, $0d, $0e, $ff
 
-WorldMapPath_05_4c38::
+WorldMapPath_MapMoves116::
 	db $0d, $0c, $0b, $0a, $ff
 
-WorldMapPath_05_4c3d::
+WorldMapPath_MapMoves031::
 	db $0f, $10, $11, $12, $ff
 
-WorldMapPath_05_4c42::
+WorldMapPath_MapMoves117::
 	db $11, $10, $0f, $0a, $ff
 
-WorldMapPath_05_4c47::
+WorldMapPath_MapMoves118::
 	db $13, $14, $15, $ff
 
-WorldMapPath_05_4c4b::
+WorldMapPath_MapMoves045::
 	db $14, $13, $12, $ff
 
-WorldMapPath_05_4c4f::
+WorldMapPath_MapMoves044::
 	db $16, $17, $18, $ff
 
-WorldMapPath_05_4c53::
+WorldMapPath_MapMoves119::
 	db $17, $16, $15, $ff
 
-WorldMapPath_05_4c57::
+WorldMapPath_MapMoves120::
 	db $19, $1a, $1b, $1c, $ff
 
-WorldMapPath_05_4c5c::
+WorldMapPath_MapMoves104::
 	db $1b, $1a, $19, $18, $ff
 
-WorldMapPath_05_4c61::
+WorldMapPath_MapMoves058::
 	db $03, $04, $ff
 
-WorldMapPath_05_4c64::
+WorldMapPath_MapMoves053::
 	db $03, $02, $ff
 
-WorldMapPath_05_4c67::
+WorldMapPath_MapMoves054::
 	db $05, $06, $07, $ff
 
-WorldMapPath_05_4c6b::
+WorldMapPath_MapMoves123::
 	db $06, $05, $04, $ff
 
-WorldMapPath_05_4c6f::
+WorldMapPath_MapMoves052::
 	db $08, $09, $0a, $ff
 
-WorldMapPath_05_4c73::
+WorldMapPath_MapMoves059::
 	db $09, $08, $04, $ff
 
-WorldMapPath_05_4c77::
+WorldMapPath_MapMoves060::
 	db $0b, $0c, $0d, $0e, $ff
 
-WorldMapPath_05_4c7c::
+WorldMapPath_MapMoves046::
 	db $0d, $0c, $0b, $0a, $ff
 
-WorldMapPath_05_4c81::
+WorldMapPath_MapMoves047::
 	db $0f, $10, $ff
 
-WorldMapPath_05_4c84::
+WorldMapPath_MapMoves125::
 	db $0f, $0e, $ff
 
-WorldMapPath_05_4c87::
+WorldMapPath_MapMoves124::
 	db $11, $12, $ff
 
-WorldMapPath_05_4c8a::
+WorldMapPath_MapMoves003::
 	db $11, $10, $ff
 
-WorldMapPath_05_4c8d::
+WorldMapPath_MapMoves002::
 	db $13, $14, $15, $ff
 
-WorldMapPath_05_4c91::
+WorldMapPath_MapMoves121::
 	db $14, $13, $12, $ff
 
-WorldMapPath_05_4c95::
+WorldMapPath_MapMoves122::
 	db $16, $17, $18, $ff
 
-WorldMapPath_05_4c99::
+WorldMapPath_MapMoves043::
 	db $17, $16, $15, $ff
 
-WorldMapPath_05_4c9d::
+WorldMapPath_MapMoves042::
 	db $19, $1a, $ff
 
-WorldMapPath_05_4ca0::
+WorldMapPath_MapMoves105::
 	db $19, $18, $ff
 
-WorldMapPath_05_4ca3::
+WorldMapPath_MapMoves049::
 	db $02, $03, $ff
 
-WorldMapPath_05_4ca6::
+WorldMapPath_MapMoves061::
 	db $02, $01, $ff
 
-WorldMapPath_05_4ca9::
+WorldMapPath_MapMoves062::
 	db $04, $05, $06, $ff
 
-WorldMapPath_05_4cad::
+WorldMapPath_MapMoves050::
 	db $05, $04, $03, $ff
 
-WorldMapPath_05_4cb1::
+WorldMapPath_MapMoves051::
 	db $07, $08, $ff
 
-WorldMapPath_05_4cb4::
+WorldMapPath_MapMoves038::
 	db $07, $06, $ff
 
-WorldMapPath_05_4cb7::
+WorldMapPath_MapMoves039::
 	db $09, $0a, $0b, $0c, $ff
 
-WorldMapPath_05_4cbc::
+WorldMapPath_MapMoves127::
 	db $0b, $0a, $09, $08, $ff
 
-WorldMapPath_05_4cc1::
+WorldMapPath_MapMoves126::
 	db $0d, $0e, $0f, $ff
 
-WorldMapPath_05_4cc5::
+WorldMapPath_MapMoves063::
 	db $0e, $0d, $0c, $ff
 
-WorldMapPath_05_4cc9::
+WorldMapPath_MapMoves065::
 	db $10, $11, $12, $ff
 
-WorldMapPath_05_4ccd::
+WorldMapPath_MapMoves130::
 	db $11, $10, $0f, $ff
 
-WorldMapPath_05_4cd1::
+WorldMapPath_MapMoves064::
 	db $13, $14, $15, $ff
 
-WorldMapPath_05_4cd5::
+WorldMapPath_MapMoves129::
 	db $14, $13, $0f, $ff
 
-WorldMapPath_05_4cd9::
+WorldMapPath_MapMoves128::
 	db $16, $17, $ff
 
-WorldMapPath_05_4cdc::
+WorldMapPath_MapMoves056::
 	db $16, $15, $ff
 
-WorldMapPath_05_4cdf::
+WorldMapPath_MapMoves055::
 	db $18, $19, $ff
 
-WorldMapPath_05_4ce2::
+WorldMapPath_MapMoves106::
 	db $18, $17, $ff
 
-WorldMapPath_05_4ce5::
+WorldMapPath_MapMoves066::
 	db $02, $03, $ff
 
-WorldMapPath_05_4ce8::
+WorldMapPath_MapMoves019::
 	db $02, $01, $ff
 
-WorldMapPath_05_4ceb::
+WorldMapPath_MapMoves018::
 	db $04, $05, $06, $07, $ff
 
-WorldMapPath_05_4cf0::
+WorldMapPath_MapMoves013::
 	db $06, $05, $04, $03, $ff
 
-WorldMapPath_05_4cf5::
+WorldMapPath_MapMoves012::
 	db $08, $09, $ff
 
-WorldMapPath_05_4cf8::
+WorldMapPath_MapMoves134::
 	db $08, $07, $ff
 
-WorldMapPath_05_4cfb::
+WorldMapPath_MapMoves014::
 	db $0a, $0b, $0c, $ff
 
-WorldMapPath_05_4cff::
+WorldMapPath_MapMoves036::
 	db $0b, $0a, $07, $ff
 
-WorldMapPath_05_4d03::
+WorldMapPath_MapMoves037::
 	db $0d, $0e, $0f, $10, $11, $ff
 
-WorldMapPath_05_4d09::
+WorldMapPath_MapMoves023::
 	db $10, $0f, $0e, $0d, $0c, $ff
 
-WorldMapPath_05_4d0f::
+WorldMapPath_MapMoves022::
 	db $12, $13, $14, $15, $ff
 
-WorldMapPath_05_4d14::
+WorldMapPath_MapMoves131::
 	db $14, $13, $12, $11, $ff
 
-WorldMapPath_05_4d19::
+WorldMapPath_MapMoves024::
 	db $16, $17, $18, $ff
 
-WorldMapPath_05_4d1d::
+WorldMapPath_MapMoves132::
 	db $17, $16, $11, $ff
 
-WorldMapPath_05_4d21::
+WorldMapPath_MapMoves133::
 	db $19, $1a, $ff
 
-WorldMapPath_05_4d24::
+WorldMapPath_MapMoves068::
 	db $19, $18, $ff
 
-WorldMapPath_05_4d27::
+WorldMapPath_MapMoves069::
 	db $1b, $1c, $1d, $ff
 
-WorldMapPath_05_4d2b::
+WorldMapPath_MapMoves107::
 	db $1c, $1b, $1a, $ff
 
-WorldMapPath_05_4d2f::
+WorldMapPath_MapMoves020::
 	db $02, $03, $04, $05, $06, $ff
 
-WorldMapPath_05_4d35::
+WorldMapPath_MapMoves010::
 	db $05, $04, $03, $02, $01, $ff
 
-WorldMapPath_05_4d3b::
+WorldMapPath_MapMoves011::
 	db $07, $08, $09, $0a, $0b, $ff
 
-WorldMapPath_05_4d41::
+WorldMapPath_MapMoves028::
 	db $0a, $09, $08, $07, $06, $ff
 
-WorldMapPath_05_4d47::
+WorldMapPath_MapMoves027::
 	db $0c, $0d, $0e, $ff
 
-WorldMapPath_05_4d4b::
+WorldMapPath_MapMoves136::
 	db $0d, $0c, $0b, $ff
 
-WorldMapPath_05_4d4f::
+WorldMapPath_MapMoves137::
 	db $0f, $10, $11, $12, $ff
 
-WorldMapPath_05_4d54::
+WorldMapPath_MapMoves082::
 	db $11, $10, $0f, $0e, $ff
 
-WorldMapPath_05_4d59::
+WorldMapPath_MapMoves083::
 	db $13, $14, $15, $16, $ff
 
-WorldMapPath_05_4d5e::
+WorldMapPath_MapMoves033::
 	db $15, $14, $13, $12, $ff
 
-WorldMapPath_05_4d63::
+WorldMapPath_MapMoves032::
 	db $17, $18, $19, $ff
 
-WorldMapPath_05_4d67::
+WorldMapPath_MapMoves138::
 	db $18, $17, $16, $ff
 
-WorldMapPath_05_4d6b::
+WorldMapPath_MapMoves139::
 	db $1a, $1b, $ff
 
-WorldMapPath_05_4d6e::
+WorldMapPath_MapMoves017::
 	db $1a, $19, $ff
 
-WorldMapPath_05_4d71::
+WorldMapPath_MapMoves016::
 	db $1c, $1d, $ff
 
-WorldMapPath_05_4d74::
+WorldMapPath_MapMoves135::
 	db $1c, $1b, $ff
 
-WorldMapPath_05_4d77::
+WorldMapPath_MapMoves015::
 	db $1e, $1f, $20, $21, $ff
 
-WorldMapPath_05_4d7c::
+WorldMapPath_MapMoves108::
 	db $20, $1f, $1e, $1b, $ff
 
 WorldPalettes_0::

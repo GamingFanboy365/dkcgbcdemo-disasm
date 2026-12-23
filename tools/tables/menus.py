@@ -280,7 +280,7 @@ def stickers(t, rom, ref, get, word, words, hexrow):
                     (0x670B, "OptionColumns_StarBarrels"), (0x6710, "OptionColumns_Title")):
         put(t, 0xF1, a, 5, "rows", [("db", ["%d" % v for v in get(0xF1, a, 5)], "by language")], "=" + name)
     lw = words(0xF1, 0x6715, 10)
-    put(t, 0xF1, 0x6715, 20, "rows", [("dw", ["BGTiles_LanguageWordTiles_1 + $%03x" % (x - 0x6730) for x in lw[2 * k:2 * k + 2]],
+    put(t, 0xF1, 0x6715, 20, "rows", [("dw", ["BGTiles_LanguageWords + $%03x" % (x - 0x6730) for x in lw[2 * k:2 * k + 2]],
                                          ("English", "German", "French", "Italian", "Spanish")[k] + (": ON, OFF" if k == 0 else ""))
                                         for k in range(5)], "=LanguageWordTiles")  # LoadLanguageWordTiles
     put(t, 0xF1, 0x6729, 7, "rows", [("ds", ["7", "$00"], "padding")], "=.pad_6729")
@@ -382,14 +382,14 @@ def text(t, rom, get):
 
 def screens(t, get):
     # the DMG "needs a Game Boy Color" screen: 18 rows of 20 tile numbers (NotGBC; the message is worded another way in the retail game)
-    put(t, 0x40, 0x4890, 48, "rows", [("ds", ["48", "$00"], "padding")], "=Padding_40_4890")
+    put(t, 0x40, 0x4890, 48, "rows", [("ds", ["48", "$00"], "padding")], "=Padding_BeforeNotGBC")
     m = get(0x40, 0x48C0, 360)
     put(t, 0x40, 0x48C0, 360, "rows", [("db", ["$%02x" % v for v in m[k:k + 20]], None) for k in range(0, 360, 20)], "=NotGBCMap")
     # 512 bytes of palettes, of which only the first 64 bytes are loaded
     # (to wOBJPalettes, by the world map's set-up). The rest is zero in the retail game.
     put(t, 0x41, 0x5380, 64, "palette", 8, "=WorldMapObjPalettes")
-    put(t, 0x41, 0x53C0, 192, "palette", 24, "=PalettesUnused_41_53c0")   # no reader found
-    put(t, 0x41, 0x5480, 256, "palette", 32, "=PalettesUnused_41_5480")   # object palettes $00-$1F; the first differs
+    put(t, 0x41, 0x53C0, 192, "palette", 24, "=PalettesUnused_WorldMap_1")   # no reader found
+    put(t, 0x41, 0x5480, 256, "palette", 32, "=PalettesUnused_WorldMap_2")   # object palettes $00-$1F; the first differs
     # The shops' and full screens' palettes are 512 bytes each. LoadScreen
     # copies 96: 8 BG palettes and 4 object palettes. (128 are stored and copied in the retail game.)
     for b, a, name in ((0x42, 0x7290, "FunkysFlights"), (0x43, 0x6080, "CandysChallenge"), (0x43, 0x6550, "CrankysCabin"),

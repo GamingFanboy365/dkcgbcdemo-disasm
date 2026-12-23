@@ -75,7 +75,7 @@ def claim(t, rom):
     put(0x63B4, 12, [("dw", [ref(p)], GAMES[g]) for g, p in enumerate(ps)], "CrankyBackgrounds")
     for g, p in enumerate(ps):
         put(p, 2, [("db", dec(p, 1) + hx(p + 1, 1), "picture, song")], "CrankyBackground_" + SHORT[g])
-    put(0x63CC, 10, [("db", hx(0x63CC, 10), "no reader found")], "CrankyData_fe_63cc")  # $7891, the same bytes
+    put(0x63CC, 10, [("db", hx(0x63CC, 10), "no reader found")], "CrankyData_CrankyObjPaletteSet")  # $7891, the same bytes
 
     # targets ($789B; Cranky_GetTargetRecord): position, then the target the
     # crosshair moves to for each direction, $ff = none

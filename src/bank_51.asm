@@ -854,7 +854,7 @@ FishingRuntime::
 	reti
 
 
-Padding_51_442f::
+Padding_FishingSineTable::
 	db $00 ; padding
 
 BGTiles_Fishing_1::

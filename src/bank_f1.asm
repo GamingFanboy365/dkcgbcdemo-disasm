@@ -2597,7 +2597,7 @@ LoadLanguageWordTiles::
 	jr nz, .loop
 	ld a, $f1
 	call $c8cd
-	ld hl, BGTiles_LanguageWordTiles_2
+	ld hl, BGTiles_TitleOptionDigits
 	ld bc, $8e60
 	ld d, $09
 	ldh a, [hFE_ROMBank]
@@ -3033,7 +3033,7 @@ FE_WriteJumpSlot::
 	ret
 
 
-RAMCopy_f1_5434_to_ccbc::
+FE_RAMCode_VBlank_Menu::
 	; runs from $ccbc
 ; FE_VBlank_MenuBody:
 	ei
@@ -3075,7 +3075,7 @@ RAMCopy_f1_5434_to_ccbc::
 
 	db $00, $00, $1f, $00, $ff, $03
 
-RAMCopy_f1_5475_to_ccfd::
+FE_RAMCode_VBlank_FlagOnly::
 	; runs from $ccfd
 	DEF RAMCode_f1_ccfd EQU $ccfd
 ; RAMCode_f1_ccfd:
@@ -3087,7 +3087,7 @@ RAMCopy_f1_5475_to_ccfd::
 	reti
 
 
-RAMCopy_f1_547d_to_cd05::
+FE_RAMCode_VBlank_Printer::
 	; runs from $cd05
 	DEF RAMCode_f1_cd05 EQU $cd05
 	DEF RAMCode_f1_cd26 EQU $cd26
@@ -3129,7 +3129,7 @@ RAMCopy_f1_547d_to_cd05::
 	reti
 
 
-RAMCopy_f1_54bd_to_cd45::
+FE_RAMCode_STAT_Gradient::
 	; runs from $cd45
 	DEF RAMCode_f1_cd45 EQU $cd45
 	DEF RAMCode_f1_cd7a EQU $cd7a
@@ -3237,7 +3237,7 @@ RAMCopy_f1_54bd_to_cd45::
 	reti
 
 
-RAMCopy_f1_5550_to_cdd8::
+FE_RAMCode_Timer_Sound::
 	; runs from $cdd8
 	DEF RAMCode_f1_cdd8 EQU $cdd8
 ; RAMCode_f1_cdd8:
@@ -3246,7 +3246,7 @@ RAMCopy_f1_5550_to_cdd8::
 	reti
 
 
-RAMCopy_f1_5555_to_cddd::
+FE_RAMCode_Serial_Printer::
 	; runs from $cddd
 	DEF RAMCode_f1_cddd EQU $cddd
 ; RAMCode_f1_cddd:
@@ -3264,7 +3264,7 @@ RAMCopy_f1_5555_to_cddd::
 	reti
 
 
-RAMCopy_f1_5565_to_cded::
+FE_RAMCode_Serial_FindPartner::
 	; runs from $cded
 	DEF RAMCode_f1_cded EQU $cded
 	DEF RAMCode_f1_ce0a EQU $ce0a
@@ -3310,7 +3310,7 @@ RAMCopy_f1_5565_to_cded::
 	reti
 
 
-RAMCopy_f1_55a4_to_ce7e::
+FE_RAMCode_Serial_FlagOnly::
 	; runs from $ce7e
 	DEF RAMCode_f1_ce7e EQU $ce7e
 ; RAMCode_f1_ce7e:
@@ -3321,7 +3321,7 @@ RAMCopy_f1_55a4_to_ce7e::
 	reti
 
 
-RAMCopy_f1_55ab_to_ce2c::
+FE_RAMCode_Serial_StartLinkGame::
 	; runs from $ce2c
 	DEF RAMCode_f1_ce2c EQU $ce2c
 	DEF RAMCode_f1_ce5c EQU $ce5c
@@ -5877,18 +5877,18 @@ OptionColumns_Title::
 	db 12, 12, 12, 12, 12 ; by language
 
 LanguageWordTiles::
-	dw BGTiles_LanguageWordTiles_1 + $000, BGTiles_LanguageWordTiles_1 + $080 ; English: ON, OFF
-	dw BGTiles_LanguageWordTiles_1 + $200, BGTiles_LanguageWordTiles_1 + $280 ; German
-	dw BGTiles_LanguageWordTiles_1 + $100, BGTiles_LanguageWordTiles_1 + $180 ; French
-	dw BGTiles_LanguageWordTiles_1 + $400, BGTiles_LanguageWordTiles_1 + $480 ; Italian
-	dw BGTiles_LanguageWordTiles_1 + $300, BGTiles_LanguageWordTiles_1 + $380 ; Spanish
+	dw BGTiles_LanguageWords + $000, BGTiles_LanguageWords + $080 ; English: ON, OFF
+	dw BGTiles_LanguageWords + $200, BGTiles_LanguageWords + $280 ; German
+	dw BGTiles_LanguageWords + $100, BGTiles_LanguageWords + $180 ; French
+	dw BGTiles_LanguageWords + $400, BGTiles_LanguageWords + $480 ; Italian
+	dw BGTiles_LanguageWords + $300, BGTiles_LanguageWords + $380 ; Spanish
 .pad_6729:
 	ds 7, $00 ; padding
 
-BGTiles_LanguageWordTiles_1::
+BGTiles_LanguageWords::
 	INCBIN "gfx/bgtiles/f1/6730.2bpp"
 
-BGTiles_LanguageWordTiles_2::
+BGTiles_TitleOptionDigits::
 	INCBIN "gfx/bgtiles/f1/6c30.2bpp"
 
 SoundTestEffects::

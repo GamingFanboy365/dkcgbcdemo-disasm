@@ -3,13 +3,13 @@ INCLUDE "include/common.inc"
 
 SECTION "Bank $40", ROMX[$4000], BANK[$40]
 
-BGTiles_DialogueFontForThe::
+BGTiles_DialogueFont::
 	INCBIN "gfx/bgtiles/40/4000.2bpp"
 
 BGTiles_WorldMapArrowsAnd::
 	INCBIN "gfx/bgtiles/40/4800.2bpp"
 
-Padding_40_4890::
+Padding_BeforeNotGBC::
 	ds 48, $00 ; padding
 
 NotGBCMap::
@@ -32,7 +32,7 @@ NotGBCMap::
 	db $00, $d8, $d9, $da, $db, $dc, $dd, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00
 	db $00, $00, $de, $df, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00
 
-BGTiles_NotGBCMap::
+BGTiles_NotGBC::
 	INCBIN "gfx/bgtiles/40/4a28.2bpp"
 	ds 9688, $00 ; $5a28
 

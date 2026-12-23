@@ -2385,7 +2385,7 @@ LetterPieces::
 	ds 15, $00 ; $5391
 
 
-BGTiles_LetterPiecesEnd::
+BGTiles_BannerPieces::
 	INCBIN "gfx/bgtiles/f2/53a0.2bpp"
 
 FE_IR_Init::

@@ -132,37 +132,37 @@ FrameTiles_Player_ExitAfterJingle_51::
 FrameTiles_Player_ExitAfterJingle_52::
 	INCBIN "gfx/frames/39/63c0.2bpp"
 
-FrameTiles_39_64a0::
+FrameTiles_Coconut_1::
 	INCBIN "gfx/frames/39/64a0.2bpp"
 
-FrameTiles_39_64e0::
+FrameTiles_Coconut_2::
 	INCBIN "gfx/frames/39/64e0.2bpp"
 
-FrameTiles_39_6520::
+FrameTiles_Coconut_3::
 	INCBIN "gfx/frames/39/6520.2bpp"
 
-FrameTiles_39_6560::
+FrameTiles_Coconut_4::
 	INCBIN "gfx/frames/39/6560.2bpp"
 
-FrameTiles_39_65a0::
+FrameTiles_Coconut_5::
 	INCBIN "gfx/frames/39/65a0.2bpp"
 
-FrameTiles_39_65e0::
+FrameTiles_Coconut_6::
 	INCBIN "gfx/frames/39/65e0.2bpp"
 
-FrameTiles_39_6620::
+FrameTiles_Coconut_7::
 	INCBIN "gfx/frames/39/6620.2bpp"
 
-FrameTiles_39_6660::
+FrameTiles_Coconut_8::
 	INCBIN "gfx/frames/39/6660.2bpp"
 
-FrameTiles_39_66a0::
+FrameTiles_Coconut_9::
 	INCBIN "gfx/frames/39/66a0.2bpp"
 
-FrameTiles_39_66e0::
+FrameTiles_Coconut_10::
 	INCBIN "gfx/frames/39/66e0.2bpp"
 
-FrameTiles_39_6720::
+FrameTiles_Coconut_11::
 	INCBIN "gfx/frames/39/6720.2bpp"
 
 FrameTiles_CarrierObjectTable::
@@ -171,88 +171,88 @@ FrameTiles_CarrierObjectTable::
 FrameTiles_SpellBonus_BlueBanana::
 	INCBIN "gfx/frames/39/6780.2bpp"
 
-FrameTiles_39_67c0::
+FrameTiles_HUD_Items_Hidden_9::
 	INCBIN "gfx/frames/39/67c0.2bpp"
 
-FrameTiles_39_67e0::
+FrameTiles_HUD_Items_Hidden_10::
 	INCBIN "gfx/frames/39/67e0.2bpp"
 
-FrameTiles_39_6800::
+FrameTiles_HUD_Items_Hidden_11::
 	INCBIN "gfx/frames/39/6800.2bpp"
 
-FrameTiles_39_6820::
+FrameTiles_HUD_Items_Hidden_12::
 	INCBIN "gfx/frames/39/6820.2bpp"
 
-FrameTiles_39_6840::
+FrameTiles_HUD_Items_Hidden_13::
 	INCBIN "gfx/frames/39/6840.2bpp"
 
-FrameTiles_39_6860::
+FrameTiles_HUD_Items_Hidden_14::
 	INCBIN "gfx/frames/39/6860.2bpp"
 
-FrameTiles_39_6880::
+FrameTiles_HUD_Items_Hidden_15::
 	INCBIN "gfx/frames/39/6880.2bpp"
 
-FrameTiles_39_68a0::
+FrameTiles_HUD_Items_Hidden_16::
 	INCBIN "gfx/frames/39/68a0.2bpp"
 
-FrameTiles_39_68c0::
+FrameTiles_Sticker_Appear_1::
 	INCBIN "gfx/frames/39/68c0.2bpp"
 
-FrameTiles_39_68e0::
+FrameTiles_Sticker_Appear_2::
 	INCBIN "gfx/frames/39/68e0.2bpp"
 
-FrameTiles_39_6900::
+FrameTiles_Sticker_Appear_3::
 	INCBIN "gfx/frames/39/6900.2bpp"
 
-FrameTiles_39_6920::
+FrameTiles_Sticker_Appear_4::
 	INCBIN "gfx/frames/39/6920.2bpp"
 
-FrameTiles_39_6940::
+FrameTiles_Sticker_Appear_5::
 	INCBIN "gfx/frames/39/6940.2bpp"
 
-FrameTiles_39_6960::
+FrameTiles_Sticker_Appear_6::
 	INCBIN "gfx/frames/39/6960.2bpp"
 
-FrameTiles_39_6980::
+FrameTiles_Sticker_Appear_7::
 	INCBIN "gfx/frames/39/6980.2bpp"
 
-FrameTiles_39_69a0::
+FrameTiles_Sticker_Appear_8::
 	INCBIN "gfx/frames/39/69a0.2bpp"
 
-FrameTiles_39_69c0::
+FrameTiles_Sticker_Appear_9::
 	INCBIN "gfx/frames/39/69c0.2bpp"
 
-FrameTiles_39_69e0::
+FrameTiles_Sticker_Appear_10::
 	INCBIN "gfx/frames/39/69e0.2bpp"
 
-FrameTiles_39_6a00::
+FrameTiles_Sticker_Appear_11::
 	INCBIN "gfx/frames/39/6a00.2bpp"
 
-FrameTiles_39_6a20::
+FrameTiles_Sticker_Appear_12::
 	INCBIN "gfx/frames/39/6a20.2bpp"
 
-FrameTiles_39_6a40::
+FrameTiles_Sticker_Appear_13::
 	INCBIN "gfx/frames/39/6a40.2bpp"
 
-FrameTiles_39_6a60::
+FrameTiles_Sticker_Appear_14::
 	INCBIN "gfx/frames/39/6a60.2bpp"
 
-FrameTiles_39_6a80::
+FrameTiles_Sticker_Appear_15::
 	INCBIN "gfx/frames/39/6a80.2bpp"
 
-FrameTiles_39_6aa0::
+FrameTiles_Sticker_Appear_16::
 	INCBIN "gfx/frames/39/6aa0.2bpp"
 
-FrameTiles_39_6ac0::
+FrameTiles_Sticker_Appear_17::
 	INCBIN "gfx/frames/39/6ac0.2bpp"
 
-FrameTiles_39_6ae0::
+FrameTiles_Sticker_Appear_18::
 	INCBIN "gfx/frames/39/6ae0.2bpp"
 
-FrameTiles_39_6b00::
+FrameTiles_Sticker_Appear_19::
 	INCBIN "gfx/frames/39/6b00.2bpp"
 
-FrameTiles_39_6b20::
+FrameTiles_Sticker_Appear_20::
 	INCBIN "gfx/frames/39/6b20.2bpp"
 
 FrameTiles_Obj_Animate_19::
@@ -718,139 +718,139 @@ FrameSprites_Player_ExitAfterJingle_52::
 	db 0, 16
 	db 8, -16
 
-FrameSprites_39_740a::
+FrameSprites_Coconut_1::
 	db -9, -9
 	db 8, 0
 
-FrameSprites_39_740e::
+FrameSprites_Coconut_2::
 	db -9, -9
 	db 8, 0
 
-FrameSprites_39_7412::
+FrameSprites_Coconut_3::
 	db -9, -6
 	db 8, 0
 
-FrameSprites_Coconut_6::
+FrameSprites_Coconut_4::
 	db -8, -5
 	db 8, 0
 
+FrameSprites_Coconut_5::
+	db -8, -7
+	db 8, 0
+
+FrameSprites_Coconut_6::
+	db -8, -7
+	db 8, 0
+
 FrameSprites_Coconut_7::
-	db -8, -7
-	db 8, 0
-
-FrameSprites_39_741e::
-	db -8, -7
-	db 8, 0
-
-FrameSprites_39_7422::
 	db -7, -6
 	db 8, 0
 
-FrameSprites_39_7426::
+FrameSprites_Coconut_8::
 	db -7, -8
 	db 8, 0
 
-FrameSprites_39_742a::
+FrameSprites_Coconut_9::
 	db -5, -9
 	db 8, 2
 
-FrameSprites_39_742e::
+FrameSprites_Coconut_10::
 	db -5, -5
 	db 8, 2
 
-FrameSprites_39_7432::
+FrameSprites_Coconut_11::
 	db -8, -6
 	db 8, 0
 
-FrameSprites_39_7436::
+FrameSprites_CarrierObjectTable::
 	db -4, -8
 
-FrameSprites_39_7438::
+FrameSprites_SpellBonus_BlueBanana::
 	db -8, -8
 	db 8, 0
 
-FrameSprites_39_743c::
+FrameSprites_HUD_Items_Hidden_9::
 	db -4, -7
 
-FrameSprites_39_743e::
+FrameSprites_HUD_Items_Hidden_10::
 	db -2, -7
 
-FrameSprites_39_7440::
+FrameSprites_HUD_Items_Hidden_11::
 	db -2, -7
 
-FrameSprites_39_7442::
+FrameSprites_HUD_Items_Hidden_12::
 	db -2, -7
 
-FrameSprites_39_7444::
+FrameSprites_HUD_Items_Hidden_13::
 	db -2, -7
 
-FrameSprites_39_7446::
+FrameSprites_HUD_Items_Hidden_14::
 	db -2, -7
 
-FrameSprites_39_7448::
+FrameSprites_HUD_Items_Hidden_15::
 	db -2, -7
 
-FrameSprites_39_744a::
+FrameSprites_HUD_Items_Hidden_16::
 	db -2, -7
 
-FrameSprites_39_744c::
+FrameSprites_Sticker_Appear_1::
 	db -16, -11
 
-FrameSprites_39_744e::
+FrameSprites_Sticker_Appear_2::
 	db -12, -14
 
-FrameSprites_39_7450::
+FrameSprites_Sticker_Appear_3::
 	db -10, -17
 
-FrameSprites_39_7452::
+FrameSprites_Sticker_Appear_4::
 	db -8, -20
 
-FrameSprites_39_7454::
+FrameSprites_Sticker_Appear_5::
 	db -3, -20
 
-FrameSprites_39_7456::
+FrameSprites_Sticker_Appear_6::
 	db 3, -20
 
-FrameSprites_39_7458::
+FrameSprites_Sticker_Appear_7::
 	db 5, -17
 
-FrameSprites_39_745a::
+FrameSprites_Sticker_Appear_8::
 	db 7, -14
 
-FrameSprites_39_745c::
+FrameSprites_Sticker_Appear_9::
 	db 7, -11
 
-FrameSprites_39_745e::
+FrameSprites_Sticker_Appear_10::
 	db 9, -5
 
-FrameSprites_39_7460::
+FrameSprites_Sticker_Appear_11::
 	db 7, -11
 
-FrameSprites_39_7462::
+FrameSprites_Sticker_Appear_12::
 	db 7, -14
 
-FrameSprites_39_7464::
+FrameSprites_Sticker_Appear_13::
 	db 5, -17
 
-FrameSprites_39_7466::
+FrameSprites_Sticker_Appear_14::
 	db 3, -20
 
-FrameSprites_39_7468::
+FrameSprites_Sticker_Appear_15::
 	db -3, -20
 
-FrameSprites_39_746a::
+FrameSprites_Sticker_Appear_16::
 	db -8, -20
 
-FrameSprites_39_746c::
+FrameSprites_Sticker_Appear_17::
 	db -10, -17
 
-FrameSprites_39_746e::
+FrameSprites_Sticker_Appear_18::
 	db -12, -14
 
-FrameSprites_39_7470::
+FrameSprites_Sticker_Appear_19::
 	db -16, -11
 
-FrameSprites_39_7472::
+FrameSprites_Sticker_Appear_20::
 	db -19, -5
 
 FrameSprites_Obj_Animate_19::

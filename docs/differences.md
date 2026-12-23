@@ -30,7 +30,7 @@ Player_ExitToEntrance:                    Player_ExitToEntrance:
 
 The retail game leaves a boss level like any other. The demo instead jumps into `Init` just after its Game Boy Color check, which resets the stack and the hardware and starts the game from the Rare logo. Very Gnawty's Lair is the first boss, so a player at a kiosk sees the game start over after it.
 
-One flow script (`Flow_0d_5fa9`, started by `Shop_Leave` (`$0F:44D8`) in bank `$0f`) ends with `FLOW_LOAD_LEVEL` followed by a jump to `$0000`. The retail scripts continue after loading a level.
+One flow script (`Flow_CandysChallenge`, started by `Shop_Leave` (`$0F:44D8`) in bank `$0f`) ends with `FLOW_LOAD_LEVEL` followed by a jump to `$0000`. The retail scripts continue after loading a level.
 
 The same bit is set on the entrances of Candy's challenges. Five of the bosses (Very Gnawty, Necky, Queen B., Really Gnawty and the second Necky) were beaten in PyBoy, brought to one hit from defeat by hand, and the game restarted after each. The boss is still marked in the save afterwards.
 
