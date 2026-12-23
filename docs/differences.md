@@ -146,7 +146,7 @@ Found by comparing the routines. Rows marked "yes" were then played in PyBoy in 
 | Slapping the ground beside Very Gnawty | the Kong is thrown back | nothing happens | yes |
 | Barrels thrown by Diddy (`Player_ThrowCarried`) | get the tall hitbox 8 (16 by 60), like Donkey Kong's | keep the ordinary one (24 by 24) | yes |
 | Bonus coins (`BonusCoin_Count`) | six kinds, 0–5. Each sets bit 6 of save byte 0–5, and bit 6 of byte 8 + world. The same kind counts only once; nothing is added up | one kind. It sets bit 6 of the world's byte and adds one to the counter at `$35`, every time | yes, kinds 0, 1 and 5, and the coin in Candy's Challenge 6 |
-| Link game results (`FE_LinkResult_TwoScoresBody`) | who won or lost, without scores | the same with both scores | yes, with the screen called by hand |
+| Link game results (`FE_LinkResult_TwoScoresBody`) | who won or lost, without scores | the same with both scores | yes, and in the demo after a linked game |
 | Tune on the "You Win" and "You Lose" screens (`FE_LinkResult_CompareBody`) | song `$0A` for a win, `$09` for a loss | the other way round | yes, with the screen called by hand |
 
 **Why the slap is so strong.** A slap puts an invisible object in front of Donkey Kong (`ObjInit_HandSlap_Hitbox`). The demo's Krusha is defeated by any object that is not the Kong himself, so the slap works on him like a thrown barrel. Retail tells the two apart. Thrown barrels defeat both kinds of Krusha in both games.
@@ -155,7 +155,7 @@ Found by comparing the routines. Rows marked "yes" were then played in PyBoy in 
 
 **Why a thrown barrel hurts the thrower.** The bosses' touch routines are called for anything that touches the boss, not just the Kong. Retail begins by asking which it was, and ignores the rest. The demo never asks: it looks at what the Kong is doing, sees that he is not jumping or rolling, and hurts him as if he had walked into the boss. It cannot normally be seen, because the only barrel in these arenas is the DK Barrel, which opens at a touch. The slap can, as it counts as an object too.
 
-**What the link result screen is given.** Retail's games hand it both scores. The demo's Crosshair Cranky hands over only 1 and 0 for won and lost (`Cranky_CheckGameOver`, `$FE`), so the demo's screen has no scores to show.
+**What the link result screen is given.** Retail's games hand it both scores. The demo's Crosshair Cranky hands over only 1 and 0 for won and lost (`Cranky_CheckGameOver`, `$FE`), so the demo's screen has no scores to show. What that leads to is under [Linked play](#linked-play).
 
 **Hitboxes** (`Hitboxes`, bank `$09`). The demo has 82, retail 83: the extra one, number 16, is for the fuel barrel, so later numbers are one higher in retail. Sixteen were changed. The table gives half width, half height, x and y. Each was tried in PyBoy by giving it to an object next to the Kong, or to the Kong himself, and moving him past a pixel at a time; the contact began and ended where the table says it should.
 
@@ -175,10 +175,38 @@ Found by comparing the routines. Rows marked "yes" were then played in PyBoy in 
 | 71, 72 | Croctopus | 20, 20 and 15, 15 | 16, 8 and 16, 16 | the first is much bigger in the demo |
 | 75 | `ObjInit_Touch_Hurt_1` | 8, 10, 0, −5 | 10, 10, 0, 2 | narrower and 7 pixels higher in the demo |
 
+## Linked play
+
+Played with two copies of the demo joined by an emulated link cable. The code is all there, but each step needs something put back in a scratch copy of the ROM:
+
+| Put back | What then works |
+|---|---|
+| the Link-Up action in the main menu (`$F1:64CD`, `$FF` → `$84`, as in retail) | "Press START to connect", the handshake, and the menu with Funky Bomber, Crosshair Cranky and Hi-Score. Funky Bomber starts |
+| the five Crosshair Cranky actions (`Ring_15`, `$FE` → `$FF`) | nothing yet: see below |
+| the `pop af` in `FE_LinkMenu` (`$F2:6EAF`) blanked | all five Crosshair Cranky games start on both sides |
+
+In this menu the action `$FE` means "do nothing" and `$FF` "start", so with only Link-Up put back, Funky Bomber is the one item that works. Hi-Score and the Crosshair Cranky games are marked "do nothing".
+
+**The lost return address.** `FE_LinkMenu` throws away its return address before it opens a submenu. A choice made there then returns one level too far, into the ordinary one-player menu, and the other Game Boy waits for ever at "Awaiting remote link." Retail calls `FE_LinkMenu_Select` there and has no `pop af`.
+
+**Funky Bomber** starts Funky Fishing on both Game Boys. It is a test scene more than a game. Funky swims about on Enguarde with his hook, beside an empty boat. There are no fish, the score stays at 0 and the time bar stays full. It was still running after four minutes, and nothing was found that ends it but the reset with A, B, Start and Select (read in the code). The two keep sending each other data (474,000 bytes in that time), but neither player ever sees the other. Pulling the cable changes nothing: the check for a silent partner is there, and the jump that should quit is never reached.
+
+**Crosshair Cranky** agrees on the game over the cable, about a dozen bytes, and then never uses it again: `$F5` and `$FE` have no link code at all. The two play side by side, each alone, and with different Kremlings. Each decides by itself who won. If you lose, your screen says that the other player has won, so when both lost at "Wanted", one screen read "Player 1 Loses, Player 2 Wins" and the other "Player 1 Wins, Player 2 Loses". The first to lose goes back to the menu while the other plays on.
+
+**The names on the menu are wrong.** Three of the five items have a name, and none starts the game it names:
+
+| Item | Name shown | Game started |
+|---|---|---|
+| 1 | Buddy's Beware | Kremling Krackdown |
+| 2 | Barrel O' Kremlings | Kremlings and Kongs |
+| 3 | Wanted | Barrel O' Kremlings |
+| 4 | none | Wanted |
+| 5 | none | Buddy's Beware |
+
 ## Unfinished parts
 
 - **View Items.** The screen works another way than retail's: two pages of five sprites that fly in and out in lines (`FE_ViewItems_Loop`, `$F1:5713`). Retail scrolls through the items. The pages are titled FUNKY BOMBER and CANDY KLASH, two games that were dropped, with five icons each (`ViewItemsPages`, `$F1:647A`). Retail still has this table, with nothing reading it. (Read in the code.)
-- **A clock for Funky Fishing.** `Fishing_CountDownClock` (`$50:4C85`) counts down minutes and seconds and ends the game when they run out. Its switch, `wFishing_ClockOn` (`$DDB8`), is only ever cleared, so the clock never runs. Retail has no such routine. (Read in the code.)
+- **A clock for Funky Fishing.** `Fishing_CountDownClock` (`$50:4C85`) counts down minutes and seconds and ends the game when they run out. Its switch, `wFishing_ClockOn` (`$DDB8`), is only ever cleared, so the clock never runs. Retail has no such routine. (Read in the code; in a linked game of four minutes the time never moved.)
 - **Bonus menu.** With its action put back in a scratch copy of the ROM, the menu offers Funky Fishing, Hi-Score and Crosshair Cranky. Funky Fishing is only the link half of the retail game. Hi-Score has no score table: its action, `$8C`, starts an early Galleon Gunner that cannot be won. Crosshair Cranky has five games, chosen from a plain menu instead of a map.
 - **Funky Bomber.** The Link-Up menu calls the fishing game by this name, but it was a game of its own. Sprites 11 to 18 of `SpriteAnimTable` (`$F0:5A07`) show Funky's barrel plane, falling barrels, parachutes, splashes, smoke and what look like ships of several lengths, and five more pictures go with them. Nothing draws any of it, here or in retail. The retail project's [notes on unused content](https://github.com/GamingFanboy365/dkcgbc-disasm/blob/main/docs/unused.md#what-funky-bomber-was) have the details.
 - **Two teams.** Text group 12 (in each language's text bank) holds results for a race between a Red Team and a Yellow Team, "Great job, Red Team!" and so on. Nothing loads the group: `LoadTextString` is called from seven places, never with group 12.
