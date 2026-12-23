@@ -368,6 +368,8 @@ NAMES = {
     (0x06, 0x42D0): "CameraRegions_MillstoneMayhem_Area2",
     (0x06, 0x4360): "CameraRegions_RopeBridgeRumble",
     (0x06, 0x4410): "CameraRegions_UnusedRoom2",
+    (0x06, 0x4430): "CameraRegions_UnusedLevel",
+    (0x06, 0x4560): "CameraRegions_UnusedRoomSpare",
     (0x06, 0x4BC0): "CameraRegions_BarrelCannonCanyon",
     (0x06, 0x4C90): "CameraRegions_OrangUtanGang_Area1",
     (0x06, 0x4F80): "CameraRegions_CroctopusChase",

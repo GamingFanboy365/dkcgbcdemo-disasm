@@ -83,7 +83,10 @@ def camera_regions(rom, map_headers):
     flags) whose same edge is used (GetCameraRegionEdge). UpdateCameraRegion picks the
     first box that contains the player; lists have no terminator."""
     b = hints.CAMERA_BANK
-    starts = sorted(set(h["c45c"] for h in map_headers))
+    starts = sorted(set(h["c45c"] for h in map_headers)
+                    # the unused level's boxes and a spare room's, which no
+                    # map header points to (docs/differences.md)
+                    | {0x4430, 0x4560})
     return b, spans(starts, used_end(rom, b))
 
 

@@ -81,12 +81,81 @@ Settings of single objects, found by comparing every level's object lists by pos
 |---|---|---|
 | Temple Tempest, the barrel cannon at x `$24FB` | launch speed `$200`, times `$64` and `$64` | `$350`, `$32` and `$32` |
 | Snow Barrel Blast, the barrel cannon at x `$7D5` | launch speed `$420`, lock time `$23` | `$380`, `$19` |
+| Snow Barrel Blast, the barrel cannon at x `$1915` | launch speed `$400`, lock time `$32` | `$380`, `$19` |
+| Reptile Rumble and Forest Frenzy, one moving Zinger each (x `$900`, `$149F`) | speed `$8E00`, acceleration `$18` | `$8C00`, `$16` |
+| Snow Barrel Blast, the moving Zinger at x `$2626` | speed `$7800`, acceleration `$14` | `$4700`, `$15` |
+| Necky Nutmare, the Krusha at x `$1798` | walks 27 and 93 pixels to either side | 37 and 75 |
+| Elevator Antics, the ropes at x `$768` and `$7B6` | hang 49 and 50 pixels higher | |
+| Slipslide Ride and Snow Barrel Blast | have stickers 2 and 3 | 3 and 2 |
+| Tanked Up Trouble, prize of the shuffle game | an animal token | an extra life |
+| Platform Perils, prize of the shuffle game | an extra life | an animal token |
+| Ice Age Alley, the barrel at x `$13F8` | steel | wooden |
+| Letter ring of the spelling games in Candy's Challenge 4 | radius 20 | 22 |
 | Oil Drum Alley | seven of the drums patch the map with the same record | each has its own |
 | Matching games of Trick Track Trek and Ice Age Alley | a pattern of 6 | 12 |
 | Trick Track Trek, Vulture Culture and Slipslide Ride, one Zinger each | sets off the other way | |
 | Sticker pads | solid from the start | not |
 
 The scripts that move platforms, millstones, drums and Croctopus are the same in both games.
+
+## Level by level
+
+This compares the object lists of every level and room, matched by kind and position. Moves of a few pixels are left out: most levels have some, and so do most strings of bananas. All of it was read from the data, not seen in play.
+
+| Level | Only in the demo | Only in retail |
+|---|---|---|
+| Jungle Hijinxs | a second exit | |
+| Torchlight Trouble | | 4 Squawks crates |
+| Misty Mine | | 36 brightness changes (the mist) |
+| Manic Mincers, Poison Pond | | 4 strings of bananas each |
+| Elevator Antics | | 2 strings of bananas |
+| Tree Top Town | | 2 barrel cannons, 2 strings of bananas |
+| Snow Barrel Blast | | a barrel cannon at x `$1923` |
+| Platform Perils, Mine Cart Madness | | a string of bananas each |
+| Tanked Up Trouble | a fuel barrel, 2 strings of bananas | |
+| Barrel Cannon Canyon, bonus room | | 3 strings of bananas |
+| Candy's Challenge 5 | a bunch of bananas as the reward | a bonus coin |
+| `UnusedRoom1` | 8 strings of bananas, an animal crate, an extra life and an exit | nothing at all |
+
+- **Boss arenas.** In all seven the Kong starts at x 64 instead of 32, standing instead of walking in, and the DK Barrel stands at x 92 instead of 71. Very Gnawty and Really Gnawty start in the middle, at x 160 instead of 240.
+- **Bonus rooms.** In four of them (Blackout Basement, Ice Age Alley and two in Stop & Go Station) the view starts 8 to 32 pixels lower than in retail; in one of Bouncy Bonanza's it starts 16 pixels higher. The cannons and prizes are placed to match.
+- **Camera.** Apart from bonus rooms, only Slipslide Ride, Mine Cart Madness, Tree Top Town and Platform Perils have camera areas of a different shape, in one or two places each. Six lists end in areas of rooms that do not exist: 19 of them are the unused level's (see below), 10 stand after Misty Mine's first room.
+- **Colours.** Torchlight Trouble uses the palette of its own lit bonus room. Loopy Lights has a palette to itself; retail uses Misty Mine's for both. All other levels have the same colours, but for a few shades in Candy's Challenge 6 and one room of Blackout Basement.
+- **Sound.** Every song and every sound effect is identical, note for note.
+
+## How the Kongs and enemies behave
+
+Read by comparing the routines, not tried out unless it says so.
+
+| | Demo | Retail |
+|---|---|---|
+| Turning round in a roll (`Player_Roll`) | keeps the speed | always 718 or 706 (`$FD3E`, `$02C2`) |
+| Rolling into a wall | nothing special | the speed is cancelled |
+| Bouncing back with a barrel in hand (`Player_Recoil`) | the barrel is dropped | it is thrown |
+| Hand slap on a Krusha (`Krusha_Touch`) | defeats an ordinary one | never does |
+| Hand slap on a gray Krusha | gives a banana each time | gives none |
+| Objects thrown at a Krusha | anything defeats it | only two kinds of object |
+| Bosses and thrown objects (`StompBoss_Touch`, `KingKRool_Touch`) | not treated apart from the Kong | ignored |
+| Jumping on a boss that has just been hit | the ordinary bounce back | bounces away from the nearer wall (`BouncePlayerOffBoss`) |
+| Rolling into King K. Rool, or slapping him | counts as a hit | the Kong bounces back |
+| Coconuts knocked away (`BouncingCoconut_Touch`) | turn the Kong's own speed round | fly off at a fixed speed |
+| Entrances (`Entrance_Touch`) | open at a touch or with a button | two of them, in Ropey Rampage and Barrel Cannon Canyon, also have to be entered in a jump |
+| Matching games (`MatchBonus_Item_Touch`) | any picture can be the first, if the order is free | picture `$10` loses at once |
+| Stickers | marked in the save when touched, once per world | fly to the counter first |
+| Lights going out (`LightsTimer`) | swaps two palettes every 64 frames | flickers as a countdown runs out |
+| Bonus coins | six kinds, 0–5, each with its own mark in the save | one kind, and a counter in the save |
+| Link game results (`FE_LinkResult_TwoScoresBody`) | compares one byte of each score and shows no scores | compares and shows the whole scores |
+
+**Hitboxes** (`Hitboxes`, bank `$09`). The demo has 82, retail 83: the extra one, number 16, is for the fuel barrel, so later numbers are one higher in retail. These were changed (half width, half height, x, y):
+
+| | Demo | Retail |
+|---|---|---|
+| Platforms | 16, 8, 0, −8 | 16, 1, 0, −1 |
+| Buried items | 8, 5, 0, −5 | 12, 5, 0, −5 |
+| Swimming Kong | 12, 6, 0, −6 | 12, 8, 0, −4 |
+| Kong on a rope | 8, 10, −7, 1 and 8, 12, −7, −1 | 9, 10, −6, 1 and 9, 12, −6, −1 |
+| Winky | 10, 10, 0, −10 | 10, 16, 0, −16 |
+| Croctopus | 20, 20 and 15, 15 | 16, 8 and 16, 16 |
 
 ## Unfinished parts
 
@@ -122,11 +191,23 @@ The score counts up in all but Buddies Beware; retail counts down.
 
 Bank `$FF` holds 27 pieces of text that nothing points to. The demo's instructions for Barrel O'Kremlings are a placeholder, shown in English in the German, Spanish and Italian versions too: "Hit the kremlings, / but miss too many / and your out. / Win 123 points / to pass." The proper translations are there, unused, among them "Triff genug Kremlings, sonst bist du draußen!" and "Pestali tutti o sarai fuori!". The words of the pause menu are in English in every language. Some names were changed later: "Gaffe à tes Potes" was "Conseil d'ami", "Kremling-Kontrolle" was "Kremling-Kong-Stop", and "Perseguido" was "Se busca".
 
+In the text banks `$10`–`$14`, 55 messages are worded differently. Most are corrections:
+
+| Language | Changed | For example (demo, then retail) |
+|---|---|---|
+| French | 25 | "je n'était pas" → "je n'étais pas"; "video" → "vidéo" |
+| German | 13 | "Kreisel-Fass" → "'Kuschel-Fass'"; "Nimm endlich die alberne Krawatte ab!" → "Steh' nicht so affig hier herum!" |
+| Spanish | 11 | "Estoy gastando saliva!" → "Estoy malgastando saliva!" |
+| English | 4 | "Buddy's Beware" → "Buddies Beware"; "If I was playing, I'd have found everything!" also gained "There must be some bonus rooms you haven't found!" |
+| Italian | 2 | the same added sentence |
+
 ## An unused level
 
 `LevelObjects_UnusedLevel` (`$0B:6B86`) is the complete object list of a level that is not in the game: 150 entries over 7,280 pixels, with 38 elevator platforms, 15 Kritters, 27 Zingers, 13 DK Barrels, four barrel cannons, an animal crate, a Star Barrel, the four KONG letters and 45 strings of bananas. Retail has a single 0 byte in its place. No code or table in the demo points to it.
 
-Its map is gone. The 15 Kritters should walk on solid ground, and in most levels the walking enemies do, but on none of the demo's maps long enough do more than 10 of the 15. The elevators have the look of those in the temple levels, and no other list uses this kind of elevator, so it may have been a temple level. Which one it was meant to be is not known.
+Its map is gone, but its camera areas are not. `CameraRegions_UnusedLevel` (`$06:4430`) is a list of 19 areas, `$1C80` pixels wide in all, that no map uses either. All 150 objects lie inside them; the same test against the demo's other long levels fits 88% of the objects at best. The path starts in a room at the lower left, splits in two around x `$A20` and again around `$1558`, and reaches from the top of the map down to line 512.
+
+Both lists stand right after those of the last room of the Tree Top Town group (`TreeTopTown_Area1`), each in its own table, and these tables are sorted by scenery. So it was very probably a treetop level, a third one next to Tree Top Town and Rope Bridge Rumble. On none of the demo's maps long enough do more than 10 of the 15 Kritters stand on solid ground, so the map itself is not hiding under another name. What the level was called is not known.
 
 ## Content that was removed
 

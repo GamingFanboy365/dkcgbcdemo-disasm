@@ -91,7 +91,9 @@ CameraRegions_UnusedRoom2::
 
 CameraRegions_TreeTopTown_Area1::
 	dw $0000, $0000, $0000, $00a0, $0000, $0008, $0000, $0130 ; left, right, top, bottom
-	dw $0000, $0000, $4443, $00f0, $0000, $00d0, $0000, $0170
+
+CameraRegions_UnusedLevel::
+	dw $0000, $0000, $4443, $00f0, $0000, $00d0, $0000, $0170 ; left, right, top, bottom
 	dw $4433, $00f0, $4453, $0370, $0000, $0020, $0000, $0170
 	dw $4443, $0370, $4463, $0450, $0000, $0020, $0000, $00d0
 	dw $4453, $0450, $4473, $0698, $0000, $0020, $0000, $0130
@@ -110,7 +112,9 @@ CameraRegions_TreeTopTown_Area1::
 	dw $0000, $0a20, $0000, $0b60, $4493, $00e8, $44a3, $0118
 	dw $4503, $16e0, $4553, $19e8, $0000, $0080, $0000, $01a0
 	dw $4543, $19e8, $0000, $1c80, $0000, $0060, $0000, $0200
-	dw $0000, $0000, $0000, $00c0, $0000, $0008, $0000, $0098
+
+CameraRegions_UnusedRoomSpare::
+	dw $0000, $0000, $0000, $00c0, $0000, $0008, $0000, $0098 ; left, right, top, bottom
 
 CameraRegions_SlipslideRide::
 	dw $0000, $0010, $4583, $0148, $0000, $0640, $0000, $0820 ; left, right, top, bottom

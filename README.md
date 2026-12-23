@@ -30,7 +30,7 @@ How the demo differs from the retail game is written up in **[docs/differences.m
 | Byte-for-byte rebuild | **100%** | `make` checks the SHA-1, and `make check` reassembles everything with the Python assembler (0 differing bytes) |
 | Code traced and disassembled | **100%** of what the tracer reaches | 92,860 bytes of code in 13,098 labelled places |
 | Routine names | **100%** | all 1,655 global code labels have real names; most are the retail project's, for the same routine or an earlier form of it |
-| Data label names | **92%** | 10,499 of 11,443; the rest are named by kind and address (`Frame_20_4b0a`, …) |
+| Data label names | **100%** | all 11,445; the names are the retail project's wherever retail has the same data |
 | Main-game RAM names (WRAM, SRAM, HRAM) | **88%** | 152 of the retail project's 173 variables placed; 98% of RAM operands in the code are written by name |
 | Front-end and Crosshair Cranky RAM names | **86%** | 157 of 182 |
 | Funky's Fishing RAM names | **55%** | 69 of 125, and ten that only the demo has; many of the rest belong to parts of the game the demo lacks. The routines it copies to RAM are decoded too |
