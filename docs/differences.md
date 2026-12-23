@@ -142,24 +142,38 @@ Found by comparing the routines. Rows marked "yes" were then played in PyBoy in 
 | Stickers (`Sticker_Touch`) | marked in the save when touched, once per world | fly to the counter first, about half a second | yes, with the routine put on another object |
 | Lights going out | the background goes dark, the Kongs, enemies and barrels stay bright | everything goes dark | yes, Loopy Lights |
 | `LightsTimer` | swaps two palettes every 64 frames; it did not run in Loopy Lights | flickers as a countdown runs out | in part |
-| Bosses and thrown objects (`StompBoss_Touch`, `KingKRool_Touch`) | not treated apart from the Kong | ignored | no |
-| Bonus coins | six kinds, 0–5, each with its own mark in the save | one kind, and a counter in the save | no |
-| Link game results (`FE_LinkResult_TwoScoresBody`) | compares one byte of each score and shows no scores | compares and shows the whole scores | no |
+| Throwing a barrel at a boss (`StompBoss_Touch`, `KingKRool_Touch`) | the Kong is hurt, even from across the screen, and the boss is not | the barrel breaks and nobody is hurt | yes, Very Gnawty and King K. Rool, with a barrel put in the arena |
+| Slapping the ground beside Very Gnawty | the Kong is thrown back | nothing happens | yes |
+| Barrels thrown by Diddy (`Player_ThrowCarried`) | get the tall hitbox 8 (16 by 60), like Donkey Kong's | keep the ordinary one (24 by 24) | yes |
+| Bonus coins (`BonusCoin_Count`) | six kinds, 0–5. Each sets bit 6 of save byte 0–5, and bit 6 of byte 8 + world. The same kind counts only once; nothing is added up | one kind. It sets bit 6 of the world's byte and adds one to the counter at `$35`, every time | yes, kinds 0, 1 and 5, and the coin in Candy's Challenge 6 |
+| Link game results (`FE_LinkResult_TwoScoresBody`) | who won or lost, without scores | the same with both scores | yes, with the screen called by hand |
+| Tune on the "You Win" and "You Lose" screens (`FE_LinkResult_CompareBody`) | song `$0A` for a win, `$09` for a loss | the other way round | yes, with the screen called by hand |
 
 **Why the slap is so strong.** A slap puts an invisible object in front of Donkey Kong (`ObjInit_HandSlap_Hitbox`). The demo's Krusha is defeated by any object that is not the Kong himself, so the slap works on him like a thrown barrel. Retail tells the two apart. Thrown barrels defeat both kinds of Krusha in both games.
 
 **The ledge in Ropey Rampage.** The bonus entrance at x `$8BD` is in the side of a pit. In the demo the Kong who simply walks off the ledge above it falls past the entrance and lands in the bonus room. In retail the same fall costs a life.
 
-**Hitboxes** (`Hitboxes`, bank `$09`). The demo has 82, retail 83: the extra one, number 16, is for the fuel barrel, so later numbers are one higher in retail. These were changed (half width, half height, x, y; read in the table, not measured in play):
+**Why a thrown barrel hurts the thrower.** The bosses' touch routines are called for anything that touches the boss, not just the Kong. Retail begins by asking which it was, and ignores the rest. The demo never asks: it looks at what the Kong is doing, sees that he is not jumping or rolling, and hurts him as if he had walked into the boss. It cannot normally be seen, because the only barrel in these arenas is the DK Barrel, which opens at a touch. The slap can, as it counts as an object too.
 
-| | Demo | Retail |
-|---|---|---|
-| Platforms | 16, 8, 0, −8 | 16, 1, 0, −1 |
-| Buried items | 8, 5, 0, −5 | 12, 5, 0, −5 |
-| Swimming Kong | 12, 6, 0, −6 | 12, 8, 0, −4 |
-| Kong on a rope | 8, 10, −7, 1 and 8, 12, −7, −1 | 9, 10, −6, 1 and 9, 12, −6, −1 |
-| Winky | 10, 10, 0, −10 | 10, 16, 0, −16 |
-| Croctopus | 20, 20 and 15, 15 | 16, 8 and 16, 16 |
+**What the link result screen is given.** Retail's games hand it both scores. The demo's Crosshair Cranky hands over only 1 and 0 for won and lost (`Cranky_CheckGameOver`, `$FE`), so the demo's screen has no scores to show.
+
+**Hitboxes** (`Hitboxes`, bank `$09`). The demo has 82, retail 83: the extra one, number 16, is for the fuel barrel, so later numbers are one higher in retail. Sixteen were changed. The table gives half width, half height, x and y. Each was tried in PyBoy by giving it to an object next to the Kong, or to the Kong himself, and moving him past a pixel at a time; the contact began and ended where the table says it should.
+
+| No. | Whose | Demo | Retail | What it does |
+|---|---|---|---|---|
+| 6 | platforms, big animal tokens | 16, 8, 0, −8 | 16, 1, 0, −1 | touched from 14 pixels higher up in the demo |
+| 16 | buried items, sticker pads | 8, 5, 0, −5 | 12, 5, 0, −5 | 4 pixels wider to each side in retail |
+| 20, 33 | Diddy and Donkey Kong carrying a barrel | 8, 10, −7, −10 and 8, 16, −1, −16 | 8, 10, 0, −10 and 8, 16, 0, −16 | off centre in the demo, by 7 pixels for Diddy |
+| 22, 35 | Diddy and Donkey Kong on a rope | 8, 10, −7, 1 and 8, 12, −7, −1 | 9, 10, −6, 1 and 9, 12, −6, −1 | 2 pixels wider in retail, on one side |
+| 23, 36 | Diddy and Donkey Kong swimming | 12, 6, 0, −6 | 12, 8, 0, −4 | 4 pixels further down in retail |
+| 24 | Diddy crawling | 8, 6, 0, −9 | 8, 6, 0, −6 | 3 pixels too high in the demo |
+| 37 | no animation found | 8, 6, 0, −9 | 8, 6, 0, −6 | the same |
+| 38 | Donkey Kong crouching and crawling | 8, 6, 0, −6 | 8, 7, 0, −7 | 2 pixels taller in retail |
+| 46 | Winky | 10, 10, 0, −10 | 10, 16, 0, −16 | 12 pixels taller in retail |
+| 55 | `ObjInit_Touch_Enemy` | 10, 8, 0, −8 | 10, 9, 0, −7 | 2 pixels taller in retail |
+| 57 | Squidge | 8, 8, 0, −8 | 8, 8, 0, 0 | 8 pixels higher in the demo |
+| 71, 72 | Croctopus | 20, 20 and 15, 15 | 16, 8 and 16, 16 | the first is much bigger in the demo |
+| 75 | `ObjInit_Touch_Hurt_1` | 8, 10, 0, −5 | 10, 10, 0, 2 | narrower and 7 pixels higher in the demo |
 
 ## Unfinished parts
 
