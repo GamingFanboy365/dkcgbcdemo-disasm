@@ -117,7 +117,7 @@ This compares the object lists of every level and room, matched by kind and posi
 | Candy's Challenge 5 | a bunch of bananas as the reward | a bonus coin |
 | `UnusedRoom1` | 8 strings of bananas, an animal crate, an extra life and an exit | nothing at all |
 
-- **Boss arenas.** In all seven the Kong starts at x 64 instead of 32, standing instead of walking in, and the DK Barrel stands at x 92 instead of 71. Very Gnawty and Really Gnawty start in the middle, at x 160 instead of 240.
+- **Boss arenas.** In all seven the Kong starts at x 64 instead of 32, standing instead of walking in, and the DK Barrel stands at x 92 instead of 71. Very Gnawty and Really Gnawty start in the middle, at x 160 instead of 240. (Seen in PyBoy in Very Gnawty's Lair: he is on the Kong within a second or two.)
 - **Bonus rooms.** In four of them (Blackout Basement, Ice Age Alley and two in Stop & Go Station) the view starts 8 to 32 pixels lower than in retail; in one of Bouncy Bonanza's it starts 16 pixels higher. The cannons and prizes are placed to match.
 - **Camera.** Apart from bonus rooms, only Slipslide Ride, Mine Cart Madness, Tree Top Town and Platform Perils have camera areas of a different shape, in one or two places each. Six lists end in areas of rooms that do not exist: 19 of them are the unused level's (see below), 10 stand after Misty Mine's first room.
 - **Colours.** Torchlight Trouble uses the palette of its own lit bonus room. Loopy Lights has a palette to itself; retail uses Misty Mine's for both. All other levels have the same colours, but for a few shades in Candy's Challenge 6 and one room of Blackout Basement.
@@ -125,28 +125,32 @@ This compares the object lists of every level and room, matched by kind and posi
 
 ## How the Kongs and enemies behave
 
-Read by comparing the routines, not tried out unless it says so.
+Found by comparing the routines. Rows marked "yes" were then played in PyBoy in both games, with the same scene set up in each: one enemy put where it was needed, the Kong moved next to it, and the rest left to the game. In King K. Rool's fight the guard that makes touching him hurt was switched off by hand, and his crown was left out.
 
-| | Demo | Retail |
-|---|---|---|
-| Turning round in a roll (`Player_Roll`) | keeps the speed | always 718 or 706 (`$FD3E`, `$02C2`) |
-| Rolling into a wall | nothing special | the speed is cancelled |
-| Bouncing back with a barrel in hand (`Player_Recoil`) | the barrel is dropped | it is thrown |
-| Hand slap on a Krusha (`Krusha_Touch`) | defeats an ordinary one | never does |
-| Hand slap on a gray Krusha | gives a banana each time | gives none |
-| Objects thrown at a Krusha | anything defeats it | only two kinds of object |
-| Bosses and thrown objects (`StompBoss_Touch`, `KingKRool_Touch`) | not treated apart from the Kong | ignored |
-| Jumping on a boss that has just been hit | the ordinary bounce back | bounces away from the nearer wall (`BouncePlayerOffBoss`) |
-| Rolling into King K. Rool, or slapping him | counts as a hit | the Kong bounces back |
-| Coconuts knocked away (`BouncingCoconut_Touch`) | turn the Kong's own speed round | fly off at a fixed speed |
-| Entrances (`Entrance_Touch`) | open at a touch or with a button | two of them, in Ropey Rampage and Barrel Cannon Canyon, also have to be entered in a jump |
-| Matching games (`MatchBonus_Item_Touch`) | any picture can be the first, if the order is free | picture `$10` loses at once |
-| Stickers | marked in the save when touched, once per world | fly to the counter first |
-| Lights going out (`LightsTimer`) | swaps two palettes every 64 frames | flickers as a countdown runs out |
-| Bonus coins | six kinds, 0–5, each with its own mark in the save | one kind, and a counter in the save |
-| Link game results (`FE_LinkResult_TwoScoresBody`) | compares one byte of each score and shows no scores | compares and shows the whole scores |
+| | Demo | Retail | Seen |
+|---|---|---|---|
+| Hand slap on a Krusha (`Krusha_Touch`) | defeats him, the gray one too | he takes no harm | yes |
+| Rolling into King K. Rool while he can be hit (`KingKRool_Touch`) | counts as a hit | the Kong bounces back | yes |
+| Slapping him | counts as a hit | nothing happens | yes |
+| Jumping on a boss that has just been hit | the Kong always bounces backwards, even into a wall | next to a wall he bounces away from it (`BouncePlayerOffBoss`) | yes, Very Gnawty |
+| Bouncing back with a barrel in hand (`Player_Recoil`) | the barrel is dropped | it is thrown | yes |
+| Rolling into a low passage, where the Kongs crawl (`Player_Roll`) | the roll goes on inside | the Kong stops at the mouth until the roll ends, then crawls | yes, Reptile Rumble's first bonus room |
+| Turning round in a roll | keeps the speed (676 to 705) | always 718 to the left, 706 to the right; too close to notice | yes |
+| Entrances (`Entrance_Touch`) | open at a touch or with a button | two of them, in Ropey Rampage and Barrel Cannon Canyon, only open to a Kong in his bounce animation (`$0A`: off an enemy, or shot from a cannon) | yes, Ropey Rampage |
+| Coconuts knocked away (`BouncingCoconut_Touch`) | turn round at their own speed | fly off at a fixed speed, upwards | yes, with the routine put on another object |
+| Matching games (`MatchBonus_Item_Touch`) | any picture can be the first, if the order is free | picture `$10` loses at once | yes, with the picture put in by hand |
+| Stickers (`Sticker_Touch`) | marked in the save when touched, once per world | fly to the counter first, about half a second | yes, with the routine put on another object |
+| Lights going out | the background goes dark, the Kongs, enemies and barrels stay bright | everything goes dark | yes, Loopy Lights |
+| `LightsTimer` | swaps two palettes every 64 frames; it did not run in Loopy Lights | flickers as a countdown runs out | in part |
+| Bosses and thrown objects (`StompBoss_Touch`, `KingKRool_Touch`) | not treated apart from the Kong | ignored | no |
+| Bonus coins | six kinds, 0–5, each with its own mark in the save | one kind, and a counter in the save | no |
+| Link game results (`FE_LinkResult_TwoScoresBody`) | compares one byte of each score and shows no scores | compares and shows the whole scores | no |
 
-**Hitboxes** (`Hitboxes`, bank `$09`). The demo has 82, retail 83: the extra one, number 16, is for the fuel barrel, so later numbers are one higher in retail. These were changed (half width, half height, x, y):
+**Why the slap is so strong.** A slap puts an invisible object in front of Donkey Kong (`ObjInit_HandSlap_Hitbox`). The demo's Krusha is defeated by any object that is not the Kong himself, so the slap works on him like a thrown barrel. Retail tells the two apart. Thrown barrels defeat both kinds of Krusha in both games.
+
+**The ledge in Ropey Rampage.** The bonus entrance at x `$8BD` is in the side of a pit. In the demo the Kong who simply walks off the ledge above it falls past the entrance and lands in the bonus room. In retail the same fall costs a life.
+
+**Hitboxes** (`Hitboxes`, bank `$09`). The demo has 82, retail 83: the extra one, number 16, is for the fuel barrel, so later numbers are one higher in retail. These were changed (half width, half height, x, y; read in the table, not measured in play):
 
 | | Demo | Retail |
 |---|---|---|
@@ -205,9 +209,13 @@ In the text banks `$10`–`$14`, 55 messages are worded differently. Most are co
 
 `LevelObjects_UnusedLevel` (`$0B:6B86`) is the complete object list of a level that is not in the game: 150 entries over 7,280 pixels, with 38 elevator platforms, 15 Kritters, 27 Zingers, 13 DK Barrels, four barrel cannons, an animal crate, a Star Barrel, the four KONG letters and 45 strings of bananas. Retail has a single 0 byte in its place. No code or table in the demo points to it.
 
-Its map is gone, but its camera areas are not. `CameraRegions_UnusedLevel` (`$06:4430`) is a list of 19 areas, `$1C80` pixels wide in all, that no map uses either. All 150 objects lie inside them; the same test against the demo's other long levels fits 88% of the objects at best. The path starts in a room at the lower left, splits in two around x `$A20` and again around `$1558`, and reaches from the top of the map down to line 512.
+Its map is gone, but its camera areas are not. `CameraRegions_UnusedLevel` (`$06:4430`) is a list of 19 areas, `$1C80` pixels wide in all, that no map uses either. All 150 objects lie inside them; the same test against the demo's other long levels fits 88% of the objects at best. The path starts in a room at the lower left and reaches from the top of the map down to line 512.
 
-Both lists stand right after those of the last room of the Tree Top Town group (`TreeTopTown_Area1`), each in its own table, and these tables are sorted by scenery. So it was very probably a treetop level, a third one next to Tree Top Town and Rope Bridge Rumble. On none of the demo's maps long enough do more than 10 of the 15 Kritters stand on solid ground, so the map itself is not hiding under another name. What the level was called is not known.
+The end of the level can be recognised: an arrow sign at x `$1ABA` and an EXIT sign at x `$1C1D`. There is nothing behind them, though. It is the only one of the long levels without a level exit object, and it has no bonus entrances and no stickers, so it was probably never finished. The areas are chained to each other like those of the other levels, and lead to the right, down a shaft at x `$A20`, on to the right, up, and down again at x `$1558`.
+
+Both lists stand right after those of the last room of the Tree Top Town group (`TreeTopTown_Area1`), each in its own table, and these tables are sorted by scenery. So it was very probably a treetop level, a third one next to Tree Top Town and Rope Bridge Rumble. On none of the demo's maps long enough do more than 10 of the 15 Kritters stand on solid ground, so the map itself is not hiding under another name. What the level was called is not known: the list of level names has none to spare. All 33 levels of the Super Nintendo game are in the demo, so this would have been a new one, like Necky Nutmare.
+
+The list still works. Loaded into Tree Top Town's place in a scratch copy, over a stand-in background, the objects appear where the list puts them and the level can be flown through from end to end with the free flight code. (Seen in PyBoy. The Kritters fall, as there is no ground.)
 
 ## Content that was removed
 
