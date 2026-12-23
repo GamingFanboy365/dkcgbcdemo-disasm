@@ -23,7 +23,7 @@ Cranky_LoadPicture::
 	ld a, BANK(FE_LoadPictureMap)
 	ld hl, FE_LoadPictureMap
 	call FarCall_A_HL
-	call Func_f4_412e
+	call Cranky_UploadBGMap
 	ld a, $f0
 	ld [wFE_FarBank], a
 	pop hl
@@ -179,21 +179,21 @@ Cranky_HDMAAcrossBanks::
 	pop hl
 	call wFE_PrinterData + $1e2
 .continue:
-	call Func_f4_4485
-	call Func_f4_44c1
+	call Cranky_WaitLineAndUpdateSound
+	call Cranky_WaitHBlank
 	ld hl, wFE_ScreenBuffer
 	pop de
 	pop bc
 	dec d
 	call Cranky_StartHBlankDMA
-	call Func_f4_4485
-	call Func_f4_44c1
+	call Cranky_WaitLineAndUpdateSound
+	call Cranky_WaitHBlank
 	pop hl
 	inc d
 	ret
 
 
-Func_f4_412e::
+Cranky_UploadBGMap::
 	ld a, $02
 	ldh [rSVBK], a
 	ld a, $01
@@ -201,23 +201,23 @@ Func_f4_412e::
 	ld hl, wFE_ScreenBuffer
 	ld bc, $9800
 	ld d, $3f
-	call Func_f4_4485
-	call Func_f4_44c1
+	call Cranky_WaitLineAndUpdateSound
+	call Cranky_WaitHBlank
 	call Cranky_StartHBlankDMA
-	call Func_f4_4485
-	call Func_f4_44c1
+	call Cranky_WaitLineAndUpdateSound
+	call Cranky_WaitHBlank
 	xor a
 	ldh [rVBK], a
 	ld hl, wFE_ScreenBuffer + $400
 	call Cranky_StartHBlankDMA
-	call Func_f4_4485
-	call Func_f4_44c1
+	call Cranky_WaitLineAndUpdateSound
+	call Cranky_WaitHBlank
 	ld a, $01
 	ldh [rSVBK], a
 	ret
 
 
-Func_f4_4161::
+Cranky_UploadBGMap9C00::
 	ld a, $02
 	ldh [rSVBK], a
 	ld a, $01
@@ -225,17 +225,17 @@ Func_f4_4161::
 	ld hl, wFE_ScreenBuffer
 	ld bc, $9c00
 	ld d, $3f
-	call Func_f4_4485
-	call Func_f4_44c1
+	call Cranky_WaitLineAndUpdateSound
+	call Cranky_WaitHBlank
 	call Cranky_StartHBlankDMA
-	call Func_f4_4485
-	call Func_f4_44c1
+	call Cranky_WaitLineAndUpdateSound
+	call Cranky_WaitHBlank
 	xor a
 	ldh [rVBK], a
 	ld hl, wFE_ScreenBuffer + $400
 	call Cranky_StartHBlankDMA
-	call Func_f4_4485
-	call Func_f4_44c1
+	call Cranky_WaitLineAndUpdateSound
+	call Cranky_WaitHBlank
 	ld a, $01
 	ldh [rSVBK], a
 	ret
@@ -254,14 +254,14 @@ Cranky_InstallSpriteCopy::
 	ret
 
 
-Func_f4_41a3::
+Cranky_ClearPalettes::
 	ld a, $80
 	ldh [rOCPS], a
 	ldh [rBCPS], a
 	ld hl, $ff6b
 	ld d, $40
-	call Func_f4_4485
-	call Func_f4_44c1
+	call Cranky_WaitLineAndUpdateSound
+	call Cranky_WaitHBlank
 	xor a
 .loop_41b5:
 	ld [hl], a
@@ -295,8 +295,8 @@ Cranky_FadeIn::
 	ld a, BANK(FE_ScalePalettes)
 	ld hl, FE_ScalePalettes
 	call FarCall_A_HL
-	call Func_f4_4485
-	call Func_f4_44c1
+	call Cranky_WaitLineAndUpdateSound
+	call Cranky_WaitHBlank
 	call Cranky_UploadPalettes
 	pop af
 	add a, $08
@@ -316,13 +316,13 @@ Cranky_FadeOut::
 	ld a, BANK(FE_ScalePalettes)
 	ld hl, FE_ScalePalettes
 	call FarCall_A_HL
-	call Func_f4_4485
-	call Func_f4_44c1
+	call Cranky_WaitLineAndUpdateSound
+	call Cranky_WaitHBlank
 	call Cranky_UploadPalettes
 	pop af
 	sub $08
 	jr nc, .loop
-	call Func_f4_41a3
+	call Cranky_ClearPalettes
 	ret
 
 
@@ -917,15 +917,15 @@ Cranky_StartHBlankDMA::
 	ret
 
 
-Func_f4_4485::
+Cranky_WaitLineAndUpdateSound::
 	ldh a, [rLY]
 	cp $82
-	jr nz, Func_f4_4485
+	jr nz, Cranky_WaitLineAndUpdateSound
 	call $c930
 	ret
 
 
-Func_f4_448f::
+Cranky_RestoreBGMap::
 	ld a, $02
 	ldh [rSVBK], a
 	ld hl, wFE_SavedBGMap
@@ -961,7 +961,7 @@ Cranky_SetWRAMBank1::
 	ret
 
 
-Func_f4_44c1::
+Cranky_WaitHBlank::
 	push bc
 	push de
 	push hl
@@ -993,11 +993,11 @@ Cranky_DimForPause::
 	ld a, BANK(FE_ScalePalettes)
 	ld hl, FE_ScalePalettes
 	call FarCall_A_HL
-	ld a, BANK(Func_f4_4485)
-	ld hl, Func_f4_4485
+	ld a, BANK(Cranky_WaitLineAndUpdateSound)
+	ld hl, Cranky_WaitLineAndUpdateSound
 	call FarCall_A_HL
-	ld a, BANK(Func_f4_44c1)
-	ld hl, Func_f4_44c1
+	ld a, BANK(Cranky_WaitHBlank)
+	ld hl, Cranky_WaitHBlank
 	call FarCall_A_HL
 	ld a, BANK(Cranky_UploadPalettes)
 	ld hl, Cranky_UploadPalettes
@@ -1021,11 +1021,11 @@ Cranky_UndimAfterPause::
 	ld a, BANK(FE_ScalePalettes)
 	ld hl, FE_ScalePalettes
 	call FarCall_A_HL
-	ld a, BANK(Func_f4_4485)
-	ld hl, Func_f4_4485
+	ld a, BANK(Cranky_WaitLineAndUpdateSound)
+	ld hl, Cranky_WaitLineAndUpdateSound
 	call FarCall_A_HL
-	ld a, BANK(Func_f4_44c1)
-	ld hl, Func_f4_44c1
+	ld a, BANK(Cranky_WaitHBlank)
+	ld hl, Cranky_WaitHBlank
 	call FarCall_A_HL
 	ld a, BANK(Cranky_UploadPalettes)
 	ld hl, Cranky_UploadPalettes
@@ -1049,14 +1049,14 @@ Cranky_DimBackground::
 	ld a, BANK(FE_ScalePalettes)
 	ld hl, FE_ScalePalettes
 	call FarCall_A_HL
-	ld a, BANK(Func_f4_4485)
-	ld hl, Func_f4_4485
+	ld a, BANK(Cranky_WaitLineAndUpdateSound)
+	ld hl, Cranky_WaitLineAndUpdateSound
 	call FarCall_A_HL
 	ld a, BANK(FE_ReadJoypadHeld)
 	ld hl, FE_ReadJoypadHeld
 	call FarCall_A_HL
-	ld a, BANK(Func_f4_44c1)
-	ld hl, Func_f4_44c1
+	ld a, BANK(Cranky_WaitHBlank)
+	ld hl, Cranky_WaitHBlank
 	call FarCall_A_HL
 	ld a, BANK(Cranky_UploadPalettes)
 	ld hl, Cranky_UploadPalettes
@@ -1080,14 +1080,14 @@ Cranky_UndimBackground::
 	ld a, BANK(FE_ScalePalettes)
 	ld hl, FE_ScalePalettes
 	call FarCall_A_HL
-	ld a, BANK(Func_f4_4485)
-	ld hl, Func_f4_4485
+	ld a, BANK(Cranky_WaitLineAndUpdateSound)
+	ld hl, Cranky_WaitLineAndUpdateSound
 	call FarCall_A_HL
 	ld a, BANK(FE_ReadJoypadHeld)
 	ld hl, FE_ReadJoypadHeld
 	call FarCall_A_HL
-	ld a, BANK(Func_f4_44c1)
-	ld hl, Func_f4_44c1
+	ld a, BANK(Cranky_WaitHBlank)
+	ld hl, Cranky_WaitHBlank
 	call FarCall_A_HL
 	ld a, BANK(Cranky_UploadPalettes)
 	ld hl, Cranky_UploadPalettes

@@ -30,7 +30,7 @@ Player_ExitToEntrance:                    Player_ExitToEntrance:
 
 The retail game leaves a boss level like any other. The demo instead jumps into `Init` just after its Game Boy Color check, which resets the stack and the hardware and starts the game from the Rare logo. Very Gnawty's Lair is the first boss, so a player at a kiosk sees the game start over after it.
 
-One flow script (`Flow_0d_5fa9`, started by `Func_0f_44d8` in bank `$0f`) ends with `FLOW_LOAD_LEVEL` followed by a jump to `$0000`. The retail scripts continue after loading a level.
+One flow script (`Flow_0d_5fa9`, started by `Shop_Leave` (`$0F:44D8`) in bank `$0f`) ends with `FLOW_LOAD_LEVEL` followed by a jump to `$0000`. The retail scripts continue after loading a level.
 
 The same bit is set on the entrances of Candy's challenges. Five of the bosses (Very Gnawty, Necky, Queen B., Really Gnawty and the second Necky) were beaten in PyBoy, brought to one hit from defeat by hand, and the game restarted after each. The boss is still marked in the save afterwards.
 
@@ -50,8 +50,35 @@ The first three were read in the ROM and then seen in PyBoy.
 - **Light and mist.** Torchlight Trouble is fully lit and has no Squawks. Misty Mine has no mist. In Blackout Basement and Loopy Lights only the background goes dark, not the Kongs and enemies. (Seen in PyBoy.)
 - **Level maps.** 84 of the 112 maps are identical and the other 28 differ very little. The places easy to see are a deeper pit in Orang-utan Gang and a ceiling over the first shaft of Bouncy Bonanza.
 
+## Test code left in the ROM
+
+Two routines look like the developers' own tools. Nothing in the demo reaches them, and neither is in the retail game or in the Japanese version. Both were switched on by hand in PyBoy and work.
+
+**Free flight.** `Player_FreeFlight` (`$09:4900`) moves the Kong with the control pad, in any direction and through anything, at 7 pixels per frame. A drops it where it is and play goes on. On the ground and in the air the player's routine looks at `wFreeFlight` (`$C309`) first and flies when it is set. Only one piece of code sets it: five bytes at `$00:2838`, just before the ones that end a pause. They follow a `ret` and nothing jumps to them, so some button on the pause screen probably started the flight once. `State_LoadLevel` clears the flag. In PyBoy, with the flag set by hand in Jungle Hijinxs, Donkey Kong flew to the top of the level and along it, and pressing A dropped him there.
+
+**Everything open.** `NewGame_EverythingOpen` (`$0F:46D4`) starts a game with 66 lives, marks every level of the save file as cleared and stores the file with a correct checksum. It has no caller. In PyBoy, with the call to `NewGame_Reset` pointed at it, the game started with 66 lives and a file with every level marked.
+
+## The options do nothing
+
+The Options screen has a Sound Test and four choices, SFX, Star Barrels, DK Barrels and TITLE. The choices can be switched on and off, but they only change four bytes of the menu's own RAM (`$C976`–`$C979`). Retail then stores the first three in `sOptions` (`$B0C6`), and the game reads that byte before it starts a sound effect and when it chooses barrels and stickers. The demo has no code that uses `$B0C6`, and nothing that copies the four bytes anywhere. So sound effects can't be turned off, and the harder modes don't exist. The switching was seen in PyBoy; the rest was read in the ROM.
+
+## What was changed later
+
+Nearly every routine that differs has a counterpart in retail. These are the differences that change how the game behaves. They were read in the code, not tried out.
+
+| | Demo | Retail |
+|---|---|---|
+| Save files (`Save_WriteFile`, `$0F:469D`; `Save_CheckFiles`, `$0F:4681`) | one copy; a file with a wrong checksum is erased at start-up | three backup copies, and a damaged file is repaired from them |
+| Fuel platforms (`FuelBarrel_Touch`, `$09:6D88`) | the tank holds `$500` frames at most, about 21 seconds | no limit |
+| Swinging ropes (`SwingingRope_Touch`, `$00:3C2D`) | caught within 8 pixels sideways | within 16 |
+| Start of a level (`Player_EnterLevel_Begin`, `$09:499B`) | no walk-in | entrances of kind 1 have the Kong walk in |
+| Stickers (`IsStickerAvailable`, `$08:522C`) | there until collected | stickers 1–3 also depend on the Star Barrels and DK Barrels options |
+| Terrain (`CollideWithTerrain`, `$08:40E3`) and moving platforms | up to 16 platforms, whole pixels | up to 14, with fractions of a pixel |
+
 ## Unfinished parts
 
+- **View Items.** The screen works another way than retail's: two pages of five sprites that fly in and out in lines (`FE_ViewItems_Loop`, `$F1:5713`). Retail scrolls through the items. (Read in the code.)
+- **A clock for Funky Fishing.** `Fishing_CountDownClock` (`$50:4C85`) counts down minutes and seconds and ends the game when they run out. Its switch, `wFishing_ClockOn` (`$DDB8`), is only ever cleared, so the clock never runs. Retail has no such routine. (Read in the code.)
 - **Bonus menu.** With its action put back in a scratch copy of the ROM, the menu offers Funky Fishing, Hi-Score and Crosshair Cranky. Funky Fishing is only the link half of the retail game. Hi-Score has no score table: its action, `$8C`, starts an early Galleon Gunner that cannot be won. Crosshair Cranky has five games, chosen from a plain menu instead of a map.
 - **Funky Bomber.** The Link-Up menu calls the fishing game by this name. No other trace of a bomber game was found, so it may be an older title or a dropped game.
 - **Two teams.** Text group 12 (in each language's text bank) holds results for a race between a Red Team and a Yellow Team, "Great job, Red Team!" and so on. Nothing loads the group: `LoadTextString` is called from seven places, never with group 12.
@@ -85,7 +112,7 @@ The main loop dispatches through a table of `jp` instructions at `$0301`. The de
 | `$1F` | `State_LoadScreen`: loads a whole screen (palettes, map, tiles) | `$1F` `State_ResetLCD`, then `$55`/`$58`/`$5B`/`$5E` load the parts one per frame |
 | `$22` | `State_EnterShop` | `$22` |
 | `$25`, `$2B` | `State_FrontEndMainMenu`, `State_FrontEndLanguageSelect` (`FE_Enter` with d = 0 and 1) | `$25`, `$28` |
-| `$28` | `Func_00_3989`, not identified | |
+| `$28` | `State_ClearBGMap`: empties the background map in both VRAM banks and goes on | |
 | `$2E` | `State_Shop` | `$34` |
 | `$31`, `$34` | `State_WorldMapWalk`, `State_WorldMapScroll` | `$37`, `$3A` |
 | `$37` | `State_Title` | `$3D` |
@@ -93,7 +120,7 @@ The main loop dispatches through a table of `jp` instructions at `$0301`. The de
 | `$43` | `State_WorldMapLook` | `$49` |
 | `$46`, `$49`, `$4C` | `State_Wait`, `State_WaitForMusic`, `State_WaitForButton` | `$4C`, `$4F`, `$52` |
 
-The flow script in bank `$0d` is a list of these state numbers, so its bytes differ too. For example, the wait is `$46` instead of `$4C`. `FLOW_*` in `include/macros.inc` holds the demo's numbers. State `$2E` was identified only by its place in the flow scripts. `$28` (`Func_00_3989`, which draws something and returns to the flow script) is not identified yet, and the handlers of `$25` and `$2B` are not fully understood.
+The flow script in bank `$0d` is a list of these state numbers, so its bytes differ too. For example, the wait is `$46` instead of `$4C`. `FLOW_*` in `include/macros.inc` holds the demo's numbers. State `$2E` was identified only by its place in the flow scripts. The handlers of `$25` and `$2B` are not fully understood.
 
 ## Data tables
 
@@ -138,5 +165,5 @@ The front end's RAM (`wFE_…`, `wCranky_…`) moved in several places too, and 
 
 ## Smaller things
 
-- `$F1:4130` has a `call $6692`, which lands in the 13th record of the thumbnail table (`ThumbnailTable`, `$F1:6632`). It looks like a leftover from a moved routine.
+- `$F1:4130` has a `call $6692`, which lands in the 13th record of the thumbnail table (`ThumbnailTable`, `$F1:6632`). `$6692` is the address of `FE_LinkGameResults` in the next bank, `$F2`, so the call was probably written when the two were in one bank. It does no harm: `FE_Main` enters the routine after it (`FE_CrankyGameOver.show`).
 - The header checksum and global checksum differ, as they must.

@@ -97,8 +97,8 @@ Fishing_Start::
 	jp $cb9a
 
 
-Func_50_4091::
-	call Func_50_42f5
+Fishing_LinkGame::
+	call Fishing_Init
 	ld e, $00
 	call Fishing_FadeIn
 	ld a, $10
@@ -178,7 +178,7 @@ Func_50_4091::
 	dec a
 	jr nz, .loop_4109
 	pop bc
-	call Func_50_458d
+	call Fishing_VBlankWork
 .loop_4113:
 	ldh a, [rLY]
 	cp $90
@@ -186,7 +186,7 @@ Func_50_4091::
 	jr .loop_4113
 
 .else_411b:
-	call Func_50_4c85
+	call Fishing_CountDownClock
 	jr c, .else_413e
 	ld a, [wFishing_TileBufferHalf]
 	or $d0
@@ -230,7 +230,7 @@ Func_50_4091::
 	ret
 
 
-Func_50_415f::
+Fishing_QuitGame::
 	push bc
 	ld c, $41
 .loop_4162:
@@ -289,7 +289,7 @@ Fishing_InstallRuntime::
 Fishing_LinkFrame::
 	ld a, [wFishing_LinkPacketIn]
 	or a
-	call nz, Func_50_5b90
+	call nz, Fishing_PartnerPaused
 	ldh a, [hFishing_LinkRole2]
 	cp $bb
 	jp z, .else
@@ -303,8 +303,8 @@ Fishing_LinkFrame::
 	jp z, Init
 	call Fishing_LinkReceiveState
 	call Fishing_LinkSendState
-	call Func_50_48aa
-	call Func_50_4baf
+	call Fishing_ScrollWater
+	call Fishing_Input
 	call Fishing_ReelHook
 	call Fishing_MoveRod
 	call Fishing_MoveHook
@@ -324,8 +324,8 @@ Fishing_LinkFrame::
 	jp z, Init
 	call Fishing_LinkReceiveState
 	call Fishing_LinkSendState
-	call Func_50_48aa
-	call Func_50_4baf
+	call Fishing_ScrollWater
+	call Fishing_Input
 	call Fishing_ReelHook
 	call Fishing_MoveRod
 	call Fishing_MoveHook
@@ -350,7 +350,7 @@ Fishing_LinkFrame::
 	jp $cb9a
 
 
-Func_50_4240::
+Fishing_DrawCharacters::
 	call Fishing_DrawFunky
 	call Fishing_DrawHook
 	ld hl, hFishing_OAMPos
@@ -377,7 +377,7 @@ Fishing_SetSTATHandler::
 	ret
 
 
-Func_50_4263::
+Fishing_InitScroll::
 	xor a
 	ld [hFishing_Scroll + 1], a
 	ld [hFishing_Scroll], a
@@ -439,9 +439,9 @@ Fishing_InitCharacters::
 	ret
 
 
-Func_50_42f5::
+Fishing_Init::
 	call Fishing_SetDoubleSpeed
-	call Func_50_4e67
+	call Fishing_InitLCD
 	ld a, [wFishing_SeedPointer]
 	ldh [hFishing_Scratch], a
 	ld a, [wFishing_SeedPointer + 1]
@@ -467,10 +467,10 @@ Func_50_42f5::
 	ld [wFishing_InitArg + 1], a
 	ld a, $00
 	ldh [rSVBK], a
-	call Func_50_4263
+	call Fishing_InitScroll
 	call Fishing_SetSTATHandler
 	call Fishing_InitCharacters
-	call Func_50_5c97
+	call Fishing_InitPause
 	ld a, $1e
 	ld [wFishing_LinkTimeout], a
 	xor a
@@ -487,13 +487,13 @@ Func_50_42f5::
 	ldh [hFishing_LinkBuffer], a
 	ld [wFishing_LinkFrameIn], a
 	ld [wFishing_LinkFrameOut], a
-	ld [$ddb8], a
+	ld [wFishing_ClockOn], a
 	ld b, $00
 	ld d, $ff
 	ld hl, wFishing_LinkBuffer
 	call $cbe4
 	ld a, $10
-	ld [$ddbf], a
+	ld [wFishing_ClockSteps], a
 	ret
 
 
@@ -862,7 +862,7 @@ Fishing_LinkCheckPacket::
 	ret
 
 
-Func_50_458d::
+Fishing_VBlankWork::
 	call Fishing_CopyOAM
 	ld hl, wFishing_FrameCounter
 	inc [hl]
@@ -1375,7 +1375,7 @@ Fishing_AnimateAll::
 
 
 Fishing_MoveRod::
-	call Func_50_47fa
+	call Fishing_RodFollowScroll
 	ld hl, wFishing_RodMove
 	ld a, [hli]
 	ld b, [hl]
@@ -1429,7 +1429,7 @@ Fishing_MoveRod::
 	ret
 
 
-Func_50_47fa::
+Fishing_RodFollowScroll::
 	ld a, [hFishing_Scroll + 3]
 	ld b, a
 	ld a, [hFishing_Scroll + 2]
@@ -1451,7 +1451,7 @@ Func_50_47fa::
 
 
 Fishing_MoveHook::
-	call Func_50_4893
+	call Fishing_HookFollowScroll
 	ld hl, wFishing_HookXSpeed
 	ld a, [hli]
 	ld b, [hl]
@@ -1536,7 +1536,7 @@ Fishing_MoveHook::
 	ret
 
 
-Func_50_4893::
+Fishing_HookFollowScroll::
 	ld a, [wFishing_HookState]
 	or a
 	ret nz
@@ -1552,7 +1552,7 @@ Func_50_4893::
 	ret
 
 
-Func_50_48aa::
+Fishing_ScrollWater::
 	ld a, [hFishing_Scroll + 8]
 	or a
 	jr z, .else_48cb
@@ -1971,7 +1971,7 @@ Fishing_ReelHook::
 	ret
 
 
-Func_50_4baf::
+Fishing_Input::
 	ld a, [wFishing_JoyHeld]
 	or a
 	jr z, .else_4c19
@@ -2125,76 +2125,76 @@ Fishing_StartHDMA::
 	ret
 
 
-Func_50_4c85::
-	ld a, [$ddb8]
+Fishing_CountDownClock::
+	ld a, [wFishing_ClockOn]
 	or a
 	ret z
-	ld a, [$ddb9]
+	ld a, [wFishing_ClockFrames]
 	ld c, a
-	ld a, [$ddba]
+	ld a, [wFishing_ClockFrames + 1]
 	ld b, a
 	dec bc
 	ld a, b
 	or c
 	jr z, .else_4ced
 	ld a, c
-	ld [$ddb9], a
+	ld [wFishing_ClockFrames], a
 	ld a, b
-	ld [$ddba], a
-	ld hl, $ddbe
+	ld [wFishing_ClockFrames + 1], a
+	ld hl, wFishing_ClockFrame
 	dec [hl]
 	jr nz, .continue
 	ld a, $3c
-	ld [$ddbe], a
-	ld a, [$ddbc]
+	ld [wFishing_ClockFrame], a
+	ld a, [wFishing_ClockSeconds]
 	or a
 	jr z, .else_4cb8
 	sub $01
 	daa
-	ld [$ddbc], a
+	ld [wFishing_ClockSeconds], a
 	jr .continue
 
 .else_4cb8:
 	ld a, $59
-	ld [$ddbc], a
-	ld a, [$ddbd]
+	ld [wFishing_ClockSeconds], a
+	ld a, [wFishing_ClockMinutes]
 	sub $01
 	daa
-	ld [$ddbd], a
+	ld [wFishing_ClockMinutes], a
 .continue:
-	ld a, [$ddc2]
+	ld a, [wFishing_ClockStepTimer]
 	ld c, a
-	ld a, [$ddc3]
+	ld a, [wFishing_ClockStepTimer + 1]
 	ld b, a
 	or c
 	jr z, .else_4cdc
 	dec bc
 	ld a, c
-	ld [$ddc2], a
+	ld [wFishing_ClockStepTimer], a
 	ld a, b
-	ld [$ddc3], a
+	ld [wFishing_ClockStepTimer + 1], a
 	or a
 	ret
 
 .else_4cdc:
-	ld hl, $ddc0
+	ld hl, wFishing_ClockStepLength
 	ld a, [hli]
-	ld [$ddc2], a
+	ld [wFishing_ClockStepTimer], a
 	ld a, [hli]
-	ld [$ddc3], a
-	ld hl, $ddbf
+	ld [wFishing_ClockStepTimer + 1], a
+	ld hl, wFishing_ClockSteps
 	dec [hl]
 	or a
 	ret
 
 .else_4ced:
-	ld a, [$ddbb]
+	ld a, [wFishing_ClockOver]
 	or a
 	jr nz, .done
 	ld a, $1e
-	ld [$ddb9], a
+	ld [wFishing_ClockFrames], a
 	ld a, $01
-	ld [$ddbb], a
+	ld [wFishing_ClockOver], a
 	or a
 	ret
 
@@ -2472,7 +2472,7 @@ Fishing_ToggleCPUSpeed::
 	ret
 
 
-Func_50_4e67::
+Fishing_InitLCD::
 	xor a
 	ldh [rWX], a
 	ldh [rWY], a
@@ -2532,7 +2532,7 @@ Fishing_ClearVRAM::
 	ret
 
 
-Func_50_4eb8::
+Fishing_ClearHRAM::
 	ld hl, $ff80
 	ld b, $5b
 	xor a
@@ -4712,9 +4712,9 @@ Fishing_DrawPauseText::
 	ret
 
 
-Func_50_59c6::
+Fishing_LinkPauseSync::
 	or a
-	jr nz, Func_50_59eb.continue
+	jr nz, Fishing_LinkPauseSync_Begin.continue
 .back:
 	ld hl, wFishing_JoyHeld
 	ld de, wFishing_JoyPressed
@@ -4735,7 +4735,7 @@ Func_50_59c6::
 	jp $cb9a
 
 
-Func_50_59eb::
+Fishing_LinkPauseSync_Begin::
 	ld a, [wFishing_JoyHeld]
 	and $0f
 	cp $0f
@@ -4743,7 +4743,7 @@ Func_50_59eb::
 	jp z, Init
 	ldh a, [hFishing_LinkRole]
 	cp $66
-	jr z, Func_50_59c6.back
+	jr z, Fishing_LinkPauseSync.back
 	ld a, $bd
 	ldh [hFishing_LinkInA], a
 	ldh [hFishing_LinkInB], a
@@ -4781,7 +4781,7 @@ Func_50_59eb::
 	jp $cb9a
 
 
-Func_50_5a3e::
+Fishing_LinkPauseSync_End::
 	ld a, [wFishing_JoyHeld]
 	and $0f
 	cp $0f
@@ -4789,7 +4789,7 @@ Func_50_5a3e::
 	jp z, Init
 	ldh a, [hFishing_LinkRole]
 	cp $66
-	jr z, Func_50_59eb.continue
+	jr z, Fishing_LinkPauseSync_Begin.continue
 	xor a
 	ldh [hFishing_LinkInA], a
 	ldh [hFishing_LinkInB], a
@@ -4808,7 +4808,7 @@ Func_50_5a3e::
 	ret
 
 
-Func_50_5a6e::
+Fishing_CheckPause::
 	ld a, [wFishing_JoyPressed]
 	bit 3, a
 	ret z
@@ -4843,9 +4843,9 @@ Func_50_5a6e::
 	jp $cb9a
 
 
-Func_50_5aa3::
+Fishing_LinkPause::
 	xor a
-	call Func_50_59c6
+	call Fishing_LinkPauseSync
 	ld b, $01
 	call Fishing_DimForPause
 	xor a
@@ -4902,16 +4902,16 @@ Func_50_5aa3::
 	jp $cb9a
 
 
-Func_50_5b08::
+Fishing_LinkPause_Input::
 	ld a, [wFishing_JoyHeld]
 	and $0f
 	cp $0f
 	ld a, $11
 	jp z, Init
 	call Fishing_PauseInput
-	jr nc, Func_50_5aa3.back
+	jr nc, Fishing_LinkPause.back
 	ld a, $01
-	call Func_50_59c6
+	call Fishing_LinkPauseSync
 	call Fishing_UndimAfterPause
 	ret
 
@@ -4987,7 +4987,7 @@ Fishing_PauseInput::
 	ret
 
 
-Func_50_5b90::
+Fishing_PartnerPaused::
 	push bc
 	ld c, $41
 .loop_5b93:
@@ -5019,7 +5019,7 @@ Func_50_5b90::
 	jp $cb9a
 
 
-Func_50_5bbf::
+Fishing_PartnerPaused_Wait::
 	ld b, $00
 	call Fishing_DimForPause
 .back:
@@ -5070,7 +5070,7 @@ Func_50_5bbf::
 	jp $cb9a
 
 
-Func_50_5c13::
+Fishing_PartnerPaused_Check::
 	ld a, [wFishing_JoyHeld]
 	and $0f
 	cp $0f
@@ -5078,7 +5078,7 @@ Func_50_5c13::
 	jp z, Init
 	ld a, [wFishing_LinkPacketIn]
 	or a
-	jr nz, Func_50_5bbf.back
+	jr nz, Fishing_PartnerPaused_Wait.back
 	call Fishing_UndimAfterPause
 	ret
 
@@ -5164,7 +5164,7 @@ Fishing_PauseFade::
 	ret
 
 
-Func_50_5c97::
+Fishing_InitPause::
 	ld a, $30
 	ld [wFishing_PauseFade], a
 	ld a, $07

@@ -60,7 +60,7 @@ Obj_MoveAndAnimate::
 Obj_FallThenIdle::
 	call UpdateVelocity
 	call ApplyVelocity
-	rst_farcall Func_08_40e3
+	rst_farcall CollideWithTerrain
 	ld hl, wObjects + OBJ_VAR_0A
 	add hl, bc
 	bit 0, [hl]
@@ -79,7 +79,7 @@ Obj_FallThenIdle::
 Obj_FallThenAnimate::
 	call UpdateVelocity
 	call ApplyVelocity
-	rst_farcall Func_08_40e3
+	rst_farcall CollideWithTerrain
 	ld hl, wObjects + OBJ_VAR_0A
 	add hl, bc
 	bit 0, [hl]
@@ -95,8 +95,8 @@ Obj_FallThenAnimate::
 	jp Obj_AnimateAndDespawn
 
 
-Func_08_4088::
-	call Func_08_40c5
+LevelFadeIn::
+	call LevelFadeStep
 	ld hl, wObjects + OBJ_VAR_2E
 	add hl, bc
 	ld a, [hl]
@@ -115,8 +115,8 @@ Func_08_4088::
 	jp RunObjects.else
 
 
-Func_08_40a6::
-	call Func_08_40c5
+Player_ExitFade::
+	call LevelFadeStep
 	ld hl, wObjects + OBJ_VAR_2E
 	add hl, bc
 	ld a, [hl]
@@ -136,7 +136,7 @@ Func_08_40a6::
 	jp RunObjects.else
 
 
-Func_08_40c5::
+LevelFadeStep::
 	ld hl, wObjects + OBJ_VAR_2E
 	add hl, bc
 	ld a, [hl]
@@ -159,7 +159,7 @@ Obj_SetIdle::
 	ret
 
 
-Func_08_40e3::
+CollideWithTerrain::
 	xor a
 	ld hl, wObjects + OBJ_VAR_0A
 	add hl, bc
@@ -410,7 +410,7 @@ Func_08_40e3::
 	jp .loop_40eb
 
 .else_4257:
-	ldh a, [$ffc2]
+	ldh a, [hPlatformsCount]
 	or a
 	ret z
 	ld hl, wObjects + OBJ_YVEL + 1
@@ -437,7 +437,7 @@ Func_08_40e3::
 	ldh [hScratch + 3], a
 	push bc
 	ld hl, wPlatforms
-	ldh a, [$ffc2]
+	ldh a, [hPlatformsCount]
 	ld c, a
 .loop_4287:
 	ldh a, [hScratch + 2]
@@ -776,7 +776,7 @@ SpellBonus_Main::
 	jp .else_4477
 
 .else_4469:
-	call Func_08_4b2e
+	call Bonus_ShowPrize
 	jr .else_4477
 
 .else_446e:
@@ -955,7 +955,7 @@ SpellBonus_Item_Gather::
 	jp SpellBonus_Main.run
 
 
-Func_08_4575::
+MatchBonus::
 	ld hl, wObjects + OBJ_BANK
 	add hl, bc
 	ld [hl], $08
@@ -1073,7 +1073,7 @@ MatchBonus_Main::
 	ldh a, [hCameraX + 1]
 	adc a, $00
 	ld [hli], a
-	call Func_08_4b2e
+	call Bonus_ShowPrize
 	jr .continue
 
 .else_4639:
@@ -1242,7 +1242,7 @@ MatchBonus_Item_FlyTogether::
 	jp RunObjects.else
 
 
-Func_08_472e::
+ShuffleBonus::
 	ld hl, wObjects + OBJ_BANK
 	add hl, bc
 	ld [hl], $08
@@ -1381,14 +1381,14 @@ ShuffleBonus_Shuffle::
 .else:
 	ld hl, wObjects + OBJ_HANDLER
 	add hl, bc
-	ld [hl], LOW(Func_08_480d)
+	ld [hl], LOW(ShuffleBonus_WaitForChoice)
 	inc l
-	ld [hl], HIGH(Func_08_480d)
+	ld [hl], HIGH(ShuffleBonus_WaitForChoice)
 .continue:
 	jp RunObjects.else
 
 
-Func_08_480d::
+ShuffleBonus_WaitForChoice::
 	ld hl, wObjects + OBJ_VAR_30
 	add hl, bc
 	ld a, [hl]
@@ -1425,7 +1425,7 @@ Func_08_480d::
 	add hl, bc
 	ld [hli], a
 	ld [hl], d
-	call Func_08_4b2e
+	call Bonus_ShowPrize
 	jr .continue
 
 .else_4843:
@@ -1476,7 +1476,7 @@ ShuffleBonus_Spot::
 	jp RunObjects.else
 
 
-Func_08_4886::
+StompBonus::
 	ld hl, wObjects + OBJ_BANK
 	add hl, bc
 	ld [hl], $08
@@ -1599,7 +1599,7 @@ StompBonus_Main::
 	ldh a, [hCameraY + 1]
 	adc a, $00
 	ld [hli], a
-	call Func_08_4b2e
+	call Bonus_ShowPrize
 	jr .continue
 
 .else_495b:
@@ -1681,7 +1681,7 @@ ObjInit_Obj_Animate_2::
 	obj_byte OBJ_COLLISION, $00
 	obj_end
 
-Func_08_49de::
+StompBonus_Klaptrap_Stomped::
 	ld hl, wObjects + OBJ_X
 	add hl, bc
 	ld a, [hli]
@@ -1830,7 +1830,7 @@ StompBonus_Bananas::
 	jr .loop
 
 
-Func_08_4ad3::
+BonusPrize_WaitCollected::
 	ld a, [wPlayer + OBJ_VAR_0A]
 	rrca
 	jr nc, .skip
@@ -1874,12 +1874,12 @@ SetObjectPalette::
 	ld hl, wObjects + OBJ_PALETTE
 	add hl, bc
 	ld a, [hl]
-	call Func_00_2d7a
+	call FreeObjPalette
 	pop af
 	ld hl, wObjects + OBJ_PALETTE
 	add hl, bc
 	ld [hl], a
-	call Func_00_2d0c
+	call AllocObjPalette
 	ld e, a
 	ld hl, wObjects + OBJ_OAM_ATTR
 	add hl, bc
@@ -1891,7 +1891,7 @@ SetObjectPalette::
 	ret
 
 
-Func_08_4b2e::
+Bonus_ShowPrize::
 	ld hl, wObjects + OBJ_FLAGS
 	add hl, bc
 	ld [hl], $11
@@ -1906,9 +1906,9 @@ Func_08_4b2e::
 	add hl, bc
 	ld [hl], $08
 	inc l
-	ld [hl], LOW(Func_08_4ad3)
+	ld [hl], LOW(BonusPrize_WaitCollected)
 	inc l
-	ld [hl], HIGH(Func_08_4ad3)
+	ld [hl], HIGH(BonusPrize_WaitCollected)
 	ld hl, wObjects + OBJ_SPAWN_INDEX
 	add hl, bc
 	ld a, [hl]
@@ -2017,7 +2017,7 @@ BonusCoin_Count::
 	ld h, $b0
 	set 6, [hl]
 	push bc
-	rst_farcall Func_0f_469d
+	rst_farcall Save_WriteFile
 	pop bc
 	call DeleteObjectForGood
 .continue:
@@ -2387,7 +2387,7 @@ BreakableWall::
 
 
 ObjInit_08_50ec::
-	obj_word OBJ_TOUCH_HANDLER, Func_09_77dc
+	obj_word OBJ_TOUCH_HANDLER, Entrance_Touch
 	obj_byte OBJ_BANK, BANK(Entrance)
 	obj_word OBJ_HANDLER, Entrance
 	obj_byte OBJ_HITBOX, $01
@@ -2521,13 +2521,13 @@ StickerBananaBunch::
 	ld hl, wObjects + OBJ_VAR_2F
 	add hl, bc
 	ld a, [hl]
-	call Func_08_522c
+	call IsStickerAvailable
 	jr nz, .continue
 	ld hl, wObjects + OBJ_PALETTE
 	add hl, bc
 	ld a, $06
 	ld [hl], a
-	call Func_00_2d0c
+	call AllocObjPalette
 	ld hl, wObjects + OBJ_OAM_ATTR
 	add hl, bc
 	or [hl]
@@ -2543,11 +2543,11 @@ StickerBananaBunch::
 	jp RunObjects.else
 
 
-Func_08_51e0::
+StickerPad::
 	ld hl, wObjects + OBJ_VAR_2E
 	add hl, bc
 	ld a, [hl]
-	call Func_08_522c
+	call IsStickerAvailable
 	jr nz, .else
 	rst_farcall Obj_SetIdle
 	jr .continue
@@ -2577,7 +2577,7 @@ ObjInit_Obj_AnimateAndDespawn_1::
 	obj_byte OBJ_COLLISION, $08
 	obj_end
 
-Func_08_5214::
+Sticker_FlyToHUD::
 	call ApplyVelocity
 	call AnimateObject
 	ld hl, wObjects + OBJ_VAR_2F
@@ -2591,7 +2591,7 @@ Func_08_5214::
 	jp RunObjects.else
 
 
-Func_08_522c::
+IsStickerAvailable::
 	dec a
 	add a, a
 	add a, a
@@ -2633,7 +2633,7 @@ SetLevelFlag::
 	ret
 
 
-Func_08_525f::
+InitObjectByKind::
 	ld hl, ObjInitTable_08_526a
 	add hl, de
 	ld a, [hli]
@@ -2798,7 +2798,7 @@ ObjInit_KongLetter_10::
 	obj_byte OBJ_VAR_2E, $08
 	obj_end
 
-Func_08_537a::
+MineCartKrash_Parked::
 	ld hl, wObjects + OBJ_BANK
 	add hl, bc
 	ld [hl], $08
@@ -2831,7 +2831,7 @@ ObjInit_MineCartKrash_Parked_1::
 	obj_word OBJ_FRAME, Frame_MineCartKrash_SetSlopeFrame_1
 	obj_end
 
-Func_08_53af::
+MineCartKrash::
 	ld hl, wObjects + OBJ_BANK
 	add hl, bc
 	ld [hl], $08
@@ -2863,7 +2863,7 @@ ObjInit_MineCartKrash_1::
 MineCart::
 	call UpdateVelocity
 	call ApplyVelocity
-	rst_farcall Func_08_40e3
+	rst_farcall CollideWithTerrain
 	ld hl, wObjects + OBJ_VAR_0A
 	add hl, bc
 	bit 0, [hl]
@@ -2878,7 +2878,7 @@ MineCart::
 MineCart_Ridden::
 	call UpdateVelocity
 	call ApplyVelocity
-	rst_farcall Func_08_40e3
+	rst_farcall CollideWithTerrain
 	ld hl, wObjects + OBJ_VAR_0A
 	add hl, bc
 	bit 0, [hl]
@@ -2924,7 +2924,7 @@ MineCart_Ridden::
 MineCartKrash_Main::
 	call UpdateVelocity
 	call ApplyVelocity
-	rst_farcall Func_08_40e3
+	rst_farcall CollideWithTerrain
 	ld hl, wObjects + OBJ_VAR_0A
 	add hl, bc
 	bit 0, [hl]
@@ -3070,7 +3070,7 @@ FrameTable_MineCartKrash_SetSlopeFrame::
 	dw Frame_MineCartKrash_SetSlopeFrame_1, Frame_MineCartKrash_SetSlopeFrame_2, Frame_MineCartKrash_SetSlopeFrame_3, Frame_MineCartKrash_SetSlopeFrame_3
 	dw Frame_MineCartKrash_SetSlopeFrame_4, Frame_MineCartKrash_SetSlopeFrame_4, Frame_MineCartKrash_SetSlopeFrame_5, Frame_MineCartKrash_SetSlopeFrame_5
 
-Func_08_5615::
+AnimalBonus_LoadMask::
 	ld hl, wObjects + OBJ_VAR_2E
 	add hl, bc
 	ld a, [hl]

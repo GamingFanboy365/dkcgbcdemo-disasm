@@ -3,7 +3,7 @@ INCLUDE "include/common.inc"
 
 SECTION "Bank $f1", ROMX[$4000], BANK[$f1]
 
-Func_f1_4000::
+FE_Enter::
 	di
 	ld [wFE_GameSP], sp
 	ld sp, wFE_StackTop
@@ -17,7 +17,7 @@ Func_f1_4000::
 	pop de
 	pop hl
 
-Func_f1_4017::
+FE_Main::
 	di
 	ld a, $01
 	ldh [rSVBK], a
@@ -87,7 +87,7 @@ Func_f1_4017::
 	cp $02
 	jp z, .else
 	cp $03
-	jp z, Func_f1_4128.show
+	jp z, FE_CrankyGameOver.show
 	call FE_FadeInScreen
 	call FE_DrawRingLabel
 .loop:
@@ -135,17 +135,17 @@ Func_f1_4017::
 	ld a, $d5
 	push af
 	inc sp
-	ld a, HIGH(Func_fe_4000)
+	ld a, HIGH(CrosshairCranky)
 	push af
 	inc sp
-	ld a, LOW(Func_fe_4000)
+	ld a, LOW(CrosshairCranky)
 	push af
 	inc sp
-	ld a, BANK(Func_fe_4000)
+	ld a, BANK(CrosshairCranky)
 	jp RestoreBankAndReturn.far_jump
 
 
-Func_f1_4128::
+FE_CrankyGameOver::
 	ld a, BANK(FE_RestoreState)
 	ld hl, FE_RestoreState
 	call FarCall_A_HL
@@ -1241,6 +1241,8 @@ FE_LoadRing::
 	ld a, [wFE_Ring]
 	cp $01
 	ret nz
+
+FE_SetSaveFileIcons::
 	ld a, [wFE_FilesUsed]
 	cp $00
 	jr z, .skip_493c
@@ -1282,7 +1284,7 @@ FE_SelectRingItem::
 	bit 7, a
 	jp nz, FE_BackToParentRing.run_action
 	bit 6, a
-	jp nz, FE_ReturnToMenuFromLink.choose_file
+	jp nz, FE_EraseFile_Confirm.choose_file
 	bit 5, a
 	jp nz, .else_4a0a
 	bit 4, a
@@ -1433,24 +1435,206 @@ FE_BackToParentRing::
 	add hl, bc
 	jp hl
 
-	INCBIN "baserom.gbc", $3c4a94, $00f1 ; $4a94
+
+FE_Action_StickerBook::
+	jp FE_StickerBook
 
 
-Func_f1_4b85::
+FE_Action_ViewItems::
+	jp FE_ViewItems
+
+
+FE_Action_None::
+	ret
+
+	db $00, $00
+
+
+FE_Action_MakeFlag::
+	jp FE_MakeFlag_Start
+
+
+FE_Action_Link::
+	jp FE_Link_Start
+
+
+FE_Action_EraseFile::
+	jp FE_EraseFile_Confirm
+
+
+FE_Action_Alphabet::
+	jp FE_Alphabet
+
+
+FE_Action_CopyFrom::
+	jp FE_CopyFrom_Start
+
+
+FE_Action_CopyTo::
+	jp FE_CopyTo_Confirm
+
+
+FE_Action_FunkysFishing::
+	jp FE_FunkysFishing_Start
+
+
+FE_Action_StartGame8A::
+	jp FE_StartGame8A
+
+
+FE_Action_SoundTest::
+	jp FE_SoundTest
+
+
+FE_Action_HiScore::
+	jp FE_HiScore_Start
+
+
+FE_SoundTest::
+	xor a
+	ld [wFE_SoundTestSong], a
+	call FE_SoundTest_DrawNumber
+.loop_4ac2:
+	ld a, BANK(FE_ReadJoypadPressed)
+	ld hl, FE_ReadJoypadPressed
+	call FarCall_A_HL
+	ldh a, [hFE_JoyInput]
+	bit 1, a
+	ret nz
+	bit 0, a
+	call nz, FE_SoundTest_DrawNumber
+	ldh a, [hFE_JoyInput]
+	bit 4, a
+	call nz, FE_SoundTest_Next
+	ldh a, [hFE_JoyInput]
+	bit 5, a
+	call nz, FE_SoundTest_Previous
+	xor a
+	ldh [hFE_VBlankFlag], a
+.loop_4ae5:
+	ldh a, [hFE_VBlankFlag]
+	cp $01
+	jr nz, .loop_4ae5
+	jr .loop_4ac2
+
+
+FE_SoundTest_DrawNumber::
+	ld a, [wFE_SoundTestSong]
+	add a, a
+	ld hl, $6cd0
+	add a, l
+	ld l, a
+	jr nc, .skip
+	inc h
+.skip:
+	ld a, [$00f6]
+	ld c, a
+	ld a, [$00f7]
+	ld b, a
+	inc hl
+	ld a, [hld]
+	dec a
+	add a, c
+	ld c, a
+	jr nc, .done
+	inc b
+.done:
+	ld a, [hl]
+	res 0, a
+	ld [bc], a
+	ret
+
+
+FE_SoundTest_Previous::
+	ld a, [wFE_SoundTestSong]
+	dec a
+	cp $ff
+	jr nz, .skip
+	ld a, $47
+.skip:
+	ld [wFE_SoundTestSong], a
+	call FE_SoundTest_DrawNumber
+	ret
+
+
+FE_SoundTest_Next::
+	ld a, [wFE_SoundTestSong]
+	inc a
+	cp $48
+	jr nz, .skip
+	xor a
+.skip:
+	ld [wFE_SoundTestSong], a
+	call FE_SoundTest_DrawNumber
+	ret
+
+
+FE_FunkysFishing_Start::
+	ldh a, [hFE_FrameCounter]
+	ld b, a
+	ld a, BANK(FE_SeedRandom)
+	ld hl, FE_SeedRandom
+	call FarCall_A_HL
+	call FE_ClearBGMap
+	call FE_FadeOutScreen
+	di
+	xor a
+	ldh [rIF], a
+	ldh [rIE], a
+	ld a, BANK(FE_SaveState)
+	ld hl, FE_SaveState
+	call FarCall_A_HL
+	ld b, $2c
+	ld a, BANK(FE_RandomBelow)
+	ld hl, FE_RandomBelow
+	call FarCall_A_HL
+	ld a, b
+	add a, $02
+	ld d, a
+	ldh a, [hFE_RandomState + 1]
+	ld e, a
+	ld a, [wFE_Language]
+	ld c, a
+	ld b, $ff
+	ld a, $4b
+	push af
+	inc sp
+	ld a, $85
+	push af
+	inc sp
+	ldh a, [hFE_ROMBank]
+	push af
+	ld a, $3f
+	push af
+	inc sp
+	ld a, $d5
+	push af
+	inc sp
+	ld a, HIGH(Fishing_Start)
+	push af
+	inc sp
+	ld a, LOW(Fishing_Start)
+	push af
+	inc sp
+	ld a, BANK(Fishing_Start)
+	jp RestoreBankAndReturn.far_jump
+
+
+FE_FunkysFishing_AfterGame::
 	ld a, BANK(FE_RestoreState)
 	ld hl, FE_RestoreState
 	call FarCall_A_HL
 	ld e, $05
-	ld a, BANK(Func_f2_6692)
-	ld hl, Func_f2_6692
+	ld a, BANK(FE_LinkGameResults)
+	ld hl, FE_LinkGameResults
 	call FarCall_A_HL
-	ld a, BANK(Func_f2_69ef)
-	ld hl, Func_f2_69ef
+	ld a, BANK(FE_ReturnToBonusMenu)
+	ld hl, FE_ReturnToBonusMenu
 	call FarCall_A_HL
 	ret
 
 
-Func_f1_4ba0::
+FE_HiScore_Start::
 	ldh a, [hFE_FrameCounter]
 	ld b, a
 	ld a, BANK(FE_SeedRandom)
@@ -1489,26 +1673,26 @@ Func_f1_4ba0::
 	ld a, $d5
 	push af
 	inc sp
-	ld a, HIGH(Func_fe_4000)
+	ld a, HIGH(CrosshairCranky)
 	push af
 	inc sp
-	ld a, LOW(Func_fe_4000)
+	ld a, LOW(CrosshairCranky)
 	push af
 	inc sp
-	ld a, BANK(Func_fe_4000)
+	ld a, BANK(CrosshairCranky)
 	jp RestoreBankAndReturn.far_jump
 
 
-Func_f1_4bf3::
+FE_HiScore_AfterGame::
 	ld a, BANK(FE_RestoreState)
 	ld hl, FE_RestoreState
 	call FarCall_A_HL
 	ld e, $05
-	ld a, BANK(Func_f2_6692)
-	ld hl, Func_f2_6692
+	ld a, BANK(FE_LinkGameResults)
+	ld hl, FE_LinkGameResults
 	call FarCall_A_HL
-	ld a, BANK(Func_f2_69ef)
-	ld hl, Func_f2_69ef
+	ld a, BANK(FE_ReturnToBonusMenu)
+	ld hl, FE_ReturnToBonusMenu
 	call FarCall_A_HL
 	ret
 
@@ -1553,13 +1737,13 @@ FE_StartGame8A::
 	ld a, $d5
 	push af
 	inc sp
-	ld a, HIGH(Func_fe_4000)
+	ld a, HIGH(CrosshairCranky)
 	push af
 	inc sp
-	ld a, LOW(Func_fe_4000)
+	ld a, LOW(CrosshairCranky)
 	push af
 	inc sp
-	ld a, BANK(Func_fe_4000)
+	ld a, BANK(CrosshairCranky)
 	jp RestoreBankAndReturn.far_jump
 
 
@@ -1569,15 +1753,163 @@ FE_ReturnToMenuFromLink::
 	call FarCall_A_HL
 	ld a, [wFE_RingItem]
 	ld e, a
-	ld a, BANK(Func_f2_6692)
-	ld hl, Func_f2_6692
+	ld a, BANK(FE_LinkGameResults)
+	ld hl, FE_LinkGameResults
 	call FarCall_A_HL
-	ld a, BANK(Func_f2_69ef)
-	ld hl, Func_f2_69ef
+	ld a, BANK(FE_ReturnToBonusMenu)
+	ld hl, FE_ReturnToBonusMenu
 	call FarCall_A_HL
 	ret
 
-	INCBIN "baserom.gbc", $3c4c80, $00fa ; $4c80
+
+FE_Link_Start::
+	ld a, BANK(FE_Link)
+	ld hl, FE_Link
+	call FarCall_A_HL
+	ret
+
+
+FE_CopyFrom_Start::
+	call FE_ClearBGMap
+	call FE_FadeToWhite
+	ld a, [wFE_RingItem]
+	ld [wFE_CopySource], a
+	ld a, $0c
+	ld [wFE_Ring], a
+	call FE_LoadRing
+	call FE_DrawMenu
+	call FE_FadeToColoursWithGradient
+	call FE_DrawRingLabel
+	call FE_IsRingItemHidden
+	ld a, d
+	cp $00
+	call nz, FE_TurnRingLeft
+	ret
+
+
+FE_CopyTo_Confirm::
+	ld a, [wFE_RingItem]
+	ld [wFE_CopyDest], a
+	ld a, [wFE_RingItem]
+	ld [wFE_ChosenFile], a
+	call FE_AskSure
+	ld a, [wFE_MenuCursor]
+	cp $00
+	jr nz, .continue
+	ld a, [wFE_CopySource]
+	swap a
+	add a, a
+	add a, a
+	ld l, a
+	ld h, $b0
+	ld a, [wFE_CopyDest]
+	swap a
+	add a, a
+	add a, a
+	ld c, a
+	ld b, $b0
+	ld d, $40
+.loop:
+	ld a, [hli]
+	ld [bc], a
+	inc bc
+	dec d
+	jr nz, .loop
+	ld a, [wFE_CopySource]
+	add a, a
+	add a, a
+	ld hl, wFileSummaries
+	add a, l
+	ld l, a
+	jr nc, .skip_4cef
+	inc h
+.skip_4cef:
+	ld a, [wFE_CopyDest]
+	add a, a
+	add a, a
+	ld bc, wFileSummaries
+	add a, c
+	ld c, a
+	jr nc, .skip_4cfc
+	inc b
+.skip_4cfc:
+	ld a, [hli]
+	ld [bc], a
+	inc bc
+	ld a, [hli]
+	ld [bc], a
+	inc bc
+	ld a, [hli]
+	ld [bc], a
+	inc bc
+	ld a, [hli]
+	ld [bc], a
+	inc bc
+	call FE_ReadSaveFilesUsed
+	call FE_SetSaveFileIcons
+.continue:
+	ld a, $01
+	ld [wFE_Ring], a
+	call FE_LoadRing
+	call FE_DrawMenu
+	call FE_FadeToColoursWithGradient
+	call FE_DrawRingLabel
+	ret
+
+
+FE_MakeFlag_Start::
+	ld a, BANK(FE_MakeFlag)
+	ld hl, FE_MakeFlag
+	call FarCall_A_HL
+	ret
+
+
+FE_EraseFile_Confirm::
+	ld a, [wFE_RingItem]
+	ld [wFE_ChosenFile], a
+	call FE_AskSure
+	ldh a, [hFE_JoyInput]
+	bit 1, a
+	jr nz, .continue
+	ld a, [wFE_MenuCursor]
+	cp $00
+	jr nz, .continue
+	ld a, [wFE_ChosenFile]
+	swap a
+	add a, a
+	add a, a
+	ld l, a
+	ld h, $b0
+	xor a
+	ld d, $40
+.loop:
+	ld [hli], a
+	dec d
+	jr nz, .loop
+	ld a, [wFE_ChosenFile]
+	add a, a
+	add a, a
+	ld hl, wFileSummaries
+	add a, l
+	ld l, a
+	jr nc, .skip
+	inc h
+.skip:
+	xor a
+	ld [hli], a
+	ld [hli], a
+	ld [hli], a
+	ld [hli], a
+	call FE_ReadSaveFilesUsed
+	call FE_SetSaveFileIcons
+.continue:
+	ld a, $01
+	ld [wFE_Ring], a
+	call FE_LoadRing
+	call FE_DrawMenu
+	call FE_FadeToColoursWithGradient
+	call FE_DrawRingLabel
+	ret
 
 .choose_file:
 	push af
@@ -1960,7 +2292,7 @@ FE_DrawRingLabelPicture::
 	jp RestoreBankAndReturn.far_jump
 
 
-Func_f1_500d::
+FE_AdvanceFarPointer_F1::
 	ld bc, $0800
 	ld a, $50
 	push af
@@ -1986,7 +2318,7 @@ Func_f1_500d::
 	jp RestoreBankAndReturn.far_jump
 
 
-Func_f1_5030::
+FE_HDMAAcrossBanks_F1::
 	ld bc, $8810
 	ld d, $7e
 	ld a, $50
@@ -3091,7 +3423,7 @@ FE_ViewItems::
 	call FarCall_A_HL
 	xor a
 	ld [$c9a1], a
-	call Func_f1_5713
+	call FE_ViewItems_Loop
 	call FE_FadeOutScreen_NoInput
 	call FE_ClearGradientColours
 	call FE_LoadMenuOBJPalettes
@@ -3117,8 +3449,8 @@ FE_ViewItems::
 	ret
 
 
-Func_f1_5713::
-	call Func_f1_57f7
+FE_ViewItems_Loop::
+	call FE_ViewItems_ShowPage
 	ldh a, [hFE_JoyInput]
 	bit 1, a
 	ret nz
@@ -3130,20 +3462,20 @@ Func_f1_5713::
 	dec a
 	ld [$c9a1], a
 	cp $ff
-	jr nz, Func_f1_5713
+	jr nz, FE_ViewItems_Loop
 	ld a, $01
 	ld [$c9a1], a
-	jr Func_f1_5713
+	jr FE_ViewItems_Loop
 
 .else:
 	ld a, [$c9a1]
 	inc a
 	ld [$c9a1], a
 	cp $02
-	jr nz, Func_f1_5713
+	jr nz, FE_ViewItems_Loop
 	xor a
 	ld [$c9a1], a
-	jr Func_f1_5713
+	jr FE_ViewItems_Loop
 
 
 FE_LoadViewItemsScreen::
@@ -3247,8 +3579,8 @@ FE_CopyTileRows::
 	ret
 
 
-Func_f1_57f7::
-	call Func_f1_5942
+FE_ViewItems_ShowPage::
+	call FE_ViewItems_SetUpPage
 	push af
 	xor a
 	ldh [hFE_VBlankFlag], a
@@ -3273,7 +3605,7 @@ Func_f1_57f7::
 	ldh [rSCY], a
 	pop af
 	push af
-	call Func_f1_5858
+	call FE_ViewItems_FlyIn
 	ld a, BANK(FE_ReadJoypadHeld)
 	ld hl, FE_ReadJoypadHeld
 	call FarCall_A_HL
@@ -3297,11 +3629,11 @@ Func_f1_57f7::
 	and $33
 	jr z, .loop_5830
 	pop af
-	call Func_f1_587f
+	call FE_ViewItems_FlyOut
 	ret
 
 
-Func_f1_5858::
+FE_ViewItems_FlyIn::
 	ld hl, wFE_ShadowOAM
 	ld b, [hl]
 	push bc
@@ -3313,7 +3645,7 @@ Func_f1_5858::
 	dec d
 	jr nz, .loop_5862
 	push af
-	call Func_f1_5888
+	call FE_ViewItems_MoveItems
 	pop af
 	pop de
 	ld hl, wFE_ShadowOAM
@@ -3324,19 +3656,19 @@ Func_f1_5858::
 	add hl, bc
 	dec e
 	jr nz, .loop_5876
-	call Func_f1_58c4
+	call FE_ViewItems_SlideLeft
 	ret
 
 
-Func_f1_587f::
+FE_ViewItems_FlyOut::
 	push af
-	call Func_f1_5888
+	call FE_ViewItems_MoveItems
 	pop af
-	call Func_f1_58c4
+	call FE_ViewItems_SlideLeft
 	ret
 
 
-Func_f1_5888::
+FE_ViewItems_MoveItems::
 	push af
 	ld hl, wFE_ShadowOAM + $78
 	ld de, wFE_GradientRGBTarget + $78
@@ -3344,7 +3676,7 @@ Func_f1_5888::
 .loop_5891:
 	push af
 	ld a, $04
-	call Func_f1_58f2
+	call FE_ViewItems_StepOut
 	ld bc, $0008
 	add hl, bc
 	ld a, $06
@@ -3371,11 +3703,11 @@ Func_f1_5888::
 	call FE_OAMDMA
 	pop af
 	dec a
-	jr nz, Func_f1_5888
+	jr nz, FE_ViewItems_MoveItems
 	ret
 
 
-Func_f1_58c4::
+FE_ViewItems_SlideLeft::
 	push af
 	ld hl, wFE_ShadowOAM + 1
 	ld bc, $0004
@@ -3403,11 +3735,11 @@ Func_f1_58c4::
 	call FE_OAMDMA
 	pop af
 	dec a
-	jr nz, Func_f1_58c4
+	jr nz, FE_ViewItems_SlideLeft
 	ret
 
 
-Func_f1_58f2::
+FE_ViewItems_StepOut::
 	push af
 	push hl
 	push hl
@@ -3436,11 +3768,11 @@ Func_f1_58f2::
 	pop hl
 	pop af
 	dec a
-	jr nz, Func_f1_58f2
+	jr nz, FE_ViewItems_StepOut
 	ret
 
 
-Func_f1_5916::
+FE_ViewItems_StepBack::
 	push af
 	push hl
 	push hl
@@ -3477,11 +3809,11 @@ Func_f1_5916::
 	pop hl
 	pop af
 	dec a
-	jr nz, Func_f1_5916
+	jr nz, FE_ViewItems_StepBack
 	ret
 
 
-Func_f1_5942::
+FE_ViewItems_SetUpPage::
 	add a, a
 	ld c, a
 	ld b, $00
@@ -3575,22 +3907,22 @@ Func_f1_5942::
 	ld h, $c0
 	ld de, wFE_SavedBGMap + $518
 	ld a, $08
-	call Func_f1_5916
+	call FE_ViewItems_StepBack
 	ld l, $90
 	ld h, $c0
 	ld de, wFE_SavedBGMap + $512
 	ld a, $18
-	call Func_f1_5916
+	call FE_ViewItems_StepBack
 	ld l, $88
 	ld h, $c0
 	ld de, wFE_SavedBGMap + $50c
 	ld a, $18
-	call Func_f1_5916
+	call FE_ViewItems_StepBack
 	ld l, $80
 	ld h, $c0
 	ld de, wFE_GradientRGBTarget + $7e
 	ld a, $08
-	call Func_f1_5916
+	call FE_ViewItems_StepBack
 	pop af
 	ret
 
@@ -4540,7 +4872,7 @@ FE_BuildPointerList::
 	ret
 
 
-Func_f1_5f55::
+FE_Printer_Init::
 	call FE_Printer_InitPackets
 	ld a, $e4
 	ld [wFE_PrintPalette], a
@@ -5028,7 +5360,97 @@ BGTiles_LanguageWordTiles_1::
 
 BGTiles_LanguageWordTiles_2::
 	INCBIN "gfx/bgtiles/f1/6c30.2bpp"
-	INCBIN "baserom.gbc", $3c6cc0, $018c ; $6cc0
+	INCBIN "baserom.gbc", $3c6cc0, $00aa ; $6cc0
+
+
+FE_StickerBook::
+	ld a, $ff
+	ld [$c994], a
+	ld a, $ff
+	ld [$c995], a
+	ld a, $ff
+	ld [$c996], a
+	ld a, $ff
+	ld [$c997], a
+	call FE_ClearBGMap
+	call FE_StickerBook_Reset
+	call FE_StickerBook_LoadItem
+	call FE_FadeToWhite
+	call FE_Printer_Init
+	call FE_EnableInterrupts_Plain
+	ld a, BANK(FE_ClearOAM)
+	ld hl, FE_ClearOAM
+	call FarCall_A_HL
+	xor a
+	ldh [hFE_VBlankFlag], a
+.loop:
+	ldh a, [hFE_VBlankFlag]
+	cp $01
+	jr nz, .loop
+	call FE_OAMDMA
+	ld b, $01
+	ld a, BANK(FE_LoadPicture)
+	ld hl, FE_LoadPicture
+	call FarCall_A_HL
+	call FE_LoadMenuOBJPalettes
+	ld a, $40
+	ldh [hFE_Scratch], a
+	ld de, wFE_BGPalettes
+	ld bc, wFE_TargetPalettes
+	ld a, BANK(FE_UnpackPalettes)
+	ld hl, FE_UnpackPalettes
+	call FarCall_A_HL
+	call FE_SetBGPalettesWhite
+	ld a, $40
+	ldh [hFE_Scratch], a
+	ld de, wFE_BGPalettes
+	ld bc, wFE_FadePalettes
+	ld a, BANK(FE_UnpackPalettes)
+	ld hl, FE_UnpackPalettes
+	call FarCall_A_HL
+	call FE_StickerBook_DrawStickers
+	ld a, BANK(FE_UploadBGMap)
+	ld hl, FE_UploadBGMap
+	call FarCall_A_HL
+	call FE_StickerBook_Reset
+	call FE_LoadStickerFrameTile
+	call FE_LoadMenuFont
+	ld hl, rLCDC
+	res 4, [hl]
+	call FE_FadeToColours
+	ld a, $04
+	ld [wFE_EntryMode], a
+	ld a, BANK(FE_IR_Init)
+	ld hl, FE_IR_Init
+	call FarCall_A_HL
+	call FE_StickerBook_Input
+	ld a, $00
+	ld [wFE_EntryMode], a
+	ld a, BANK(FE_FadeOut)
+	ld hl, FE_FadeOut
+	call FarCall_A_HL
+	call FE_ClearGradientColours
+	call FE_LoadMenuOBJPalettes
+	ld b, $00
+	ld a, BANK(FE_LoadPicture)
+	ld hl, FE_LoadPicture
+	call FarCall_A_HL
+	call FE_ClearBGMap
+	call FE_LoadGradientColours
+	ld a, $28
+	ldh [hFE_Scratch], a
+	ld de, wFE_GradientColours
+	ld bc, wFE_GradientRGB
+	ld a, BANK(FE_UnpackPalettes)
+	ld hl, FE_UnpackPalettes
+	call FarCall_A_HL
+	call FE_ClearGradientColours
+	call FE_DrawMenu
+	call FE_ClearFirstTile
+	call FE_EnableInterrupts_Menu
+	call FE_FadeInScreen
+	call FE_DrawRingLabel
+	ret
 
 
 FE_StickerBook_Input::
@@ -6055,7 +6477,7 @@ FE_TestStickerBit::
 	ret
 
 
-Func_f1_751e::
+FE_StickerBook_UnlockReceived::
 	ld a, [wFE_StickerPage]
 	ld hl, $658b
 	ld c, a
@@ -6303,7 +6725,7 @@ FE_IR_Receive::
 	ld a, [wFE_IRPacket + 1]
 	cp $37
 	jr nz, .retry
-	call Func_f1_751e
+	call FE_StickerBook_UnlockReceived
 	call FE_StickerBook_ReceiveIR
 	ld a, [wFE_StickerPage]
 	call FE_StickerBook_ShowPage
@@ -6912,11 +7334,11 @@ FE_LanguageSelect::
 	ret
 
 
-Func_f1_797c::
+FE_Alphabet::
 	call FE_Alphabet_Reset
 	call FE_ClearBGMap
 	call FE_FadeToWhite
-	call Func_f1_5f55
+	call FE_Printer_Init
 	call FE_EnableInterrupts_Plain
 	ld a, BANK(FE_ClearOAM)
 	ld hl, FE_ClearOAM
@@ -7153,7 +7575,7 @@ FE_Alphabet_OpenMenu::
 	sub b
 	ld b, a
 	call FE_SetPrintDarkness
-	call Func_f1_7b6d
+	call FE_Alphabet_OpenPrintMenu
 	call FE_SlideSpritesDown
 	jp FE_Alphabet_OpenMenu
 
@@ -7162,7 +7584,7 @@ FE_Alphabet_OpenMenu::
 	ret
 
 
-Func_f1_7b6d::
+FE_Alphabet_OpenPrintMenu::
 	xor a
 	ld [wFE_MenuCursor], a
 	call FE_SlideSpritesDown

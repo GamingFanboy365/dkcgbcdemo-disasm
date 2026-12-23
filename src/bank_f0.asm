@@ -2776,7 +2776,7 @@ FE_UpdateSound_Code::
 	ret
 
 
-Func_f0_52fc::
+FE_PlaySong_Code::
 	ld b, a
 	ldh a, [hFE_ROMBank]
 	push af

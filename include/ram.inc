@@ -21,6 +21,7 @@ DEF wFlowPointer           EQU $c303 ; (2 bytes) next command of the flow script
 DEF wFlowArg1              EQU $c305 ; first argument of the current state: fade flags, song, wait timer (low)
 DEF wFlowArg2              EQU $c306 ; second argument: fade brightness, wait timer (high)
 DEF wFlowArg3              EQU $c307 ; third argument
+DEF wFreeFlight            EQU $c309 ; test mode, never switched on: not 0 = Player_FreeFlight moves the Kong
 DEF wSaveFile              EQU $c30a ; save file in use (0-2; 3 = the system record); its record is at sSaveFile0 + $40 * n
 DEF wWorld                 EQU $c30b ; current world map (0-7), from the location table at $05:491e
 DEF wMapLocation           EQU $c30c ; current location on the world map
@@ -361,6 +362,15 @@ DEF wFishing_LinkPacketIn  EQU $ddb1 ; set when a packet has arrived
 DEF wFishing_PauseFade     EQU $ddb3
 DEF wFishing_PauseTextPos  EQU $ddb4 ; (2 bytes) 
 DEF wFishing_Unused_ded3   EQU $ddb6 ; (2 bytes) set by Fishing_InitPause, never read
+DEF wFishing_ClockOn       EQU $ddb8 ; time limit in use; only ever cleared, so Fishing_CountDownClock never runs
+DEF wFishing_ClockFrames   EQU $ddb9 ; (2 bytes) frames left
+DEF wFishing_ClockOver     EQU $ddbb ; time is up; the game ends half a second later
+DEF wFishing_ClockSeconds  EQU $ddbc ; BCD
+DEF wFishing_ClockMinutes  EQU $ddbd ; BCD
+DEF wFishing_ClockFrame    EQU $ddbe ; 60 to 0, then a second is taken off
+DEF wFishing_ClockSteps    EQU $ddbf ; starts at 16, one less every wFishing_ClockStepLength frames
+DEF wFishing_ClockStepLength EQU $ddc0 ; (2 bytes) 
+DEF wFishing_ClockStepTimer EQU $ddc2 ; (2 bytes) 
 DEF wFishing_PartnerState  EQU $ddc4 ; link play: the other player's state
 DEF hFishing_LinkOut       EQU $ff8a ; (16 bytes) packet sent to the other Game Boy
 DEF hFishing_LinkInA       EQU $ff9a ; (16 bytes) packet received; checksum in its last word
@@ -468,6 +478,8 @@ DEF hSavedSlot             EQU $ffb8 ; (2 bytes) object slot kept across a call
 DEF hTerrainTemp           EQU $ffbd ; (3 bytes) GetTerrainUnderObject's scratch
 DEF hSplitTop              EQU $ffc0 ; screen line where the shop's text box starts ($ff = none)
 DEF hFreeObjPalettes       EQU $ffc1 ; OBJ palette slots left (AllocObjPalette)
+DEF hPlatformsCount        EQU $ffc2 ; platforms in wPlatforms
+DEF hPlatformsNextCount    EQU $ffc3 ; platforms registered so far for the next frame
 DEF hSplitTarget           EQU $ffc6 ; line the box slides to
 DEF hTextLines             EQU $ffc7 ; lines LoadTextString wrote
 DEF hSplitSCY              EQU $ffc8 ; rSCY inside the text box

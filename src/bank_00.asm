@@ -290,9 +290,9 @@ Init::
 	ld hl, wBGPalettesOut
 	ld bc, $0040
 	call FillMemory
-	call Func_00_0233
+	call InstallInterruptTrampolines
 	ld de, Flow_Init
-	call Func_00_3903
+	call SetFlowPointer
 	ei
 .loop_01f2:
 	call ReadJoypad
@@ -337,7 +337,7 @@ Init::
 	jp .loop_01f2
 
 
-Func_00_0233::
+InstallInterruptTrampolines::
 	ld hl, wVBlankTrampoline
 	ld a, $c3
 	ld [hli], a
@@ -463,7 +463,7 @@ GameState_25::
 
 
 GameState_28::
-	jp Func_00_3989
+	jp State_ClearBGMap
 
 
 GameState_2B::
@@ -514,7 +514,7 @@ GameState_4C::
 	jp State_WaitForButton
 
 
-Func_00_034f::
+CharToTile::
 	sub $20
 	ld bc, $04ff
 	add a, c
@@ -544,7 +544,7 @@ CopyScreenTileMap::
 	ret
 
 
-Func_00_036e::
+DisableLCD::
 	push hl
 	ld hl, rLCDC
 	bit 7, [hl]
@@ -661,7 +661,7 @@ LoadTileset::
 	ret
 
 
-Func_00_0423::
+ClearBGMap::
 	push hl
 	xor a
 	ld bc, $0400
@@ -999,7 +999,7 @@ LCDSplitHandler::
 	reti
 
 
-Func_00_0716::
+RandomBelow::
 	call Random
 .loop:
 	cp e
@@ -1046,7 +1046,7 @@ LoadTextString::
 	jr z, .else_0766
 	cp $20
 	jr z, .skip
-	call Func_00_034f
+	call CharToTile
 	or $80
 	ld [de], a
 .skip:
@@ -1818,7 +1818,7 @@ LoadMapRow_Vertical::
 	ret
 
 
-Func_00_0bc2::
+LoadMap::
 	ld a, $04
 	ld [rROMB0], a
 	ld a, [hli]
@@ -3594,7 +3594,7 @@ HUD_DrawItems::
 	ret
 
 
-Func_00_15a3::
+UpdateBananas::
 	call GetObjectScreenPos_Camera
 	ld a, $04
 	ldh [rSVBK], a
@@ -3813,7 +3813,7 @@ DrawIcon16::
 	ret
 
 
-Func_00_16e2::
+DrawCollectedBanana::
 	call GetObjectScreenPos
 	ld hl, wObjects + OBJ_OAM_ATTR
 	add hl, bc
@@ -4251,7 +4251,7 @@ InitObject::
 	ld hl, wObjects + OBJ_PALETTE
 	add hl, bc
 	ld a, [hl]
-	call Func_00_2d0c
+	call AllocObjPalette
 	ld hl, wObjects + OBJ_OAM_ATTR
 	add hl, bc
 	or [hl]
@@ -4273,8 +4273,8 @@ SpawnBananaString::
 
 ObjInit_Bananas::
 	obj_byte OBJ_FLAGS, $03
-	obj_byte OBJ_BANK, BANK(Func_0a_5601)
-	obj_word OBJ_HANDLER, Func_0a_5601
+	obj_byte OBJ_BANK, BANK(Bananas)
+	obj_word OBJ_HANDLER, Bananas
 	obj_word OBJ_TOUCH_HANDLER, Bananas_Touch
 	obj_byte OBJ_COLLISION, $02
 	obj_byte OBJ_HITBOX, $03
@@ -4439,7 +4439,7 @@ DeleteObject::
 	ld hl, wObjects + OBJ_PALETTE
 	add hl, bc
 	ld a, [hl]
-	call Func_00_2d7a
+	call FreeObjPalette
 	ld a, [wObjectFreeCount]
 	add a, a
 	add a, $00
@@ -4759,8 +4759,8 @@ State_WorldMapInit::
 	ldh [rSCY], a
 	ld a, $05
 	ld [rROMB0], a
-	call Func_00_1f40
-	call Func_05_4269
+	call WorldMap_SetUpMarkers
+	call WorldMap_LoadGalleonTiles
 	call WorldMap_ReadNode
 	call DrawWorldMapScreen
 	call UpdateWorldMapSprites
@@ -5145,13 +5145,13 @@ WorldMap_ReadNode::
 	ld hl, wMapFlags
 	res 7, [hl]
 	ld de, Flow_0d_5f8f
-	jp Func_00_3903
+	jp SetFlowPointer
 
 .else_1e65:
 	ld a, e
 	ld [wMapLocation], a
 	ld de, Flow_0d_5f89
-	jp Func_00_3903
+	jp SetFlowPointer
 
 .else_1e6f:
 	ld a, e
@@ -5159,7 +5159,7 @@ WorldMap_ReadNode::
 	ld hl, wMapFlags
 	res 7, [hl]
 	ld de, Flow_0d_5f92
-	jp Func_00_3903
+	jp SetFlowPointer
 
 	db $c9
 
@@ -5299,7 +5299,7 @@ DrawWorldMapColumn::
 	ret
 
 
-Func_00_1f40::
+WorldMap_SetUpMarkers::
 	ld a, $04
 	ldh [rSVBK], a
 	xor a
@@ -5362,7 +5362,7 @@ Func_00_1f40::
 
 .else_1f93:
 	ld l, [hl]
-	call Func_00_1ff7
+	call WorldMap_GetLevelState
 	bit 0, [hl]
 	ld a, [bc]
 	jr z, .else_1f9f
@@ -5374,7 +5374,7 @@ Func_00_1f40::
 	inc a
 .continue_1fa1:
 	push hl
-	call Func_00_2011
+	call WorldMap_GetPathBits
 	pop hl
 	bit 0, [hl]
 	jr z, .done_1f81
@@ -5399,7 +5399,7 @@ Func_00_1f40::
 	ld a, [hl]
 	add a, $22
 	ld l, a
-	call Func_00_1ff7
+	call WorldMap_GetLevelState
 	bit 0, [hl]
 	push af
 	ld a, [bc]
@@ -5411,7 +5411,7 @@ Func_00_1f40::
 	add a, a
 	inc a
 .continue_1fd4:
-	call Func_00_2011
+	call WorldMap_GetPathBits
 	pop af
 	jr z, .done_1f81
 	ld a, [wMapLevelsCleared]
@@ -5427,18 +5427,18 @@ Func_00_1f40::
 .back:
 	ld a, [bc]
 	add a, a
-	call Func_00_2011
+	call WorldMap_GetPathBits
 	jr .loop_1f7a
 
 
-Func_00_1ff0::
+WorldMap_SetMarker9::
 	ld a, $09
 	ld d, $c8
 	ld [de], a
-	jr Func_00_1f40.back
+	jr WorldMap_SetUpMarkers.back
 
 
-Func_00_1ff7::
+WorldMap_GetLevelState::
 	ld a, [wSaveFile]
 	rrca
 	rrca
@@ -5458,7 +5458,7 @@ Func_00_1ff7::
 	ret
 
 
-Func_00_2011::
+WorldMap_GetPathBits::
 	add a, $05
 	ld l, a
 	adc a, $4b
@@ -5817,7 +5817,7 @@ WorldMap_UpdateNodeSong::
 	ld [hl], c
 	inc hl
 	push bc
-	call Func_00_034f
+	call CharToTile
 	pop bc
 	ld [hli], a
 	ld a, $0b
@@ -5907,7 +5907,7 @@ UpdateWorldMapSprites::
 	call WorldMap_DrawKong
 	call WorldMap_DrawLevelMarkers
 	call WorldMap_DrawCursor
-	call Func_05_41de
+	call WorldMap_DrawGalleon
 	ld a, l
 .loop:
 	cp $a0
@@ -6457,7 +6457,7 @@ GetTerrainUnderObject::
 State_TitleInit::
 	ld a, $07
 	ld [rROMB0], a
-	call Func_07_4001
+	call Title_Init
 	ld a, $37
 	ldh [hGameState], a
 	ret
@@ -6543,7 +6543,7 @@ RasterLCDHandler::
 
 
 State_NewGame::
-	rst_farcall Func_0f_4567
+	rst_farcall Save_StartFile
 	jp RunFlowScript
 
 
@@ -6583,11 +6583,11 @@ State_LoadLevel::
 	ld a, $87
 	ldh [rLCDC], a
 	xor a
-	ld [$c309], a
+	ld [wFreeFlight], a
 	ld [wLevelFlags], a
 	call InitObjectSlots
 	call LoadCommonSpriteTiles
-	call Func_00_2c36
+	call ResetPlatformList
 	ld hl, wLevelEntrance
 	ld a, [hli]
 	ld h, [hl]
@@ -6634,7 +6634,7 @@ State_LoadLevel::
 	push hl
 	ld h, d
 	ld l, e
-	call Func_00_0bc2
+	call LoadMap
 	pop hl
 	ld a, $04
 	ld [rROMB0], a
@@ -6707,7 +6707,7 @@ State_LoadLevel::
 .else_2740:
 	cp $06
 	jr nz, .else_2749
-	call Func_00_2990
+	call SpawnLightsTimer
 	jr .skip_2750
 
 .else_2749:
@@ -6812,10 +6812,10 @@ State_Level::
 	bit 3, a
 	jr nz, .else_2818
 .skip:
-	call Func_00_2a2f
+	call UpdateCamera
 	call ResetOAMBuffers
 	call RunObjects
-	call Func_00_2c3c
+	call CommitPlatformList
 	call BuildOAM
 	call UpdateSpawnWindow
 	call SpawnObjectsOnScroll
@@ -6848,7 +6848,7 @@ State_Level::
 	ld a, $0c
 	ld [wSFXQueue + 1], a
 	call ClearOAM
-	call Func_00_2c10
+	call Pause_RestorePalette
 	ret
 
 .else_284d:
@@ -6939,11 +6939,11 @@ State_Level::
 	bit 6, a
 	jp nz, State_EnterLevel.enter
 	ld de, Flow_0d_5f8b
-	jp Func_00_3903
+	jp SetFlowPointer
 
 .else_28f1:
 	ld de, Flow_0d_5f9b
-	jp Func_00_3903
+	jp SetFlowPointer
 
 
 InitPlayerObject::
@@ -7020,14 +7020,14 @@ SpawnHUD::
 	ld [hli], a
 	ld [hl], $0a
 	inc l
-	ld [hl], LOW(Func_0a_52ba)
+	ld [hl], LOW(HUD_PartnerIcon)
 	inc l
-	ld [hl], HIGH(Func_0a_52ba)
+	ld [hl], HIGH(HUD_PartnerIcon)
 	ld a, $02
 	ld hl, wObjects + OBJ_PALETTE
 	add hl, bc
 	ld [hl], a
-	call Func_00_2d0c
+	call AllocObjPalette
 	ld hl, wObjects + OBJ_OAM_ATTR
 	add hl, bc
 	or $08
@@ -7044,11 +7044,11 @@ SpawnStopGoTimer::
 
 ObjInit_StopGoTimer::
 	obj_byte OBJ_FLAGS, $01
-	obj_byte OBJ_BANK, BANK(Func_0a_6a1e)
-	obj_word OBJ_HANDLER, Func_0a_6a1e
+	obj_byte OBJ_BANK, BANK(StopGoTimer)
+	obj_word OBJ_HANDLER, StopGoTimer
 	obj_end
 
-Func_00_2990::
+SpawnLightsTimer::
 	call AllocObject
 	ld hl, ObjInit_LightsTimer
 	call ApplyObjInit
@@ -7061,8 +7061,8 @@ Func_00_2990::
 
 ObjInit_LightsTimer::
 	obj_byte OBJ_FLAGS, $01
-	obj_byte OBJ_BANK, BANK(Func_0a_6a02)
-	obj_word OBJ_HANDLER, Func_0a_6a02
+	obj_byte OBJ_BANK, BANK(LightsTimer)
+	obj_word OBJ_HANDLER, LightsTimer
 	obj_end
 
 SpawnSnowflakes::
@@ -7095,8 +7095,8 @@ SpawnAnimalMask::
 
 ObjInit_AnimalBonus_LoadMask::
 	obj_byte OBJ_FLAGS, $01
-	obj_byte OBJ_BANK, BANK(Func_08_5615)
-	obj_word OBJ_HANDLER, Func_08_5615
+	obj_byte OBJ_BANK, BANK(AnimalBonus_LoadMask)
+	obj_word OBJ_HANDLER, AnimalBonus_LoadMask
 	obj_end
 
 SpawnMineCart::
@@ -7132,9 +7132,9 @@ SpawnMineCart::
 	ld [hl], HIGH(MineCart)
 	ld hl, wObjects + OBJ_TOUCH_HANDLER
 	add hl, bc
-	ld [hl], LOW(Func_09_7c0c)
+	ld [hl], LOW(MineCart_Touch)
 	inc l
-	ld [hl], HIGH(Func_09_7c0c)
+	ld [hl], HIGH(MineCart_Touch)
 	ld a, [wLevel]
 	cp $0b
 	ret nz
@@ -7144,7 +7144,7 @@ SpawnMineCart::
 	ret
 
 
-Func_00_2a2f::
+UpdateCamera::
 	ld hl, wCameraShiftX
 	ld a, [hli]
 	ld e, a
@@ -7470,7 +7470,7 @@ FrameTable_DrawPauseScreen::
 	dw Frame_DrawPauseScreen_1, Frame_20_593e, Frame_20_5944, Frame_20_594a
 	dw Frame_20_5950, Frame_20_5956, Frame_20_595c, Frame_20_5962
 
-Func_00_2c10::
+Pause_RestorePalette::
 	ld hl, $5c59
 	jr Pause_LoadPalette.continue
 
@@ -7502,23 +7502,23 @@ Pause_LoadPalette::
 	ret
 
 
-Func_00_2c36::
+ResetPlatformList::
 	xor a
-	ldh [$ffc2], a
-	ldh [$ffc3], a
+	ldh [hPlatformsCount], a
+	ldh [hPlatformsNextCount], a
 	ret
 
 
-Func_00_2c3c::
-	ldh a, [$ffc3]
-	ldh [$ffc2], a
+CommitPlatformList::
+	ldh a, [hPlatformsNextCount]
+	ldh [hPlatformsCount], a
 	add a, a
 	ret z
 	add a, a
 	add a, a
 	ld c, a
 	xor a
-	ldh [$ffc3], a
+	ldh [hPlatformsNextCount], a
 	ld a, $04
 	ldh [rSVBK], a
 	ld hl, wPlatformsNext + 2
@@ -7653,7 +7653,7 @@ PreloadObjPalettes::
 	ret
 
 
-Func_00_2d0c::
+AllocObjPalette::
 	add a, a
 	ret z
 	ld h, $b7
@@ -7745,7 +7745,7 @@ Func_00_2d0c::
 	ret
 
 
-Func_00_2d7a::
+FreeObjPalette::
 	add a, a
 	ret z
 	ld h, $b7
@@ -7783,7 +7783,7 @@ LoadBGPalettesHL::
 UploadBGPalettes::
 	ld hl, wBGPalettesOut
 
-Func_00_2da3::
+UploadBGPalettesNow::
 	ld a, $80
 	ld c, $68
 	ldh [c], a
@@ -8022,7 +8022,7 @@ State_Fading::
 	db $7a, $c7, $c1, $46, $0f
 
 
-Func_00_2edd::
+Save_ComputeSummaries::
 	ld bc, $0003
 .loop_2ee0:
 	push bc
@@ -8037,17 +8037,17 @@ Func_00_2edd::
 	ld a, [hli]
 	push af
 	rrca
-	call Func_00_2f43
+	call AddCarryBCD
 	pop af
 	swap a
 	rrca
-	call Func_00_2f43
+	call AddCarryBCD
 	rrca
-	call Func_00_2f43
+	call AddCarryBCD
 	rrca
-	call Func_00_2f43
+	call AddCarryBCD
 	rrca
-	call Func_00_2f43
+	call AddCarryBCD
 	dec c
 	jr nz, .loop_2eec
 	ld a, l
@@ -8061,11 +8061,11 @@ Func_00_2edd::
 	dec c
 	jr nz, .loop_2f0f
 	rrca
-	call Func_00_2f43
+	call AddCarryBCD
 	rrca
-	call Func_00_2f43
+	call AddCarryBCD
 	rrca
-	call Func_00_2f43
+	call AddCarryBCD
 	push hl
 	ld a, e
 	or d
@@ -8098,7 +8098,7 @@ Func_00_2edd::
 	ret
 
 
-Func_00_2f43::
+AddCarryBCD::
 	push af
 	ld a, e
 	adc a, $00
@@ -8551,11 +8551,11 @@ UpdateSound::
 	ld a, $04
 	ldh [rSVBK], a
 	call UpdateMusic
-	call Func_00_31b4
+	call StartQueuedSFX
 	ret
 
 
-Func_00_31b4::
+StartQueuedSFX::
 	ld a, $02
 	ld [rROMB0], a
 	ld a, [wSFXQueue]
@@ -8996,7 +8996,7 @@ MusCmd_Wave::
 
 
 MusCmd_PanLeft::
-	call Func_00_33f0
+	call GetChannelPanMask
 	and $f0
 .set_pan:
 	ld c, a
@@ -9008,17 +9008,17 @@ MusCmd_PanLeft::
 
 
 MusCmd_PanRight::
-	call Func_00_33f0
+	call GetChannelPanMask
 	and $0f
 	jr MusCmd_PanLeft.set_pan
 
 
 MusCmd_PanCenter::
-	call Func_00_33f0
+	call GetChannelPanMask
 	jr MusCmd_PanLeft.set_pan
 
 
-Func_00_33f0::
+GetChannelPanMask::
 	ld h, b
 	ld a, h
 	sub $d0
@@ -9247,7 +9247,7 @@ MusCmd_SubRetTransposeOff::
 
 
 MusCmd_SubRetPanCenter::
-	call Func_00_33f0
+	call GetChannelPanMask
 	ld c, a
 	ldh a, [rNR51]
 	and b
@@ -9287,7 +9287,7 @@ MusCmd_RetTransposeOff::
 
 
 MusCmd_RetPanCenter::
-	call Func_00_33f0
+	call GetChannelPanMask
 	ld c, a
 	ldh a, [rNR51]
 	and b
@@ -9741,7 +9741,7 @@ LoadWavePattern::
 	INCBIN "baserom.gbc", $003734, $01cf ; $3734
 
 
-Func_00_3903::
+SetFlowPointer::
 	ld hl, wFlowPointer
 	ld a, e
 	ld [hli], a
@@ -9837,9 +9837,9 @@ State_WaitForButton::
 	jp RunFlowScript
 
 
-Func_00_3989::
+State_ClearBGMap::
 	ld hl, $1800
-	call Func_00_0423
+	call ClearBGMap
 	jp RunFlowScript
 
 
@@ -10398,7 +10398,7 @@ MoveTowardsY::
 	ret
 
 
-Func_00_3c2d::
+SwingingRope_Touch::
 	ld a, [wPlayer + OBJ_COLLISION]
 	and $01
 	jp z, $4512
@@ -10535,7 +10535,7 @@ State_FrontEndLanguageSelect::
 	ld d, $01
 	ld a, $f1
 	ld [rROMB0], a
-	call Func_f1_4000
+	call FE_Enter
 	di
 	ld a, l
 	ld [$b0c0], a
@@ -10545,8 +10545,8 @@ State_FrontEndLanguageSelect::
 	ld [sTitlePicture], a
 	ld a, $03
 	ld [wSaveFile], a
-	rst_farcall Func_0f_469d
-	call Func_00_0233
+	rst_farcall Save_WriteFile
+	call InstallInterruptTrampolines
 	ld a, $01
 	ldh [rIE], a
 	ei
@@ -10554,17 +10554,17 @@ State_FrontEndLanguageSelect::
 
 
 State_FrontEndMainMenu::
-	call Func_00_2edd
+	call Save_ComputeSummaries
 	ld a, [$b0c0]
 	ld l, a
 	ld d, $00
 	ld a, $f1
 	ld [rROMB0], a
-	call Func_f1_4000
+	call FE_Enter
 	di
 	ld a, e
 	ld [wSaveFile], a
-	call Func_00_0233
+	call InstallInterruptTrampolines
 	ld a, $01
 	ldh [rIE], a
 	ei

@@ -62,7 +62,7 @@ Shop_CandysChallenge::
 	bit 1, [hl]
 	jr z, .else_4078
 	ld de, $0e07
-	call Func_00_0716
+	call RandomBelow
 	ret
 
 .else_4078:
@@ -141,7 +141,7 @@ Shop_CrankysCabin::
 	set 0, [hl]
 	ld de, $001f
 .skip:
-	call Func_00_0716
+	call RandomBelow
 	ret
 
 
@@ -197,7 +197,7 @@ Shop_FunkysFlights::
 	jr z, .skip
 	ld de, $1602
 .skip:
-	call Func_00_0716
+	call RandomBelow
 	ret
 
 .else:
@@ -522,7 +522,7 @@ Shop_Update::
 	cp $ff
 	jp z, RunFlowScript
 	cp $fe
-	jp z, Func_0f_44d8
+	jp z, Shop_Leave
 	ld a, [wLevel]
 	or a
 	jr z, .else_43cc
@@ -702,7 +702,7 @@ Shop_Update::
 .skip_44c0:
 	inc a
 	ld [wShopState], a
-	call Func_00_0716
+	call RandomBelow
 	xor a
 	ld [wShopExit], a
 	ret
@@ -715,7 +715,7 @@ Shop_Update::
 	db $05, $09, $0e, $13, $18, $1b, $1b
 
 
-Func_0f_44d8::
+Shop_Leave::
 	ld a, [wLevel]
 	dec a
 	jr z, Shop_SetDestination
@@ -733,7 +733,7 @@ Func_0f_44d8::
 	ld [hli], a
 	ld [hl], d
 	ld de, Flow_0d_5fa9
-	jp Func_00_3903
+	jp SetFlowPointer
 
 	db $29, $59, $41, $59, $29, $59, $29, $59, $29, $59, $29, $59
 
@@ -776,7 +776,7 @@ NewGame_InitState::
 	ret
 
 
-Func_0f_4553::
+NewGame_Reset::
 	call NewGame_InitState
 	xor a
 	ld hl, wFrameCounter
@@ -790,9 +790,9 @@ Func_0f_4553::
 	ret
 
 
-Func_0f_4567::
+Save_StartFile::
 	call NewGame_InitState
-	call Func_0f_4553
+	call NewGame_Reset
 	ld a, [wSaveFile]
 	rrca
 	rrca
@@ -919,7 +919,7 @@ Save_MarkLevelCleared::
 	ld [hli], a
 	ld a, [wWorld]
 	ld [hli], a
-	call Func_0f_469d
+	call Save_WriteFile
 	ret
 
 
@@ -961,7 +961,7 @@ Save_CheckFiles::
 	ret
 
 
-Func_0f_469d::
+Save_WriteFile::
 	ld a, [wSaveFile]
 	call Save_Checksum
 	ld a, c
@@ -1005,12 +1005,12 @@ Save_EraseFile::
 	ld [hli], a
 	dec c
 	jr nz, .loop
-	call Func_0f_469d
+	call Save_WriteFile
 	ret
 
 
-Func_0f_46d4::
-	call Func_0f_4553
+NewGame_EverythingOpen::
+	call NewGame_Reset
 	ld a, $02
 	ld [wKongs], a
 	ld a, $66
@@ -1026,7 +1026,7 @@ Func_0f_46d4::
 	ld [hli], a
 	dec c
 	jr nz, .loop
-	call Func_0f_469d
+	call Save_WriteFile
 	ret
 
 	ds 14603, $00 ; $46f5

@@ -12,6 +12,8 @@ CODE = [
     (0xA, 0x5060), (0xA, 0x4888), (9, 0x705F),
     (0xF, 0x44D8),
     (0, 0x1DB8), (0, 0x25D9),  # interrupt handlers (push af/hl, read LY), installed at runtime
+    (0xF1, 0x4A9A),  # ring action $82: ret
+    (0xF2, 0x6A72),  # the wait for a link partner; no caller found
     (0xF2, 0x63A0),  # infrared port routine (writes rRP)
     (0xF0, 0x46F0),  # line-stepping routines; no caller found
     (0x50, 0x49B3), (0x50, 0x4D50),  # return points pushed before far calls through $cb99
@@ -30,6 +32,7 @@ JP_TABLES = [
     (0xFE, 0x51E2, 17, 3), (0xFE, 0x59C2, 6, 3),
     # "add a,a / ld hl,X / ... / jp hl" into tables of "jr" instructions
     (0xFE, 0x4A40, 8, 2), (0xFE, 0x4A7B, 8, 2), (0xFE, 0x4AB6, 8, 2), (0xFE, 0x4E57, 6, 2), (0xFE, 0x58AB, 8, 2),
+    (0xF1, 0x4A94, 2, 3), (0xF1, 0x4A9D, 10, 3),  # ring actions $80-$81 and $83-$8c ($82 is a ret)
     (0xF1, 0x530D, 9, 3), (0xF1, 0x6E62, 5, 3), (0xF1, 0x7570, 8, 2), (0xF1, 0x75AA, 8, 2),
     (0xF2, 0x66E2, 4, 3),
 ]

@@ -55,8 +55,8 @@ ObjInit_SpellBonus_11::
 
 ObjInit_MatchBonus_1::
 	obj_byte OBJ_FLAGS, $01
-	obj_byte OBJ_BANK, BANK(Func_08_4575)
-	obj_word OBJ_HANDLER, Func_08_4575
+	obj_byte OBJ_BANK, BANK(MatchBonus)
+	obj_word OBJ_HANDLER, MatchBonus
 	obj_byte OBJ_VAR_30, $03
 	obj_byte OBJ_VAR_31, $28
 	obj_byte OBJ_VAR_32, $08
@@ -65,8 +65,8 @@ ObjInit_MatchBonus_1::
 
 ObjInit_MatchBonus_2::
 	obj_byte OBJ_FLAGS, $01
-	obj_byte OBJ_BANK, BANK(Func_08_4575)
-	obj_word OBJ_HANDLER, Func_08_4575
+	obj_byte OBJ_BANK, BANK(MatchBonus)
+	obj_word OBJ_HANDLER, MatchBonus
 	obj_byte OBJ_VAR_2E, $05
 	obj_byte OBJ_VAR_2F, $01
 	obj_byte OBJ_VAR_30, $04
@@ -77,8 +77,8 @@ ObjInit_MatchBonus_2::
 
 ObjInit_MatchBonus_3::
 	obj_byte OBJ_FLAGS, $01
-	obj_byte OBJ_BANK, BANK(Func_08_4575)
-	obj_word OBJ_HANDLER, Func_08_4575
+	obj_byte OBJ_BANK, BANK(MatchBonus)
+	obj_word OBJ_HANDLER, MatchBonus
 	obj_byte OBJ_VAR_30, $03
 	obj_byte OBJ_VAR_31, $28
 	obj_byte OBJ_VAR_32, $0c
@@ -99,8 +99,8 @@ ObjInit_SpellBonus_12::
 
 ObjInit_MatchBonus_4::
 	obj_byte OBJ_FLAGS, $01
-	obj_byte OBJ_BANK, BANK(Func_08_4575)
-	obj_word OBJ_HANDLER, Func_08_4575
+	obj_byte OBJ_BANK, BANK(MatchBonus)
+	obj_word OBJ_HANDLER, MatchBonus
 	obj_byte OBJ_VAR_30, $03
 	obj_byte OBJ_VAR_31, $38
 	obj_byte OBJ_VAR_32, $06
@@ -109,8 +109,8 @@ ObjInit_MatchBonus_4::
 
 ObjInit_MatchBonus_5::
 	obj_byte OBJ_FLAGS, $01
-	obj_byte OBJ_BANK, BANK(Func_08_4575)
-	obj_word OBJ_HANDLER, Func_08_4575
+	obj_byte OBJ_BANK, BANK(MatchBonus)
+	obj_word OBJ_HANDLER, MatchBonus
 	obj_byte OBJ_VAR_30, $03
 	obj_byte OBJ_VAR_31, $38
 	obj_byte OBJ_VAR_32, $08
@@ -119,8 +119,8 @@ ObjInit_MatchBonus_5::
 
 ObjInit_MatchBonus_6::
 	obj_byte OBJ_FLAGS, $01
-	obj_byte OBJ_BANK, BANK(Func_08_4575)
-	obj_word OBJ_HANDLER, Func_08_4575
+	obj_byte OBJ_BANK, BANK(MatchBonus)
+	obj_word OBJ_HANDLER, MatchBonus
 	obj_byte OBJ_VAR_30, $03
 	obj_byte OBJ_VAR_31, $28
 	obj_byte OBJ_VAR_32, $0c
@@ -129,8 +129,8 @@ ObjInit_MatchBonus_6::
 
 ObjInit_MatchBonus_7::
 	obj_byte OBJ_FLAGS, $01
-	obj_byte OBJ_BANK, BANK(Func_08_4575)
-	obj_word OBJ_HANDLER, Func_08_4575
+	obj_byte OBJ_BANK, BANK(MatchBonus)
+	obj_word OBJ_HANDLER, MatchBonus
 	obj_byte OBJ_VAR_30, $03
 	obj_byte OBJ_VAR_31, $28
 	obj_byte OBJ_VAR_32, $0c
@@ -139,8 +139,8 @@ ObjInit_MatchBonus_7::
 
 ObjInit_MatchBonus_8::
 	obj_byte OBJ_FLAGS, $01
-	obj_byte OBJ_BANK, BANK(Func_08_4575)
-	obj_word OBJ_HANDLER, Func_08_4575
+	obj_byte OBJ_BANK, BANK(MatchBonus)
+	obj_word OBJ_HANDLER, MatchBonus
 	obj_byte OBJ_VAR_30, $03
 	obj_byte OBJ_VAR_31, $28
 	obj_byte OBJ_VAR_32, $08
@@ -162,8 +162,8 @@ ObjInit_SpellBonus_13::
 
 ObjInit_MatchBonus_9::
 	obj_byte OBJ_FLAGS, $01
-	obj_byte OBJ_BANK, BANK(Func_08_4575)
-	obj_word OBJ_HANDLER, Func_08_4575
+	obj_byte OBJ_BANK, BANK(MatchBonus)
+	obj_word OBJ_HANDLER, MatchBonus
 	obj_byte OBJ_VAR_30, $03
 	obj_byte OBJ_VAR_31, $28
 	obj_byte OBJ_VAR_32, $06
@@ -172,8 +172,8 @@ ObjInit_MatchBonus_9::
 
 ObjInit_MatchBonus_10::
 	obj_byte OBJ_FLAGS, $01
-	obj_byte OBJ_BANK, BANK(Func_08_4575)
-	obj_word OBJ_HANDLER, Func_08_4575
+	obj_byte OBJ_BANK, BANK(MatchBonus)
+	obj_word OBJ_HANDLER, MatchBonus
 	obj_byte OBJ_VAR_30, $03
 	obj_byte OBJ_VAR_31, $30
 	obj_byte OBJ_VAR_32, $08
@@ -182,64 +182,64 @@ ObjInit_MatchBonus_10::
 
 ObjInit_ShuffleBonus_1::
 	obj_byte OBJ_FLAGS, $01
-	obj_byte OBJ_BANK, BANK(Func_08_472e)
-	obj_word OBJ_HANDLER, Func_08_472e
+	obj_byte OBJ_BANK, BANK(ShuffleBonus)
+	obj_word OBJ_HANDLER, ShuffleBonus
 	obj_byte OBJ_VAR_2E, $05
 	obj_end
 
 ObjInit_ShuffleBonus_2::
 	obj_byte OBJ_FLAGS, $01
-	obj_byte OBJ_BANK, BANK(Func_08_472e)
-	obj_word OBJ_HANDLER, Func_08_472e
+	obj_byte OBJ_BANK, BANK(ShuffleBonus)
+	obj_word OBJ_HANDLER, ShuffleBonus
 	obj_byte OBJ_VAR_2E, $05
 	obj_end
 
 ObjInit_ShuffleBonus_3::
 	obj_byte OBJ_FLAGS, $01
-	obj_byte OBJ_BANK, BANK(Func_08_472e)
-	obj_word OBJ_HANDLER, Func_08_472e
+	obj_byte OBJ_BANK, BANK(ShuffleBonus)
+	obj_word OBJ_HANDLER, ShuffleBonus
 	obj_byte OBJ_VAR_2E, $0c
 	obj_end
 
 ObjInit_ShuffleBonus_4::
 	obj_byte OBJ_FLAGS, $01
-	obj_byte OBJ_BANK, BANK(Func_08_472e)
-	obj_word OBJ_HANDLER, Func_08_472e
+	obj_byte OBJ_BANK, BANK(ShuffleBonus)
+	obj_word OBJ_HANDLER, ShuffleBonus
 	obj_byte OBJ_VAR_2E, $06
 	obj_end
 
 ObjInit_MatchBonus_11::
 	obj_byte OBJ_FLAGS, $01
-	obj_byte OBJ_BANK, BANK(Func_08_472e)
-	obj_word OBJ_HANDLER, Func_08_472e
+	obj_byte OBJ_BANK, BANK(ShuffleBonus)
+	obj_word OBJ_HANDLER, ShuffleBonus
 	obj_byte OBJ_VAR_2E, $0d
 	obj_end
 
 ObjInit_ShuffleBonus_7::
 	obj_byte OBJ_FLAGS, $01
-	obj_byte OBJ_BANK, BANK(Func_08_472e)
-	obj_word OBJ_HANDLER, Func_08_472e
+	obj_byte OBJ_BANK, BANK(ShuffleBonus)
+	obj_word OBJ_HANDLER, ShuffleBonus
 	obj_byte OBJ_VAR_2E, $05
 	obj_end
 
 ObjInit_ShuffleBonus_8::
 	obj_byte OBJ_FLAGS, $01
-	obj_byte OBJ_BANK, BANK(Func_08_472e)
-	obj_word OBJ_HANDLER, Func_08_472e
+	obj_byte OBJ_BANK, BANK(ShuffleBonus)
+	obj_word OBJ_HANDLER, ShuffleBonus
 	obj_byte OBJ_VAR_2E, $05
 	obj_end
 
 ObjInit_0e_4181::
 	obj_byte OBJ_FLAGS, $01
-	obj_byte OBJ_BANK, BANK(Func_08_472e)
-	obj_word OBJ_HANDLER, Func_08_472e
+	obj_byte OBJ_BANK, BANK(ShuffleBonus)
+	obj_word OBJ_HANDLER, ShuffleBonus
 	obj_byte OBJ_VAR_2E, $0a
 	obj_end
 
 ObjInit_ShuffleBonus_9::
 	obj_byte OBJ_FLAGS, $01
-	obj_byte OBJ_BANK, BANK(Func_08_4886)
-	obj_word OBJ_HANDLER, Func_08_4886
+	obj_byte OBJ_BANK, BANK(StompBonus)
+	obj_word OBJ_HANDLER, StompBonus
 	obj_byte OBJ_VAR_2E, $05
 	obj_byte OBJ_VAR_33, $03
 	obj_end
@@ -258,32 +258,32 @@ ObjInit_SpellBonus_14::
 
 ObjInit_StompBonus_2::
 	obj_byte OBJ_FLAGS, $01
-	obj_byte OBJ_BANK, BANK(Func_08_4886)
-	obj_word OBJ_HANDLER, Func_08_4886
+	obj_byte OBJ_BANK, BANK(StompBonus)
+	obj_word OBJ_HANDLER, StompBonus
 	obj_byte OBJ_VAR_2E, $05
 	obj_byte OBJ_VAR_33, $02
 	obj_end
 
 ObjInit_StompBonus_3::
 	obj_byte OBJ_FLAGS, $01
-	obj_byte OBJ_BANK, BANK(Func_08_4886)
-	obj_word OBJ_HANDLER, Func_08_4886
+	obj_byte OBJ_BANK, BANK(StompBonus)
+	obj_word OBJ_HANDLER, StompBonus
 	obj_byte OBJ_VAR_2E, $0c
 	obj_byte OBJ_VAR_33, $01
 	obj_end
 
 ObjInit_StompBonus_4::
 	obj_byte OBJ_FLAGS, $01
-	obj_byte OBJ_BANK, BANK(Func_08_4886)
-	obj_word OBJ_HANDLER, Func_08_4886
+	obj_byte OBJ_BANK, BANK(StompBonus)
+	obj_word OBJ_HANDLER, StompBonus
 	obj_byte OBJ_VAR_2E, $0c
 	obj_byte OBJ_VAR_33, $01
 	obj_end
 
 ObjInit_StompBonus_5::
 	obj_byte OBJ_FLAGS, $01
-	obj_byte OBJ_BANK, BANK(Func_08_4886)
-	obj_word OBJ_HANDLER, Func_08_4886
+	obj_byte OBJ_BANK, BANK(StompBonus)
+	obj_word OBJ_HANDLER, StompBonus
 	obj_byte OBJ_VAR_2E, $05
 	obj_byte OBJ_VAR_33, $01
 	obj_byte OBJ_VAR_34, $01
@@ -299,9 +299,9 @@ ObjInit_Rope_1::
 
 ObjInit_BarrelCannon_1::
 	obj_byte OBJ_FLAGS, $11
-	obj_byte OBJ_BANK, BANK(Func_09_721d)
-	obj_word OBJ_HANDLER, Func_09_721d
-	obj_word OBJ_TOUCH_HANDLER, Func_09_71d2
+	obj_byte OBJ_BANK, BANK(BarrelCannon)
+	obj_word OBJ_HANDLER, BarrelCannon
+	obj_word OBJ_TOUCH_HANDLER, BarrelCannon_Touch
 	obj_byte OBJ_PALETTE, $01
 	obj_byte OBJ_COLLISION, $08
 	obj_byte OBJ_HITBOX, $44
@@ -456,7 +456,7 @@ ObjInit_SwingingRope_1::
 	obj_byte OBJ_FLAGS, $11
 	obj_byte OBJ_BANK, BANK(SwingingRope)
 	obj_word OBJ_HANDLER, SwingingRope
-	obj_word OBJ_TOUCH_HANDLER, Func_00_3c2d
+	obj_word OBJ_TOUCH_HANDLER, SwingingRope_Touch
 	obj_byte OBJ_HITBOX, $09
 	obj_byte OBJ_COLLISION, $08
 	obj_byte OBJ_PALETTE, $00
@@ -465,8 +465,8 @@ ObjInit_SwingingRope_1::
 
 ObjInit_Kritter_Jump_1::
 	obj_byte OBJ_FLAGS, $11
-	obj_byte OBJ_BANK, BANK(Func_0a_5939)
-	obj_word OBJ_HANDLER, Func_0a_5939
+	obj_byte OBJ_BANK, BANK(Kritter_Jump)
+	obj_word OBJ_HANDLER, Kritter_Jump
 	obj_word OBJ_TOUCH_HANDLER, Touch_Enemy
 	obj_byte OBJ_VAR_2C, $02
 	obj_byte OBJ_COLLISION, $04
@@ -479,8 +479,8 @@ ObjInit_Kritter_Jump_1::
 
 ObjInit_Gnawty_Red_4::
 	obj_byte OBJ_FLAGS, $11
-	obj_byte OBJ_BANK, BANK(Func_0a_5a58)
-	obj_word OBJ_HANDLER, Func_0a_5a58
+	obj_byte OBJ_BANK, BANK(Krusha_Start)
+	obj_word OBJ_HANDLER, Krusha_Start
 	obj_word OBJ_TOUCH_HANDLER, Gnawty_Touch
 	obj_byte OBJ_VAR_2C, $04
 	obj_byte OBJ_COLLISION, $04
@@ -495,9 +495,9 @@ ObjInit_Gnawty_Red_4::
 
 ObjInit_Klump_1::
 	obj_byte OBJ_FLAGS, $11
-	obj_byte OBJ_BANK, BANK(Func_0a_6543)
-	obj_word OBJ_HANDLER, Func_0a_6543
-	obj_word OBJ_TOUCH_HANDLER, Func_09_7af8
+	obj_byte OBJ_BANK, BANK(Klump_Start)
+	obj_word OBJ_HANDLER, Klump_Start
+	obj_word OBJ_TOUCH_HANDLER, Klump_Touch
 	obj_byte OBJ_VAR_2C, $07
 	obj_byte OBJ_COLLISION, $04
 	obj_byte OBJ_HITBOX, $46
@@ -538,8 +538,8 @@ ObjInit_Zinger_1::
 
 ObjInit_0e_4393::
 	obj_include ObjInit_Zinger_1
-	obj_byte OBJ_BANK, BANK(Func_0a_59ae)
-	obj_word OBJ_HANDLER, Func_0a_59ae
+	obj_byte OBJ_BANK, BANK(Zinger_Move)
+	obj_word OBJ_HANDLER, Zinger_Move
 	obj_end
 
 ObjInit_0e_439c::
@@ -552,8 +552,8 @@ ObjInit_0e_439c::
 
 ObjInit_0e_43ab::
 	obj_include ObjInit_Zinger_1
-	obj_byte OBJ_BANK, BANK(Func_0a_59ea)
-	obj_word OBJ_HANDLER, Func_0a_59ea
+	obj_byte OBJ_BANK, BANK(Zinger_Move2)
+	obj_word OBJ_HANDLER, Zinger_Move2
 	obj_end
 
 ObjInit_Touch_Hurt_1::
@@ -576,19 +576,19 @@ ObjInit_0e_43c5::
 
 ObjInit_0e_43d4::
 	obj_include ObjInit_Touch_Hurt_1
-	obj_byte OBJ_BANK, BANK(Func_0a_59ae)
-	obj_word OBJ_HANDLER, Func_0a_59ae
+	obj_byte OBJ_BANK, BANK(Zinger_Move)
+	obj_word OBJ_HANDLER, Zinger_Move
 	obj_end
 
 ObjInit_0e_43dd::
 	obj_include ObjInit_Touch_Hurt_1
-	obj_byte OBJ_BANK, BANK(Func_0a_59ea)
-	obj_word OBJ_HANDLER, Func_0a_59ea
+	obj_byte OBJ_BANK, BANK(Zinger_Move2)
+	obj_word OBJ_HANDLER, Zinger_Move2
 	obj_end
 
 ObjInit_0e_43e6::
 	obj_byte OBJ_FLAGS, $11
-	obj_word OBJ_TOUCH_HANDLER, Func_09_76ad
+	obj_word OBJ_TOUCH_HANDLER, Bitesize_Touch
 	obj_byte OBJ_COLLISION, $04
 	obj_byte OBJ_HITBOX, $35
 	obj_byte OBJ_PALETTE, $13
@@ -599,21 +599,21 @@ ObjInit_0e_43e6::
 
 ObjInit_Bitesize_2::
 	obj_include ObjInit_0e_43e6
-	obj_byte OBJ_BANK, BANK(Func_0a_5fd2)
-	obj_word OBJ_HANDLER, Func_0a_5fd2
+	obj_byte OBJ_BANK, BANK(Bitesize)
+	obj_word OBJ_HANDLER, Bitesize
 	obj_end
 
 ObjInit_0e_4403::
 	obj_include ObjInit_0e_43e6
-	obj_byte OBJ_BANK, BANK(Func_0a_5fe0)
-	obj_word OBJ_HANDLER, Func_0a_5fe0
+	obj_byte OBJ_BANK, BANK(Bitesize_Wave)
+	obj_word OBJ_HANDLER, Bitesize_Wave
 	obj_end
 
 ObjInit_Chomps_1::
 	obj_byte OBJ_FLAGS, $11
-	obj_byte OBJ_BANK, BANK(Func_0a_602f)
-	obj_word OBJ_HANDLER, Func_0a_602f
-	obj_word OBJ_TOUCH_HANDLER, Func_09_768b
+	obj_byte OBJ_BANK, BANK(Chomps)
+	obj_word OBJ_HANDLER, Chomps
+	obj_word OBJ_TOUCH_HANDLER, Chomps_Touch
 	obj_byte OBJ_COLLISION, $04
 	obj_byte OBJ_HITBOX, $3a
 	obj_byte OBJ_PALETTE, $15
@@ -625,9 +625,9 @@ ObjInit_Chomps_1::
 
 ObjInit_ChompsJr_1::
 	obj_byte OBJ_FLAGS, $11
-	obj_byte OBJ_BANK, BANK(Func_0a_605b)
-	obj_word OBJ_HANDLER, Func_0a_605b
-	obj_word OBJ_TOUCH_HANDLER, Func_09_769c
+	obj_byte OBJ_BANK, BANK(ChompsJr)
+	obj_word OBJ_HANDLER, ChompsJr
+	obj_word OBJ_TOUCH_HANDLER, ChompsJr_Touch
 	obj_byte OBJ_COLLISION, $04
 	obj_byte OBJ_HITBOX, $43
 	obj_byte OBJ_PALETTE, $14
@@ -665,8 +665,8 @@ ObjInit_0e_4462::
 
 ObjInit_Klaptrap_1::
 	obj_byte OBJ_FLAGS, $11
-	obj_byte OBJ_BANK, BANK(Func_0a_61ca)
-	obj_word OBJ_HANDLER, Func_0a_61ca
+	obj_byte OBJ_BANK, BANK(Klaptrap)
+	obj_word OBJ_HANDLER, Klaptrap
 	obj_word OBJ_TOUCH_HANDLER, Klaptrap_Touch
 	obj_byte OBJ_VAR_2C, $05
 	obj_byte OBJ_COLLISION, $04
@@ -691,8 +691,8 @@ ObjInit_0e_4496::
 
 ObjInit_Rockkroc_1::
 	obj_byte OBJ_FLAGS, $11
-	obj_byte OBJ_BANK, BANK(Func_09_7903)
-	obj_word OBJ_HANDLER, Func_09_7903
+	obj_byte OBJ_BANK, BANK(Rockkroc)
+	obj_word OBJ_HANDLER, Rockkroc
 	obj_word OBJ_TOUCH_HANDLER, Touch_Hurt
 	obj_byte OBJ_VAR_2C, $06
 	obj_byte OBJ_COLLISION, $40
@@ -736,7 +736,7 @@ ObjInit_ArrowPlatform_Wait_1::
 	obj_byte OBJ_FLAGS, $11
 	obj_byte OBJ_BANK, BANK(ArrowPlatform_Wait)
 	obj_word OBJ_HANDLER, ArrowPlatform_Wait
-	obj_word OBJ_TOUCH_HANDLER, Func_09_79a7
+	obj_word OBJ_TOUCH_HANDLER, Platform_Touch
 	obj_byte OBJ_COLLISION, $10
 	obj_byte OBJ_HITBOX, $06
 	obj_byte OBJ_LAYER, $02
@@ -747,7 +747,7 @@ ObjInit_Squidge_1::
 	obj_byte OBJ_FLAGS, $11
 	obj_byte OBJ_BANK, BANK(Squidge)
 	obj_word OBJ_HANDLER, Squidge
-	obj_word OBJ_TOUCH_HANDLER, Func_09_767a
+	obj_word OBJ_TOUCH_HANDLER, Squidge_Touch
 	obj_word OBJ_ANIM, Anim_Squidge_1
 	obj_byte OBJ_COLLISION, $04
 	obj_byte OBJ_HITBOX, $39
@@ -858,7 +858,7 @@ ObjInit_Entrance_3::
 	obj_byte OBJ_FLAGS, $01
 	obj_byte OBJ_BANK, BANK(Entrance)
 	obj_word OBJ_HANDLER, Entrance
-	obj_word OBJ_TOUCH_HANDLER, Func_09_77dc
+	obj_word OBJ_TOUCH_HANDLER, Entrance_Touch
 	obj_byte OBJ_COLLISION, $02
 	obj_byte OBJ_HITBOX, $01
 	obj_end
@@ -875,22 +875,22 @@ ObjInit_Touch_Hurt_2::
 
 ObjInit_Millstone_1::
 	obj_include ObjInit_Touch_Hurt_2
-	obj_byte OBJ_BANK, BANK(Func_0a_6a7b)
-	obj_word OBJ_HANDLER, Func_0a_6a7b
+	obj_byte OBJ_BANK, BANK(Millstone)
+	obj_word OBJ_HANDLER, Millstone
 	obj_byte OBJ_XACCEL, $30
 	obj_byte OBJ_YACCEL, $30
 	obj_end
 
 ObjInit_Millstone_Scripted_1::
 	obj_include ObjInit_Touch_Hurt_2
-	obj_byte OBJ_BANK, BANK(Func_0a_6b8e)
-	obj_word OBJ_HANDLER, Func_0a_6b8e
+	obj_byte OBJ_BANK, BANK(Millstone_Scripted)
+	obj_word OBJ_HANDLER, Millstone_Scripted
 	obj_end
 
 ObjInit_BlackDrum_1::
 	obj_byte OBJ_FLAGS, $01
-	obj_byte OBJ_BANK, BANK(Func_0a_6cea)
-	obj_word OBJ_HANDLER, Func_0a_6cea
+	obj_byte OBJ_BANK, BANK(BlackDrum)
+	obj_word OBJ_HANDLER, BlackDrum
 	obj_word OBJ_TOUCH_HANDLER, BlackDrum_Touch
 	obj_byte OBJ_COLLISION, $04
 	obj_byte OBJ_HITBOX, $0b
@@ -898,8 +898,8 @@ ObjInit_BlackDrum_1::
 
 ObjInit_BlackDrum_2::
 	obj_byte OBJ_FLAGS, $01
-	obj_byte OBJ_BANK, BANK(Func_0a_6cea)
-	obj_word OBJ_HANDLER, Func_0a_6cea
+	obj_byte OBJ_BANK, BANK(BlackDrum)
+	obj_word OBJ_HANDLER, BlackDrum
 	obj_word OBJ_TOUCH_HANDLER, BlackDrum_Touch
 	obj_byte OBJ_COLLISION, $08
 	obj_byte OBJ_HITBOX, $0b
@@ -945,8 +945,8 @@ ObjInit_0e_4647::
 	obj_end
 
 ObjInit_BarrelSupply::
-	obj_byte OBJ_BANK, BANK(Func_0a_5665)
-	obj_word OBJ_HANDLER, Func_0a_5665
+	obj_byte OBJ_BANK, BANK(BarrelSupply)
+	obj_word OBJ_HANDLER, BarrelSupply
 	obj_byte OBJ_FLAGS, $01
 	obj_end
 
@@ -954,7 +954,7 @@ ObjInit_FuelBarrel_1::
 	obj_byte OBJ_FLAGS, $11
 	obj_byte OBJ_BANK, BANK(Obj_Idle)
 	obj_word OBJ_HANDLER, Obj_Idle
-	obj_word OBJ_TOUCH_HANDLER, Func_09_6d88
+	obj_word OBJ_TOUCH_HANDLER, FuelBarrel_Touch
 	obj_byte OBJ_PALETTE, $03
 	obj_byte OBJ_LAYER, $02
 	obj_byte OBJ_COLLISION, $02
@@ -1008,8 +1008,8 @@ ObjInit_HiddenKongLetter_2::
 
 ObjInit_StickerPad_1::
 	obj_byte OBJ_FLAGS, $01
-	obj_byte OBJ_BANK, BANK(Func_08_51e0)
-	obj_word OBJ_HANDLER, Func_08_51e0
+	obj_byte OBJ_BANK, BANK(StickerPad)
+	obj_word OBJ_HANDLER, StickerPad
 	obj_word OBJ_TOUCH_HANDLER, StickerPad_Touch
 	obj_byte OBJ_COLLISION, $80
 	obj_byte OBJ_HITBOX, $10
@@ -1021,7 +1021,7 @@ ObjInit_VeryGnawty::
 	obj_byte OBJ_FLAGS, $11
 	obj_byte OBJ_BANK, BANK(VeryGnawty)
 	obj_word OBJ_HANDLER, VeryGnawty
-	obj_word OBJ_TOUCH_HANDLER, Func_09_4725
+	obj_word OBJ_TOUCH_HANDLER, StompBoss_Touch
 	obj_byte OBJ_OAM_ATTR, $30
 	obj_byte OBJ_COLLISION, $04
 	obj_byte OBJ_HITBOX, $4e
@@ -1068,7 +1068,7 @@ ObjInit_MasterNecky::
 	obj_byte OBJ_FLAGS, $11
 	obj_byte OBJ_BANK, BANK(MasterNecky)
 	obj_word OBJ_HANDLER, MasterNecky
-	obj_word OBJ_TOUCH_HANDLER, Func_09_4725
+	obj_word OBJ_TOUCH_HANDLER, StompBoss_Touch
 	obj_byte OBJ_OAM_ATTR, $10
 	obj_byte OBJ_COLLISION, $04
 	obj_byte OBJ_HITBOX, $4d
@@ -1114,7 +1114,7 @@ ObjInit_0e_4780::
 	obj_byte OBJ_FLAGS, $11
 	obj_byte OBJ_BANK, BANK(KingKRool)
 	obj_word OBJ_HANDLER, KingKRool
-	obj_word OBJ_TOUCH_HANDLER, Func_09_4884
+	obj_word OBJ_TOUCH_HANDLER, KingKRool_Touch
 	obj_byte OBJ_OAM_ATTR, $30
 	obj_byte OBJ_COLLISION, $04
 	obj_byte OBJ_HITBOX, $51
@@ -1141,9 +1141,9 @@ ObjInit_BlackDrum_4::
 
 ObjInit_0e_47b7::
 	obj_byte OBJ_FLAGS, $11
-	obj_byte OBJ_BANK, BANK(Func_0a_63bb)
-	obj_word OBJ_HANDLER, Func_0a_63bb
-	obj_word OBJ_TOUCH_HANDLER, Func_09_79a7
+	obj_byte OBJ_BANK, BANK(TrackPlatform_Wait)
+	obj_word OBJ_HANDLER, TrackPlatform_Wait
+	obj_word OBJ_TOUCH_HANDLER, Platform_Touch
 	obj_word OBJ_ANIM, Anim_TrackPlatform_Wait_1
 	obj_byte OBJ_COLLISION, $10
 	obj_byte OBJ_HITBOX, $06
@@ -1153,9 +1153,9 @@ ObjInit_0e_47b7::
 
 ObjInit_FuelPlatform_Wait_1::
 	obj_byte OBJ_FLAGS, $11
-	obj_byte OBJ_BANK, BANK(Func_0a_63e7)
-	obj_word OBJ_HANDLER, Func_0a_63e7
-	obj_word OBJ_TOUCH_HANDLER, Func_09_79a7
+	obj_byte OBJ_BANK, BANK(FuelPlatform_Wait)
+	obj_word OBJ_HANDLER, FuelPlatform_Wait
+	obj_word OBJ_TOUCH_HANDLER, Platform_Touch
 	obj_word OBJ_FRAME, Frame_FuelPlatform_Travel_1
 	obj_word OBJ_ANIM, Anim_FuelPlatform_Wait_1
 	obj_byte OBJ_COLLISION, $10
@@ -2083,8 +2083,8 @@ ObjInit_Zinger_Move_3::
 	obj_word OBJ_TARGET_YVEL, $fe00
 	obj_byte OBJ_XACCEL, $14
 	obj_include ObjInit_Necky_Fly_1
-	obj_byte OBJ_BANK, BANK(Func_0a_59ae)
-	obj_word OBJ_HANDLER, Func_0a_59ae
+	obj_byte OBJ_BANK, BANK(Zinger_Move)
+	obj_word OBJ_HANDLER, Zinger_Move
 	obj_end
 
 ObjInit_Zinger_Move_4::
@@ -2092,8 +2092,8 @@ ObjInit_Zinger_Move_4::
 	obj_word OBJ_TARGET_YVEL, $fe00
 	obj_byte OBJ_XACCEL, $14
 	obj_include ObjInit_Necky_Fly_1
-	obj_byte OBJ_BANK, BANK(Func_0a_59ae)
-	obj_word OBJ_HANDLER, Func_0a_59ae
+	obj_byte OBJ_BANK, BANK(Zinger_Move)
+	obj_word OBJ_HANDLER, Zinger_Move
 	obj_end
 
 ObjInit_0e_4e7c::
@@ -2624,7 +2624,7 @@ ObjInit_0e_5213::
 ObjInit_0e_521a::
 	obj_byte OBJ_BANK, BANK(Army)
 	obj_word OBJ_HANDLER, Army
-	obj_word OBJ_TOUCH_HANDLER, Func_09_7621
+	obj_word OBJ_TOUCH_HANDLER, Army_Touch
 	obj_byte OBJ_COLLISION, $04
 	obj_byte OBJ_FLAGS, $11
 	obj_word OBJ_ANIM, Anim_04_4a07
@@ -7018,80 +7018,80 @@ ObjInit_0e_71a9::
 	obj_end
 
 ObjInit_0e_71b2::
-	obj_byte OBJ_BANK, BANK(Func_0a_621e)
-	obj_word OBJ_HANDLER, Func_0a_621e
+	obj_byte OBJ_BANK, BANK(LoopElevator_SpawnChain)
+	obj_word OBJ_HANDLER, LoopElevator_SpawnChain
 	obj_byte OBJ_FLAGS, $03
 	obj_word OBJ_YVEL, $0105
 	obj_word OBJ_VAR_2E, $0064
 	obj_end
 
 ObjInit_0e_71c0::
-	obj_byte OBJ_BANK, BANK(Func_0a_621e)
-	obj_word OBJ_HANDLER, Func_0a_621e
+	obj_byte OBJ_BANK, BANK(LoopElevator_SpawnChain)
+	obj_word OBJ_HANDLER, LoopElevator_SpawnChain
 	obj_byte OBJ_FLAGS, $03
 	obj_word OBJ_YVEL, $fefb
 	obj_word OBJ_VAR_2E, $0064
 	obj_end
 
 ObjInit_0e_71ce::
-	obj_byte OBJ_BANK, BANK(Func_0a_621e)
-	obj_word OBJ_HANDLER, Func_0a_621e
+	obj_byte OBJ_BANK, BANK(LoopElevator_SpawnChain)
+	obj_word OBJ_HANDLER, LoopElevator_SpawnChain
 	obj_byte OBJ_FLAGS, $03
 	obj_word OBJ_YVEL, $0115
 	obj_word OBJ_VAR_2E, $00b4
 	obj_end
 
 ObjInit_0e_71dc::
-	obj_byte OBJ_BANK, BANK(Func_0a_621e)
-	obj_word OBJ_HANDLER, Func_0a_621e
+	obj_byte OBJ_BANK, BANK(LoopElevator_SpawnChain)
+	obj_word OBJ_HANDLER, LoopElevator_SpawnChain
 	obj_byte OBJ_FLAGS, $03
 	obj_word OBJ_YVEL, $fe80
 	obj_word OBJ_VAR_2E, $008c
 	obj_end
 
 ObjInit_0e_71ea::
-	obj_byte OBJ_BANK, BANK(Func_0a_621e)
-	obj_word OBJ_HANDLER, Func_0a_621e
+	obj_byte OBJ_BANK, BANK(LoopElevator_SpawnChain)
+	obj_word OBJ_HANDLER, LoopElevator_SpawnChain
 	obj_byte OBJ_FLAGS, $03
 	obj_word OBJ_YVEL, $fef0
 	obj_word OBJ_VAR_2E, $008c
 	obj_end
 
 ObjInit_0e_71f8::
-	obj_byte OBJ_BANK, BANK(Func_0a_621e)
-	obj_word OBJ_HANDLER, Func_0a_621e
+	obj_byte OBJ_BANK, BANK(LoopElevator_SpawnChain)
+	obj_word OBJ_HANDLER, LoopElevator_SpawnChain
 	obj_byte OBJ_FLAGS, $03
 	obj_word OBJ_YVEL, $0110
 	obj_word OBJ_VAR_2E, $008c
 	obj_end
 
 ObjInit_0e_7206::
-	obj_byte OBJ_BANK, BANK(Func_0a_621e)
-	obj_word OBJ_HANDLER, Func_0a_621e
+	obj_byte OBJ_BANK, BANK(LoopElevator_SpawnChain)
+	obj_word OBJ_HANDLER, LoopElevator_SpawnChain
 	obj_byte OBJ_FLAGS, $03
 	obj_word OBJ_YVEL, $feeb
 	obj_word OBJ_VAR_2E, $00b4
 	obj_end
 
 ObjInit_0e_7214::
-	obj_byte OBJ_BANK, BANK(Func_0a_621e)
-	obj_word OBJ_HANDLER, Func_0a_621e
+	obj_byte OBJ_BANK, BANK(LoopElevator_SpawnChain)
+	obj_word OBJ_HANDLER, LoopElevator_SpawnChain
 	obj_byte OBJ_FLAGS, $03
 	obj_word OBJ_YVEL, $0115
 	obj_word OBJ_VAR_2E, $00e9
 	obj_end
 
 ObjInit_0e_7222::
-	obj_byte OBJ_BANK, BANK(Func_0a_621e)
-	obj_word OBJ_HANDLER, Func_0a_621e
+	obj_byte OBJ_BANK, BANK(LoopElevator_SpawnChain)
+	obj_word OBJ_HANDLER, LoopElevator_SpawnChain
 	obj_byte OBJ_FLAGS, $03
 	obj_word OBJ_YVEL, $feeb
 	obj_word OBJ_VAR_2E, $00e9
 	obj_end
 
 ObjInit_0e_7230::
-	obj_byte OBJ_BANK, BANK(Func_0a_621e)
-	obj_word OBJ_HANDLER, Func_0a_621e
+	obj_byte OBJ_BANK, BANK(LoopElevator_SpawnChain)
+	obj_word OBJ_HANDLER, LoopElevator_SpawnChain
 	obj_byte OBJ_FLAGS, $03
 	obj_word OBJ_YVEL, $0175
 	obj_word OBJ_VAR_2E, $0050
@@ -7361,7 +7361,7 @@ ObjInit_ArrowPlatform_Wait_20::
 ObjInit_MineCart_1::
 	obj_byte OBJ_BANK, BANK(MineCart)
 	obj_word OBJ_HANDLER, MineCart
-	obj_word OBJ_TOUCH_HANDLER, Func_09_7c0c
+	obj_word OBJ_TOUCH_HANDLER, MineCart_Touch
 	obj_include ObjInit_SpawnMineCart
 	obj_byte OBJ_VAR_2E, $00
 	obj_end
@@ -7369,14 +7369,14 @@ ObjInit_MineCart_1::
 ObjInit_MineCart_2::
 	obj_byte OBJ_BANK, BANK(MineCart)
 	obj_word OBJ_HANDLER, MineCart
-	obj_word OBJ_TOUCH_HANDLER, Func_09_7c0c
+	obj_word OBJ_TOUCH_HANDLER, MineCart_Touch
 	obj_include ObjInit_SpawnMineCart
 	obj_byte OBJ_VAR_2E, $01
 	obj_end
 
 ObjInit_MineCartKrash_Parked_2::
-	obj_byte OBJ_BANK, BANK(Func_08_537a)
-	obj_word OBJ_HANDLER, Func_08_537a
+	obj_byte OBJ_BANK, BANK(MineCartKrash_Parked)
+	obj_word OBJ_HANDLER, MineCartKrash_Parked
 	obj_word OBJ_TOUCH_HANDLER, MineCartKrash_Parked_Touch
 	obj_include ObjInit_SpawnMineCart
 	obj_byte OBJ_VAR_2E, $01
@@ -7385,8 +7385,8 @@ ObjInit_MineCartKrash_Parked_2::
 ObjInit_0e_7446::
 	obj_include ObjInit_SpawnMineCart
 	obj_byte OBJ_FLAGS, $13
-	obj_byte OBJ_BANK, BANK(Func_08_53af)
-	obj_word OBJ_HANDLER, Func_08_53af
+	obj_byte OBJ_BANK, BANK(MineCartKrash)
+	obj_word OBJ_HANDLER, MineCartKrash
 	obj_word OBJ_TOUCH_HANDLER, MineCartKrash_Touch
 	obj_byte OBJ_COLLISION, $04
 	obj_byte OBJ_VAR_2E, $02

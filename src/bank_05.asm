@@ -130,7 +130,7 @@ WorldMap_DrawLevelMarkers::
 	jr .loop_41d3
 
 
-Func_05_41de::
+WorldMap_DrawGalleon::
 	ld a, [wWorld]
 	or a
 	ret nz
@@ -220,7 +220,7 @@ WorldMap_DrawCursor::
 	INCBIN "baserom.gbc", $014249, $0020 ; $4249
 
 
-Func_05_4269::
+WorldMap_LoadGalleonTiles::
 	ld a, [wWorld]
 	or a
 	ret nz

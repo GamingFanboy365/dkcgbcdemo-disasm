@@ -14,6 +14,8 @@ How the demo differs from the retail game is written up in **[docs/differences.m
 - leaving a boss level restarts the game, so it goes back to the Rare logo after Very Gnawty's Lair
 - only Kongo Jungle can be reached, Candy's shack is locked, and Print, Link-Up and Bonus do nothing
 - a level's exit works only while Right is held
+- the choices on the Options screen do nothing
+- two test routines are still in the ROM, though nothing starts them: one lets the Kong fly anywhere, the other gives 66 lives and a save with every level cleared
 - text for a race between a Red Team and a Yellow Team is on the cartridge, but nothing shows it
 - the ending, the DK's Banana Hoard screen, the Hi-Score screen, Funky's Fishing's digitized sounds, Squawks's tiles and Diddy's cap throw are missing
 - the game states are numbered differently (26 instead of 33), and so are the flow script's bytes
@@ -25,16 +27,16 @@ How the demo differs from the retail game is written up in **[docs/differences.m
 | Part | Done | Notes |
 |---|---|---|
 | Byte-for-byte rebuild | **100%** | `make` checks the SHA-1, and `make check` reassembles everything with the Python assembler (0 differing bytes) |
-| Code traced and disassembled | **100%** of what the tracer reaches | 91,429 bytes of code in 11,786 labelled places; everything else is data |
-| Routine names | **86%** | 1,374 of 1,597 global code labels have real names, the other 223 are `Func_xx_xxxx` |
+| Code traced and disassembled | **100%** of what the tracer reaches | 92,404 bytes of code in 11,960 labelled places; everything else is data |
+| Routine names | **100%** | all 1,622 global code labels have real names; most are the retail project's, for the same routine or an earlier form of it |
 | Data label names | **87%** | 9,029 of 10,339; the rest are named by kind and address (`ObjInit_0a_4493`, `Frame_20_4b0a`, …) |
-| Main-game RAM names (WRAM, SRAM, HRAM) | **87%** | 150 of the retail project's 173 variables placed; 98% of RAM operands in the code are written by name |
+| Main-game RAM names (WRAM, SRAM, HRAM) | **88%** | 152 of the retail project's 173 variables placed; 98% of RAM operands in the code are written by name |
 | Front-end and Crosshair Cranky RAM names | **86%** | 157 of 182 |
-| Funky's Fishing RAM names | **48%** | 45 of 94; its RAM routines are not mapped yet |
+| Funky's Fishing RAM names | **48%** | 45 of 94, and nine that only the demo has; its RAM routines are not mapped yet |
 | Retail hand-chosen names carried over | **70%** | 1,316 of 1,888; the others don't match any demo code closely enough to trust (see below) |
 | Data decoders with retail addresses | **16%** | 243 of 1,487 claims apply. The rest are left as plain bytes until their tables are found in the demo (`Tracer.lclaim`) |
 | Data decoders ported by hand | **~60%** | levels, animations, frames, palettes, flow script, world maps with their markers, locations and movement paths, the menu rings, the bonus masks, title screen, sound tables, text, front-end text and sprite animations, thumbnails; still to do: object scripts (bank `$0A`), Crosshair Cranky's tables, Funky's Fishing's tables, the bank `$08` bonus tables |
-| Understanding the demo-only code | **~10%** | the boss reset, the locked parts and the level exit are explained; most code that differs from retail still has to be read |
+| Understanding the demo-only code | **~50%** (an estimate) | the boss reset, the locked parts, the level exit, the options and the leftover test code are explained, and the 224 routines that could not be matched automatically have been compared with retail's; routines matched by their first instructions may still differ further on |
 
 The percentages are counts of labels and claims, so they say how much of the disassembly is named or decoded, not how well it is understood. A "real name" here is one carried over from the retail project, so some descriptions in `tools/names.py` and `tools/ramnames.py` still give retail addresses.
 

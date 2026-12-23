@@ -6,7 +6,7 @@ SECTION "Bank $07", ROMX[$4000], BANK[$07]
 BankNumber_07::
 	db $07 ; bank number
 
-Func_07_4001::
+Title_Init::
 	di
 	ld a, $87
 	ldh [rLCDC], a

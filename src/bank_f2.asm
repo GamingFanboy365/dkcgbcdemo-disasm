@@ -16,8 +16,8 @@ FE_MakeFlag::
 	ld a, BANK(FE_FadeToWhite)
 	ld hl, FE_FadeToWhite
 	call FarCall_A_HL
-	ld a, BANK(Func_f1_5f55)
-	ld hl, Func_f1_5f55
+	ld a, BANK(FE_Printer_Init)
+	ld hl, FE_Printer_Init
 	call FarCall_A_HL
 	ld a, BANK(FE_EnableInterrupts_Plain)
 	ld hl, FE_EnableInterrupts_Plain
@@ -2771,7 +2771,7 @@ FE_IR_Delay::
 	INCBIN "baserom.gbc", $3ca662, $0030 ; $6662
 
 
-Func_f2_6692::
+FE_LinkGameResults::
 	ld a, $00
 	cp d
 	ret nz
@@ -2825,22 +2825,22 @@ Func_f2_6692::
 
 
 FE_LinkResult_Compare::
-	jp Func_f2_66ee
+	jp FE_LinkResult_CompareBody
 
 
 FE_LinkResult_GameOver::
-	jp Func_f2_6771
+	jp FE_LinkResult_GameOverBody
 
 
 FE_LinkResult_TwoScores::
-	jp Func_f2_67c8
+	jp FE_LinkResult_TwoScoresBody
 
 
 FE_LinkResult_Zero::
-	jp Func_f2_687c
+	jp FE_LinkResult_ZeroBody
 
 
-Func_f2_66ee::
+FE_LinkResult_CompareBody::
 	ld a, b
 	cp c
 	jr z, .skip_66f6
@@ -2908,7 +2908,7 @@ Func_f2_66ee::
 	ret
 
 
-Func_f2_6771::
+FE_LinkResult_GameOverBody::
 	ld a, $09
 	call FE_PlaySong
 	ld a, BANK(FE_EnableInterrupts_Plain)
@@ -2951,7 +2951,7 @@ Func_f2_6771::
 	ret
 
 
-Func_f2_67c8::
+FE_LinkResult_TwoScoresBody::
 	ld a, b
 	cp c
 	jr z, .skip
@@ -3044,7 +3044,7 @@ Func_f2_67c8::
 	ret
 
 
-Func_f2_687c::
+FE_LinkResult_ZeroBody::
 	ld a, b
 	cp c
 	jr z, .skip
@@ -3255,7 +3255,7 @@ FE_DrawText_Player2Draws::
 	db $c9
 
 
-Func_f2_69ef::
+FE_ReturnToBonusMenu::
 	ld a, $0e
 	call FE_PlaySong
 	ld a, $01
@@ -3308,8 +3308,115 @@ Func_f2_69ef::
 	call FarCall_A_HL
 	ret
 
-	INCBIN "baserom.gbc", $3caa72, $0104 ; $6a72
 
+FE_Link::
+	ld a, BANK(FE_ClearBGMap)
+	ld hl, FE_ClearBGMap
+	call FarCall_A_HL
+	ld a, BANK(FE_FadeToWhite)
+	ld hl, FE_FadeToWhite
+	call FarCall_A_HL
+	ld a, BANK(FE_EnableInterrupts_Plain)
+	ld hl, FE_EnableInterrupts_Plain
+	call FarCall_A_HL
+	ld a, BANK(FE_ClearOAM)
+	ld hl, FE_ClearOAM
+	call FarCall_A_HL
+	xor a
+	ldh [hFE_VBlankFlag], a
+.loop_6a95:
+	ldh a, [hFE_VBlankFlag]
+	cp $01
+	jr nz, .loop_6a95
+	call FE_OAMDMA
+	ld b, $60
+	ld a, BANK(FE_LoadPicture)
+	ld hl, FE_LoadPicture
+	call FarCall_A_HL
+	ld a, $40
+	ldh [hFE_Scratch], a
+	ld de, wFE_BGPalettes
+	ld bc, wFE_TargetPalettes
+	ld a, BANK(FE_UnpackPalettes)
+	ld hl, FE_UnpackPalettes
+	call FarCall_A_HL
+	ld a, BANK(FE_SetBGPalettesWhite)
+	ld hl, FE_SetBGPalettesWhite
+	call FarCall_A_HL
+	ld a, $40
+	ldh [hFE_Scratch], a
+	ld de, wFE_BGPalettes
+	ld bc, wFE_FadePalettes
+	ld a, BANK(FE_UnpackPalettes)
+	ld hl, FE_UnpackPalettes
+	call FarCall_A_HL
+	ld a, BANK(FE_LoadMenuFont)
+	ld hl, FE_LoadMenuFont
+	call FarCall_A_HL
+	ld hl, rLCDC
+	res 4, [hl]
+	ld a, $0c
+	ldh [hFE_Scratch2 + 1], a
+	ld a, $80
+	ldh [hFE_Scratch2], a
+	ld b, $03
+	ld c, $00
+	ld de, $0000
+	ld a, BANK(FE_DrawText)
+	ld hl, FE_DrawText
+	call FarCall_A_HL
+	ld b, $03
+	ld c, $01
+	ld de, $0000
+	ld a, BANK(FE_DrawText)
+	ld hl, FE_DrawText
+	call FarCall_A_HL
+	ld a, BANK(FE_UploadBGMap)
+	ld hl, FE_UploadBGMap
+	call FarCall_A_HL
+	ld a, $0f
+	ldh [hFE_Scratch2 + 1], a
+	ld a, $80
+	ldh [hFE_Scratch2], a
+	ld b, $03
+	ld c, $02
+	ld de, $0000
+	ld a, BANK(FE_DrawText)
+	ld hl, FE_DrawText
+	call FarCall_A_HL
+	ld b, $03
+	ld c, $03
+	ld de, $0000
+	ld a, BANK(FE_DrawText)
+	ld hl, FE_DrawText
+	call FarCall_A_HL
+	ld a, BANK(FE_UploadBGMap)
+	ld hl, FE_UploadBGMap
+	call FarCall_A_HL
+	ld a, BANK(FE_FadeToColours)
+	ld hl, FE_FadeToColours
+	call FarCall_A_HL
+	ld a, BANK(FE_ReadJoypadPressed)
+	ld hl, FE_ReadJoypadPressed
+	call FarCall_A_HL
+	call FE_Link_StartHandshake
+	call FE_Link_WaitForPartner
+	ld a, BANK(FE_EnableInterrupts_Plain)
+	ld hl, FE_EnableInterrupts_Plain
+	call FarCall_A_HL
+	ldh a, [hFE_LinkPartnerFound]
+	or a
+	jr nz, .skip
+	ldh a, [hFE_JoyInput]
+	bit 1, a
+	jp nz, FE_Link_WaitForPartner.leave
+.skip:
+	ld a, BANK(FE_FadeOut)
+	ld hl, FE_FadeOut
+	call FarCall_A_HL
+	ldh a, [hFE_LinkRole]
+	cp $66
+	jp z, FE_LinkFishing1_AfterGame.show_menu
 .start:
 	ld b, $60
 	ld a, BANK(FE_LoadPicture)
@@ -3374,7 +3481,7 @@ Func_f2_69ef::
 	call FarCall_A_HL
 	ld a, [wFE_Ring]
 	cp $03
-	jr z, Func_f2_6c49.start
+	jr z, FE_LinkCranky1_AfterGame.start
 	xor a
 	call FE_Link_Nop
 	di
@@ -3407,17 +3514,17 @@ Func_f2_69ef::
 	ld a, $d5
 	push af
 	inc sp
-	ld a, HIGH(Func_fe_4000)
+	ld a, HIGH(CrosshairCranky)
 	push af
 	inc sp
-	ld a, LOW(Func_fe_4000)
+	ld a, LOW(CrosshairCranky)
 	push af
 	inc sp
-	ld a, BANK(Func_fe_4000)
+	ld a, BANK(CrosshairCranky)
 	jp RestoreBankAndReturn.far_jump
 
 
-Func_f2_6c49::
+FE_LinkCranky1_AfterGame::
 	di
 	xor a
 	ldh [rIF], a
@@ -3428,8 +3535,8 @@ Func_f2_6c49::
 	ld a, [wFE_RingItem]
 	add a, $06
 	ld e, a
-	ld a, BANK(Func_f2_6692)
-	ld hl, Func_f2_6692
+	ld a, BANK(FE_LinkGameResults)
+	ld hl, FE_LinkGameResults
 	call FarCall_A_HL
 	jp FE_RestorePalette7.continue
 
@@ -3474,7 +3581,7 @@ Func_f2_6c49::
 	jp RestoreBankAndReturn.far_jump
 
 
-Func_f2_6ca7::
+FE_LinkFishing1_AfterGame::
 	di
 	xor a
 	ldh [rIF], a
@@ -3483,8 +3590,8 @@ Func_f2_6ca7::
 	ld hl, FE_RestoreState
 	call FarCall_A_HL
 	ld e, $0b
-	ld a, BANK(Func_f2_6692)
-	ld hl, Func_f2_6692
+	ld a, BANK(FE_LinkGameResults)
+	ld hl, FE_LinkGameResults
 	call FarCall_A_HL
 	jp FE_RestorePalette7.continue
 
@@ -3550,7 +3657,7 @@ Func_f2_6ca7::
 	call FarCall_A_HL
 	ld a, [wFE_Ring]
 	cp $03
-	jr z, Func_f2_6dac.continue
+	jr z, FE_LinkCranky2_AfterGame.continue
 	ld a, $00
 	call FE_Link_Nop
 	di
@@ -3585,17 +3692,17 @@ Func_f2_6ca7::
 	ld a, $d5
 	push af
 	inc sp
-	ld a, HIGH(Func_fe_4000)
+	ld a, HIGH(CrosshairCranky)
 	push af
 	inc sp
-	ld a, LOW(Func_fe_4000)
+	ld a, LOW(CrosshairCranky)
 	push af
 	inc sp
-	ld a, BANK(Func_fe_4000)
+	ld a, BANK(CrosshairCranky)
 	jp RestoreBankAndReturn.far_jump
 
 
-Func_f2_6dac::
+FE_LinkCranky2_AfterGame::
 	di
 	xor a
 	ldh [rIF], a
@@ -3606,8 +3713,8 @@ Func_f2_6dac::
 	ld a, [wFE_RingItem]
 	add a, $06
 	ld e, a
-	ld a, BANK(Func_f2_6692)
-	ld hl, Func_f2_6692
+	ld a, BANK(FE_LinkGameResults)
+	ld hl, FE_LinkGameResults
 	call FarCall_A_HL
 	jp FE_RestorePalette7.continue
 
@@ -3652,7 +3759,7 @@ Func_f2_6dac::
 	jp RestoreBankAndReturn.far_jump
 
 
-Func_f2_6e0a::
+FE_LinkFishing2_AfterGame::
 	di
 	xor a
 	ldh [rIF], a
@@ -3661,8 +3768,8 @@ Func_f2_6e0a::
 	ld hl, FE_RestoreState
 	call FarCall_A_HL
 	ld e, $0b
-	ld a, BANK(Func_f2_6692)
-	ld hl, Func_f2_6692
+	ld a, BANK(FE_LinkGameResults)
+	ld hl, FE_LinkGameResults
 	call FarCall_A_HL
 	jp FE_RestorePalette7.continue
 
@@ -3825,13 +3932,13 @@ FE_LinkMenu_Back::
 	ld a, $d5
 	push af
 	inc sp
-	ld a, HIGH(Func_f1_4017)
+	ld a, HIGH(FE_Main)
 	push af
 	inc sp
-	ld a, LOW(Func_f1_4017)
+	ld a, LOW(FE_Main)
 	push af
 	inc sp
-	ld a, BANK(Func_f1_4017)
+	ld a, BANK(FE_Main)
 	jp RestoreBankAndReturn.far_jump
 
 
@@ -3920,8 +4027,7 @@ FE_Link_WaitForPartner::
 	ldh [rSC], a
 	jr FE_Link_WaitForPartner
 
-
-Func_f2_6fe3::
+.leave:
 	ld a, BANK(FE_EnableInterrupts_Plain)
 	ld hl, FE_EnableInterrupts_Plain
 	call FarCall_A_HL
@@ -4129,7 +4235,7 @@ FE_RestorePalette7::
 	ldh [hFE_LinkCount], a
 	ldh a, [hFE_LinkPartnerRole]
 	cp $bb
-	jp z, Func_f2_69ef.start
+	jp z, FE_Link.start
 	ld a, $01
 	ldh [rSVBK], a
 	ld a, BANK(FE_AskSure_FromF2)
@@ -4141,7 +4247,7 @@ FE_RestorePalette7::
 	ld a, [wFE_MenuCursor]
 	cp $01
 	jr z, .signal_partner
-	jp Func_f2_6ca7.show_menu
+	jp FE_LinkFishing1_AfterGame.show_menu
 
 .signal_partner:
 	ld a, $77
@@ -4167,13 +4273,13 @@ FE_RestorePalette7::
 	ld a, $d5
 	push af
 	inc sp
-	ld a, HIGH(Func_f1_4017)
+	ld a, HIGH(FE_Main)
 	push af
 	inc sp
-	ld a, LOW(Func_f1_4017)
+	ld a, LOW(FE_Main)
 	push af
 	inc sp
-	ld a, BANK(Func_f1_4017)
+	ld a, BANK(FE_Main)
 	jp RestoreBankAndReturn.far_jump
 
 
