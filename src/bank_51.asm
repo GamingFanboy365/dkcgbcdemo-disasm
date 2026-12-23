@@ -596,7 +596,7 @@ FishingRuntime::
 	jr nz, @ +91 ; RAMCode_51_cb61
 	push hl
 	push bc
-	ldh a, [$ffd9]
+	ldh a, [hFishing_SerialHold]
 	or a
 	jr nz, @ +36 ; RAMCode_51_cb31
 	ldh a, [rSB]
@@ -775,7 +775,7 @@ FishingRuntime::
 	ld b, a
 	add a, l
 	ld [wFishing_LinkFrameOut], a
-	ld de, $ff8a
+	ld de, hFishing_LinkOut
 	call Fishing_CopyBytesShort
 	ret
 

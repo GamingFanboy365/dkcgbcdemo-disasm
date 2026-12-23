@@ -5,7 +5,7 @@ SECTION "Bank $f0", ROMX[$4000], BANK[$f0]
 
 FE_InstallRAMRoutines::
 	ld hl, $4020
-	ld bc, $c8cd
+	ld bc, FE_HDMA
 	ld d, $1a
 	call FE_CopyBytesShort
 	ld hl, $4016
@@ -118,7 +118,7 @@ FE_HDMAAcrossBanks::
 	jr nz, .loop_4095
 	ld a, [wFE_FarBank]
 	inc a
-	call $c8cd
+	call FE_HDMA
 	pop bc
 	pop hl
 	ld d, e
@@ -134,7 +134,7 @@ FE_HDMAAcrossBanks::
 	cp $01
 	jr nz, .loop_40ae
 	ld a, [wFE_FarBank]
-	call $c8cd
+	call FE_HDMA
 	pop de
 	ret
 
@@ -149,7 +149,7 @@ FE_HDMAAcrossBanks::
 	cp $01
 	jr nz, .loop_40c2
 	ld a, [wFE_FarBank]
-	call $c8cd
+	call FE_HDMA
 	pop de
 	ret
 
@@ -264,7 +264,7 @@ FE_SetDoubleSpeed::
 FE_SaveHRAM::
 	ld a, $06
 	ldh [rSVBK], a
-	ld hl, $ff80
+	ld hl, _HRAM
 	ld bc, wFE_SavedHRAM
 	ld d, $7f
 	call FE_CopyBytesShort
@@ -280,7 +280,7 @@ FE_SaveState::
 	ld bc, wFE_SavedState
 	ld de, $0780
 	call FE_CopyBytes
-	ld hl, $ff80
+	ld hl, _HRAM
 	ld bc, wFE_SavedHRAMState
 	ld d, $7f
 	call FE_CopyBytesShort
@@ -292,7 +292,7 @@ FE_SaveState::
 FE_RestoreHRAM::
 	ld a, $06
 	ldh [rSVBK], a
-	ld bc, $ff80
+	ld bc, _HRAM
 	ld hl, wFE_SavedHRAM
 	ld d, $7f
 	call FE_CopyBytesShort
@@ -311,7 +311,7 @@ FE_RestoreState::
 	ld hl, wFE_SavedState
 	ld de, $0780
 	call FE_CopyBytes
-	ld bc, $ff80
+	ld bc, _HRAM
 	ld hl, wFE_SavedHRAMState
 	ld d, $7f
 	call FE_CopyBytesShort
@@ -1586,7 +1586,7 @@ FE_CopyPictureMap::
 	push hl
 	ld b, $20
 .loop_47f3:
-	call $c8b9
+	call FE_FarReadByte
 	ld a, c
 	ld [de], a
 	inc de
@@ -1607,7 +1607,7 @@ FE_CopyPictureMap::
 	push hl
 	ld b, $20
 .loop_4810:
-	call $c8b9
+	call FE_FarReadByte
 	ld a, c
 	ld [de], a
 	inc de
@@ -1787,7 +1787,7 @@ FE_LoadPictureForPrinter::
 	push bc
 	ldh a, [hFE_Scratch + 1]
 	ld [wFE_FarBank], a
-	call $c8b9
+	call FE_FarReadByte
 	ld a, c
 	pop bc
 	push hl
@@ -1803,7 +1803,7 @@ FE_LoadPictureForPrinter::
 	push bc
 	ld b, $10
 .loop_4936:
-	call $c8b9
+	call FE_FarReadByte
 	ld a, c
 	cpl
 	ld [de], a
@@ -1813,7 +1813,7 @@ FE_LoadPictureForPrinter::
 	ld a, d
 	cp $e0
 	jr nz, .skip_494b
-	ld d, $d0
+	ld d, HIGH(wWRAMX)
 	ld hl, rSVBK
 	inc [hl]
 .skip_494b:
@@ -1855,7 +1855,7 @@ FE_LoadPictureForPrinter::
 	push bc
 	ld b, $10
 .loop_497e:
-	call $c8b9
+	call FE_FarReadByte
 	ld a, c
 	cpl
 	ld [de], a
@@ -1876,7 +1876,7 @@ FE_LoadPictureForPrinter::
 	ldh a, [rSVBK]
 	inc a
 	ldh [rSVBK], a
-	ld d, $d0
+	ld d, HIGH(wWRAMX)
 .skip_49a2:
 	xor a
 	pop bc
@@ -1925,11 +1925,11 @@ FE_UploadBGMap::
 	ldh a, [hFE_VBlankFlag]
 	cp $01
 	jr nz, .loop
-	call $c8cd
+	call FE_HDMA
 	xor a
 	ldh [rVBK], a
 	ld hl, wFE_ScreenBuffer + $400
-	call $c8cd
+	call FE_HDMA
 	ld a, $01
 	ldh [rSVBK], a
 	ret
@@ -1949,11 +1949,11 @@ FE_UploadBGMap9C00::
 	ldh a, [hFE_VBlankFlag]
 	cp $01
 	jr nz, .loop
-	call $c8cd
+	call FE_HDMA
 	xor a
 	ldh [rVBK], a
 	ld hl, wFE_ScreenBuffer + $400
-	call $c8cd
+	call FE_HDMA
 	ld a, $01
 	ldh [rSVBK], a
 	ret
@@ -2114,7 +2114,7 @@ UniqueTileMap::
 
 FE_InstallSpriteCopy::
 	ld hl, $5274
-	ld bc, $c8e7
+	ld bc, FE_FarCopySprites
 	ld d, $49
 	jp FE_CopyBytesShort
 
@@ -2157,7 +2157,7 @@ FE_DrawSpriteAnim::
 	add hl, de
 	add hl, de
 	ld e, a
-	ld d, $c0
+	ld d, HIGH(wFE_ShadowOAM)
 	call FE_PlaceSpritesSteppedFlip
 	ld a, c
 	cp $00
@@ -2180,7 +2180,7 @@ FE_DrawSpriteAnim::
 	ld a, b
 	ldh [hFE_Scratch], a
 	pop bc
-	call $c8e7
+	call FE_FarCopySprites
 	pop de
 	ret
 
@@ -2195,7 +2195,7 @@ FE_DrawSpriteAnim::
 	ld a, d
 	ld d, $00
 	add hl, de
-	ld d, $c0
+	ld d, HIGH(wFE_ShadowOAM)
 	ld e, a
 	call FE_PlaceSpritesFixed
 	ld a, c
@@ -2219,7 +2219,7 @@ FE_DrawSpriteAnim::
 	ld a, b
 	ldh [hFE_Scratch], a
 	pop bc
-	call $c8e7
+	call FE_FarCopySprites
 	pop de
 	ret
 
@@ -2238,7 +2238,7 @@ FE_DrawSpriteAnim::
 	ld a, d
 	ld d, $00
 	add hl, de
-	ld d, $c0
+	ld d, HIGH(wFE_ShadowOAM)
 	ld e, a
 	push hl
 	push de
@@ -2263,7 +2263,7 @@ FE_DrawSpriteAnim::
 	ld a, b
 	ldh [hFE_Scratch], a
 	pop bc
-	call $c8e7
+	call FE_FarCopySprites
 	ldh a, [hFE_Scratch + 1]
 	srl a
 	ldh [hFE_Scratch], a
@@ -2282,7 +2282,7 @@ FE_DrawSpriteAnim::
 	ld a, d
 	ld d, $00
 	add hl, de
-	ld d, $c0
+	ld d, HIGH(wFE_ShadowOAM)
 	ld e, a
 	push hl
 	push de
@@ -2307,7 +2307,7 @@ FE_DrawSpriteAnim::
 	ld a, b
 	ldh [hFE_Scratch], a
 	pop bc
-	call $c8e7
+	call FE_FarCopySprites
 	ldh a, [hFE_Scratch + 1]
 	srl a
 	ldh [hFE_Scratch], a
@@ -2326,7 +2326,7 @@ FE_DrawSpriteAnim::
 	ld a, d
 	ld d, $00
 	add hl, de
-	ld d, $c0
+	ld d, HIGH(wFE_ShadowOAM)
 	ld e, a
 	push hl
 	push de
@@ -2350,7 +2350,7 @@ FE_DrawSpriteAnim::
 	ld a, b
 	ldh [hFE_Scratch], a
 	pop bc
-	call $c8e7
+	call FE_FarCopySprites
 	ldh a, [hFE_Scratch + 1]
 	ldh [hFE_Scratch], a
 	pop de
@@ -2372,7 +2372,7 @@ FE_PlaceSpritesFixed::
 	ld l, [hl]
 	ld h, a
 	ld a, d
-	ld d, $c0
+	ld d, HIGH(wFE_ShadowOAM)
 .loop:
 	push af
 	ld a, e
@@ -2436,7 +2436,7 @@ FE_PlaceSpritesStepped::
 	ld l, [hl]
 	ld h, a
 	ld a, d
-	ld d, $c0
+	ld d, HIGH(wFE_ShadowOAM)
 .loop:
 	push af
 	ld a, e
@@ -2538,7 +2538,7 @@ FE_PlaceSpritesSteppedFlip::
 
 .else_51a1:
 	ld a, d
-	ld d, $c0
+	ld d, HIGH(wFE_ShadowOAM)
 .loop_51a4:
 	push af
 	ld a, e
@@ -2581,7 +2581,7 @@ FE_PlaceSpritesSteppedFlip::
 	add a, b
 	ld b, a
 	ld a, d
-	ld d, $c0
+	ld d, HIGH(wFE_ShadowOAM)
 .loop_51d5:
 	push af
 	ld a, e
@@ -2638,7 +2638,7 @@ FE_PlaceSpritesSteppedFlip::
 	add a, c
 	ld c, a
 	ld a, d
-	ld d, $c0
+	ld d, HIGH(wFE_ShadowOAM)
 .loop_5212:
 	push af
 	ld a, e
@@ -2685,7 +2685,7 @@ FE_PlaceSpritesSteppedFlip::
 	add a, b
 	ld b, a
 	ld a, d
-	ld d, $c0
+	ld d, HIGH(wFE_ShadowOAM)
 .loop_5248:
 	push af
 	ld a, e
@@ -2809,7 +2809,7 @@ FE_ClearOAM::
 
 FE_InstallSoundRoutines::
 	ld hl, $52e1
-	ld bc, $c930
+	ld bc, FE_UpdateSound
 	ld d, $1b
 	call FE_CopyBytesShort
 	ld hl, $52fc
@@ -4858,11 +4858,11 @@ FE_DrawText::
 	push de
 	call FE_GetTextPointer
 	pop de
-	call $c8b9
+	call FE_FarReadByte
 	ld a, c
 	add a, e
 	ld b, a
-	call $c8b9
+	call FE_FarReadByte
 	ld a, c
 	add a, d
 	ld d, b
@@ -4877,7 +4877,7 @@ FE_DrawText::
 	ld h, $00
 	add hl, hl
 	add hl, hl
-	ld b, $d4
+	ld b, HIGH(wFE_ScreenBuffer + $400)
 	add hl, bc
 	ld b, h
 	ld c, l
@@ -4885,7 +4885,7 @@ FE_DrawText::
 	push bc
 .next_char:
 	push bc
-	call $c8b9
+	call FE_FarReadByte
 	ld a, c
 	pop bc
 	cp $20
@@ -4939,11 +4939,11 @@ FE_DrawTextOnMap::
 	ld a, $02
 	ldh [rSVBK], a
 	call FE_GetTextPointer
-	call $c8b9
+	call FE_FarReadByte
 	ld a, c
 	add a, e
 	ld b, a
-	call $c8b9
+	call FE_FarReadByte
 	ld a, c
 	add a, d
 	ld d, b
@@ -4958,7 +4958,7 @@ FE_DrawTextOnMap::
 	ld h, $00
 	add hl, hl
 	add hl, hl
-	ld b, $d4
+	ld b, HIGH(wFE_ScreenBuffer + $400)
 	add hl, bc
 	ld b, h
 	ld c, l
@@ -4966,7 +4966,7 @@ FE_DrawTextOnMap::
 	push bc
 .loop:
 	push bc
-	call $c8b9
+	call FE_FarReadByte
 	ld a, c
 	pop bc
 	cp $20
@@ -5036,7 +5036,7 @@ FE_DrawBox::
 	ld e, d
 	add hl, hl
 	add hl, hl
-	ld d, $d4
+	ld d, HIGH(wFE_ScreenBuffer + $400)
 	add hl, de
 	ld a, $02
 	ldh [rSVBK], a
@@ -5141,7 +5141,7 @@ FE_DrawTextInBox::
 	push de
 	push de
 	call FE_GetTextPointer
-	call $c8a3
+	call FE_FarReadWord
 	pop de
 	ld a, d
 	add a, b
@@ -5150,7 +5150,7 @@ FE_DrawTextInBox::
 	add a, c
 	ld c, a
 	push bc
-	call $c8a3
+	call FE_FarReadWord
 	pop de
 	dec e
 	dec d

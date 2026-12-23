@@ -85,7 +85,7 @@ NAMES = {
     (0x00, 0x1978): "ApplyObjInit",     # apply the initialiser list at hl to object bc
     (0x00, 0x19AD): "AllocObject",      # bc = free $40-byte slot offset; carry if full
     (0x00, 0x3992): "RunObjects",       # call OBJ_HANDLER (in OBJ_BANK) of each object
-    (0x00, 0x39AD): "NextObject",       # handlers jump here when done; runs the next slot
+    (0x00, 0x39A7): "NextObject",       # handlers jump here when done; runs the next slot
     (0x00, 0x3133): "PlaySong",         # a = song id
     (0x00, 0x31A9): "UpdateSound",
     (0x00, 0x31F3): "UpdateMusic",      # steps the four channels at $d000-$d3ff
@@ -145,6 +145,8 @@ OBJ_FIELD_TABLE = {
     0x06: ("OBJ_GROUND_Y", 2, "height of the terrain under the object (GetTerrainUnderObject)"),
     0x08: ("OBJ_TERRAIN_A", 1, "attribute of the tile under the object (GetTerrainUnderObject)"),
     0x09: ("OBJ_TERRAIN_B", 1, "second attribute of that tile (GetTerrainUnderObject)"),
+    0x0A: ("OBJ_CONTACT", 1, "what CollideWithTerrain found: bit 0 on the ground, bit 1 blocked by a wall or ceiling, bit 2 the ground is a platform object; bit 3 (player): bounced off a tire"),
+    0x0B: ("OBJ_GROUND_DIST", 2, "Y position minus OBJ_GROUND_Y, set by CollideWithTerrain; negative in the air"),
     0x0D: ("OBJ_TARGET_XVEL", 2, "X velocity that OBJ_XVEL accelerates towards"),
     0x0F: ("OBJ_XACCEL", 2, "per-frame step from OBJ_XVEL towards OBJ_TARGET_XVEL"),
     0x11: ("OBJ_XVEL", 2, "X velocity, 1/256 pixel per frame"),
@@ -166,14 +168,15 @@ OBJ_FIELD_TABLE = {
     0x29: ("OBJ_COLLISION", 1, "contact classes: CheckPlayerContact only considers objects that share a bit with its mask (hContactMask; the player checks $5e, the hand slap $84); 0 = never touched"),
     0x2A: ("OBJ_PALETTE", 1, "object palette slot, allocated by InitObject"),
     0x2B: ("OBJ_LAYER", 1, "sprite layer used when drawing (DrawObject)"),
+    0x2C: ("OBJ_KIND", 1, "kind of object, for others that touch it: 1-$0a enemies (picks their turning and defeated animations), $0c barrel, $0d DK barrel being opened, $0e explosion; 0 none"),
     0x2D: ("OBJ_SPAWN_GROUP", 1, "group the object counts in (OBJ_FLAGS bit 2): DeleteObject decrements its counter at $af00 + group"),
     0x38: ("OBJ_ANIM_WORD", 2, "word the animation command anim_var38 sets; what it holds depends on the handler (a direction, an offset pair...)"),
 }
 
 # Bytes of the object slot whose meaning depends on the object type: the
-# engine never reads them, and each handler uses them for its own purposes,
-# so they stay OBJ_VAR_xx (see the README's Objects section).
-TYPE_SPECIFIC_FIELDS = [0x0A, 0x0B, 0x0C, 0x2C, 0x2E, 0x2F, 0x30, 0x31, 0x32, 0x33, 0x34, 0x35, 0x36, 0x37,
+# engine never reads them, and each handler uses them for its own purposes.
+# tools/objfields.py names them type by type.
+TYPE_SPECIFIC_FIELDS = [0x2E, 0x2F, 0x30, 0x31, 0x32, 0x33, 0x34, 0x35, 0x36, 0x37,
                         0x3A, 0x3B, 0x3C, 0x3D, 0x3E, 0x3F]
 
 # Banks of the separate program that has its own memory map (stack at
@@ -374,7 +377,13 @@ FISHING_BANKS = tuple(range(0x50, 0x57))
 # are named ..._Code in tools/names.py.
 FE_RAM_NAMES = {
     0xC886: "FE_FarCopy",
+    0xC8A3: "FE_FarReadWord",    # bc = word at hl in bank [$c800], hl += 2
+    0xC8B9: "FE_FarReadByte",    # c = byte at hl in bank [$c800], hl += 1
+    0xC8CD: "FE_HDMA",           # by FE_InstallRAMRoutines: bank a, hl -> bc, d blocks
+    0xC8E7: "FE_FarCopySprites", # by FE_InstallSpriteCopy
+    0xC930: "FE_UpdateSound",    # by FE_InstallSoundRoutines
     0xC94B: "FE_PlaySong",
+    0xCCF7: "FE_VBlankMenuColours",  # 3 colours after FE_VBlank_MenuBody's code
     0xFF87: "FE_OAMDMA",         # (HRAM)
 }
 

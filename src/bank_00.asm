@@ -147,10 +147,10 @@ SetDoubleSpeed::
 	ld a, $30
 	ldh [rP1], a
 	stop
-.loop:
+.wait_switch:
 	ldh a, [rKEY1]
 	bit 7, a
-	jr z, .loop
+	jr z, .wait_switch
 	xor a
 	ldh [rP1], a
 	ldh [rIF], a
@@ -166,10 +166,10 @@ SetNormalSpeed::
 	ld a, $30
 	ldh [rP1], a
 	stop
-.loop:
+.wait_switch:
 	ldh a, [rKEY1]
 	bit 7, a
-	jr nz, .loop
+	jr nz, .wait_switch
 	xor a
 	ldh [rP1], a
 	ldh [rIF], a
@@ -225,7 +225,7 @@ SECTION "Home", ROM0[$0150]
 Init::
 	cp $11
 	jp nz, NotGBC
-.loop_0155::
+.restart::
 	di
 	ld sp, $fffe
 	xor a
@@ -265,23 +265,23 @@ Init::
 	ld c, $cc
 	ld b, $08
 	ld hl, $001b
-.loop_01a7:
+.copy_oam_dma:
 	ld a, [hli]
 	ldh [c], a
 	inc c
 	dec b
-	jr nz, .loop_01a7
+	jr nz, .copy_oam_dma
 	ld hl, wRandomState
 	ld a, $ff
 	ld [hli], a
 	ld [hli], a
 	ld a, $f8
 	ld [hli], a
-.loop_01b7:
+.wait_release:
 	call ReadJoypad
 	ldh a, [hJoyHeld]
 	cp $0f
-	jr z, .loop_01b7
+	jr z, .wait_release
 	call SetDoubleSpeed
 	ld a, $81
 	ldh [rLCDC], a
@@ -302,11 +302,11 @@ Init::
 	ld de, Flow_Init
 	call SetFlowPointer
 	ei
-.loop_01f2:
+.main_loop:
 	call ReadJoypad
 	ldh a, [hJoyHeld]
 	cp $0f
-	jp z, .loop_0155
+	jp z, .restart
 	call UpdateSound
 	ld hl, wFrameCounter
 	ld a, [hl]
@@ -316,33 +316,33 @@ Init::
 	adc a, $00
 	ld [hl], a
 	sub $0e
-	jr nz, .loop_021e
+	jr nz, .wait_vblank
 	ld [hli], a
 	ld a, [hl]
 	inc a
 	daa
 	ld [hl], a
 	sub $60
-	jr nz, .loop_021e
+	jr nz, .wait_vblank
 	ld [hli], a
 	ld a, [hl]
 	inc a
 	daa
-	jr c, .loop_021e
+	jr c, .wait_vblank
 	ld [hl], a
-.loop_021e:
+.wait_vblank:
 	halt
 	nop
 	ldh a, [hVBlankDone]
 	or a
-	jr z, .loop_021e
+	jr z, .wait_vblank
 	xor a
 	ldh [hVBlankDone], a
 	ldh a, [hGameState]
 	ld l, a
 	ld h, $03
 	call CallHL
-	jp .loop_01f2
+	jp .main_loop
 
 
 InstallInterruptTrampolines::
@@ -368,7 +368,7 @@ InstallInterruptTrampolines::
 
 DoOAMDMA::
 	ld a, $c0
-	call $ffcc
+	call hOAMDMA
 	ld a, $01
 	ldh [hVBlankDone], a
 	ret
@@ -385,10 +385,10 @@ NotGBC::
 	di
 	ld sp, $fffe
 	ld hl, rLY
-.loop_0269:
+.wait_vblank:
 	ld a, [hl]
 	cp $91
-	jr c, .loop_0269
+	jr c, .wait_vblank
 	ld a, $11
 	ldh [rLCDC], a
 	xor a
@@ -410,10 +410,10 @@ NotGBC::
 	call CopyScreenTileMap
 	ld hl, rLCDC
 	set 7, [hl]
-.loop_02a0:
+.hang:
 	halt
 	nop
-	jr .loop_02a0
+	jr .hang
 
 	ds 93, $00 ; $02a4
 
@@ -536,19 +536,19 @@ CharToTile::
 
 CopyScreenTileMap::
 	ld bc, $1214
-.loop_035e:
+.next_row:
 	push bc
-.loop_035f:
+.next_tile:
 	ld a, [de]
 	ld [hli], a
 	inc de
 	dec c
-	jr nz, .loop_035f
+	jr nz, .next_tile
 	ld bc, $000c
 	add hl, bc
 	pop bc
 	dec b
-	jr nz, .loop_035e
+	jr nz, .next_row
 	ret
 
 
@@ -592,14 +592,14 @@ Random::
 	xor a
 	ld a, [hld]
 	bit 7, a
-	jr z, .skip_03a1
+	jr z, .check_bit_1
 	ccf
-.skip_03a1:
+.check_bit_1:
 	ld a, [hld]
 	bit 1, a
-	jr z, .skip_03a7
+	jr z, .shift
 	ccf
-.skip_03a7:
+.shift:
 	rl [hl]
 	inc hl
 	rl [hl]
@@ -644,10 +644,10 @@ HDMACopy::
 	ld a, c
 	or $80
 	ldh [rHDMA5], a
-.loop:
+.wait_hdma:
 	ldh a, [rHDMA5]
 	rla
-	jr nc, .loop
+	jr nc, .wait_hdma
 	ret
 
 
@@ -758,31 +758,31 @@ LoadScreen::
 
 GetBitMask::
 	bit 3, a
-	jr nz, .else
+	jr nz, .high_byte
 	ld de, $0001
 	bit 2, a
-	jr z, .skip_04ad
+	jr z, .low_shift
 	swap e
-.skip_04ad:
+.low_shift:
 	and $03
-.loop_04af:
+.shift_low:
 	ret z
 	sla e
 	dec a
-	jr .loop_04af
+	jr .shift_low
 
-.else:
+.high_byte:
 	ld de, $0100
 	bit 2, a
-	jr z, .skip_04be
+	jr z, .high_shift
 	swap d
-.skip_04be:
+.high_shift:
 	and $03
-.loop_04c0:
+.shift_high:
 	ret z
 	sla d
 	dec a
-	jr .loop_04c0
+	jr .shift_high
 
 
 Decompress::
@@ -791,32 +791,32 @@ Decompress::
 	ret z
 	inc de
 	bit 7, a
-	jr nz, .else_04d9
+	jr nz, .not_a_run
 	ld c, a
 	ld a, [de]
 	inc de
-.loop_04d1:
+.fill:
 	ld [hli], a
 	dec c
-	jr nz, .loop_04d1
+	jr nz, .fill
 	jr Decompress
 
 .unreached_04d7:
 	db $18, $ed ; jr $04c6, never reached
-.else_04d9:
+.not_a_run:
 	bit 6, a
-	jr nz, .else_04e8
+	jr nz, .back_reference
 	and $3f
 	ld c, a
-.loop_04e0:
+.copy_literals:
 	ld a, [de]
 	inc de
 	ld [hli], a
 	dec c
-	jr nz, .loop_04e0
+	jr nz, .copy_literals
 	jr Decompress
 
-.else_04e8:
+.back_reference:
 	and $3f
 	ld c, a
 	ld a, [de]
@@ -829,12 +829,12 @@ Decompress::
 	ld a, h
 	sbc a, $00
 	ld d, a
-.loop_04f6:
+.copy_back:
 	ld a, [de]
 	inc de
 	ld [hli], a
 	dec c
-	jr nz, .loop_04f6
+	jr nz, .copy_back
 	pop de
 	jr Decompress
 
@@ -897,17 +897,17 @@ State_EnterShop::
 	ld a, $01
 	ldh [hObjectRunMask], a
 	ld a, $ff
-	ldh [$ffc4], a
-	ldh [$ffc5], a
+	ldh [hSplitTop], a
+	ldh [hSplitBottom], a
 	ldh [hSplitSCY], a
 	xor a
 	ld [wShopExit], a
 	ld [wShopState], a
 	ld a, [wLevel]
 	or a
-	jr z, .else_066a
+	jr z, .cranky
 	dec a
-	jr z, .else_0681
+	jr z, .funky
 	ld hl, ObjPalPreload_Shop_3
 	call PreloadObjPalettes
 	ld a, $20
@@ -918,7 +918,7 @@ State_EnterShop::
 	ei
 	jp RunFlowScript
 
-.else_066a:
+.cranky:
 	ld hl, ObjPalPreload_Shop_1
 	call PreloadObjPalettes
 	ld a, $11
@@ -929,7 +929,7 @@ State_EnterShop::
 	ei
 	jp RunFlowScript
 
-.else_0681:
+.funky:
 	ld hl, ObjPalPreload_Shop_2
 	call PreloadObjPalettes
 	ld a, $14
@@ -955,31 +955,31 @@ LCDSplitHandler::
 	push af
 	push hl
 	push bc
-	ldh a, [$ffc4]
+	ldh a, [hSplitTop]
 	ld c, a
-	ldh a, [$ffc5]
+	ldh a, [hSplitBottom]
 	cp c
 	jr z, .done
 	ld b, a
 	ldh a, [rLY]
 	cp c
-	jr z, .else_06e4
+	jr z, .at_top
 	jr c, .done
 	cp b
-	jr z, .else_06fb
+	jr z, .at_bottom
 	jr nc, .done
 	sub c
 	cp $04
-	jr nc, .else_06c9
-	jr .continue
+	jr nc, .near_bottom
+	jr .set_edge_colour
 
-.else_06c9:
+.near_bottom:
 	add a, c
 	sub b
 	cpl
 	cp $04
 	jr nc, .done
-.continue:
+.set_edge_colour:
 	add a, a
 	ld c, a
 	ld b, $00
@@ -995,33 +995,33 @@ LCDSplitHandler::
 	ldh [c], a
 	jr .done
 
-.else_06e4:
+.at_top:
 	ld bc, $0868
 	ld a, $80
 	ldh [c], a
 	inc c
 	xor a
-.loop_06ec:
+.blank_palette:
 	ldh [c], a
 	dec b
-	jr nz, .loop_06ec
+	jr nz, .blank_palette
 	ld hl, rLCDC
 	set 3, [hl]
 	ldh a, [hSplitSCY]
 	ldh [rSCY], a
 	jr .done
 
-.else_06fb:
+.at_bottom:
 	ld bc, $0868
 	ld hl, wBGPalettesOut
 	ld a, $80
 	ldh [c], a
 	inc c
-.loop_0705:
+.restore_palette:
 	ld a, [hli]
 	ldh [c], a
 	dec b
-	jr nz, .loop_0705
+	jr nz, .restore_palette
 	ld hl, rLCDC
 	res 3, [hl]
 	xor a
@@ -1035,13 +1035,13 @@ LCDSplitHandler::
 
 RandomBelow::
 	call Random
-.loop:
+.reduce:
 	cp e
-	jr c, .else
+	jr c, .below
 	sub e
-	jr .loop
+	jr .reduce
 
-.else:
+.below:
 	ld e, a
 
 LoadTextString::
@@ -1058,7 +1058,7 @@ LoadTextString::
 	call FillMemory
 	pop de
 	sla e
-	ld a, [$b0c0]
+	ld a, [sLanguage]
 	add a, $10
 	ld [rROMB0], a
 	ld h, $40
@@ -1072,22 +1072,22 @@ LoadTextString::
 	ld h, [hl]
 	ld l, a
 	ld de, wTextBuffer
-.loop:
+.next_char:
 	ld a, [hli]
 	or a
-	jr z, .else_0776
+	jr z, .end_of_text
 	cp $0d
-	jr z, .else_0766
+	jr z, .new_line
 	cp $20
-	jr z, .skip
+	jr z, .advance
 	call CharToTile
 	or $80
 	ld [de], a
-.skip:
+.advance:
 	inc e
-	jr .loop
+	jr .next_char
 
-.else_0766:
+.new_line:
 	ld a, e
 	and $e0
 	add a, $20
@@ -1098,9 +1098,9 @@ LoadTextString::
 	ldh a, [hTextLines]
 	inc a
 	ldh [hTextLines], a
-	jr .loop
+	jr .next_char
 
-.else_0776:
+.end_of_text:
 	ld hl, hTextLines
 	inc [hl]
 	ld de, wWRAMX
@@ -1122,9 +1122,9 @@ WriteScrollEdges::
 	ld a, [wMapColumnDest]
 	ld e, a
 	ld d, $98
-	ld hl, $c380
+	ld hl, wMapColumnBuffer
 	ld b, $20
-.loop_07a1:
+.column_tiles:
 	ld a, [hli]
 	inc l
 	ld [de], a
@@ -1135,28 +1135,28 @@ WriteScrollEdges::
 	adc a, $00
 	ld d, a
 	dec b
-	jr nz, .loop_07a1
+	jr nz, .column_tiles
 	ld hl, wMapRowDest
 	ld a, [hli]
 	ld d, [hl]
 	ld e, a
 	ld hl, wMapRowBuffer
 	ld b, $20
-.loop_07ba:
+.row_tiles:
 	ld a, [hli]
 	inc l
 	ld [de], a
 	inc e
 	dec b
-	jr nz, .loop_07ba
+	jr nz, .row_tiles
 	ld a, $01
 	ldh [rVBK], a
-	ld hl, $c381
+	ld hl, wMapColumnBuffer + 1
 	ld a, [wMapColumnDest]
 	ld e, a
 	ld d, $98
 	ld b, $20
-.loop_07d0:
+.column_attrs:
 	ld a, [hli]
 	inc l
 	ld [de], a
@@ -1167,55 +1167,55 @@ WriteScrollEdges::
 	adc a, $00
 	ld d, a
 	dec b
-	jr nz, .loop_07d0
+	jr nz, .column_attrs
 	ld hl, wMapRowBuffer + 1
 	ld a, [wMapRowDest]
 	ld e, a
 	ld a, [wMapRowDest + 1]
 	ld d, a
 	ld b, $20
-.loop_07eb:
+.row_attrs:
 	ld a, [hli]
 	inc l
 	ld [de], a
 	inc e
 	dec b
-	jr nz, .loop_07eb
+	jr nz, .row_attrs
 	ret
 
 
 UpdateMapScroll::
 	ldh a, [hMapFlags]
 	bit 0, a
-	jp nz, .else
+	jp nz, .vertical
 	bit 4, a
 	ld bc, $15ff
-	jr z, .skip_0804
+	jr z, .load_column
 	ld bc, $ffff
-.skip_0804:
+.load_column:
 	call LoadMapColumn
 	ldh a, [hMapFlags]
 	bit 5, a
 	ld bc, $ff13
-	jr z, .skip_0813
+	jr z, .load_row
 	ld bc, $ffff
-.skip_0813:
+.load_row:
 	call LoadMapRow
 	ret
 
-.else:
+.vertical:
 	bit 4, a
 	ld bc, $15ff
-	jr z, .skip_0821
+	jr z, .load_column_vertical
 	ld bc, $ffff
-.skip_0821:
+.load_column_vertical:
 	call LoadMapColumn_Vertical
 	ldh a, [hMapFlags]
 	bit 5, a
 	ld bc, $ff13
-	jr z, .skip_0830
+	jr z, .load_row_vertical
 	ld bc, $ffff
-.skip_0830:
+.load_row_vertical:
 	call LoadMapRow_Vertical
 	ret
 
@@ -1239,15 +1239,15 @@ LoadMapColumn::
 	ld a, h
 	adc a, $00
 	bit 7, b
-	jr z, .skip_0856
+	jr z, .got_tile_x
 	add a, $ff
-.skip_0856:
+.got_tile_x:
 	ld h, a
 	bit 2, h
-	jr z, .skip_085f
+	jr z, .got_map_bank
 	ld a, $05
 	ldh [rSVBK], a
-.skip_085f:
+.got_map_bank:
 	ld a, l
 	and $1f
 	ld [wMapColumnDest], a
@@ -1277,16 +1277,16 @@ LoadMapColumn::
 	ld a, h
 	adc a, $00
 	bit 7, c
-	jr z, .skip_0896
+	jr z, .got_tile_y
 	add a, $ff
-.skip_0896:
+.got_tile_y:
 	ld h, a
 	srl h
 	rr l
 	srl h
 	rr l
 	ld a, l
-	add a, $d0
+	add a, HIGH(wWRAMX)
 	ld d, a
 	ld a, l
 	and $07
@@ -1295,7 +1295,7 @@ LoadMapColumn::
 	sla a
 	ld l, a
 	ld b, $08
-.loop:
+.next_block:
 	push bc
 	ld a, [de]
 	ld c, a
@@ -1309,15 +1309,15 @@ LoadMapColumn::
 	ldh [rSVBK], a
 	ldh a, [hMapBlockBank]
 	bit 2, b
-	jr z, .skip_08c5
+	jr z, .got_block_bank
 	inc a
-.skip_08c5:
+.got_block_bank:
 	ld [rROMB0], a
 	res 2, b
 	ldh a, [hMapBlockRow]
 	add a, b
 	ld b, a
-	ld h, $c3
+	ld h, HIGH(wMapColumnBuffer)
 	ld a, l
 	and $3f
 	or $80
@@ -1361,7 +1361,7 @@ LoadMapColumn::
 	pop bc
 	inc d
 	dec b
-	jr nz, .loop
+	jr nz, .next_block
 	ret
 
 
@@ -1384,9 +1384,9 @@ LoadMapRow::
 	ld a, h
 	adc a, $00
 	bit 7, c
-	jr z, .skip_0926
+	jr z, .got_tile_y
 	add a, $ff
-.skip_0926:
+.got_tile_y:
 	ld h, a
 	ld a, l
 	and $1f
@@ -1413,7 +1413,7 @@ LoadMapRow::
 	srl h
 	rr l
 	ld a, l
-	add a, $d0
+	add a, HIGH(wWRAMX)
 	ld d, a
 	ldh a, [hCameraX]
 	ld l, a
@@ -1431,15 +1431,15 @@ LoadMapRow::
 	ld a, h
 	adc a, $00
 	bit 7, b
-	jr z, .skip_0976
+	jr z, .got_tile_x
 	add a, $ff
-.skip_0976:
+.got_tile_x:
 	ld h, a
 	bit 2, h
-	jr z, .skip_097f
+	jr z, .got_map_bank
 	ld a, $05
 	ldh [rSVBK], a
-.skip_097f:
+.got_map_bank:
 	srl h
 	rr l
 	srl h
@@ -1452,7 +1452,7 @@ LoadMapRow::
 	sla a
 	ld l, a
 	ld b, $08
-.loop:
+.next_block:
 	push bc
 	ld a, [de]
 	ld c, a
@@ -1466,15 +1466,15 @@ LoadMapRow::
 	ldh [rSVBK], a
 	ldh a, [hMapBlockBank]
 	bit 2, b
-	jr z, .skip_09aa
+	jr z, .got_block_bank
 	inc a
-.skip_09aa:
+.got_block_bank:
 	ld [rROMB0], a
 	res 2, b
 	ldh a, [hMapBlockRow]
 	add a, b
 	ld b, a
-	ld h, $c3
+	ld h, HIGH(wMapRowBuffer)
 	ld a, l
 	and $3f
 	or $c0
@@ -1517,13 +1517,13 @@ LoadMapRow::
 	ld b, a
 	pop bc
 	inc e
-	jr nz, .skip_09ed
+	jr nz, .same_map_bank
 	ldh a, [rSVBK]
 	xor $04
 	ldh [rSVBK], a
-.skip_09ed:
+.same_map_bank:
 	dec b
-	jr nz, .loop
+	jr nz, .next_block
 	ret
 
 
@@ -1546,9 +1546,9 @@ LoadMapColumn_Vertical::
 	ld a, h
 	adc a, $00
 	bit 7, b
-	jr z, .skip_0a13
+	jr z, .got_tile_x
 	add a, $ff
-.skip_0a13:
+.got_tile_x:
 	ld h, a
 	ld a, l
 	and $1f
@@ -1577,15 +1577,15 @@ LoadMapColumn_Vertical::
 	ld a, h
 	adc a, $00
 	bit 7, c
-	jr z, .skip_0a47
+	jr z, .got_tile_y
 	add a, $ff
-.skip_0a47:
+.got_tile_y:
 	ld h, a
 	bit 0, h
-	jr z, .skip_0a50
+	jr z, .got_map_bank
 	ld a, $05
 	ldh [rSVBK], a
-.skip_0a50:
+.got_map_bank:
 	srl l
 	srl l
 	ld h, l
@@ -1597,7 +1597,7 @@ LoadMapColumn_Vertical::
 	add a, e
 	ld e, a
 	ld a, h
-	add a, $d0
+	add a, HIGH(wWRAMX)
 	ld d, a
 	ld a, l
 	and $07
@@ -1606,7 +1606,7 @@ LoadMapColumn_Vertical::
 	sla a
 	ld l, a
 	ld b, $08
-.loop:
+.next_block:
 	push bc
 	ld a, [de]
 	ld c, a
@@ -1620,15 +1620,15 @@ LoadMapColumn_Vertical::
 	ldh [rSVBK], a
 	ldh a, [hMapBlockBank]
 	bit 2, b
-	jr z, .skip_0a84
+	jr z, .got_block_bank
 	inc a
-.skip_0a84:
+.got_block_bank:
 	ld [rROMB0], a
 	res 2, b
 	ldh a, [hMapBlockRow]
 	add a, b
 	ld b, a
-	ld h, $c3
+	ld h, HIGH(wMapColumnBuffer)
 	ld a, l
 	and $3f
 	or $80
@@ -1678,17 +1678,17 @@ LoadMapColumn_Vertical::
 	ld d, a
 	and $f0
 	cp $e0
-	jr nz, .continue
+	jr nz, .same_map_bank
 	ld a, d
 	and $f0
-	or $d0
+	or HIGH(wWRAMX)
 	ld d, a
 	ldh a, [rSVBK]
 	xor $04
 	ldh [rSVBK], a
-.continue:
+.same_map_bank:
 	dec b
-	jr nz, .loop
+	jr nz, .next_block
 	ret
 
 
@@ -1711,15 +1711,15 @@ LoadMapRow_Vertical::
 	ld a, h
 	adc a, $00
 	bit 7, c
-	jr z, .skip_0afe
+	jr z, .got_tile_y
 	add a, $ff
-.skip_0afe:
+.got_tile_y:
 	ld h, a
 	bit 0, h
-	jr z, .skip_0b07
+	jr z, .got_map_bank
 	ld a, $05
 	ldh [rSVBK], a
-.skip_0b07:
+.got_map_bank:
 	ld a, l
 	and $1f
 	ld d, a
@@ -1759,9 +1759,9 @@ LoadMapRow_Vertical::
 	ld a, h
 	adc a, $00
 	bit 7, b
-	jr z, .skip_0b4f
+	jr z, .got_tile_x
 	add a, $ff
-.skip_0b4f:
+.got_tile_x:
 	ld h, a
 	srl l
 	srl l
@@ -1773,7 +1773,7 @@ LoadMapRow_Vertical::
 	add a, l
 	ld e, a
 	ld a, d
-	add a, $d0
+	add a, HIGH(wWRAMX)
 	ld d, a
 	ld a, l
 	and $07
@@ -1782,7 +1782,7 @@ LoadMapRow_Vertical::
 	sla a
 	ld l, a
 	ld b, $08
-.loop:
+.next_block:
 	push bc
 	ld a, [de]
 	ld c, a
@@ -1796,15 +1796,15 @@ LoadMapRow_Vertical::
 	ldh [rSVBK], a
 	ldh a, [hMapBlockBank]
 	bit 2, b
-	jr z, .skip_0b83
+	jr z, .got_block_bank
 	inc a
-.skip_0b83:
+.got_block_bank:
 	ld [rROMB0], a
 	res 2, b
 	ldh a, [hMapBlockRow]
 	add a, b
 	ld b, a
-	ld h, $c3
+	ld h, HIGH(wMapRowBuffer)
 	ld a, l
 	and $3f
 	or $c0
@@ -1848,7 +1848,7 @@ LoadMapRow_Vertical::
 	pop bc
 	inc e
 	dec b
-	jr nz, .loop
+	jr nz, .next_block
 	ret
 
 
@@ -1881,7 +1881,7 @@ LoadMap::
 	ld a, [hli]
 	ld c, a
 	ld b, $01
-.loop_0bf1:
+.load_layer:
 	push bc
 	ld a, b
 	ldh [rSVBK], a
@@ -1901,12 +1901,12 @@ LoadMap::
 	inc b
 	ld a, $04
 	cp b
-	jr nz, .loop_0bf1
+	jr nz, .load_layer
 	ldh a, [hMapFlags]
 	and $02
 	ret z
 	ld b, $05
-.loop_0c18:
+.load_extra_layer:
 	push bc
 	ld a, b
 	ldh [rSVBK], a
@@ -1926,7 +1926,7 @@ LoadMap::
 	inc b
 	ld a, $08
 	cp b
-	jr nz, .loop_0c18
+	jr nz, .load_extra_layer
 	ret
 
 
@@ -1974,23 +1974,23 @@ DrawMapScreen::
 
 DrawMapArea::
 	ld c, $08
-.loop_0c7b:
+.next_row:
 	ld b, $08
 	push hl
-.loop_0c7e:
+.next_block:
 	push bc
 	push hl
 	ld a, $01
 	bit 7, h
-	jr z, .skip_0c88
+	jr z, .got_map_bank
 	ld a, $05
-.skip_0c88:
+.got_map_bank:
 	ldh [rSVBK], a
 	ld d, h
 	ld e, a
 	ld a, h
 	and $0f
-	or $d0
+	or HIGH(wWRAMX)
 	ld h, a
 	ld c, [hl]
 	ld a, e
@@ -1999,17 +1999,17 @@ DrawMapArea::
 	ld b, [hl]
 	ldh a, [hMapBlockBank]
 	bit 2, b
-	jr z, .skip_0c9f
+	jr z, .got_block_bank
 	inc a
-.skip_0c9f:
+.got_block_bank:
 	ld [rROMB0], a
 	res 2, b
 	set 6, b
 	bit 6, d
-	jr z, .skip_0cab
+	jr z, .got_plane
 	inc c
-.skip_0cab:
-	ld h, $c3
+.got_plane:
+	ld h, HIGH(wMapColumnBuffer)
 	ld a, l
 	rla
 	rla
@@ -2017,33 +2017,33 @@ DrawMapArea::
 	or $80
 	ld l, a
 	ld d, $04
-.loop_0cb7:
+.next_tile_row:
 	ld e, $04
-.loop_0cb9:
+.next_tile:
 	ld a, [bc]
 	ld [hli], a
 	ld a, b
 	add a, $04
 	ld b, a
 	dec e
-	jr nz, .loop_0cb9
+	jr nz, .next_tile
 	ld a, l
 	add a, $1c
 	ld l, a
 	dec d
-	jr nz, .loop_0cb7
+	jr nz, .next_tile_row
 	pop hl
 	ld a, l
 	add a, $01
 	ld l, a
-	jr nc, .skip_0cd4
+	jr nc, .same_map_bank
 	ld a, h
 	xor $80
 	ld h, a
-.skip_0cd4:
+.same_map_bank:
 	pop bc
 	dec b
-	jr nz, .loop_0c7e
+	jr nz, .next_block
 	pop hl
 	ld a, h
 	and $07
@@ -2052,7 +2052,7 @@ DrawMapArea::
 	ld e, $00
 	srl d
 	rr e
-	ld a, $c3
+	ld a, HIGH(wMapColumnBuffer)
 	ldh [rHDMA1], a
 	ld a, $80
 	ldh [rHDMA2], a
@@ -2062,13 +2062,13 @@ DrawMapArea::
 	ldh [rHDMA4], a
 	ld a, $88
 	ldh [rHDMA5], a
-.loop_0cf7:
+.wait_hdma:
 	ldh a, [rHDMA5]
 	bit 7, a
-	jr z, .loop_0cf7
+	jr z, .wait_hdma
 	inc h
 	dec c
-	jp nz, .loop_0c7b
+	jp nz, .next_row
 	ret
 
 .draw_at_camera:
@@ -2110,17 +2110,17 @@ DrawMapArea::
 
 DrawMapArea_Vertical::
 	ld c, $08
-.loop_0d3b:
+.next_row:
 	ld b, $08
 	push hl
-.loop_0d3e:
+.next_block:
 	push bc
 	push hl
 	ld a, $01
 	bit 6, h
-	jr z, .skip_0d48
+	jr z, .got_map_bank
 	ld a, $05
-.skip_0d48:
+.got_map_bank:
 	ldh [rSVBK], a
 	ld d, h
 	ld e, a
@@ -2133,7 +2133,7 @@ DrawMapArea_Vertical::
 	ld l, a
 	ld a, h
 	and $0f
-	or $d0
+	or HIGH(wWRAMX)
 	ld h, a
 	ld c, [hl]
 	ld a, e
@@ -2142,17 +2142,17 @@ DrawMapArea_Vertical::
 	ld b, [hl]
 	ldh a, [hMapBlockBank]
 	bit 2, b
-	jr z, .skip_0d68
+	jr z, .got_block_bank
 	inc a
-.skip_0d68:
+.got_block_bank:
 	ld [rROMB0], a
 	res 2, b
 	set 6, b
 	bit 7, d
-	jr z, .skip_0d74
+	jr z, .got_plane
 	inc c
-.skip_0d74:
-	ld h, $c3
+.got_plane:
+	ld h, HIGH(wMapColumnBuffer)
 	ld a, l
 	and $3f
 	rla
@@ -2161,21 +2161,21 @@ DrawMapArea_Vertical::
 	or $80
 	ld l, a
 	ld d, $04
-.loop_0d82:
+.next_tile_row:
 	ld e, $04
-.loop_0d84:
+.next_tile:
 	ld a, [bc]
 	ld [hli], a
 	ld a, b
 	add a, $04
 	ld b, a
 	dec e
-	jr nz, .loop_0d84
+	jr nz, .next_tile
 	ld a, l
 	add a, $1c
 	ld l, a
 	dec d
-	jr nz, .loop_0d82
+	jr nz, .next_tile_row
 	pop hl
 	ld a, l
 	inc a
@@ -2183,7 +2183,7 @@ DrawMapArea_Vertical::
 	ld l, a
 	pop bc
 	dec b
-	jr nz, .loop_0d3e
+	jr nz, .next_block
 	pop hl
 	ld a, h
 	and $07
@@ -2192,7 +2192,7 @@ DrawMapArea_Vertical::
 	ld e, $00
 	srl d
 	rr e
-	ld a, $c3
+	ld a, HIGH(wMapColumnBuffer)
 	ldh [rHDMA1], a
 	ld a, $80
 	ldh [rHDMA2], a
@@ -2202,13 +2202,13 @@ DrawMapArea_Vertical::
 	ldh [rHDMA4], a
 	ld a, $88
 	ldh [rHDMA5], a
-.loop_0dbd:
+.wait_hdma:
 	ldh a, [rHDMA5]
 	bit 7, a
-	jr z, .loop_0dbd
+	jr z, .wait_hdma
 	inc h
 	dec c
-	jp nz, .loop_0d3b
+	jp nz, .next_row
 	ret
 
 
@@ -2225,10 +2225,10 @@ ApplyMapPatch::
 	ld e, a
 	ld a, [hli]
 	ld d, a
-.loop_0dda:
+.next_row:
 	push de
 	push bc
-.loop_0ddc:
+.next_cell:
 	push de
 	push bc
 	call SetMapCell
@@ -2236,12 +2236,12 @@ ApplyMapPatch::
 	inc c
 	pop de
 	dec e
-	jr nz, .loop_0ddc
+	jr nz, .next_cell
 	pop bc
 	inc b
 	pop de
 	dec d
-	jr nz, .loop_0dda
+	jr nz, .next_row
 	pop af
 	ld [rROMB0], a
 	ret
@@ -2255,18 +2255,18 @@ SetMapCell::
 	push de
 	ldh a, [hMapFlags]
 	rrca
-	jr c, .else
+	jr c, .vertical
 	ld a, $01
 	bit 7, b
-	jr z, .skip_0e04
+	jr z, .got_map_bank
 	ld a, $05
-.skip_0e04:
+.got_map_bank:
 	ldh [rSVBK], a
 	inc a
 	ld e, a
 	ld a, b
 	and $0f
-	or $d0
+	or HIGH(wWRAMX)
 	ld b, a
 	ld a, [hli]
 	ld [bc], a
@@ -2282,14 +2282,14 @@ SetMapCell::
 	ld a, b
 	and $0f
 	ld b, a
-	jr .continue
+	jr .draw_if_visible
 
-.else:
+.vertical:
 	ld a, $01
 	bit 6, b
-	jr z, .skip_0e29
+	jr z, .got_map_bank_vertical
 	ld a, $05
-.skip_0e29:
+.got_map_bank_vertical:
 	ldh [rSVBK], a
 	inc a
 	ld e, a
@@ -2303,7 +2303,7 @@ SetMapCell::
 	ld c, a
 	ld a, b
 	and $0f
-	or $d0
+	or HIGH(wWRAMX)
 	ld b, a
 	ld a, [hli]
 	ld [bc], a
@@ -2317,7 +2317,7 @@ SetMapCell::
 	ld a, [hli]
 	ld [bc], a
 	pop bc
-.continue:
+.draw_if_visible:
 	pop de
 	push hl
 	ldh a, [hCameraX]
@@ -2362,56 +2362,56 @@ SetMapCell::
 	push af
 	ldh a, [hMapBlockBank]
 	bit 2, d
-	jr z, .skip_0e91
+	jr z, .got_block_bank
 	inc a
-.skip_0e91:
+.got_block_bank:
 	ld [rROMB0], a
 	res 2, d
 	set 6, d
 	ld b, $04
-.loop_0e9a:
+.next_tile_row:
 	ld c, $02
-.loop_0e9c:
+.wait_drawing:
 	ldh a, [rSTAT]
 	and c
-	jr z, .loop_0e9c
-.loop_0ea1:
+	jr z, .wait_drawing
+.wait_hblank:
 	ldh a, [rSTAT]
 	and c
-	jr nz, .loop_0ea1
+	jr nz, .wait_hblank
 	xor a
 	ldh [rVBK], a
 	ld c, $04
-.loop_0eab:
+.copy_tiles:
 	ld a, [de]
 	ld [hli], a
 	ld a, d
 	add a, $04
 	ld d, a
 	dec c
-	jr nz, .loop_0eab
+	jr nz, .copy_tiles
 	ld c, $02
-.loop_0eb6:
+.wait_drawing_2:
 	ldh a, [rSTAT]
 	and c
-	jr z, .loop_0eb6
-.loop_0ebb:
+	jr z, .wait_drawing_2
+.wait_hblank_2:
 	ldh a, [rSTAT]
 	and c
-	jr nz, .loop_0ebb
+	jr nz, .wait_hblank_2
 	ld a, $01
 	ldh [rVBK], a
 	inc e
 	dec hl
 	ld c, $04
-.loop_0ec8:
+.copy_attrs:
 	ld a, d
 	sub $04
 	ld d, a
 	ld a, [de]
 	ld [hld], a
 	dec c
-	jr nz, .loop_0ec8
+	jr nz, .copy_attrs
 	dec e
 	ld a, d
 	add a, $10
@@ -2423,7 +2423,7 @@ SetMapCell::
 	sub l
 	ld h, a
 	dec b
-	jr nz, .loop_0e9a
+	jr nz, .next_tile_row
 	pop af
 	ld [rROMB0], a
 .done:
@@ -2444,16 +2444,16 @@ LoadCommonSpriteTiles::
 	ldh [rHDMA3], a
 	ld a, $00
 	ldh [rHDMA4], a
-.loop_0efe:
+.wait_not_hblank:
 	ldh a, [rSTAT]
 	and $03
-	jr z, .loop_0efe
+	jr z, .wait_not_hblank
 	ld a, $95
 	ldh [rHDMA5], a
-.loop_0f08:
+.wait_hdma:
 	ldh a, [rHDMA5]
 	rlca
-	jr nc, .loop_0f08
+	jr nc, .wait_hdma
 	ld a, $01
 	ldh [rVBK], a
 	ld a, $45
@@ -2464,16 +2464,16 @@ LoadCommonSpriteTiles::
 	ldh [rHDMA3], a
 	ld a, $40
 	ldh [rHDMA4], a
-.loop_0f21:
+.wait_not_hblank_2:
 	ldh a, [rSTAT]
 	and $03
-	jr z, .loop_0f21
+	jr z, .wait_not_hblank_2
 	ld a, $8b
 	ldh [rHDMA5], a
-.loop_0f2b:
+.wait_hdma_2:
 	ldh a, [rHDMA5]
 	rlca
-	jr nc, .loop_0f2b
+	jr nc, .wait_hdma_2
 	call ResetOAMBuffers
 	call ClearOAM
 	ret
@@ -2519,11 +2519,11 @@ BuildOAM::
 	xor $09
 	ldh [hSpriteBufferPhase], a
 	rrca
-	jr c, .else
+	jr c, .backward
 	call CopyOAMBuffersForward
 	ret
 
-.else:
+.backward:
 	call CopyOAMBuffersBackward
 	ret
 
@@ -2554,10 +2554,10 @@ AnimateSpriteTiles::
 	ldh [rHDMA4], a
 	ld a, $87
 	ldh [rHDMA5], a
-.loop:
+.wait_hdma:
 	ldh a, [rHDMA5]
 	rlca
-	jr nc, .loop
+	jr nc, .wait_hdma
 	ret
 
 
@@ -2565,13 +2565,13 @@ CopyOAMBuffersForward::
 	ld hl, wShadowOAMEnd
 	ldh a, [hSpriteLayerFill + 2]
 	or a
-	jr z, .continue_0fc9
-	ld d, $c7
+	jr z, .layer_1
+	ld d, HIGH(wSpriteLayer2)
 	ld e, a
 	cp l
-	jr c, .loop_0fb6
+	jr c, .copy_layer_2
 	ld e, l
-.loop_0fb6:
+.copy_layer_2:
 	dec l
 	dec e
 	ld a, [de]
@@ -2585,20 +2585,20 @@ CopyOAMBuffersForward::
 	dec e
 	ld a, [de]
 	ld [hl], a
-	jr nz, .loop_0fb6
+	jr nz, .copy_layer_2
 	ld a, l
 	or a
 	jr z, .return
-.continue_0fc9:
+.layer_1:
 	ldh a, [hSpriteLayerFill + 1]
 	or a
-	jr z, .continue_0fe8
-	ld d, $c6
+	jr z, .layer_0
+	ld d, HIGH(wSpriteLayer1)
 	ld e, a
 	cp l
-	jr c, .loop_0fd5
+	jr c, .copy_layer_1
 	ld e, l
-.loop_0fd5:
+.copy_layer_1:
 	dec l
 	dec e
 	ld a, [de]
@@ -2612,20 +2612,20 @@ CopyOAMBuffersForward::
 	dec e
 	ld a, [de]
 	ld [hl], a
-	jr nz, .loop_0fd5
+	jr nz, .copy_layer_1
 	ld a, l
 	or a
 	jr z, .return
-.continue_0fe8:
+.layer_0:
 	ldh a, [hSpriteLayerFill]
 	or a
-	jr z, .continue_1003
-	ld d, $c5
+	jr z, .fill_rest
+	ld d, HIGH(wSpriteLayer0)
 	ld e, a
 	cp l
-	jr c, .loop_0ff4
+	jr c, .copy_layer_0
 	ld e, l
-.loop_0ff4:
+.copy_layer_0:
 	dec l
 	dec e
 	ld a, [de]
@@ -2639,19 +2639,19 @@ CopyOAMBuffersForward::
 	dec e
 	ld a, [de]
 	ld [hl], a
-	jr nz, .loop_0ff4
-.continue_1003:
+	jr nz, .copy_layer_0
+.fill_rest:
 	ld a, l
 	or a
 	jr z, .return
 	xor a
-.loop_1008:
+.hide_next:
 	dec l
 	dec l
 	dec l
 	dec l
 	ld [hl], a
-	jr nz, .loop_1008
+	jr nz, .hide_next
 .return:
 	ret
 
@@ -2659,14 +2659,14 @@ CopyOAMBuffersForward::
 CopyOAMBuffersBackward::
 	ld hl, wShadowOAM
 	ldh a, [hSpriteLayerFill]
-	ld d, $c5
+	ld d, HIGH(wSpriteLayer0)
 	ld e, a
 	or a
-	jr z, .continue_1037
+	jr z, .layer_1
 	ld a, e
 	sub $04
 	ld e, a
-.loop_101f:
+.copy_layer_0:
 	ld a, l
 	cp $a0
 	jp z, .return
@@ -2685,17 +2685,17 @@ CopyOAMBuffersBackward::
 	ld a, e
 	sub $08
 	ld e, a
-	jr nc, .loop_101f
-.continue_1037:
+	jr nc, .copy_layer_0
+.layer_1:
 	ldh a, [hSpriteLayerFill + 1]
-	ld d, $c6
+	ld d, HIGH(wSpriteLayer1)
 	ld e, a
 	or a
-	jr z, .continue_105b
+	jr z, .layer_2
 	ld a, e
 	sub $04
 	ld e, a
-.loop_1043:
+.copy_layer_1:
 	ld a, l
 	cp $a0
 	jp z, .return
@@ -2714,17 +2714,17 @@ CopyOAMBuffersBackward::
 	ld a, e
 	sub $08
 	ld e, a
-	jr nc, .loop_1043
-.continue_105b:
+	jr nc, .copy_layer_1
+.layer_2:
 	ldh a, [hSpriteLayerFill + 2]
-	ld d, $c7
+	ld d, HIGH(wSpriteLayer2)
 	ld e, a
 	or a
-	jr z, .continue_107f
+	jr z, .fill_rest
 	ld a, e
 	sub $04
 	ld e, a
-.loop_1067:
+.copy_layer_2:
 	ld a, l
 	cp $a0
 	jp z, .return
@@ -2743,16 +2743,16 @@ CopyOAMBuffersBackward::
 	ld a, e
 	sub $08
 	ld e, a
-	jr nc, .loop_1067
-.continue_107f:
+	jr nc, .copy_layer_2
+.fill_rest:
 	ld a, l
-.loop_1080:
+.hide_next:
 	cp $a0
 	jr z, .return
 	ld [hl], $00
 	add a, $04
 	ld l, a
-	jr .loop_1080
+	jr .hide_next
 
 .return:
 	ret
@@ -2762,7 +2762,7 @@ DrawSpriteFrame::
 	push bc
 	ldh a, [hSpriteTileSpace]
 	or a
-	jp z, .done_1163
+	jp z, .done
 	ld c, a
 	ldh a, [hSpriteBufferPhase]
 	and $01
@@ -2783,12 +2783,12 @@ DrawSpriteFrame::
 	ld d, a
 	ld a, [hli]
 	or a
-	jp z, .done_1163
+	jp z, .done
 	ld b, a
 	cp c
-	jr c, .skip_10b9
+	jr c, .got_tile_count
 	ld b, c
-.skip_10b9:
+.got_tile_count:
 	ld a, [hli]
 	ld [rROMB0], a
 	ld l, e
@@ -2801,13 +2801,13 @@ DrawSpriteFrame::
 	add a, a
 	add a, e
 	cp $a0
-	jr c, .skip_10d5
+	jr c, .got_sprite_count
 	ld a, $a0
 	sub e
 	srl a
-	jp z, .done_1163
+	jp z, .done
 	ld b, a
-.skip_10d5:
+.got_sprite_count:
 	ld a, c
 	sub b
 	ld c, a
@@ -2828,26 +2828,26 @@ DrawSpriteFrame::
 	ldh a, [hSpriteBufferPhase]
 	and $01
 	ldh a, [hSpriteAttr]
-	jr z, .skip_10fb
+	jr z, .choose_flip
 	or $08
 	ldh [hSpriteAttr], a
-.skip_10fb:
+.choose_flip:
 	bit 4, a
-	jp nz, .else_1218
+	jp nz, .own_attrs
 	bit 5, a
-	jp nz, .else_116a
+	jp nz, .flip_x
 	bit 6, a
-	jp nz, .else_11c1
-.loop_110a:
+	jp nz, .flip_y
+.next_sprite:
 	ldh a, [hSpriteX]
 	add a, [hl]
 	ldh [hSpriteX], a
 	ldh a, [hSpriteX + 1]
 	adc a, $00
 	bit 7, [hl]
-	jr z, .skip_1119
+	jr z, .got_x
 	add a, $ff
-.skip_1119:
+.got_x:
 	ldh [hSpriteX + 1], a
 	inc hl
 	ldh a, [hSpriteY]
@@ -2856,23 +2856,23 @@ DrawSpriteFrame::
 	ldh a, [hSpriteY + 1]
 	adc a, $00
 	bit 7, [hl]
-	jr z, .skip_112b
+	jr z, .got_y
 	add a, $ff
-.skip_112b:
+.got_y:
 	ldh [hSpriteY + 1], a
 	inc hl
 	or a
-	jr nz, .continue_114d
+	jr nz, .advance
 	ldh a, [hSpriteY]
 	cp $a0
-	jr nc, .continue_114d
+	jr nc, .advance
 	ld [de], a
 	ldh a, [hSpriteX + 1]
 	or a
-	jr nz, .continue_114d
+	jr nz, .advance
 	ldh a, [hSpriteX]
 	cp $a8
-	jr nc, .continue_114d
+	jr nc, .advance
 	inc e
 	ld [de], a
 	inc e
@@ -2882,51 +2882,51 @@ DrawSpriteFrame::
 	ldh a, [hSpriteAttr]
 	ld [de], a
 	inc e
-.continue_114d:
+.advance:
 	inc c
 	inc c
 	dec b
-	jr nz, .loop_110a
-.loop_1152:
+	jr nz, .next_sprite
+.finish:
 	pop bc
 	ldh a, [hSpriteLayerPos]
 	cp e
-	jr z, .done_1165
+	jr z, .cancel_hdma
 	ld a, e
 	ldh [hSpriteLayerPos], a
 	ld a, c
 	ldh [hSpriteTileSpace], a
-.loop_115e:
+.wait_hdma:
 	ldh a, [rHDMA5]
 	rlca
-	jr nc, .loop_115e
-.done_1163:
+	jr nc, .wait_hdma
+.done:
 	pop bc
 	ret
 
-.done_1165:
+.cancel_hdma:
 	xor a
 	ldh [rHDMA5], a
 	pop bc
 	ret
 
-.else_116a:
+.flip_x:
 	ldh a, [hSpriteX]
 	sub $08
 	ldh [hSpriteX], a
 	ldh a, [hSpriteX + 1]
 	sbc a, $00
 	ldh [hSpriteX + 1], a
-.loop_1176:
+.next_sprite_flip_x:
 	ldh a, [hSpriteX]
 	sub [hl]
 	ldh [hSpriteX], a
 	ldh a, [hSpriteX + 1]
 	sbc a, $00
 	bit 7, [hl]
-	jr z, .skip_1185
+	jr z, .got_x_flip_x
 	sub $ff
-.skip_1185:
+.got_x_flip_x:
 	ldh [hSpriteX + 1], a
 	inc hl
 	ldh a, [hSpriteY]
@@ -2935,23 +2935,23 @@ DrawSpriteFrame::
 	ldh a, [hSpriteY + 1]
 	adc a, $00
 	bit 7, [hl]
-	jr z, .skip_1197
+	jr z, .got_y_flip_x
 	add a, $ff
-.skip_1197:
+.got_y_flip_x:
 	ldh [hSpriteY + 1], a
 	inc hl
 	or a
-	jr nz, .continue_11b9
+	jr nz, .advance_flip_x
 	ldh a, [hSpriteY]
 	cp $a0
-	jr nc, .continue_11b9
+	jr nc, .advance_flip_x
 	ld [de], a
 	ldh a, [hSpriteX + 1]
 	or a
-	jr nz, .continue_11b9
+	jr nz, .advance_flip_x
 	ldh a, [hSpriteX]
 	cp $a8
-	jr nc, .continue_11b9
+	jr nc, .advance_flip_x
 	inc e
 	ld [de], a
 	inc e
@@ -2961,30 +2961,30 @@ DrawSpriteFrame::
 	ldh a, [hSpriteAttr]
 	ld [de], a
 	inc e
-.continue_11b9:
+.advance_flip_x:
 	inc c
 	inc c
 	dec b
-	jr nz, .loop_1176
-	jp .loop_1152
+	jr nz, .next_sprite_flip_x
+	jp .finish
 
-.else_11c1:
+.flip_y:
 	ldh a, [hSpriteY]
 	sub $10
 	ldh [hSpriteY], a
 	ldh a, [hSpriteY + 1]
 	sbc a, $00
 	ldh [hSpriteY + 1], a
-.loop_11cd:
+.next_sprite_flip_y:
 	ldh a, [hSpriteX]
 	add a, [hl]
 	ldh [hSpriteX], a
 	ldh a, [hSpriteX + 1]
 	adc a, $00
 	bit 7, [hl]
-	jr z, .skip_11dc
+	jr z, .got_x_flip_y
 	add a, $ff
-.skip_11dc:
+.got_x_flip_y:
 	ldh [hSpriteX + 1], a
 	inc hl
 	ldh a, [hSpriteY]
@@ -2993,23 +2993,23 @@ DrawSpriteFrame::
 	ldh a, [hSpriteY + 1]
 	sbc a, $00
 	bit 7, [hl]
-	jr z, .skip_11ee
+	jr z, .got_y_flip_y
 	sub $ff
-.skip_11ee:
+.got_y_flip_y:
 	ldh [hSpriteY + 1], a
 	inc hl
 	or a
-	jr nz, .continue_1210
+	jr nz, .advance_flip_y
 	ldh a, [hSpriteY]
 	cp $a0
-	jr nc, .continue_1210
+	jr nc, .advance_flip_y
 	ld [de], a
 	ldh a, [hSpriteX + 1]
 	or a
-	jr nz, .continue_1210
+	jr nz, .advance_flip_y
 	ldh a, [hSpriteX]
 	cp $a8
-	jr nc, .continue_1210
+	jr nc, .advance_flip_y
 	inc e
 	ld [de], a
 	inc e
@@ -3019,28 +3019,28 @@ DrawSpriteFrame::
 	ldh a, [hSpriteAttr]
 	ld [de], a
 	inc e
-.continue_1210:
+.advance_flip_y:
 	inc c
 	inc c
 	dec b
-	jr nz, .loop_11cd
-	jp .loop_1152
+	jr nz, .next_sprite_flip_y
+	jp .finish
 
-.else_1218:
+.own_attrs:
 	res 4, a
 	ldh [hSpriteAttr], a
 	bit 5, a
-	jp nz, .else_126e
-.loop_1221:
+	jp nz, .flip_x_attrs
+.next_sprite_attrs:
 	ldh a, [hSpriteX]
 	add a, [hl]
 	ldh [hSpriteX], a
 	ldh a, [hSpriteX + 1]
 	adc a, $00
 	bit 7, [hl]
-	jr z, .skip_1230
+	jr z, .got_x_attrs
 	add a, $ff
-.skip_1230:
+.got_x_attrs:
 	ldh [hSpriteX + 1], a
 	inc hl
 	ldh a, [hSpriteY]
@@ -3049,23 +3049,23 @@ DrawSpriteFrame::
 	ldh a, [hSpriteY + 1]
 	adc a, $00
 	bit 7, [hl]
-	jr z, .skip_1242
+	jr z, .got_y_attrs
 	add a, $ff
-.skip_1242:
+.got_y_attrs:
 	ldh [hSpriteY + 1], a
 	inc hl
 	or a
-	jr nz, .continue_1265
+	jr nz, .advance_attrs
 	ldh a, [hSpriteY]
 	cp $a0
-	jr nc, .continue_1265
+	jr nc, .advance_attrs
 	ld [de], a
 	ldh a, [hSpriteX + 1]
 	or a
-	jr nz, .continue_1265
+	jr nz, .advance_attrs
 	ldh a, [hSpriteX]
 	cp $a8
-	jr nc, .continue_1265
+	jr nc, .advance_attrs
 	inc e
 	ld [de], a
 	inc e
@@ -3076,31 +3076,31 @@ DrawSpriteFrame::
 	add a, [hl]
 	ld [de], a
 	inc e
-.continue_1265:
+.advance_attrs:
 	inc hl
 	inc c
 	inc c
 	dec b
-	jr nz, .loop_1221
-	jp .loop_1152
+	jr nz, .next_sprite_attrs
+	jp .finish
 
-.else_126e:
+.flip_x_attrs:
 	ldh a, [hSpriteX]
 	sub $08
 	ldh [hSpriteX], a
 	ldh a, [hSpriteX + 1]
 	sbc a, $00
 	ldh [hSpriteX + 1], a
-.loop_127a:
+.next_sprite_flip_x_attrs:
 	ldh a, [hSpriteX]
 	sub [hl]
 	ldh [hSpriteX], a
 	ldh a, [hSpriteX + 1]
 	sbc a, $00
 	bit 7, [hl]
-	jr z, .skip_1289
+	jr z, .got_x_flip_x_attrs
 	sub $ff
-.skip_1289:
+.got_x_flip_x_attrs:
 	ldh [hSpriteX + 1], a
 	inc hl
 	ldh a, [hSpriteY]
@@ -3109,23 +3109,23 @@ DrawSpriteFrame::
 	ldh a, [hSpriteY + 1]
 	adc a, $00
 	bit 7, [hl]
-	jr z, .skip_129b
+	jr z, .got_y_flip_x_attrs
 	add a, $ff
-.skip_129b:
+.got_y_flip_x_attrs:
 	ldh [hSpriteY + 1], a
 	inc hl
 	or a
-	jr nz, .continue_12be
+	jr nz, .advance_flip_x_attrs
 	ldh a, [hSpriteY]
 	cp $a0
-	jr nc, .continue_12be
+	jr nc, .advance_flip_x_attrs
 	ld [de], a
 	ldh a, [hSpriteX + 1]
 	or a
-	jr nz, .continue_12be
+	jr nz, .advance_flip_x_attrs
 	ldh a, [hSpriteX]
 	cp $a8
-	jr nc, .continue_12be
+	jr nc, .advance_flip_x_attrs
 	inc e
 	ld [de], a
 	inc e
@@ -3136,13 +3136,13 @@ DrawSpriteFrame::
 	add a, [hl]
 	ld [de], a
 	inc e
-.continue_12be:
+.advance_flip_x_attrs:
 	inc hl
 	inc c
 	inc c
 	dec b
-	jr nz, .loop_127a
-	jp .loop_1152
+	jr nz, .next_sprite_flip_x_attrs
+	jp .finish
 
 
 AnimateObject::
@@ -3161,13 +3161,13 @@ AnimateObject::
 	ld a, [hli]
 	ld h, [hl]
 	ld l, a
-.loop:
+.next_command:
 	ld a, [hli]
 	ld e, a
 	ld a, [hli]
 	ld d, a
 	bit 7, d
-	jr nz, .else_1300
+	jr nz, .command
 	push hl
 	ld hl, wObjects + OBJ_FRAME
 	add hl, bc
@@ -3188,39 +3188,39 @@ AnimateObject::
 	ld [rROMB0], a
 	ret
 
-.else_1300:
+.command:
 	ld a, d
 	and $7f
-	jr z, .else_1325
+	jr z, .cmd_jump
 	dec a
-	jr z, .else_1337
+	jr z, .cmd_speed
 	dec a
-	jr z, .else_132a
+	jr z, .cmd_call
 	dec a
-	jr z, .else_134b
+	jr z, .cmd_clear_flag
 	dec a
-	jr z, .else_1371
+	jr z, .cmd_hitbox
 	dec a
-	jr z, .else_137b
+	jr z, .cmd_word
 	dec a
-	jr z, .else_1340
+	jr z, .cmd_xor_attr
 	dec a
-	jr z, .else_1355
+	jr z, .cmd_sfx_1
 	dec a
-	jr z, .else_135c
+	jr z, .cmd_sfx_2
 	dec a
-	jr z, .else_1363
+	jr z, .cmd_sfx_3
 	dec a
-	jr z, .else_136a
-	jr .loop
+	jr z, .cmd_sfx_4
+	jr .next_command
 
-.else_1325:
+.cmd_jump:
 	ld a, [hli]
 	ld h, [hl]
 	ld l, a
-	jr .loop
+	jr .next_command
 
-.else_132a:
+.cmd_call:
 	ld a, [hli]
 	ld e, a
 	ld a, [hli]
@@ -3230,17 +3230,17 @@ AnimateObject::
 	ld l, e
 	call CallHL
 	pop hl
-	jr .loop
+	jr .next_command
 
-.else_1337:
+.cmd_speed:
 	push hl
 	ld hl, wObjects + OBJ_ANIM_SPEED
 	add hl, bc
 	ld [hl], e
 	pop hl
-	jr .loop
+	jr .next_command
 
-.else_1340:
+.cmd_xor_attr:
 	push hl
 	ld hl, wObjects + OBJ_OAM_ATTR
 	add hl, bc
@@ -3248,45 +3248,45 @@ AnimateObject::
 	xor e
 	ld [hl], a
 	pop hl
-	jr .loop
+	jr .next_command
 
-.else_134b:
+.cmd_clear_flag:
 	push hl
 	ld hl, wObjects + OBJ_ANIM_FLAGS
 	add hl, bc
 	res 7, [hl]
 	pop hl
-	jr .loop
+	jr .next_command
 
-.else_1355:
+.cmd_sfx_1:
 	ld a, e
 	ld [wSFXQueue], a
-	jp .loop
+	jp .next_command
 
-.else_135c:
+.cmd_sfx_2:
 	ld a, e
 	ld [wSFXQueue + 1], a
-	jp .loop
+	jp .next_command
 
-.else_1363:
+.cmd_sfx_3:
 	ld a, e
 	ld [wSFXQueue + 2], a
-	jp .loop
+	jp .next_command
 
-.else_136a:
+.cmd_sfx_4:
 	ld a, e
 	ld [wSFXQueue + 3], a
-	jp .loop
+	jp .next_command
 
-.else_1371:
+.cmd_hitbox:
 	push hl
 	ld hl, wObjects + OBJ_HITBOX
 	add hl, bc
 	ld [hl], e
 	pop hl
-	jp .loop
+	jp .next_command
 
-.else_137b:
+.cmd_word:
 	push hl
 	ld hl, wObjects + OBJ_ANIM_WORD
 	add hl, bc
@@ -3298,18 +3298,18 @@ AnimateObject::
 	inc e
 	ld a, [hli]
 	ld [de], a
-	jp .loop
+	jp .next_command
 
 
 DrawObject::
 	ld hl, wObjects + OBJ_FLAGS
 	add hl, bc
 	bit 5, [hl]
-	jr z, .skip
+	jr z, .draw
 	ld a, [wFrameCounter]
 	bit 2, a
 	ret z
-.skip:
+.draw:
 	ld a, [$4000]
 	push af
 	call GetObjectScreenPos
@@ -3328,21 +3328,21 @@ DrawObject::
 	jr z, .done
 	ld hl, wObjects + OBJ_LAYER
 	add hl, bc
-	ld a, $a2
+	ld a, LOW(hSpriteLayerFill)
 	add a, [hl]
 	ld e, a
-	ld d, $ff
+	ld d, HIGH(hSpriteLayerFill)
 	ld a, [de]
 	ldh [hSpriteLayerPos], a
-	ld a, $c5
+	ld a, HIGH(wSpriteLayer0)
 	add a, [hl]
 	ldh [hSpriteLayerHigh], a
 	call DrawSpriteFrame
 	ldh a, [hSpriteLayerHigh]
-	sub $c5
-	add a, $a2
+	sub HIGH(wSpriteLayer0)
+	add a, LOW(hSpriteLayerFill)
 	ld e, a
-	ld d, $ff
+	ld d, HIGH(hSpriteLayerFill)
 	ldh a, [hSpriteLayerPos]
 	ld [de], a
 .done:
@@ -3362,7 +3362,7 @@ HUD_DrawBananas::
 	xor a
 	ldh [hSpriteX + 1], a
 	ldh [hSpriteY + 1], a
-	ld h, $c5
+	ld h, HIGH(wSpriteLayer0)
 	ldh a, [hSpriteLayerFill]
 	ld l, a
 	ldh a, [hSpriteY]
@@ -3381,7 +3381,7 @@ HUD_DrawBananas::
 	ld a, [wBananas]
 	swap a
 	and $0f
-	jr z, .continue
+	jr z, .units_digit
 	add a, a
 	add a, $60
 	ld [hli], a
@@ -3392,7 +3392,7 @@ HUD_DrawBananas::
 	ldh a, [hSpriteX]
 	add a, $12
 	ld [hli], a
-.continue:
+.units_digit:
 	ld a, [wBananas]
 	and $0f
 	add a, a
@@ -3420,7 +3420,7 @@ HUD_DrawLives::
 	add hl, bc
 	ld a, [hl]
 	ldh [hSpriteAttr], a
-	ld h, $c5
+	ld h, HIGH(wSpriteLayer0)
 	ldh a, [hSpriteLayerFill]
 	ld l, a
 	ldh a, [hSpriteY]
@@ -3451,7 +3451,7 @@ HUD_DrawLives::
 	ld a, [wLives]
 	swap a
 	and $0f
-	jr z, .continue
+	jr z, .units_digit
 	add a, a
 	add a, $60
 	ld [hli], a
@@ -3462,7 +3462,7 @@ HUD_DrawLives::
 	ldh a, [hSpriteX]
 	add a, $1b
 	ld [hli], a
-.continue:
+.units_digit:
 	ld a, [wLives]
 	and $0f
 	add a, a
@@ -3489,32 +3489,32 @@ HUD_DrawItems::
 	ldh [hSpriteY + 1], a
 	ldh a, [hSpriteLayerFill]
 	ldh [hSpriteLayerPos], a
-	ld a, $c5
+	ld a, HIGH(wSpriteLayer0)
 	ldh [hSpriteLayerHigh], a
 	xor a
 	ldh [hSpriteAttr], a
-	ld hl, wObjects + OBJ_VAR_2E
+	ld hl, wObjects + HUD_SHOW
 	add hl, bc
 	ld a, [hl]
 	swap a
 	and $0f
 	cp $04
-	jp c, .else_154a
+	jp c, .row_of_icons
 	sub $04
-	jr z, .else_14d0
+	jr z, .kong_letters
 	dec a
-	jp z, .else_1580
+	jp z, .icon_and_number
 	pop af
 	ld [rROMB0], a
 	ret
 
-.else_14d0:
-	ld hl, wObjects + OBJ_VAR_2F
+.kong_letters:
+	ld hl, wObjects + HUD_COUNT
 	add hl, bc
 	ld a, [hl]
 	ldh [hScratch2], a
 	bit 0, a
-	jr z, .continue_14f2
+	jr z, .letter_o
 	ld a, $38
 	ldh [hSpriteX], a
 	ldh a, [hSpriteY]
@@ -3526,9 +3526,9 @@ HUD_DrawItems::
 	ldh [hSpriteFrame + 1], a
 	call DrawSpriteFrame
 	ldh a, [hScratch2]
-.continue_14f2:
+.letter_o:
 	bit 1, a
-	jr z, .continue_150d
+	jr z, .letter_n
 	ld a, $4c
 	ldh [hSpriteX], a
 	ldh a, [hSpriteY]
@@ -3540,9 +3540,9 @@ HUD_DrawItems::
 	ldh [hSpriteFrame + 1], a
 	call DrawSpriteFrame
 	ldh a, [hScratch2]
-.continue_150d:
+.letter_n:
 	bit 2, a
-	jr z, .continue_1528
+	jr z, .letter_g
 	ld a, $60
 	ldh [hSpriteX], a
 	ldh a, [hSpriteY]
@@ -3554,9 +3554,9 @@ HUD_DrawItems::
 	ldh [hSpriteFrame + 1], a
 	call DrawSpriteFrame
 	ldh a, [hScratch2]
-.continue_1528:
+.letter_g:
 	bit 3, a
-	jr z, .done_1541
+	jr z, .letters_done
 	ld a, $74
 	ldh [hSpriteX], a
 	ldh a, [hSpriteY]
@@ -3567,29 +3567,29 @@ HUD_DrawItems::
 	ld a, $4b
 	ldh [hSpriteFrame + 1], a
 	call DrawSpriteFrame
-.done_1541:
+.letters_done:
 	ldh a, [hSpriteLayerPos]
 	ldh [hSpriteLayerFill], a
 	pop af
 	ld [rROMB0], a
 	ret
 
-.else_154a:
+.row_of_icons:
 	ld a, $42
 	ldh [hSpriteX], a
-	ld hl, wObjects + OBJ_VAR_2F
+	ld hl, wObjects + HUD_COUNT
 	add hl, bc
 	ld a, [hl]
 	ldh [hScratch2], a
 	or a
-	jr z, .done_157b
+	jr z, .icons_done
 	ld hl, wObjects + OBJ_FRAME
 	add hl, bc
 	ld a, [hli]
 	ldh [hSpriteFrame], a
 	ld a, [hli]
 	ldh [hSpriteFrame + 1], a
-.loop:
+.next_icon:
 	ldh a, [hSpriteY]
 	add a, $08
 	ldh [hSpriteY], a
@@ -3599,15 +3599,15 @@ HUD_DrawItems::
 	ldh [hSpriteX], a
 	ld hl, hScratch2
 	dec [hl]
-	jr nz, .loop
+	jr nz, .next_icon
 	ldh a, [hSpriteLayerPos]
 	ldh [hSpriteLayerFill], a
-.done_157b:
+.icons_done:
 	pop af
 	ld [rROMB0], a
 	ret
 
-.else_1580:
+.icon_and_number:
 	ldh a, [hSpriteY]
 	add a, $08
 	ldh [hSpriteY], a
@@ -3653,7 +3653,7 @@ UpdateBananas::
 	ld a, [hli]
 	ld d, [hl]
 	ld e, a
-	ld h, $c5
+	ld h, HIGH(wSpriteLayer0)
 	ldh a, [hSpriteLayerFill]
 	ld l, a
 	push bc
@@ -3771,7 +3771,7 @@ CheckObjectOnScreen::
 	ld a, [hl]
 	sbc a, d
 	ld d, a
-	ld hl, wObjects + OBJ_VAR_34
+	ld hl, wObjects + ROPE_BOTTOM
 	add hl, bc
 	ld a, [hli]
 	add a, e
@@ -3782,22 +3782,22 @@ CheckObjectOnScreen::
 	ret z
 	or a
 	ld a, e
-	jr nz, .skip_168e
+	jr nz, .limit_bottom
 	cp $a0
-	jr c, .skip_1692
-.skip_168e:
+	jr c, .got_bottom
+.limit_bottom:
 	and $0f
 	add a, $a0
-.skip_1692:
+.got_bottom:
 	ldh [hSpriteY], a
 	ld hl, wObjects + OBJ_OAM_ATTR
 	add hl, bc
 	ld a, [hl]
 	ldh [hSpriteAttr], a
-	ld h, $c7
+	ld h, HIGH(wSpriteLayer2)
 	ldh a, [hSpriteLayerFill + 2]
 	ld l, a
-.loop:
+.next_piece:
 	bit 7, l
 	jr nz, .done
 	ldh a, [hSpriteY]
@@ -3810,7 +3810,7 @@ CheckObjectOnScreen::
 	ld [hli], a
 	ldh a, [hSpriteAttr]
 	ld [hli], a
-	jr nc, .loop
+	jr nc, .next_piece
 .done:
 	ld a, l
 	ldh [hSpriteLayerFill + 2], a
@@ -3822,7 +3822,7 @@ DrawIcon16::
 	ld l, a
 	rlca
 	ret c
-	ld h, $c5
+	ld h, HIGH(wSpriteLayer0)
 	ldh a, [hSpriteY]
 	ld [hli], a
 	ldh a, [hSpriteX]
@@ -3861,7 +3861,7 @@ DrawCollectedBanana::
 	ld l, a
 	rlca
 	ret c
-	ld h, $c5
+	ld h, HIGH(wSpriteLayer0)
 	ldh a, [hSpriteX + 1]
 	or a
 	ret nz
@@ -3951,7 +3951,7 @@ InitObjectSlots::
 	ld d, $1f
 	ld a, d
 	ld [wObjectFreeCount], a
-.loop:
+.fill_free_list:
 	ld a, c
 	ld [hli], a
 	add a, $40
@@ -3961,7 +3961,7 @@ InitObjectSlots::
 	adc a, $00
 	ld b, a
 	dec d
-	jr nz, .loop
+	jr nz, .fill_free_list
 	xor a
 	ld hl, wPlayer + OBJ_FLAGS
 	ld bc, $0800
@@ -3976,14 +3976,14 @@ InitObjectSlots::
 BuildSpawnGrid::
 	ldh a, [hMapFlags]
 	rrca
-	jr c, .else
-	ld de, sLevelObjects
-.loop_17a0:
+	jr c, .vertical
+	ld de, sLevelObjState
+.next_object:
 	ld a, [de]
 	or a
-	jr z, .continue_17c4
+	jr z, .advance
 	bit 6, a
-	jr nz, .continue_17c4
+	jr nz, .advance
 	inc d
 	ld a, [de]
 	inc d
@@ -3994,32 +3994,32 @@ BuildSpawnGrid::
 	swap a
 	ld l, a
 	and $07
-	or $a0
+	or HIGH(sWorkRAM)
 	ld h, a
 	ld a, l
 	and $f0
 	ld l, a
-.loop_17bc:
+.find_end:
 	ld a, [hli]
 	res 3, h
 	or a
-	jr nz, .loop_17bc
+	jr nz, .find_end
 	dec hl
 	ld [hl], e
-.continue_17c4:
-	ld d, $a8
+.advance:
+	ld d, HIGH(sLevelObjState)
 	inc e
-	jr nz, .loop_17a0
+	jr nz, .next_object
 	ret
 
-.else:
-	ld de, sLevelObjects
-.loop_17cd:
+.vertical:
+	ld de, sLevelObjState
+.next_object_vertical:
 	ld a, [de]
 	or a
-	jr z, .continue_17fc
+	jr z, .advance_vertical
 	bit 6, a
-	jr nz, .continue_17fc
+	jr nz, .advance_vertical
 	inc d
 	ld a, [de]
 	inc d
@@ -4042,19 +4042,19 @@ BuildSpawnGrid::
 	ld a, h
 	rra
 	rr l
-	or $a0
+	or HIGH(sWorkRAM)
 	ld h, a
-.loop_17f4:
+.find_end_vertical:
 	ld a, [hli]
 	res 3, h
 	or a
-	jr nz, .loop_17f4
+	jr nz, .find_end_vertical
 	dec hl
 	ld [hl], e
-.continue_17fc:
-	ld d, $a8
+.advance_vertical:
+	ld d, HIGH(sLevelObjState)
 	inc e
-	jr nz, .loop_17cd
+	jr nz, .next_object_vertical
 	ret
 
 
@@ -4063,57 +4063,57 @@ LoadLevelObjects::
 	ldh [rSVBK], a
 	ld h, d
 	ld l, e
-.loop_1808:
+.next_object:
 	ld a, [hli]
 	or a
-	jr z, .else
+	jr z, .banana_strings
 	ld e, a
-	ld d, $a8
+	ld d, HIGH(sLevelObjState)
 	ld c, $07
-.loop_1811:
+.copy_fields:
 	ld a, [hli]
 	ld [de], a
 	inc d
 	dec c
-	jr nz, .loop_1811
-	ld d, $a8
+	jr nz, .copy_fields
+	ld d, HIGH(sLevelObjState)
 	ld a, [de]
 	and $30
 	cp $10
-	jr nz, .loop_1808
+	jr nz, .next_object
 	push hl
 	call GetLevelObjStringSlot
-.loop_1824:
+.copy_string:
 	ld a, [bc]
 	ld [hli], a
 	inc bc
 	or a
-	jr nz, .loop_1824
+	jr nz, .copy_string
 	pop hl
-	jr .loop_1808
+	jr .next_object
 
-.else:
+.banana_strings:
 	ld a, $03
 	ld [rROMB0], a
 	ld e, $00
-.loop_1834:
+.next_banana_string:
 	inc e
 	ret z
-	ld d, $a8
+	ld d, HIGH(sLevelObjState)
 	ld a, [de]
 	bit 7, a
-	jr z, .loop_1834
+	jr z, .next_banana_string
 	and $30
-	jr nz, .loop_1834
+	jr nz, .next_banana_string
 	call GetLevelObjStringSlot
-.loop_1844:
+.copy_rows:
 	ld a, [bc]
 	ld [hli], a
 	inc c
 	ld a, c
 	and $0f
-	jr nz, .loop_1844
-	jr .loop_1834
+	jr nz, .copy_rows
+	jr .next_banana_string
 
 
 GetLevelObjStringSlot::
@@ -4124,9 +4124,9 @@ GetLevelObjStringSlot::
 	add hl, hl
 	add hl, hl
 	ld a, h
-	add a, $d8
+	add a, HIGH(wLevelObjStrings)
 	ld h, a
-	ld d, $ad
+	ld d, HIGH(sLevelObjInit)
 	ld a, [de]
 	ld c, a
 	ld a, l
@@ -4146,7 +4146,7 @@ SpawnLevelObjects::
 	or a
 	ret z
 	ld e, a
-	ld d, $a8
+	ld d, HIGH(sLevelObjState)
 	ld a, [de]
 	and $03
 	jr nz, SpawnLevelObjects
@@ -4154,7 +4154,7 @@ SpawnLevelObjects::
 	inc d
 	push hl
 	bit 6, a
-	jr nz, .skip
+	jr nz, .spawn
 	ld a, [de]
 	ld c, a
 	inc d
@@ -4199,13 +4199,13 @@ SpawnLevelObjects::
 	ld a, [hli]
 	sbc a, b
 	rlca
-	jr nc, .skip
+	jr nc, .spawn
 	ld a, [hli]
 	sub c
 	ld a, [hli]
 	sbc a, b
-	jr c, .skip
-	ld d, $a9
+	jr c, .spawn
+	ld d, HIGH(sLevelObjX)
 	ld a, [de]
 	ld c, a
 	inc d
@@ -4217,16 +4217,16 @@ SpawnLevelObjects::
 	ld a, [hli]
 	sbc a, b
 	rlca
-	jr nc, .skip
+	jr nc, .spawn
 	ld a, [hli]
 	sub c
 	ld a, [hli]
 	sbc a, b
 	jr nc, GetLevelObjStringSlot.pop_and_spawn
-.skip:
+.spawn:
 	call AllocObject
 	jr c, GetLevelObjStringSlot.pop_and_spawn
-	ld d, $a9
+	ld d, HIGH(sLevelObjX)
 	ld hl, wObjects + OBJ_SPAWN_INDEX
 	add hl, bc
 	ld [hl], e
@@ -4250,32 +4250,32 @@ SpawnLevelObjects::
 	ld a, [de]
 	inc d
 	ld [hli], a
-	ld d, $ad
+	ld d, HIGH(sLevelObjInit)
 	ld a, [de]
 	ld l, a
 	inc d
 	ld a, [de]
 	ld h, a
-	ld d, $a8
+	ld d, HIGH(sLevelObjState)
 	ld a, [de]
 	or $01
 	ld [de], a
 	and $30
-	jr z, .else_1910
+	jr z, .banana_string
 	cp $10
-	jr z, .else_1915
+	jr z, .object_group
 	ld a, $0e
 	ld [rROMB0], a
 	call InitObject
-	jr .continue
+	jr .next_object
 
-.else_1910:
+.banana_string:
 	call SpawnBananaString
-	jr .continue
+	jr .next_object
 
-.else_1915:
+.object_group:
 	call SpawnObjectGroup
-.continue:
+.next_object:
 	pop hl
 	jp SpawnLevelObjects
 
@@ -4327,17 +4327,17 @@ SpawnObjectGroup::
 	push de
 	ld a, $04
 	ldh [rSVBK], a
-.loop:
+.count_member:
 	ld a, [de]
 	or a
-	jr z, .else
+	jr z, .spawn
 	inc de
 	ld l, a
-	ld h, $af
+	ld h, HIGH(sSpawnGroupCount)
 	inc [hl]
-	jr .loop
+	jr .count_member
 
-.else:
+.spawn:
 	pop hl
 	call SpawnLevelObjects
 	ret
@@ -4352,23 +4352,23 @@ ObjInit_Obj_ReleaseSpawnGroup::
 ApplyObjInit::
 	ld de, $0000
 	push de
-.loop_197c:
+.start_list:
 	ld a, $c8
 	add a, b
 	ld d, a
-.loop_1980:
+.next_field:
 	ld a, [hli]
 	bit 7, a
-	jr nz, .else_199a
+	jr nz, .control
 	bit 6, a
-	jr nz, .else_198f
+	jr nz, .word_field
 	add a, c
 	ld e, a
 	ld a, [hli]
 	ld [de], a
-	jr .loop_1980
+	jr .next_field
 
-.else_198f:
+.word_field:
 	and $3f
 	add a, c
 	ld e, a
@@ -4377,18 +4377,18 @@ ApplyObjInit::
 	inc e
 	ld a, [hli]
 	ld [de], a
-	jr .loop_1980
+	jr .next_field
 
-.else_199a:
+.control:
 	cp $80
-	jr z, .else_19a4
+	jr z, .include_list
 	pop hl
 	ld a, l
 	or h
-	jr nz, .loop_1980
+	jr nz, .next_field
 	ret
 
-.else_19a4:
+.include_list:
 	ld a, [hli]
 	ld e, a
 	ld a, [hli]
@@ -4396,23 +4396,23 @@ ApplyObjInit::
 	push hl
 	ld h, d
 	ld l, e
-	jr .loop_197c
+	jr .start_list
 
 
 AllocObject::
 	ld a, [wObjectFreeCount]
 	or a
-	jr nz, .else
+	jr nz, .take_slot
 	scf
 	ret
 
-.else:
+.take_slot:
 	dec a
 	ld [wObjectFreeCount], a
 	add a, a
 	add a, $00
 	ld l, a
-	ld h, $c4
+	ld h, HIGH(wObjectFreeList)
 	ld a, [hli]
 	ld b, [hl]
 	ld c, a
@@ -4421,10 +4421,10 @@ AllocObject::
 	add hl, bc
 	ld c, $40
 	xor a
-.loop:
+.clear_slot:
 	ld [hli], a
 	dec c
-	jr nz, .loop
+	jr nz, .clear_slot
 	pop bc
 	xor a
 	ret
@@ -4434,7 +4434,7 @@ MarkObjectSpawnDone::
 	ld hl, wObjects + OBJ_SPAWN_INDEX
 	add hl, bc
 	ld l, [hl]
-	ld h, $a8
+	ld h, HIGH(sLevelObjState)
 	set 1, [hl]
 	res 0, [hl]
 	ret
@@ -4449,20 +4449,20 @@ DeleteObject::
 	ld hl, wObjects + OBJ_SPAWN_INDEX
 	add hl, bc
 	ld l, [hl]
-	ld h, $a8
+	ld h, HIGH(sLevelObjState)
 	res 0, [hl]
 .delete:
 	ld hl, wObjects + OBJ_FLAGS
 	add hl, bc
 	ld a, [hl]
 	and $04
-	jr z, .skip
+	jr z, .free_slot
 	ld hl, wObjects + OBJ_SPAWN_GROUP
 	add hl, bc
 	ld l, [hl]
-	ld h, $af
+	ld h, HIGH(sSpawnGroupCount)
 	dec [hl]
-.skip:
+.free_slot:
 	xor a
 	ld hl, wObjects + OBJ_FLAGS
 	add hl, bc
@@ -4478,7 +4478,7 @@ DeleteObject::
 	add a, a
 	add a, $00
 	ld l, a
-	ld h, $c4
+	ld h, HIGH(wObjectFreeList)
 	ld a, c
 	ld [hli], a
 	ld [hl], b
@@ -4491,7 +4491,7 @@ UpdateSpawnWindow::
 	ld a, [wLevelKind]
 	and $0f
 	cp $07
-	jp z, .else
+	jp z, .water_level
 	ld hl, wSpawnRangeX
 	ldh a, [hCameraX]
 	ld e, a
@@ -4550,7 +4550,7 @@ UpdateSpawnWindow::
 	ld [hli], a
 	ret
 
-.else:
+.water_level:
 	ld hl, wSpawnRangeX
 	ldh a, [hCameraX]
 	ld e, a
@@ -4613,7 +4613,7 @@ UpdateSpawnWindow::
 SpawnObjectsOnScroll::
 	ldh a, [hMapFlags]
 	rrca
-	jr c, .else
+	jr c, .vertical
 	ld a, [wDespawnRangeX]
 	ld h, a
 	ld a, [wDespawnRangeX + 1]
@@ -4622,13 +4622,13 @@ SpawnObjectsOnScroll::
 	swap a
 	ld l, a
 	and $07
-	or $a0
+	or HIGH(sWorkRAM)
 	ld h, a
 	ld a, l
 	and $f0
 	ld l, a
 	ld c, $05
-.loop_1af1:
+.next_column:
 	push bc
 	push hl
 	call SpawnLevelObjects
@@ -4638,10 +4638,10 @@ SpawnObjectsOnScroll::
 	res 3, h
 	pop bc
 	dec c
-	jr nz, .loop_1af1
+	jr nz, .next_column
 	ret
 
-.else:
+.vertical:
 	ld a, [wDespawnRangeX]
 	ld h, a
 	ld a, [wDespawnRangeX + 1]
@@ -4658,16 +4658,16 @@ SpawnObjectsOnScroll::
 	and $f0
 	ld l, a
 	ld bc, $0504
-.loop_1b21:
+.next_row:
 	push bc
 	push hl
-.loop_1b23:
+.next_cell:
 	push bc
 	push hl
 	ld a, h
 	rra
 	rr l
-	or $a0
+	or HIGH(sWorkRAM)
 	ld h, a
 	call SpawnLevelObjects
 	pop hl
@@ -4677,7 +4677,7 @@ SpawnObjectsOnScroll::
 	ld h, a
 	pop bc
 	dec c
-	jr nz, .loop_1b23
+	jr nz, .next_cell
 	pop hl
 	ld a, l
 	add a, $10
@@ -4685,7 +4685,7 @@ SpawnObjectsOnScroll::
 	ld l, a
 	pop bc
 	dec b
-	jr nz, .loop_1b21
+	jr nz, .next_row
 	ret
 
 
@@ -4700,9 +4700,9 @@ State_WorldMapInit::
 	ld hl, wMapFlags
 	ld a, $0f
 	bit 7, [hl]
-	jr z, .skip
+	jr z, .play_song
 	ld a, $14
-.skip:
+.play_song:
 	call PlaySong
 	ld a, $41
 	ld [rROMB0], a
@@ -4762,12 +4762,12 @@ State_WorldMapInit::
 	ld d, a
 	push hl
 	ld hl, wRasterTable
-.loop:
+.copy_raster_table:
 	ld a, [de]
 	ld [hli], a
 	inc de
 	cp $ff
-	jr nz, .loop
+	jr nz, .copy_raster_table
 	pop hl
 	ld a, [hli]
 	ld e, a
@@ -4824,33 +4824,33 @@ State_WorldMapLook::
 	jp nz, WorldMap_ReadNode.newly_cleared
 	ldh a, [hJoyHeld]
 	bit 2, a
-	jr z, .else_1c69
+	jr z, .stop_looking
 	bit 5, a
-	jr z, .else_1c52
+	jr z, .check_right
 	ld a, [wMapScrollX]
 	sub $03
-	jr nc, .skip_1c4d
+	jr nc, .scroll_left
 	xor a
-.skip_1c4d:
+.scroll_left:
 	ld [wMapScrollX], a
-	jr .continue
+	jr .draw_column
 
-.else_1c52:
+.check_right:
 	bit 4, a
-	jr z, .continue
+	jr z, .draw_column
 	ld hl, wMapScrollMax
 	ld a, [wMapScrollX]
 	add a, $03
 	cp [hl]
-	jr c, .skip_1c62
+	jr c, .scroll_right
 	ld a, [hl]
-.skip_1c62:
+.scroll_right:
 	ld [wMapScrollX], a
-.continue:
+.draw_column:
 	call GetWorldMapColumnToDraw
 	ret
 
-.else_1c69:
+.stop_looking:
 	call WorldMapFrameTasks
 	ldh a, [hJoyHeld]
 	and $09
@@ -4875,7 +4875,7 @@ State_WorldMapWalk::
 	ld d, a
 	ld a, [de]
 	cp $ff
-	jp z, .done_1d3a
+	jp z, .arrived
 	ld [wMapNode], a
 	ld l, a
 	ld h, $00
@@ -4918,10 +4918,10 @@ State_WorldMapWalk::
 	ld b, a
 	ld hl, wMapFlags
 	bit 7, [hl]
-	jr z, .skip_1ce4
+	jr z, .scale_x
 	sla e
 	rl d
-.skip_1ce4:
+.scale_x:
 	sla e
 	rl d
 	sla e
@@ -4931,10 +4931,10 @@ State_WorldMapWalk::
 	sla e
 	rl d
 	bit 7, [hl]
-	jr z, .skip_1cfc
+	jr z, .scale_y
 	sla c
 	rl b
-.skip_1cfc:
+.scale_y:
 	sla c
 	rl b
 	sla c
@@ -4954,21 +4954,21 @@ State_WorldMapWalk::
 	ld hl, wMapKongFlags
 	res 1, [hl]
 	bit 7, d
-	jr z, .skip_1d27
+	jr z, .set_step_frames
 	set 1, [hl]
-.skip_1d27:
+.set_step_frames:
 	ld hl, wMapFlags
 	ld a, $10
 	bit 7, [hl]
-	jr z, .done_1d32
+	jr z, .start_step
 	ld a, $08
-.done_1d32:
+.start_step:
 	ld [wMapStepFrames], a
 	ld a, $34
 	ldh [hGameState], a
 	ret
 
-.done_1d3a:
+.arrived:
 	ld a, $43
 	ldh [hGameState], a
 	ret
@@ -5001,9 +5001,9 @@ AddSignedWordTo24::
 	ld d, a
 	ld b, $00
 	rlca
-	jr nc, .skip
+	jr nc, .add
 	dec b
-.skip:
+.add:
 	ld a, [hl]
 	add a, e
 	ld [hli], a
@@ -5058,31 +5058,31 @@ WorldMapLCDHandler::
 	push hl
 	ldh a, [hRasterPos]
 	ld l, a
-	ld h, $c5
+	ld h, HIGH(wSpriteLayer0)
 	ld a, [hli]
 	or a
-	jr nz, .else
+	jr nz, .load_palette
 	ld a, [hli]
-	call $ffcc
+	call hOAMDMA
 	ldh a, [rLCDC]
 	set 2, a
 	ldh [rLCDC], a
-	jr .done
+	jr .set_next_line
 
-.else:
+.load_palette:
 	push bc
 	ld c, $68
 	ld a, [hli]
 	ldh [c], a
 	ld a, [hli]
 	push hl
-	ld h, $c2
+	ld h, HIGH(wBGPalettesOut)
 	ld l, a
 	inc c
-.loop:
+.wait_hblank:
 	ldh a, [rSTAT]
 	and $03
-	jr nz, .loop
+	jr nz, .wait_hblank
 	ld a, [hli]
 	ldh [c], a
 	ld a, [hli]
@@ -5101,7 +5101,7 @@ WorldMapLCDHandler::
 	ldh [c], a
 	pop hl
 	pop bc
-.done:
+.set_next_line:
 	ld a, [hli]
 	ldh [rLYC], a
 	ld a, l
@@ -5163,17 +5163,17 @@ WorldMap_ReadNode::
 	or a
 	ret z
 	dec a
-	jr z, .else_1e56
+	jr z, .enter_level
 	dec a
-	jr z, .else_1e65
+	jr z, .change_map
 	dec a
 	dec a
-	jr z, .else_1e6f
+	jr z, .enter_shop
 	dec a
-	jr z, .else_1e65
+	jr z, .change_map
 	ret
 
-.else_1e56:
+.enter_level:
 	ld a, e
 	ld [wLevel], a
 	ld hl, wMapFlags
@@ -5181,13 +5181,13 @@ WorldMap_ReadNode::
 	ld de, Flow_EnterLevel
 	jp SetFlowPointer
 
-.else_1e65:
+.change_map:
 	ld a, e
 	ld [wMapLocation], a
 	ld de, Flow_FadeToWorldMap
 	jp SetFlowPointer
 
-.else_1e6f:
+.enter_shop:
 	ld a, e
 	ld [wLevel], a
 	ld hl, wMapFlags
@@ -5201,7 +5201,7 @@ WorldMap_ReadNode::
 	ld e, a
 	ld a, [wMapNode]
 	ld l, a
-	ld h, $c9
+	ld h, HIGH(wMapNodeExits)
 	ld a, [hl]
 	and e
 	ret z
@@ -5226,15 +5226,15 @@ WorldMap_ReadNode::
 	ld bc, $0002
 	ld a, e
 	rla
-	jr c, .skip
+	jr c, .got_direction
 	add hl, bc
 	rla
-	jr c, .skip
+	jr c, .got_direction
 	add hl, bc
 	rla
-	jr c, .skip
+	jr c, .got_direction
 	add hl, bc
-.skip:
+.got_direction:
 	ld a, [hli]
 	ld h, [hl]
 	ld l, a
@@ -5301,7 +5301,7 @@ DrawWorldMapColumn::
 	push de
 	push hl
 	ld c, $12
-.loop_1f19:
+.copy_tiles:
 	ld a, [hli]
 	ld [de], a
 	ld a, e
@@ -5311,7 +5311,7 @@ DrawWorldMapColumn::
 	adc a, $00
 	ld d, a
 	dec c
-	jr nz, .loop_1f19
+	jr nz, .copy_tiles
 	pop hl
 	ld de, $0020
 	add hl, de
@@ -5319,7 +5319,7 @@ DrawWorldMapColumn::
 	ld a, $01
 	ldh [rVBK], a
 	ld c, $12
-.loop_1f32:
+.copy_attrs:
 	ld a, [hli]
 	ld [de], a
 	ld a, e
@@ -5329,7 +5329,7 @@ DrawWorldMapColumn::
 	adc a, $00
 	ld d, a
 	dec c
-	jr nz, .loop_1f32
+	jr nz, .copy_attrs
 	ret
 
 
@@ -5381,16 +5381,16 @@ WorldMap_SetUpMarkers::
 	inc e
 .done_1f82:
 	ld a, $ff
-	ld d, $c8
+	ld d, HIGH(wMapNodeState)
 	ld [de], a
 	ret
 
 .else_1f88:
-	ld d, $c8
+	ld d, HIGH(wMapNodeState)
 	ld [de], a
-	ld d, $c9
+	ld d, HIGH(wMapNodeExits)
 	ld [de], a
-	ld d, $ca
+	ld d, HIGH(wMapNodePaths)
 	ld [de], a
 	jr .loop_1f7a
 
@@ -5414,7 +5414,7 @@ WorldMap_SetUpMarkers::
 	jr z, .done_1f81
 	bit 4, [hl]
 	jr z, .loop_1f7a
-	ld h, $c9
+	ld h, HIGH(wMapNodeExits)
 	ld l, e
 	set 0, [hl]
 	jr .loop_1f7a
@@ -5456,7 +5456,7 @@ WorldMap_SetUpMarkers::
 .else_1fe3:
 	ld a, [hl]
 	add a, $04
-	ld d, $c8
+	ld d, HIGH(wMapNodeState)
 	ld [de], a
 .back:
 	ld a, [bc]
@@ -5467,7 +5467,7 @@ WorldMap_SetUpMarkers::
 
 WorldMap_SetMarker9::
 	ld a, $09
-	ld d, $c8
+	ld d, HIGH(wMapNodeState)
 	ld [de], a
 	jr WorldMap_SetUpMarkers.back
 
@@ -5478,7 +5478,7 @@ WorldMap_GetLevelState::
 	rrca
 	or l
 	ld l, a
-	ld h, $b0
+	ld h, HIGH(sSaveFile0)
 	ld a, $03
 	bit 0, [hl]
 	jr z, .done
@@ -5487,7 +5487,7 @@ WorldMap_GetLevelState::
 	jr z, .done
 	inc a
 .done:
-	ld d, $c8
+	ld d, HIGH(wMapNodeState)
 	ld [de], a
 	ret
 
@@ -5499,7 +5499,7 @@ WorldMap_GetPathBits::
 	sub l
 	ld h, a
 	ld a, [hl]
-	ld d, $ca
+	ld d, HIGH(wMapNodePaths)
 	ld [de], a
 	ld l, a
 	ld h, $00
@@ -5523,7 +5523,7 @@ WorldMap_GetPathBits::
 	jr z, .done
 	set 5, h
 .done:
-	ld d, $c9
+	ld d, HIGH(wMapNodeExits)
 	ld a, h
 	ld [de], a
 	ret
@@ -5535,7 +5535,7 @@ GetWorldMapColumnToDraw::
 	cp [hl]
 	ret z
 	ld [hl], a
-	jr c, .done
+	jr c, .moving_left
 	rrca
 	rrca
 	rrca
@@ -5544,7 +5544,7 @@ GetWorldMapColumnToDraw::
 	ld [wMapColumnToDraw], a
 	ret
 
-.done:
+.moving_left:
 	rrca
 	rrca
 	rrca
@@ -5556,12 +5556,12 @@ GetWorldMapColumnToDraw::
 
 InitWorldMapGraphics::
 	ld a, $08
-.loop:
+.next_tile_set:
 	push af
 	call AnimateWorldMapTiles
 	pop af
 	dec a
-	jr nz, .loop
+	jr nz, .next_tile_set
 	ld b, $41
 	ld de, $5220
 	ld hl, $0400
@@ -5589,9 +5589,9 @@ AnimateWorldMapTiles::
 	and $07
 	cp $04
 	ld a, c
-	jr c, .skip
+	jr c, .got_frame
 	and $30
-.skip:
+.got_frame:
 	and $70
 	ld e, a
 	ld d, $00
@@ -5640,17 +5640,17 @@ DrawWorldMapScreen::
 	ld c, a
 	ld hl, wWRAMX
 	add hl, bc
-	ld d, $c3
+	ld d, HIGH(wMapRowBuffer)
 	ld a, e
 	rra
 	rra
 	rra
 	ld e, a
 	ld bc, $2000
-.loop_20f5:
+.next_row:
 	push bc
 	push hl
-.loop_20f7:
+.next_tile:
 	ld a, e
 	and $1f
 	or $c0
@@ -5674,7 +5674,7 @@ DrawWorldMapScreen::
 	ld h, a
 	inc e
 	dec b
-	jr nz, .loop_20f7
+	jr nz, .next_tile
 	ld l, c
 	ld h, $00
 	add hl, hl
@@ -5703,7 +5703,7 @@ DrawWorldMapScreen::
 	inc c
 	ld a, $12
 	cp c
-	jr nz, .loop_20f5
+	jr nz, .next_row
 	ret
 
 
@@ -5716,19 +5716,19 @@ CopyWorldTileMap::
 	ld c, a
 	ld b, $12
 	ld hl, wWRAMX
-.loop_2154:
+.next_column:
 	push bc
-.loop_2155:
+.copy_column:
 	ld a, [de]
 	inc de
 	ld [hli], a
 	dec b
-	jr nz, .loop_2155
+	jr nz, .copy_column
 	ld bc, $000e
 	add hl, bc
 	pop bc
 	dec c
-	jr nz, .loop_2154
+	jr nz, .next_column
 	ret
 
 
@@ -5740,19 +5740,19 @@ GetWorldMapScrollTarget::
 	sbc a, $00
 	ld d, a
 	rlca
-	jr nc, .else_2177
+	jr nc, .not_negative
 	ld de, $0000
 	ret
 
-.else_2177:
+.not_negative:
 	ld hl, wMapScrollMax
 	or a
-	jr z, .else_2181
+	jr z, .check_max
 	ld e, [hl]
 	ld d, $00
 	ret
 
-.else_2181:
+.check_max:
 	ld a, e
 	cp [hl]
 	ret c
@@ -5778,18 +5778,18 @@ UpdateWorldMapScroll::
 	sra e
 	ld a, e
 	bit 7, d
-	jr nz, .else
+	jr nz, .scroll_left
 	inc a
 	cp $07
-	jr c, .done
+	jr c, .scroll
 	ld a, $07
-	jr .done
+	jr .scroll
 
-.else:
+.scroll_left:
 	cp $f9
-	jr nc, .done
+	jr nc, .scroll
 	ld a, $f9
-.done:
+.scroll:
 	ld e, a
 	ld a, [wMapScrollX]
 	add a, e
@@ -5822,7 +5822,7 @@ WorldMap_UpdateNodeSong::
 	add a, a
 	ld l, a
 	ld h, $00
-	ld a, [$b0c0]
+	ld a, [sLanguage]
 	add a, $10
 	ld [rROMB0], a
 	ld a, [$401e]
@@ -5836,17 +5836,17 @@ WorldMap_UpdateNodeSong::
 	ld d, a
 	ld bc, $1400
 	ld hl, wShadowOAM
-.loop_21fc:
+.next_char:
 	ld a, [de]
 	inc de
 	or a
-	jr z, .else_225b
+	jr z, .end_of_text
 	cp $20
-	jr z, .loop_221a
+	jr z, .advance
 	cp $0c
 	jr z, .else_2220
 	cp $0d
-	jr z, .else_2238
+	jr z, .end_of_line
 	ld [hl], b
 	inc hl
 	ld [hl], c
@@ -5857,20 +5857,20 @@ WorldMap_UpdateNodeSong::
 	ld [hli], a
 	ld a, $0b
 	ld [hli], a
-.loop_221a:
+.advance:
 	ld a, $08
 	add a, c
 	ld c, a
-	jr .loop_21fc
+	jr .next_char
 
 .else_2220:
 	push hl
 	ld a, [wMapNode]
 	ld l, a
-	ld h, $c9
+	ld h, HIGH(wMapNodeExits)
 	bit 0, [hl]
 	pop hl
-	jr z, .loop_21fc
+	jr z, .next_char
 	ld a, b
 	ld [hli], a
 	ld a, c
@@ -5879,9 +5879,9 @@ WorldMap_UpdateNodeSong::
 	ld [hli], a
 	ld a, $0b
 	ld [hli], a
-	jr .loop_221a
+	jr .advance
 
-.else_2238:
+.end_of_line:
 	ld a, $a0
 	sub c
 	srl a
@@ -5891,19 +5891,19 @@ WorldMap_UpdateNodeSong::
 	dec hl
 	dec hl
 	dec hl
-.loop_2244:
+.centre_line:
 	ld a, [hl]
 	or a
-	jr z, .else_2250
+	jr z, .line_centred
 	add a, c
 	ld [hl], a
 	dec hl
 	dec hl
 	dec hl
 	dec hl
-	jr .loop_2244
+	jr .centre_line
 
-.else_2250:
+.line_centred:
 	add a, c
 	ld [hl], a
 	pop hl
@@ -5911,22 +5911,22 @@ WorldMap_UpdateNodeSong::
 	add a, b
 	ld b, a
 	ld c, $00
-	jr .loop_21fc
+	jr .next_char
 
-.else_225b:
+.end_of_text:
 	ld a, $a0
 	sub l
 	ld b, a
 	srl b
 	srl b
 	xor a
-.loop_2264:
+.hide_rest:
 	ld [hli], a
 	inc l
 	inc l
 	inc l
 	dec b
-	jr nz, .loop_2264
+	jr nz, .hide_rest
 	ld a, $05
 	ld [rROMB0], a
 	ret
@@ -5945,13 +5945,13 @@ UpdateWorldMapSprites::
 	call WorldMap_DrawCursor
 	call WorldMap_DrawGalleon
 	ld a, l
-.loop:
+.hide_rest:
 	cp $a0
 	ret nc
 	ld [hl], $00
 	add a, $04
 	ld l, a
-	jr .loop
+	jr .hide_rest
 
 
 UpdateCameraRegion::
@@ -5963,7 +5963,7 @@ UpdateCameraRegion::
 	ld a, [wCameraRegion + 1]
 	ld d, a
 	ld h, a
-.loop:
+.check_region:
 	inc l
 	inc l
 	ld a, [wPlayer + OBJ_X]
@@ -5971,7 +5971,7 @@ UpdateCameraRegion::
 	inc l
 	ld a, [wPlayer + OBJ_X + 1]
 	sbc a, [hl]
-	jr c, .else_22e1
+	jr c, .next_region
 	inc l
 	inc l
 	inc l
@@ -5980,7 +5980,7 @@ UpdateCameraRegion::
 	inc l
 	ld a, [wPlayer + OBJ_X + 1]
 	sbc a, [hl]
-	jr nc, .else_22e1
+	jr nc, .next_region
 	inc l
 	inc l
 	inc l
@@ -5989,7 +5989,7 @@ UpdateCameraRegion::
 	inc l
 	ld a, [wPlayer + OBJ_Y + 1]
 	sbc a, [hl]
-	jr c, .else_22e1
+	jr c, .next_region
 	inc l
 	inc l
 	inc l
@@ -5998,17 +5998,17 @@ UpdateCameraRegion::
 	inc l
 	ld a, [wPlayer + OBJ_Y + 1]
 	sbc a, [hl]
-	jr nc, .else_22e1
-	jr .else_22e9
+	jr nc, .next_region
+	jr .found_region
 
-.else_22e1:
+.next_region:
 	ld hl, $0010
 	add hl, de
 	ld d, h
 	ld e, l
-	jr .loop
+	jr .check_region
 
-.else_22e9:
+.found_region:
 	call SetCameraRegion
 	ld a, [wCameraPlayerX]
 	ld l, a
@@ -6019,19 +6019,19 @@ UpdateCameraRegion::
 	sbc a, $00
 	ld h, a
 	rlca
-	jr c, .skip_2307
+	jr c, .limit_left
 	ldh a, [hCameraMinX]
 	sub l
 	ldh a, [hCameraMinX + 1]
 	sbc a, h
 	rlca
-	jr c, .skip_230d
-.skip_2307:
+	jr c, .got_left
+.limit_left:
 	ldh a, [hCameraMinX]
 	ld l, a
 	ldh a, [hCameraMinX + 1]
 	ld h, a
-.skip_230d:
+.got_left:
 	ld de, $00a0
 	add hl, de
 	ldh a, [hCameraMaxX]
@@ -6039,12 +6039,12 @@ UpdateCameraRegion::
 	ldh a, [hCameraMaxX + 1]
 	sbc a, h
 	rlca
-	jr nc, .skip_2320
+	jr nc, .got_right
 	ldh a, [hCameraMaxX]
 	ld l, a
 	ldh a, [hCameraMaxX + 1]
 	ld h, a
-.skip_2320:
+.got_right:
 	ld de, $ff60
 	add hl, de
 	ld a, l
@@ -6060,19 +6060,19 @@ UpdateCameraRegion::
 	sbc a, $00
 	ld h, a
 	rlca
-	jr c, .skip_2345
+	jr c, .limit_top
 	ldh a, [hCameraMinY]
 	sub l
 	ldh a, [hCameraMinY + 1]
 	sbc a, h
 	rlca
-	jr c, .skip_234b
-.skip_2345:
+	jr c, .got_top
+.limit_top:
 	ldh a, [hCameraMinY]
 	ld l, a
 	ldh a, [hCameraMinY + 1]
 	ld h, a
-.skip_234b:
+.got_top:
 	ld de, $0090
 	add hl, de
 	ldh a, [hCameraMaxY]
@@ -6080,12 +6080,12 @@ UpdateCameraRegion::
 	ldh a, [hCameraMaxY + 1]
 	sbc a, h
 	rlca
-	jr nc, .done
+	jr nc, .got_bottom
 	ldh a, [hCameraMaxY]
 	ld l, a
 	ldh a, [hCameraMaxY + 1]
 	ld h, a
-.done:
+.got_bottom:
 	ld de, $ff70
 	add hl, de
 	ld a, l
@@ -6099,13 +6099,13 @@ GetCameraRegionEdge::
 	add hl, de
 	ld a, [hli]
 	bit 1, a
-	jr z, .done
+	jr z, .got_edge
 	ld h, [hl]
 	and $f0
 	ld l, a
 	jr GetCameraRegionEdge
 
-.done:
+.got_edge:
 	inc l
 	ld a, [hli]
 	ld e, a
@@ -6121,12 +6121,12 @@ SetCameraRegion::
 	ld [rROMB0], a
 	ld hl, wCameraRegion
 	ld b, $10
-.loop:
+.copy:
 	ld a, [de]
 	inc e
 	ld [hli], a
 	dec b
-	jr nz, .loop
+	jr nz, .copy
 	ld hl, wCameraRegion
 	ld de, $0000
 	call GetCameraRegionEdge
@@ -6167,27 +6167,27 @@ GetTerrainUnderObject::
 	ld [rROMB0], a
 	ldh a, [hMapFlags]
 	rrca
-	jp c, .else_248f
+	jp c, .vertical
 	ld hl, wObjects + OBJ_Y
 	add hl, bc
 	ld a, [hli]
 	ld d, [hl]
 	bit 7, d
-	jr z, .else_23ed
+	jr z, .get_row
 	xor a
 	ld d, a
-	jr .continue_23f4
+	jr .got_row
 
-.else_23ed:
+.get_row:
 	srl d
 	rra
 	swap a
 	and $0f
-.continue_23f4:
+.got_row:
 	ldh [hTerrainTemp + 2], a
 	ld a, d
 	or a
-	jp nz, .else_2577
+	jp nz, .no_ground
 	ld hl, wObjects + OBJ_X
 	add hl, bc
 	ld a, [hli]
@@ -6197,9 +6197,9 @@ GetTerrainUnderObject::
 	ld d, [hl]
 	ld a, $03
 	bit 5, d
-	jr z, .skip_240e
+	jr z, .got_map_bank
 	ld a, $07
-.skip_240e:
+.got_map_bank:
 	ldh [rSVBK], a
 	ld a, d
 	sla e
@@ -6211,23 +6211,23 @@ GetTerrainUnderObject::
 	ldh [hTerrainTemp], a
 	ld l, a
 	ldh a, [hTerrainTemp + 2]
-	or $d0
+	or HIGH(wWRAMX)
 	ld h, a
 	ldh a, [hTerrainTemp + 1]
 	or $40
 	ld d, a
 	ld a, [hl]
 	or a
-	jp z, .loop_2478
+	jp z, .search_down
 	ld e, a
 	ld a, [de]
 	bit 5, a
-	jr z, .loop_243a
+	jr z, .found
 	bit 0, a
-	jp nz, .loop_2461
-	jp .loop_2478
+	jp nz, .search_up
+	jp .search_down
 
-.loop_243a:
+.found:
 	push hl
 	ld hl, wObjects + OBJ_TERRAIN_A
 	add hl, bc
@@ -6255,64 +6255,64 @@ GetTerrainUnderObject::
 	ld [rROMB0], a
 	ret
 
-.loop_2461:
+.search_up:
 	dec h
 	ld a, h
 	and $f0
 	cp $c0
-	jr z, .else_2475
+	jr z, .above_map
 	ld a, [hl]
 	or a
-	jr z, .loop_2461
+	jr z, .search_up
 	ld e, a
 	ld a, [de]
 	bit 5, a
-	jr z, .loop_243a
-	jr .loop_2461
+	jr z, .found
+	jr .search_up
 
-.else_2475:
-	jp .else_258f
+.above_map:
+	jp .solid_to_top
 
-.loop_2478:
+.search_down:
 	inc h
 	ld a, h
 	and $f0
 	cp $e0
-	jr z, .else_248c
+	jr z, .below_map
 	ld a, [hl]
 	or a
-	jr z, .loop_2478
+	jr z, .search_down
 	ld e, a
 	ld a, [de]
 	bit 5, a
-	jr z, .loop_243a
-	jr .loop_2478
+	jr z, .found
+	jr .search_down
 
-.else_248c:
-	jp .else_2577
+.below_map:
+	jp .no_ground
 
-.else_248f:
+.vertical:
 	ld hl, wObjects + OBJ_Y
 	add hl, bc
 	ld a, [hli]
 	ld e, a
 	ld a, [hl]
 	bit 7, a
-	jr z, .else_249d
+	jr z, .get_row_vertical
 	xor a
-	jr .continue_24a6
+	jr .got_row_vertical
 
-.else_249d:
+.get_row_vertical:
 	sla e
 	rla
 	sla e
 	rla
 	sla e
 	rla
-.continue_24a6:
+.got_row_vertical:
 	ldh [hTerrainTemp + 2], a
 	rla
-	jp c, .else_2577
+	jp c, .no_ground
 	ld hl, wObjects + OBJ_X
 	add hl, bc
 	ld a, [hli]
@@ -6343,27 +6343,27 @@ GetTerrainUnderObject::
 	push hl
 	ld a, $03
 	bit 4, h
-	jr z, .skip_24dd
+	jr z, .got_map_bank_vertical
 	ld a, $07
-.skip_24dd:
+.got_map_bank_vertical:
 	ldh [rSVBK], a
 	ld a, h
 	and $0f
-	or $d0
+	or HIGH(wWRAMX)
 	ld h, a
 	ld a, [hl]
 	pop hl
 	or a
-	jp z, .loop_254c
+	jp z, .search_down_vertical
 	ld e, a
 	ld a, [de]
 	bit 5, a
-	jr z, .loop_24f9
+	jr z, .found_vertical
 	bit 0, a
-	jp nz, .loop_2521
-	jp .loop_254c
+	jp nz, .search_up_vertical
+	jp .search_down_vertical
 
-.loop_24f9:
+.found_vertical:
 	push hl
 	ld hl, wObjects + OBJ_TERRAIN_A
 	add hl, bc
@@ -6392,7 +6392,7 @@ GetTerrainUnderObject::
 	ld [rROMB0], a
 	ret
 
-.loop_2521:
+.search_up_vertical:
 	ld a, l
 	sub $40
 	ld l, a
@@ -6400,32 +6400,32 @@ GetTerrainUnderObject::
 	sbc a, $00
 	ld h, a
 	rlca
-	jr c, .else_254a
+	jr c, .above_map_vertical
 	push hl
 	ld a, $03
 	bit 4, h
-	jr z, .skip_2535
+	jr z, .got_bank_up
 	ld a, $07
-.skip_2535:
+.got_bank_up:
 	ldh [rSVBK], a
 	ld a, h
 	and $0f
-	or $d0
+	or HIGH(wWRAMX)
 	ld h, a
 	ld a, [hl]
 	pop hl
 	or a
-	jr z, .loop_2521
+	jr z, .search_up_vertical
 	ld e, a
 	ld a, [de]
 	bit 5, a
-	jr z, .loop_24f9
-	jr .loop_2521
+	jr z, .found_vertical
+	jr .search_up_vertical
 
-.else_254a:
-	jr .else_258f
+.above_map_vertical:
+	jr .solid_to_top
 
-.loop_254c:
+.search_down_vertical:
 	ld a, l
 	add a, $40
 	ld l, a
@@ -6433,29 +6433,29 @@ GetTerrainUnderObject::
 	adc a, $00
 	ld h, a
 	and $e0
-	jr nz, .else_2577
+	jr nz, .no_ground
 	push hl
 	ld a, $03
 	bit 4, h
-	jr z, .skip_2561
+	jr z, .got_bank_down
 	ld a, $07
-.skip_2561:
+.got_bank_down:
 	ldh [rSVBK], a
 	ld a, h
 	and $0f
-	or $d0
+	or HIGH(wWRAMX)
 	ld h, a
 	ld a, [hl]
 	pop hl
 	or a
-	jr z, .loop_254c
+	jr z, .search_down_vertical
 	ld e, a
 	ld a, [de]
 	bit 5, a
-	jp z, .loop_24f9
-	jr .loop_254c
+	jp z, .found_vertical
+	jr .search_down_vertical
 
-.else_2577:
+.no_ground:
 	xor a
 	ld hl, wObjects + OBJ_TERRAIN_A
 	add hl, bc
@@ -6472,7 +6472,7 @@ GetTerrainUnderObject::
 	ld [rROMB0], a
 	ret
 
-.else_258f:
+.solid_to_top:
 	xor a
 	ld hl, wObjects + OBJ_TERRAIN_A
 	add hl, bc
@@ -6537,12 +6537,12 @@ RasterLCDHandler::
 	ld c, a
 	ld a, [wTitleSwapPos]
 	ld l, a
-	ld h, $cf
+	ld h, HIGH(wTitlePaletteSwaps)
 	ld a, [hli]
 	cp $ff
-	jr z, .done
+	jr z, .return
 	cp c
-	jr nz, .done
+	jr nz, .return
 	ld d, $00
 	ld c, $68
 	ld a, [hli]
@@ -6570,7 +6570,7 @@ RasterLCDHandler::
 	ldh [c], a
 	ld a, [hli]
 	ldh [c], a
-.done:
+.return:
 	pop de
 	pop bc
 	pop hl
@@ -6597,13 +6597,13 @@ State_EnterLevel::
 	ld d, $00
 	inc a
 	ld l, a
-	ld h, $d4
+	ld h, HIGH(wBonusesFound)
 	bit 7, [hl]
 	ld hl, $56b9
-	jr z, .skip
+	jr z, .got_entrance
 	inc hl
 	inc hl
-.skip:
+.got_entrance:
 	add hl, de
 	ld a, $04
 	ld [rROMB0], a
@@ -6714,43 +6714,43 @@ State_LoadLevel::
 	ld a, [wLevelKind]
 	and $0f
 	cp $01
-	jr nz, .else_271e
+	jr nz, .check_stop_go
 	ld a, [wEntranceKind]
 	and $0f
 	cp $02
 	call z, SpawnMineCart
-	jr .skip_2750
+	jr .draw_level
 
-.else_271e:
+.check_stop_go:
 	cp $04
-	jr nz, .else_272e
+	jr nz, .check_loopy_lights
 	xor a
 	ld [wLevelTimer], a
 	ld [wLevelTimer + 1], a
 	call SpawnStopGoTimer
-	jr .skip_2750
+	jr .draw_level
 
-.else_272e:
+.check_loopy_lights:
 	cp $05
-	jr nz, .else_2740
+	jr nz, .check_flicker
 	ld a, $5a
 	ld [wLevelTimer], a
 	xor a
 	ld [wLevelTimer + 1], a
 	call SpawnStopGoTimer
-	jr .skip_2750
+	jr .draw_level
 
-.else_2740:
+.check_flicker:
 	cp $06
-	jr nz, .else_2749
-	call SpawnLightsTimer
-	jr .skip_2750
+	jr nz, .check_snow
+	call SpawnLightsFlicker
+	jr .draw_level
 
-.else_2749:
+.check_snow:
 	cp $07
-	jr nz, .skip_2750
+	jr nz, .draw_level
 	call SpawnSnowflakes
-.skip_2750:
+.draw_level:
 	ld a, [wLevelKind]
 	and $70
 	call nz, SpawnAnimalMask
@@ -6767,58 +6767,58 @@ State_LoadLevel::
 	ld [wItemsInFlight], a
 	ld a, [wLevelKind]
 	and $70
-	jr nz, .skip_279a
+	jr nz, .check_entrance_1
 	ld a, [wLevelKind]
 	and $07
 	cp $02
-	jr z, .skip_279a
+	jr z, .check_entrance_1
 	ld a, [wSaveFile]
 	rrca
 	rrca
 	ld l, a
-	ld h, $b0
+	ld h, HIGH(sSaveFile0)
 	ld a, [wLevel]
 	or l
 	ld l, a
 	ld a, [hl]
 	and $07
-	jr z, .skip_279a
+	jr z, .check_entrance_1
 	ld hl, wLevelFlags
 	set 5, [hl]
-.skip_279a:
+.check_entrance_1:
 	ld a, [wEntranceKind]
 	and $0f
 	cp $01
-	jr nz, .continue_27b2
+	jr nz, .check_entrance_2
 	ld a, $04
 	ldh [rSVBK], a
 	ld a, [wLevel]
 	add a, a
 	add a, a
 	ld l, a
-	ld h, $d4
+	ld h, HIGH(wBonusesFound)
 	xor a
 	ld [hli], a
 	ld [hli], a
-.continue_27b2:
+.check_entrance_2:
 	ld a, [wEntranceKind]
 	and $0f
 	cp $02
-	jr nz, .continue_27cf
+	jr nz, .start_level
 	ld a, $04
 	ldh [rSVBK], a
 	ld a, [wLevel]
 	add a, a
 	add a, a
 	ld l, a
-	ld h, $d4
+	ld h, HIGH(wBonusesFound)
 	ld a, [hl]
 	and $0f
 	ld [hli], a
 	ld a, [hl]
 	and $80
 	ld [hli], a
-.continue_27cf:
+.start_level:
 	ld hl, wVBlankTrampoline + 1
 	ld a, $5c
 	ld [hli], a
@@ -6839,15 +6839,15 @@ State_Level::
 	call WriteScrollEdges
 	ld a, [wLevelFlags]
 	bit 1, a
-	jr nz, .continue
+	jr nz, .leave_level
 	bit 0, a
-	jr nz, .else_2829
+	jr nz, .paused
 	bit 4, a
-	jr z, .skip
+	jr z, .play_frame
 	ldh a, [hJoyPressed]
 	bit 3, a
-	jr nz, .else_2818
-.skip:
+	jr nz, .pause
+.play_frame:
 	call UpdateCamera
 	call ResetOAMBuffers
 	call RunObjects
@@ -6858,7 +6858,7 @@ State_Level::
 	call UpdateMapScroll
 	ret
 
-.else_2818:
+.pause:
 	ld hl, wLevelFlags
 	set 0, [hl]
 	ld a, $0c
@@ -6867,18 +6867,18 @@ State_Level::
 	call Pause_LoadPalette
 	ret
 
-.else_2829:
+.paused:
 	ldh a, [hJoyPressed]
 	bit 3, a
-	jr nz, .else_283c
+	jr nz, .unpause
 	bit 2, a
-	jr nz, .else_284d
+	jr nz, .select_pressed
 	call DrawPauseScreen
 	ret
 
 .unreached_2837:
 	db $3e, $01, $ea, $09, $c3 ; ld a, $01 / ld [wFreeFlight], a, never reached (see Player_FreeFlight)
-.else_283c:
+.unpause:
 	ld hl, wLevelFlags
 	res 0, [hl]
 	ld a, $0c
@@ -6887,11 +6887,11 @@ State_Level::
 	call Pause_RestorePalette
 	ret
 
-.else_284d:
+.select_pressed:
 	ld a, [wLevelFlags]
 	bit 5, a
 	ret z
-.continue:
+.leave_level:
 	xor a
 	ld hl, wBGPalettesOut
 	ld bc, $0100
@@ -6906,7 +6906,7 @@ State_Level::
 	call ClearOAM
 	ld a, [wLives]
 	cp $ff
-	jr z, .else_28da
+	jr z, .choose_next
 	ld hl, wAnimalTokens
 	ld a, [wAnimalTokensPending]
 	add a, [hl]
@@ -6926,10 +6926,10 @@ State_Level::
 	ld [hli], a
 	ld [hli], a
 	ld [hli], a
-.loop_2896:
+.add_bananas:
 	ld a, [wBananasPending]
 	or a
-	jr z, .loop_28b3
+	jr z, .add_lives
 	dec a
 	ld [wBananasPending], a
 	xor a
@@ -6940,36 +6940,36 @@ State_Level::
 	ld a, [wLivesPending]
 	adc a, $00
 	ld [wLivesPending], a
-	jr .loop_2896
+	jr .add_bananas
 
-.loop_28b3:
+.add_lives:
 	ld a, [wLivesPending]
 	or a
-	jr z, .else_28da
+	jr z, .choose_next
 	dec a
 	ld [wLivesPending], a
 	xor a
 	ld a, [wLives]
 	cp $99
-	jr z, .else_28cd
+	jr z, .over_99_lives
 	or a
 	inc a
 	daa
 	ld [wLives], a
-	jr .loop_28b3
+	jr .add_lives
 
-.else_28cd:
+.over_99_lives:
 	ld a, [wLivesOver99]
 	cp $ff
-	jr z, .else_28da
+	jr z, .choose_next
 	inc a
 	ld [wLivesOver99], a
-	jr .loop_28b3
+	jr .add_lives
 
-.else_28da:
+.choose_next:
 	ld a, [wLevelFlags]
 	bit 2, a
-	jr nz, .else_28f1
+	jr nz, .game_over
 	bit 3, a
 	jp nz, State_LoadLevel
 	bit 6, a
@@ -6977,7 +6977,7 @@ State_Level::
 	ld de, Flow_WorldMap
 	jp SetFlowPointer
 
-.else_28f1:
+.game_over:
 	ld de, Flow_GameOver
 	jp SetFlowPointer
 
@@ -7014,7 +7014,7 @@ InitPlayerObject::
 	ld a, [hli]
 	ld [de], a
 	ld a, [hli]
-	ld [wPlayer + OBJ_VAR_3A], a
+	ld [wPlayer + PLAYER_ENTRY], a
 	ret
 
 
@@ -7084,9 +7084,9 @@ ObjInit_StopGoTimer::
 	obj_word OBJ_HANDLER, StopGoTimer
 	obj_end
 
-SpawnLightsTimer::
+SpawnLightsFlicker::
 	call AllocObject
-	ld hl, ObjInit_LightsTimer
+	ld hl, ObjInit_LightsFlicker
 	call ApplyObjInit
 	xor a
 	ld hl, wLevelTimer
@@ -7095,10 +7095,10 @@ SpawnLightsTimer::
 	ret
 
 
-ObjInit_LightsTimer::
+ObjInit_LightsFlicker::
 	obj_byte OBJ_FLAGS, $01
-	obj_byte OBJ_BANK, BANK(LightsTimer)
-	obj_word OBJ_HANDLER, LightsTimer
+	obj_byte OBJ_BANK, BANK(LightsFlicker)
+	obj_word OBJ_HANDLER, LightsFlicker
 	obj_end
 
 SpawnSnowflakes::
@@ -7123,7 +7123,7 @@ SpawnAnimalMask::
 	swap a
 	and $07
 	dec a
-	ld hl, wObjects + OBJ_VAR_2E
+	ld hl, wObjects + ANIMAL_BONUS_KIND
 	add hl, bc
 	ld [hl], a
 	ret
@@ -7174,7 +7174,7 @@ SpawnMineCart::
 	ld a, [wLevel]
 	cp $0b
 	ret nz
-	ld hl, wObjects + OBJ_VAR_2E
+	ld hl, wObjects + CART_SPEED
 	add hl, bc
 	ld [hl], $01
 	ret
@@ -7187,19 +7187,19 @@ UpdateCamera::
 	ld a, [hld]
 	ld d, a
 	or e
-	jr z, .continue_2a44
+	jr z, .move_x
 	bit 7, d
-	jr z, .else_2a40
+	jr z, .shift_x_positive
 	inc de
-	jr .continue_2a41
+	jr .store_shift_x
 
-.else_2a40:
+.shift_x_positive:
 	dec de
-.continue_2a41:
+.store_shift_x:
 	ld a, e
 	ld [hli], a
 	ld [hl], d
-.continue_2a44:
+.move_x:
 	call GetCameraTargetX
 	ld a, [wCameraShiftX]
 	add a, l
@@ -7218,9 +7218,9 @@ UpdateCamera::
 	add hl, de
 	ld a, h
 	or l
-	jr z, .continue_2a9e
+	jr z, .update_y
 	bit 7, h
-	jr z, .else_2a78
+	jr z, .move_right
 	ld h, $ff
 	ld a, l
 	sra a
@@ -7228,11 +7228,11 @@ UpdateCamera::
 	sra a
 	ld l, a
 	cp $f9
-	jr nc, .skip_2a89
+	jr nc, .add_x
 	ld l, $f9
-	jr .skip_2a89
+	jr .add_x
 
-.else_2a78:
+.move_right:
 	ld h, $00
 	ld a, l
 	srl a
@@ -7241,9 +7241,9 @@ UpdateCamera::
 	inc a
 	ld l, a
 	cp $08
-	jr c, .skip_2a89
+	jr c, .add_x
 	ld l, $08
-.skip_2a89:
+.add_x:
 	ldh a, [hCameraX]
 	add a, l
 	ldh [hCameraX], a
@@ -7257,26 +7257,26 @@ UpdateCamera::
 	and $ef
 	or h
 	ldh [hMapFlags], a
-.continue_2a9e:
+.update_y:
 	ld hl, wCameraShiftY
 	ld a, [hli]
 	ld e, a
 	ld a, [hld]
 	ld d, a
 	or e
-	jr z, .continue_2ab3
+	jr z, .move_y
 	bit 7, d
-	jr z, .else_2aaf
+	jr z, .shift_y_positive
 	inc de
-	jr .continue_2ab0
+	jr .store_shift_y
 
-.else_2aaf:
+.shift_y_positive:
 	dec de
-.continue_2ab0:
+.store_shift_y:
 	ld a, e
 	ld [hli], a
 	ld [hl], d
-.continue_2ab3:
+.move_y:
 	call GetCameraTargetY
 	ld a, [wCameraShiftY]
 	add a, l
@@ -7285,9 +7285,9 @@ UpdateCamera::
 	adc a, h
 	ld h, a
 	rlca
-	jr nc, .skip_2ac6
+	jr nc, .got_target_y
 	ld hl, $0000
-.skip_2ac6:
+.got_target_y:
 	ldh a, [hCameraY]
 	cpl
 	add a, $01
@@ -7301,7 +7301,7 @@ UpdateCamera::
 	or l
 	ret z
 	bit 7, h
-	jr z, .else_2aec
+	jr z, .move_down
 	ld h, $ff
 	ld a, l
 	sra a
@@ -7309,11 +7309,11 @@ UpdateCamera::
 	sra a
 	ld l, a
 	cp $f9
-	jr nc, .skip_2afd
+	jr nc, .add_y
 	ld l, $f9
-	jr .skip_2afd
+	jr .add_y
 
-.else_2aec:
+.move_down:
 	ld h, $00
 	ld a, l
 	srl a
@@ -7322,9 +7322,9 @@ UpdateCamera::
 	inc a
 	ld l, a
 	cp $05
-	jr c, .skip_2afd
+	jr c, .add_y
 	ld l, $05
-.skip_2afd:
+.add_y:
 	ldh a, [hCameraY]
 	add a, l
 	ldh [hCameraY], a
@@ -7376,10 +7376,10 @@ GetCameraTargetX::
 	ld d, a
 	sbc a, h
 	rlca
-	jr c, .skip
+	jr c, .got_left
 	ld h, d
 	ld l, e
-.skip:
+.got_left:
 	ld de, $00a0
 	add hl, de
 	ldh a, [hCameraMaxX]
@@ -7389,10 +7389,10 @@ GetCameraTargetX::
 	ld d, a
 	sbc a, h
 	rlca
-	jr nc, .done
+	jr nc, .got_right
 	ld h, d
 	ld l, e
-.done:
+.got_right:
 	ld de, $ff60
 	add hl, de
 	ret
@@ -7403,20 +7403,20 @@ GetCameraTargetY::
 	ld a, [hli]
 	ld d, [hl]
 	ld e, a
-	ld hl, wPlayer + OBJ_VAR_2E
+	ld hl, wPlayer + PLAYER_STATE
 	bit 0, [hl]
-	jr nz, .skip_2b9a
+	jr nz, .got_player_y
 	ld hl, wPlayer + OBJ_GROUND_Y
 	ld a, [hli]
 	sub e
 	ld a, [hld]
 	sbc a, d
-	jr c, .skip_2b83
+	jr c, .check_ground_line
 	ld a, [hli]
 	ld [wCameraGroundY], a
 	ld a, [hl]
 	ld [wCameraGroundY + 1], a
-.skip_2b83:
+.check_ground_line:
 	ld a, e
 	add a, $37
 	ld e, a
@@ -7430,10 +7430,10 @@ GetCameraTargetY::
 	ld h, a
 	sbc a, d
 	bit 7, a
-	jr z, .skip_2b9a
+	jr z, .got_player_y
 	ld e, l
 	ld d, h
-.skip_2b9a:
+.got_player_y:
 	ld a, [wCameraPlayerY]
 	cpl
 	ld l, a
@@ -7446,10 +7446,10 @@ GetCameraTargetY::
 	ld d, a
 	sbc a, h
 	rlca
-	jr c, .skip_2baf
+	jr c, .got_top
 	ld h, d
 	ld l, e
-.skip_2baf:
+.got_top:
 	ld de, $0090
 	add hl, de
 	ldh a, [hCameraMaxY]
@@ -7459,10 +7459,10 @@ GetCameraTargetY::
 	ld d, a
 	sbc a, h
 	rlca
-	jr nc, .done
+	jr nc, .got_bottom
 	ld h, d
 	ld l, e
-.done:
+.got_bottom:
 	ld de, $ff70
 	add hl, de
 	ret
@@ -7485,7 +7485,7 @@ DrawPauseScreen::
 	ldh [hSpriteFrame + 1], a
 	ld a, $00
 	ldh [hSpriteLayerPos], a
-	ld a, $c0
+	ld a, HIGH(wShadowOAM)
 	ldh [hSpriteLayerHigh], a
 	xor a
 	ldh [hSpriteAttr], a
@@ -7516,10 +7516,10 @@ Pause_LoadPalette::
 .continue:
 	ld a, $80
 	ld [rROMB0], a
-.loop:
+.wait_hblank:
 	ldh a, [rSTAT]
 	and $03
-	jr nz, .loop
+	jr nz, .wait_hblank
 	ld a, $82
 	ld c, $6b
 	ldh [rOCPS], a
@@ -7559,12 +7559,12 @@ CommitPlatformList::
 	ldh [rSVBK], a
 	ld hl, wPlatformsNext + 2
 	ld de, wPlatforms
-.loop:
+.copy:
 	ld a, [hli]
 	ld [de], a
 	inc e
 	dec c
-	jr nz, .loop
+	jr nz, .copy
 	ret
 
 
@@ -7594,14 +7594,14 @@ State_RareLogo::
 	ld a, [wObjectFreeList + 2]
 	sub $01
 	ld [wObjectFreeList + 2], a
-	jr c, .else
+	jr c, .finished
 	ld a, $0d
 	ld [rROMB0], a
 	call RareLogo_StartHDMA
 	call RareLogo_DecodeFrame
 	ret
 
-.else:
+.finished:
 	call RunFlowScript
 	ret
 
@@ -7625,10 +7625,10 @@ PreloadObjPalettes::
 	ld a, $80
 	ld [rROMB0], a
 	ld de, $5c57
-	ld hl, $b800
+	ld hl, sObjPalettes
 	ld bc, $0200
 	call CopyBytes
-	ld hl, $b700
+	ld hl, sObjPaletteSlots
 	ld bc, $0080
 	call FillMemory
 	pop hl
@@ -7637,12 +7637,12 @@ PreloadObjPalettes::
 	ld a, [hli]
 	ld c, a
 	ld de, wOBJPalettes
-.loop_2cd1:
+.next_palette:
 	ld a, [hli]
 	add a, a
 	ld b, a
 	push hl
-	ld h, $b7
+	ld h, HIGH(sObjPaletteSlots)
 	ld l, a
 	inc [hl]
 	inc l
@@ -7656,31 +7656,31 @@ PreloadObjPalettes::
 	add a, a
 	add a, a
 	ld l, a
-	adc a, $b8
+	adc a, HIGH(sObjPalettes)
 	sub l
 	ld h, a
 	ld b, $08
-.loop_2ceb:
+.copy_colours:
 	ld a, [hli]
 	ld [de], a
 	inc e
 	dec b
-	jr nz, .loop_2ceb
+	jr nz, .copy_colours
 	pop hl
 	dec c
-	jr nz, .loop_2cd1
+	jr nz, .next_palette
 	ld a, e
 	and $38
 	rrca
 	rrca
 	rrca
 	ld hl, $c7a0
-.loop_2cfe:
+.list_free_slots:
 	cp $08
 	jr z, .done
 	ld [hli], a
 	inc a
-	jr .loop_2cfe
+	jr .list_free_slots
 
 .done:
 	ld a, l
@@ -7692,17 +7692,17 @@ PreloadObjPalettes::
 AllocObjPalette::
 	add a, a
 	ret z
-	ld h, $b7
+	ld h, HIGH(sObjPaletteSlots)
 	ld l, a
 	ld a, [hl]
 	or a
-	jr z, .else
+	jr z, .load
 	inc a
 	ld [hli], a
 	ld a, [hl]
 	ret
 
-.else:
+.load:
 	ldh a, [hFreeObjPalettes]
 	or a
 	ret z
@@ -7710,9 +7710,9 @@ AllocObjPalette::
 	ldh [hFreeObjPalettes], a
 	push bc
 	push de
-	add a, $a0
+	add a, LOW(wFreeObjPaletteSlots)
 	ld c, a
-	ld b, $c7
+	ld b, HIGH(wFreeObjPaletteSlots)
 	ld a, [bc]
 	inc l
 	push hl
@@ -7723,21 +7723,21 @@ AllocObjPalette::
 	add a, a
 	add a, $82
 	ld e, a
-	ld d, $c1
+	ld d, HIGH(wBGPalettes)
 	ld a, l
 	ld h, $00
 	add hl, hl
 	add hl, hl
-	ld bc, $b802
+	ld bc, sObjPalettes + 2
 	add hl, bc
 	push de
 	ld c, $06
-.loop_2d41:
+.copy_colours:
 	ld a, [hli]
 	ld [de], a
 	inc e
 	dec c
-	jr nz, .loop_2d41
+	jr nz, .copy_colours
 	pop de
 	ld hl, $0100
 	add hl, de
@@ -7784,7 +7784,7 @@ AllocObjPalette::
 FreeObjPalette::
 	add a, a
 	ret z
-	ld h, $b7
+	ld h, HIGH(sObjPaletteSlots)
 	ld l, a
 	dec [hl]
 	ret nz
@@ -7793,9 +7793,9 @@ FreeObjPalette::
 	ldh a, [hFreeObjPalettes]
 	inc a
 	ldh [hFreeObjPalettes], a
-	add a, $9f
+	add a, LOW(wFreeObjPaletteSlots) - 1
 	ld c, a
-	ld b, $c7
+	ld b, HIGH(wFreeObjPaletteSlots)
 	ld a, [hl]
 	ld [bc], a
 	pop bc
@@ -7871,10 +7871,10 @@ LoadOBJPalettesInHBlank::
 	ldh [rOCPS], a
 	ld b, $08
 	ld c, $6b
-.loop:
+.next_palette:
 	ldh a, [rSTAT]
 	and $03
-	jr nz, .loop
+	jr nz, .next_palette
 	ld a, [hli]
 	ldh [c], a
 	ld a, [hli]
@@ -7892,7 +7892,7 @@ LoadOBJPalettesInHBlank::
 	ld a, [hli]
 	ldh [c], a
 	dec b
-	jr nz, .loop
+	jr nz, .next_palette
 	ret
 
 
@@ -7900,32 +7900,32 @@ FadePalettesToBlack::
 	and $f8
 	ld c, a
 	ld b, $00
-.loop_2dfd:
+.next_colour:
 	push bc
-	ld h, $c1
+	ld h, HIGH(wBGPalettes)
 	ld l, b
 	ld a, [hli]
 	ld e, a
 	ld a, [hli]
 	ld d, a
 	ld hl, $0000
-.loop_2e08:
+.next_bit:
 	sla c
-	jr nc, .skip
+	jr nc, .no_add
 	add hl, de
-.skip:
-	jr z, .continue
+.no_add:
+	jr z, .store
 	srl d
 	rr e
 	res 4, e
 	res 1, d
 	ld a, e
 	or d
-	jr nz, .loop_2e08
-.continue:
+	jr nz, .next_bit
+.store:
 	ld d, h
 	ld e, l
-	ld h, $c2
+	ld h, HIGH(wBGPalettesOut)
 	ld l, b
 	ld a, e
 	ld [hli], a
@@ -7934,7 +7934,7 @@ FadePalettesToBlack::
 	pop bc
 	inc b
 	inc b
-	jr nz, .loop_2dfd
+	jr nz, .next_colour
 	ret
 
 
@@ -7942,9 +7942,9 @@ FadePalettesToWhite::
 	and $f8
 	ld c, a
 	ld b, $00
-.loop_2e2f:
+.next_colour:
 	push bc
-	ld h, $c1
+	ld h, HIGH(wBGPalettes)
 	ld l, b
 	ld a, [hli]
 	cpl
@@ -7954,23 +7954,23 @@ FadePalettesToWhite::
 	and $7f
 	ld d, a
 	ld hl, $0000
-.loop_2e3e:
+.next_bit:
 	sla c
-	jr nc, .skip
+	jr nc, .no_add
 	add hl, de
-.skip:
-	jr z, .continue
+.no_add:
+	jr z, .store
 	srl d
 	rr e
 	res 4, e
 	res 1, d
 	ld a, e
 	or d
-	jr nz, .loop_2e3e
-.continue:
+	jr nz, .next_bit
+.store:
 	ld d, h
 	ld e, l
-	ld h, $c2
+	ld h, HIGH(wBGPalettesOut)
 	ld l, b
 	ld a, e
 	cpl
@@ -7982,7 +7982,7 @@ FadePalettesToWhite::
 	pop bc
 	inc b
 	inc b
-	jr nz, .loop_2e2f
+	jr nz, .next_colour
 	ret
 
 
@@ -7991,12 +7991,12 @@ State_BeginFade::
 	ldh [hGameState], a
 	ld a, [wFlowArg1]
 	bit 0, a
-	jr nz, .done
+	jr nz, .start_at_zero
 	ld a, $80
 	ld [wFlowArg2], a
 	ret
 
-.done:
+.start_at_zero:
 	xor a
 	ld [wFlowArg2], a
 	ret
@@ -8009,39 +8009,39 @@ State_Fading::
 	call nz, UploadOBJPalettes
 	ld a, [wFlowArg1]
 	bit 0, a
-	jr nz, .else_2e9c
+	jr nz, .fade_in
 	ld a, [wFlowArg2]
 	or a
 	jr z, .jp_RunFlowScript
 	sub $08
-	jr nc, .skip_2e97
+	jr nc, .store_fade_out
 	xor a
-.skip_2e97:
+.store_fade_out:
 	ld [wFlowArg2], a
-	jr .continue_2eae
+	jr .apply
 
-.else_2e9c:
+.fade_in:
 	ld a, [wFlowArg2]
 	cp $80
 	jr z, .jp_RunFlowScript
 	add a, $08
 	bit 7, a
-	jr z, .skip_2eab
+	jr z, .store_fade_in
 	ld a, $80
-.skip_2eab:
+.store_fade_in:
 	ld [wFlowArg2], a
-.continue_2eae:
+.apply:
 	ld a, [wFlowArg1]
 	bit 1, a
-	jr nz, .else_2ebd
+	jr nz, .to_white
 	ld a, [wFlowArg2]
 	call FadePalettesToBlack
-	jr .continue_2ec3
+	jr .check_blank_palette
 
-.else_2ebd:
+.to_white:
 	ld a, [wFlowArg2]
 	call FadePalettesToWhite
-.continue_2ec3:
+.check_blank_palette:
 	ld a, [wFlowArg1]
 	bit 4, a
 	jr z, .return
@@ -8068,7 +8068,7 @@ Save_ComputeSummaries::
 	rrca
 	rrca
 	ld l, a
-	ld h, $b0
+	ld h, HIGH(sSaveFile0)
 	ld de, $0000
 	ld c, $2a
 .loop_2eec:
@@ -8114,7 +8114,7 @@ Save_ComputeSummaries::
 	add a, a
 	add a, a
 	ld l, a
-	ld h, $c4
+	ld h, HIGH(wObjectFreeList)
 	ld [hl], e
 	inc l
 	ld [hl], d
@@ -8193,7 +8193,7 @@ IsMusicPlaying::
 CheckChannelSFX::
 	ld a, $04
 	ldh [rSVBK], a
-	ld a, $cf
+	ld a, HIGH(wSoundChannel1) - 1
 	add a, d
 	ld h, a
 	ld l, $39
@@ -8206,10 +8206,10 @@ StartSFX::
 	ld h, b
 	ld l, $39
 	bit 0, a
-	jr nz, .skip_2fa6
+	jr nz, .start
 	bit 0, [hl]
 	ret nz
-.skip_2fa6:
+.start:
 	ld [hl], a
 	and $fe
 	ld l, a
@@ -8220,11 +8220,11 @@ StartSFX::
 	ld d, [hl]
 	ld e, a
 	ld h, b
-	ld a, $d0
+	ld a, HIGH(wSoundChannel1)
 	sub h
-	jr nz, .skip_2fbb
+	jr nz, .not_channel_1
 	ldh [rNR10], a
-.skip_2fbb:
+.not_channel_1:
 	xor a
 	ld l, $42
 	ld [hl], a
@@ -8242,7 +8242,7 @@ UpdateSFXChannel::
 	ld a, [hli]
 	add a, [hl]
 	ld [hli], a
-	jr nc, .else_303b
+	jr nc, .no_tick
 	dec [hl]
 	ret nz
 	ld l, $40
@@ -8255,9 +8255,9 @@ UpdateSFXChannel::
 	dec l
 	ld [hl], e
 	cp $80
-	jr c, .else_302a
+	jr c, .command
 	and $7f
-	jr z, .continue_2ffc
+	jr z, .keep_note
 	add a, a
 	add a, LOW(NotePeriods)
 	ld e, a
@@ -8276,7 +8276,7 @@ UpdateSFXChannel::
 	ld [hl], a
 	ld l, $3f
 	ld a, [hl]
-.continue_2ffc:
+.keep_note:
 	ld l, $3e
 	ld [hl], a
 	ld l, $48
@@ -8287,7 +8287,7 @@ UpdateSFXChannel::
 	ld l, $3d
 	ld a, [hl]
 	and a
-	jr nz, .continue_3017
+	jr nz, .set_timer
 	ld l, $40
 	ld a, [hli]
 	ld d, [hl]
@@ -8297,20 +8297,20 @@ UpdateSFXChannel::
 	ld [hl], d
 	dec l
 	ld [hl], e
-.continue_3017:
+.set_timer:
 	ld l, $3c
 	ld [hl], a
 	ld l, $56
 	ld [hl], $80
 	ld l, $51
 	ld [hl], $0f
-.loop:
+.write_regs:
 	ld l, $3e
 	ld c, [hl]
 	ld l, $4d
 	jp Sound_WriteChannelRegisters.copy_regs
 
-.else_302a:
+.command:
 	add a, LOW(SFXCommandHandlers)
 	ld e, a
 	ld d, HIGH(SFXCommandHandlers)
@@ -8326,40 +8326,40 @@ UpdateSFXChannel::
 	ld d, [hl]
 	ret
 
-.else_303b:
+.no_tick:
 	ld l, $42
 	ld a, [hl]
 	and a
-	jr z, .continue_307c
+	jr z, .vibrato
 	ld l, $45
 	ld a, [hl]
 	and a
-	jr z, .skip_304a
+	jr z, .slide_step
 	dec [hl]
-	jr nz, .continue_307c
-.skip_304a:
+	jr nz, .vibrato
+.slide_step:
 	ld l, $46
 	dec [hl]
-	jr nz, .continue_307c
+	jr nz, .vibrato
 	ld l, $42
 	ld a, [hl]
 	ld l, $46
 	ld [hl], a
 	ld l, $47
 	dec [hl]
-	jr nz, .skip_305e
+	jr nz, .slide
 	ld l, $42
 	ld [hl], $00
-.skip_305e:
+.slide:
 	ld l, $44
 	ld a, [hld]
 	and a
 	ld a, [hli]
-	jr z, .skip_3068
+	jr z, .got_slide_sign
 	dec [hl]
 	cpl
 	inc a
-.skip_3068:
+.got_slide_sign:
 	ld e, a
 	add a, a
 	sbc a, a
@@ -8376,14 +8376,14 @@ UpdateSFXChannel::
 	ld a, [hl]
 	or $0c
 	ld [hl], a
-.continue_307c:
+.vibrato:
 	ld l, $48
 	ld a, [hl]
 	and a
-	jp z, .loop
+	jp z, .write_regs
 	ld l, $4b
 	dec [hl]
-	jp nz, .loop
+	jp nz, .write_regs
 	inc l
 	ld a, [hld]
 	ld [hld], a
@@ -8404,14 +8404,14 @@ UpdateSFXChannel::
 	ld [hl], a
 	ld l, $49
 	dec [hl]
-	jp nz, .loop
+	jp nz, .write_regs
 	dec l
 	ld a, [hli]
 	ld [hli], a
 	xor a
 	sub [hl]
 	ld [hl], a
-	jp .loop
+	jp .write_regs
 
 
 SfxCmd_End::
@@ -8551,8 +8551,8 @@ PlaySong::
 	add hl, bc
 	ld e, l
 	ld d, h
-	ld h, $d0
-.loop:
+	ld h, HIGH(wSoundChannel1)
+.init_channel:
 	ld l, $21
 	ld a, [de]
 	inc de
@@ -8584,7 +8584,7 @@ PlaySong::
 	inc h
 	ld a, h
 	cp $d4
-	jr c, .loop
+	jr c, .init_channel
 	pop af
 	ld [rROMB0], a
 	ret
@@ -8603,28 +8603,28 @@ StartQueuedSFX::
 	ld [rROMB0], a
 	ld a, [wSFXQueue]
 	or a
-	jr z, .skip_31c4
-	ld b, $d0
+	jr z, .check_queue_2
+	ld b, HIGH(wSoundChannel1)
 	call StartSFX
-.skip_31c4:
+.check_queue_2:
 	ld a, [wSFXQueue + 1]
 	or a
-	jr z, .skip_31cf
-	ld b, $d1
+	jr z, .check_queue_3
+	ld b, HIGH(wSoundChannel2)
 	call StartSFX
-.skip_31cf:
+.check_queue_3:
 	ld a, [wSFXQueue + 2]
 	or a
-	jr z, .skip_31da
-	ld b, $d2
+	jr z, .check_queue_4
+	ld b, HIGH(wSoundChannel3)
 	call StartSFX
-.skip_31da:
+.check_queue_4:
 	ld a, [wSFXQueue + 3]
 	or a
-	jr z, .done
-	ld b, $d3
+	jr z, .clear_queue
+	ld b, HIGH(wSoundChannel4)
 	call StartSFX
-.done:
+.clear_queue:
 	xor a
 	ld [wSFXQueue], a
 	ld [wSFXQueue + 1], a
@@ -8641,8 +8641,8 @@ UpdateMusic::
 	inc hl
 	rra
 	ld [hl], a
-	ld h, $d0
-.loop_31fe:
+	ld h, HIGH(wSoundChannel1)
+.next_channel:
 	ld a, [wMusicBank]
 	ld [rROMB0], a
 	ld l, $1f
@@ -8657,49 +8657,49 @@ UpdateMusic::
 	call nz, UpdateSFXChannel
 	inc h
 	ld a, h
-	cp $d4
-	jr nz, .loop_31fe
+	cp HIGH(wSoundChannel4) + 1
+	jr nz, .next_channel
 	ld de, $ff11
-	ld h, $d0
-.loop_3222:
+	ld h, HIGH(wSoundChannel1)
+.write_channel:
 	ld l, $51
 	ld c, [hl]
 	ld [hl], $00
 	inc l
 	rr c
-	jr nc, .skip_322e
+	jr nc, .check_nrx2
 	ld a, [hl]
 	ld [de], a
-.skip_322e:
+.check_nrx2:
 	inc e
 	inc l
 	rr c
-	jr nc, .skip_3236
+	jr nc, .check_nrx3
 	ld a, [hl]
 	ld [de], a
-.skip_3236:
+.check_nrx3:
 	inc e
 	inc l
 	rr c
-	jr nc, .skip_323e
+	jr nc, .check_nrx4
 	ld a, [hl]
 	ld [de], a
-.skip_323e:
+.check_nrx4:
 	inc e
 	inc l
 	rr c
-	jr nc, .skip_3249
+	jr nc, .next_registers
 	ld a, [hli]
 	or [hl]
 	ld [hl], $00
 	ld [de], a
-.skip_3249:
+.next_registers:
 	inc e
 	inc e
 	inc h
 	ld a, h
-	cp $d4
-	jr c, .loop_3222
+	cp HIGH(wSoundChannel4) + 1
+	jr c, .write_channel
 	ld a, [wMusicSweepActive]
 	and a
 	ret nz
@@ -8720,17 +8720,17 @@ UpdateMusicChannel::
 	ld l, $59
 	ld a, [hld]
 	or a
-	jr z, .else
+	jr z, .read_stream
 	ld a, [hli]
 	dec [hl]
-	jr Music_JumpHL.continue_3298
+	jr Music_JumpHL.set_period
 
-.else:
+.read_stream:
 	ld l, $21
 	ld e, [hl]
 	inc l
 	ld d, [hl]
-.loop:
+.next_byte:
 	ld a, [de]
 	inc de
 	cp $80
@@ -8744,20 +8744,20 @@ UpdateMusicChannel::
 	ld h, [hl]
 	ld l, a
 	call Music_JumpHL
-	jr .loop
+	jr .next_byte
 
 
 Music_JumpHL::
 	jp hl
 
 .play_note:
-	jr z, .else_32f0
+	jr z, .rest
 .save_stream_pos:
 	ld l, $21
 	ld [hl], e
 	inc l
 	ld [hl], d
-.continue_3298:
+.set_period:
 	ld l, $5a
 	add a, [hl]
 	ld l, $28
@@ -8781,19 +8781,19 @@ Music_JumpHL::
 	ld l, $57
 	ld a, [hl]
 	swap a
-	jr z, .else_32c1
+	jr z, .default_envelope
 	ld [hl], a
 	ld l, $2a
 	and $f0
 	ld [hli], a
-	jr .continue_32c4
+	jr .store_envelope
 
-.else_32c1:
+.default_envelope:
 	ld l, $2b
 	ld a, [hld]
-.continue_32c4:
+.store_envelope:
 	ld [hl], a
-.loop:
+.start_note:
 	ld l, $39
 	ld a, [hl]
 	and a
@@ -8826,7 +8826,7 @@ Music_JumpHL::
 	ld [hl], a
 	ret
 
-.else_32f0:
+.rest:
 	ld l, $57
 	ld a, [hl]
 	swap a
@@ -8837,7 +8837,7 @@ Music_JumpHL::
 	ld [hl], e
 	inc l
 	ld [hl], d
-	jr .loop
+	jr .start_note
 
 
 Music_UpdateVibrato::
@@ -8849,10 +8849,10 @@ Music_UpdateVibrato::
 	ld l, $2f
 	ld a, [hl]
 	and a
-	jr z, .skip_330f
+	jr z, .delay_over
 	dec [hl]
 	ret nz
-.skip_330f:
+.delay_over:
 	inc l
 	dec [hl]
 	ret nz
@@ -8860,29 +8860,29 @@ Music_UpdateVibrato::
 	ld a, [bc]
 	ld [hli], a
 	dec [hl]
-	jr nz, .skip_331a
+	jr nz, .got_count
 	xor a
 	ld [bc], a
-.skip_331a:
+.got_count:
 	ld c, $ff
 	ld l, $2e
 	ld a, [hl]
 	and a
-	jr z, .else
+	jr z, .up
 	dec [hl]
 	dec l
 	xor a
 	sub [hl]
-	jr .continue
+	jr .add_depth
 
-.else:
+.up:
 	dec l
 	ld a, [hl]
-.continue:
+.add_depth:
 	bit 7, a
-	jr nz, .skip_332f
+	jr nz, .got_high
 	inc c
-.skip_332f:
+.got_high:
 	ld l, $25
 	add a, [hl]
 	ld [hli], a
@@ -8961,9 +8961,9 @@ Sound_WriteChannelRegisters::
 	ld b, $0f
 	ld a, c
 	and a
-	jr nz, .skip
+	jr nz, .got_mask
 	res 3, b
-.skip:
+.got_mask:
 	ld a, [hli]
 	and b
 	or c
@@ -9356,7 +9356,7 @@ MusCmd_Ret::
 	ld l, $1e
 	ld l, [hl]
 	dec [hl]
-	jr z, .else
+	jr z, .last_level
 	inc l
 	inc l
 	inc l
@@ -9365,7 +9365,7 @@ MusCmd_Ret::
 	ld d, [hl]
 	ret
 
-.else:
+.last_level:
 	inc l
 	ld e, [hl]
 	inc l
@@ -9697,7 +9697,7 @@ MusCmd_TransposeAdd::
 MusCmd_TransposeAll::
 	ld h, b
 	ld a, [de]
-	ld b, $d0
+	ld b, HIGH(wSoundChannel1)
 	ld c, $28
 	ld [bc], a
 	inc b
@@ -9876,54 +9876,54 @@ RunFlowScript::
 	ld a, $0d
 	ld [rROMB0], a
 	ld hl, wFlowPointer
-.loop:
+.follow_pointer:
 	ld a, [hli]
 	ld h, [hl]
 	ld l, a
 	ld a, [hli]
 	or a
-	jr z, .loop
+	jr z, .follow_pointer
 	ldh [hGameState], a
 	cp $46
-	jr z, .else_3945
+	jr z, .two_args
 	cp $1c
-	jr z, .else_394f
+	jr z, .one_arg
 	cp $1f
-	jr z, .else_3937
+	jr z, .three_args
 	cp $19
-	jr z, .else_3955
-.done:
+	jr z, .one_arg_2
+.save_pointer:
 	ld a, l
 	ld [wFlowPointer], a
 	ld a, h
 	ld [wFlowPointer + 1], a
 	ret
 
-.else_3937:
+.three_args:
 	ld a, [hli]
 	ld [wFlowArg1], a
 	ld a, [hli]
 	ld [wFlowArg2], a
 	ld a, [hli]
 	ld [wFlowArg3], a
-	jr .done
+	jr .save_pointer
 
-.else_3945:
+.two_args:
 	ld a, [hli]
 	ld [wFlowArg1], a
 	ld a, [hli]
 	ld [wFlowArg2], a
-	jr .done
+	jr .save_pointer
 
-.else_394f:
+.one_arg:
 	ld a, [hli]
 	ld [wFlowArg1], a
-	jr .done
+	jr .save_pointer
 
-.else_3955:
+.one_arg_2:
 	ld a, [hli]
 	ld [wFlowArg1], a
-	jr .done
+	jr .save_pointer
 
 
 State_Wait::
@@ -9972,7 +9972,7 @@ RunObjects::
 	add hl, bc
 	ldh a, [hObjectRunMask]
 	and [hl]
-	jr z, .else
+	jr z, NextObject
 	inc l
 	ld a, [hli]
 	ld [rROMB0], a
@@ -9981,13 +9981,14 @@ RunObjects::
 	ld l, a
 	jp hl
 
-.else::
-	ld a, c
-	and $3f
-	jr z, NextObject
-	nop
 
 NextObject::
+	ld a, c
+	and $3f
+	jr z, Func_00_39ad
+	nop
+
+Func_00_39ad::
 	ld hl, wObjects + OBJ_FLAGS
 	add hl, bc
 	ld a, $10
@@ -10022,11 +10023,11 @@ ApplyVelocity::
 
 ApplyXVelocity::
 	ld hl, wPlayer + OBJ_XVEL
-	jr .continue
+	jr .add
 
 .apply_y:
 	ld hl, wObjects + OBJ_YVEL
-.continue:
+.add:
 	add hl, bc
 	ld a, [hli]
 	ld e, a
@@ -10041,9 +10042,9 @@ ApplyXVelocity::
 	ld a, [hl]
 	adc a, $00
 	bit 7, d
-	jr z, .done
+	jr z, .got_high
 	dec a
-.done:
+.got_high:
 	ld [hli], a
 	ret
 
@@ -10075,9 +10076,9 @@ UndoYVelocity::
 	ld a, [hl]
 	sbc a, $00
 	bit 7, d
-	jr z, .done
+	jr z, .got_high
 	inc a
-.done:
+.got_high:
 	ld [hl], a
 	ret
 
@@ -10096,9 +10097,9 @@ UpdateVelocity::
 	ld a, [hl]
 	sbc a, d
 	rlca
-	jr c, .else_3a4d
+	jr c, .decrease_x
 	or e
-	jr z, .continue
+	jr z, .update_y
 	ld hl, wObjects + OBJ_XACCEL
 	add hl, bc
 	ld a, [hli]
@@ -10118,19 +10119,19 @@ UpdateVelocity::
 	ld a, [hl]
 	sbc a, d
 	rlca
-	jr nc, .skip_3a44
+	jr nc, .x_increased
 	ld a, [hld]
 	ld e, [hl]
 	ld d, a
-.skip_3a44:
+.x_increased:
 	ld hl, wObjects + OBJ_XVEL
 	add hl, bc
 	ld a, e
 	ld [hli], a
 	ld [hl], d
-	jr .continue
+	jr .update_y
 
-.else_3a4d:
+.decrease_x:
 	ld hl, wObjects + OBJ_XACCEL
 	add hl, bc
 	ld a, [hli]
@@ -10150,17 +10151,17 @@ UpdateVelocity::
 	ld a, [hl]
 	sbc a, d
 	rlca
-	jr c, .skip_3a69
+	jr c, .x_decreased
 	ld a, [hld]
 	ld e, [hl]
 	ld d, a
-.skip_3a69:
+.x_decreased:
 	ld hl, wObjects + OBJ_XVEL
 	add hl, bc
 	ld a, e
 	ld [hli], a
 	ld [hl], d
-.continue:
+.update_y:
 	ld hl, wObjects + OBJ_YVEL
 	add hl, bc
 	ld a, [hli]
@@ -10174,7 +10175,7 @@ UpdateVelocity::
 	ld a, [hl]
 	sbc a, d
 	rlca
-	jr c, .else_3aa9
+	jr c, .decrease_y
 	or e
 	ret z
 	ld hl, wObjects + OBJ_YACCEL
@@ -10196,11 +10197,11 @@ UpdateVelocity::
 	ld a, [hl]
 	sbc a, d
 	rlca
-	jr nc, .done_3aa1
+	jr nc, .y_increased
 	ld a, [hld]
 	ld e, [hl]
 	ld d, a
-.done_3aa1:
+.y_increased:
 	ld hl, wObjects + OBJ_YVEL
 	add hl, bc
 	ld a, e
@@ -10208,7 +10209,7 @@ UpdateVelocity::
 	ld [hl], d
 	ret
 
-.else_3aa9:
+.decrease_y:
 	ld hl, wObjects + OBJ_YACCEL
 	add hl, bc
 	ld a, [hli]
@@ -10228,11 +10229,11 @@ UpdateVelocity::
 	ld a, [hl]
 	sbc a, d
 	rlca
-	jr c, .done_3ac5
+	jr c, .y_decreased
 	ld a, [hld]
 	ld e, [hl]
 	ld d, a
-.done_3ac5:
+.y_decreased:
 	ld hl, wObjects + OBJ_YVEL
 	add hl, bc
 	ld a, e
@@ -10246,17 +10247,17 @@ DespawnIfOutOfRange::
 	add hl, bc
 	ld a, [hl]
 	or a
-	jr z, .else_3b14
+	jr z, .check_position
 	ld l, a
-	ld h, $a8
+	ld h, HIGH(sLevelObjState)
 	bit 6, [hl]
-	jr z, .skip
-	ld h, $af
+	jr z, .check_spawn_point
+	ld h, HIGH(sSpawnGroupCount)
 	ld a, [hl]
 	or a
 	ret nz
-.skip:
-	ld h, $a9
+.check_spawn_point:
+	ld h, HIGH(sLevelObjX)
 	ld e, [hl]
 	inc h
 	ld d, [hl]
@@ -10266,17 +10267,17 @@ DespawnIfOutOfRange::
 	ld a, [hli]
 	sbc a, d
 	rlca
-	jr nc, .else_3b14
+	jr nc, .check_position
 	ld a, [hli]
 	sub e
 	ld a, [hli]
 	sbc a, d
 	rlca
-	jr c, .else_3b14
+	jr c, .check_position
 	ld hl, wObjects + OBJ_SPAWN_INDEX
 	add hl, bc
 	ld l, [hl]
-	ld h, $ab
+	ld h, HIGH(sLevelObjY)
 	ld e, [hl]
 	inc h
 	ld d, [hl]
@@ -10286,17 +10287,17 @@ DespawnIfOutOfRange::
 	ld a, [hli]
 	sbc a, d
 	rlca
-	jr nc, .else_3b14
+	jr nc, .check_position
 	ld a, [hli]
 	sub e
 	ld a, [hli]
 	sbc a, d
 	rlca
-	jr c, .else_3b14
+	jr c, .check_position
 	xor a
 	ret
 
-.else_3b14:
+.check_position:
 	ld hl, wObjects + OBJ_X
 	add hl, bc
 	ld a, [hli]
@@ -10308,13 +10309,13 @@ DespawnIfOutOfRange::
 	ld a, [hli]
 	sbc a, d
 	rlca
-	jr nc, .else_3b46
+	jr nc, .despawn
 	ld a, [hli]
 	sub e
 	ld a, [hli]
 	sbc a, d
 	rlca
-	jr c, .else_3b46
+	jr c, .despawn
 	ld hl, wObjects + OBJ_Y
 	add hl, bc
 	ld a, [hli]
@@ -10326,17 +10327,17 @@ DespawnIfOutOfRange::
 	ld a, [hli]
 	sbc a, d
 	rlca
-	jr nc, .else_3b46
+	jr nc, .despawn
 	ld a, [hli]
 	sub e
 	ld a, [hli]
 	sbc a, d
 	rlca
-	jr c, .else_3b46
+	jr c, .despawn
 	xor a
 	ret
 
-.else_3b46:
+.despawn:
 	call DeleteObject
 	scf
 	ret
@@ -10346,7 +10347,7 @@ GetOffsetFromSpawnX::
 	ld hl, wObjects + OBJ_SPAWN_INDEX
 	add hl, bc
 	ld l, [hl]
-	ld h, $a9
+	ld h, HIGH(sLevelObjX)
 	ld e, [hl]
 	inc h
 	ld d, [hl]
@@ -10368,7 +10369,7 @@ GetOffsetFromSpawnY::
 	ld hl, wObjects + OBJ_SPAWN_INDEX
 	add hl, bc
 	ld l, [hl]
-	ld h, $ab
+	ld h, HIGH(sLevelObjY)
 	ld e, [hl]
 	inc h
 	ld d, [hl]
@@ -10387,23 +10388,23 @@ GetOffsetFromSpawnY::
 
 
 CheckRangeLimit::
-	jr nz, .else
-	ld hl, wObjects + OBJ_VAR_2E
+	jr nz, .minus_side
+	ld hl, wObjects + RANGE_PLUS
 	add hl, bc
 	ld a, [hli]
 	sub e
 	ld a, [hli]
 	sbc a, d
-	jr .done
+	jr .check_sign
 
-.else:
-	ld hl, wObjects + OBJ_VAR_30
+.minus_side:
+	ld hl, wObjects + RANGE_MINUS
 	add hl, bc
 	ld a, [hli]
 	add a, e
 	ld a, [hli]
 	adc a, d
-.done:
+.check_sign:
 	rlca
 	ret
 
@@ -10413,18 +10414,18 @@ TurnAtRangeLimit::
 	add hl, bc
 	ld a, [hli]
 	or [hl]
-	jr z, .else
+	jr z, .vertical
 	call GetOffsetFromSpawnX
-	jr .continue
+	jr .check
 
-.else:
+.vertical:
 	call GetOffsetFromSpawnY
-.continue:
+.check:
 	call CheckRangeLimit
 	jr nc, .return
-	ld hl, wPlayer + OBJ_TARGET_XVEL
+	ld hl, wObjects + OBJ_TARGET_XVEL
 	call NegateObjectWord
-	ld hl, wPlayer + OBJ_TARGET_YVEL
+	ld hl, wObjects + OBJ_TARGET_YVEL
 	call NegateObjectWord
 .return:
 	ret
@@ -10434,7 +10435,7 @@ TurnAtRangeLimitX::
 	call GetOffsetFromSpawnX
 	call CheckRangeLimit
 	jr nc, .return
-	ld hl, wPlayer + OBJ_TARGET_XVEL
+	ld hl, wObjects + OBJ_TARGET_XVEL
 	call NegateObjectWord
 .return:
 	ret
@@ -10524,10 +10525,10 @@ SwingingRope_Touch::
 	ld a, [wPlayer + OBJ_COLLISION]
 	and $01
 	jp z, $4512
-	ld a, [wPlayer + OBJ_VAR_35]
+	ld a, [wPlayer + PLAYER_ANIMAL]
 	or a
 	jp nz, $4512
-	ld a, [wPlayer + OBJ_VAR_37]
+	ld a, [wPlayer + PLAYER_HOLD_KIND]
 	or a
 	jp nz, $4512
 	ld a, $20
@@ -10572,8 +10573,8 @@ SwingingRope_Touch::
 	pop de
 	ldh a, [hSpriteAttr]
 	bit 5, a
-	jr nz, .loop_3ca0
-.loop_3c86:
+	jr nz, .next_segment_flipped
+.next_segment:
 	ld a, e
 	sub [hl]
 	inc hl
@@ -10584,19 +10585,19 @@ SwingingRope_Touch::
 	ld d, a
 	ld a, e
 	cp $08
-	jr nc, .else_3c9b
+	jr nc, .segment_missed
 	ld a, d
 	cp $10
-	jr nc, .else_3c9b
+	jr nc, .segment_missed
 	inc b
-	jr .continue_3cb7
+	jr .got_segment
 
-.else_3c9b:
+.segment_missed:
 	dec c
-	jr nz, .loop_3c86
-	jr .continue_3cb7
+	jr nz, .next_segment
+	jr .got_segment
 
-.loop_3ca0:
+.next_segment_flipped:
 	ld a, [hli]
 	add a, e
 	ld e, a
@@ -10606,21 +10607,21 @@ SwingingRope_Touch::
 	ld d, a
 	ld a, e
 	cp $08
-	jr nc, .else_3cb4
+	jr nc, .segment_missed_flipped
 	ld a, d
 	cp $10
-	jr nc, .else_3cb4
+	jr nc, .segment_missed_flipped
 	inc b
-	jr .continue_3cb7
+	jr .got_segment
 
-.else_3cb4:
+.segment_missed_flipped:
 	dec c
-	jr nz, .loop_3ca0
-.continue_3cb7:
+	jr nz, .next_segment_flipped
+.got_segment:
 	ld a, b
 	pop bc
 	or a
-	jr z, .continue_3ceb
+	jr z, .finish
 	ld hl, wObjects + OBJ_BANK
 	add hl, bc
 	ld [hl], $0a
@@ -10628,7 +10629,7 @@ SwingingRope_Touch::
 	ld [hl], LOW(SwingingRope_Held)
 	inc l
 	ld [hl], HIGH(SwingingRope_Held)
-	ld hl, wObjects + OBJ_VAR_31
+	ld hl, wObjects + SWING_MOVING
 	add hl, bc
 	set 0, [hl]
 	ld hl, wPlayer + OBJ_BANK
@@ -10640,19 +10641,19 @@ SwingingRope_Touch::
 	ld hl, wPlayer + OBJ_OAM_ATTR
 	res 5, [hl]
 	ld a, c
-	ld [wPlayer + OBJ_VAR_33], a
+	ld [wPlayer + PLAYER_HELD_OBJECT], a
 	ld a, b
-	ld [wPlayer + OBJ_VAR_34], a
+	ld [wPlayer + PLAYER_HELD_OBJECT + 1], a
 	ld a, $03
-	ld [wPlayer + OBJ_VAR_37], a
-.continue_3ceb:
+	ld [wPlayer + PLAYER_HOLD_KIND], a
+.finish:
 	ld a, $09
 	ld [rROMB0], a
 	jp CheckPlayerContact.next_object
 
 
 State_FrontEndLanguageSelect::
-	ld a, [$b0c0]
+	ld a, [sLanguage]
 	ld l, a
 	ld d, $01
 	ld a, $f1
@@ -10660,7 +10661,7 @@ State_FrontEndLanguageSelect::
 	call FE_Enter
 	di
 	ld a, l
-	ld [$b0c0], a
+	ld [sLanguage], a
 	ld a, [sTitlePicture]
 	inc a
 	and $03
@@ -10677,7 +10678,7 @@ State_FrontEndLanguageSelect::
 
 State_FrontEndMainMenu::
 	call Save_ComputeSummaries
-	ld a, [$b0c0]
+	ld a, [sLanguage]
 	ld l, a
 	ld d, $00
 	ld a, $f1
@@ -10724,10 +10725,10 @@ MusicCommandHandlers::
 
 
 FarCall_A_HL::
-	ldh [$ff9b], a
+	ldh [hFE_FarCallBank], a
 	ldh a, [hFE_ROMBank]
 	push af
-	ldh a, [$ff9b]
+	ldh a, [hFE_FarCallBank]
 	ldh [hFE_ROMBank], a
 	ld [rROMB0], a
 	ld a, $3f

@@ -1340,7 +1340,7 @@ NAMES = {
     (0x00, 0x1FF0): "WorldMap_SetMarker9",  # no caller found
     (0x00, 0x1FF7): "WorldMap_GetLevelState",
     (0x00, 0x2011): "WorldMap_GetPathBits",
-    (0x00, 0x2990): "SpawnLightsTimer",
+    (0x00, 0x2990): "SpawnLightsFlicker",
     (0x00, 0x2A2F): "UpdateCamera",
     (0x00, 0x2C10): "Pause_RestorePalette",
     (0x00, 0x2C36): "ResetPlatformList",
@@ -1446,7 +1446,7 @@ NAMES = {
     (0x0A, 0x6411): "FuelPlatform_Move",
     (0x0A, 0x64FF): "Platform_Register",
     (0x0A, 0x6543): "Krusha",
-    (0x0A, 0x6A02): "LightsTimer",
+    (0x0A, 0x6A02): "LightsFlicker",
     (0x0A, 0x6A1E): "StopGoTimer",
     (0x0A, 0x6A7B): "Millstone",
     (0x0A, 0x6B8E): "Millstone_Scripted",

@@ -103,7 +103,7 @@ Cranky_MainLoop::
 	jr nz, .loop_40b6
 	call Cranky_AnimateBackgroundTiles
 	call Cranky_DrawAmmo
-	ld b, $cb
+	ld b, HIGH(wCranky_OAMBuffer)
 	ld a, BANK(Cranky_CopyOAM)
 	ld hl, Cranky_CopyOAM
 	call FarCall_A_HL
@@ -130,13 +130,13 @@ Cranky_GalleonGunner_CheckLost::
 	ld a, [wCranky_ActorType + 5]
 	cp $0f
 	ret nz
-	jp Cranky_CheckGameOver.continue
+	jp Cranky_CheckGameOver.win
 
 
 Cranky_CountDownBarrels::
 	ld a, [wCranky_Barrels]
 	or a
-	jp z, Cranky_CheckGameOver.continue
+	jp z, Cranky_CheckGameOver.win
 	dec a
 	ld [wCranky_Barrels], a
 	ld a, $59
@@ -146,7 +146,7 @@ Cranky_CountDownBarrels::
 Cranky_BarrelOKremlings_UseBarrel::
 	ld a, [wCranky_Barrels]
 	or a
-	jp z, Cranky_CheckGameOver.continue
+	jp z, Cranky_CheckGameOver.win
 	dec a
 	ld [wCranky_Barrels], a
 	ld a, $21
@@ -163,7 +163,7 @@ Cranky_CheckGameOver::
 	ld a, [wCranky_Score]
 	or a
 	ret nz
-.continue:
+.win:
 	ld a, BANK(Cranky_FadeOut)
 	ld hl, Cranky_FadeOut
 	call FarCall_A_HL
@@ -181,7 +181,7 @@ Cranky_CheckGameOver::
 	ldh [rIE], a
 	ret
 
-.back_4142:
+.lose:
 	ld a, BANK(Cranky_FadeOut)
 	ld hl, Cranky_FadeOut
 	call FarCall_A_HL
@@ -199,7 +199,7 @@ Cranky_CheckGameOver::
 	ldh [rIE], a
 	ret
 
-.back_4160:
+.quit:
 	ld a, BANK(Cranky_WaitLineAndUpdateSound)
 	ld hl, Cranky_WaitLineAndUpdateSound
 	call FarCall_A_HL
@@ -216,7 +216,7 @@ Cranky_CheckGameOver::
 	and $03
 	dec a
 	jr nz, .loop_4177
-	ld b, $c0
+	ld b, HIGH(wFE_ShadowOAM)
 	ld a, BANK(Cranky_CopyOAM)
 	ld hl, Cranky_CopyOAM
 	call FarCall_A_HL
@@ -696,7 +696,7 @@ Cranky_DrawTarget::
 	and $e0
 	ld l, a
 	xor h
-	add a, $d4
+	add a, HIGH(wCranky_ScreenBuffer + $400)
 	ld h, a
 	ld a, b
 	add a, l
@@ -743,12 +743,12 @@ Cranky_LoadFont::
 	dec a
 	jr nz, .loop_44dd
 	ld a, $ff
-	call $c8cd
+	call FE_HDMA
 	ld hl, $7a00
 	ld bc, $8fd0
 	ld d, $02
 	ld a, $ff
-	call $c8cd
+	call FE_HDMA
 	ret
 
 
@@ -773,7 +773,7 @@ Cranky_DrawScreen::
 	and $03
 	dec a
 	jr nz, .loop_451a
-	ld b, $cb
+	ld b, HIGH(wCranky_OAMBuffer)
 	ld a, BANK(Cranky_CopyOAM)
 	ld hl, Cranky_CopyOAM
 	call FarCall_A_HL
@@ -795,7 +795,7 @@ Cranky_DrawScreen::
 	and $03
 	dec a
 	jr nz, .loop_4549
-	ld b, $cb
+	ld b, HIGH(wCranky_OAMBuffer)
 	ld a, BANK(Cranky_CopyOAM)
 	ld hl, Cranky_CopyOAM
 	call FarCall_A_HL
@@ -826,7 +826,7 @@ Cranky_LoadPauseFont::
 	and $03
 	dec a
 	jr nz, .loop_4582
-	call $cbf6
+	call Cranky_FarCopySprites
 	push hl
 	ld a, BANK(Cranky_WaitLineAndUpdateSound)
 	ld hl, Cranky_WaitLineAndUpdateSound
@@ -843,7 +843,7 @@ Cranky_LoadPauseFont::
 	and $03
 	dec a
 	jr nz, .loop_459f
-	call $cbf6
+	call Cranky_FarCopySprites
 	push hl
 	ld a, BANK(Cranky_WaitLineAndUpdateSound)
 	ld hl, Cranky_WaitLineAndUpdateSound
@@ -860,7 +860,7 @@ Cranky_LoadPauseFont::
 	and $03
 	dec a
 	jr nz, .loop_45bc
-	call $cbf6
+	call Cranky_FarCopySprites
 	push hl
 	ld a, BANK(Cranky_WaitLineAndUpdateSound)
 	ld hl, Cranky_WaitLineAndUpdateSound
@@ -877,7 +877,7 @@ Cranky_LoadPauseFont::
 	and $03
 	dec a
 	jr nz, .loop_45d9
-	call $cbf6
+	call Cranky_FarCopySprites
 	push hl
 	ld a, BANK(Cranky_WaitLineAndUpdateSound)
 	ld hl, Cranky_WaitLineAndUpdateSound
@@ -894,7 +894,7 @@ Cranky_LoadPauseFont::
 	and $03
 	dec a
 	jr nz, .loop_45f6
-	call $cbf6
+	call Cranky_FarCopySprites
 	push hl
 	ld a, BANK(Cranky_WaitLineAndUpdateSound)
 	ld hl, Cranky_WaitLineAndUpdateSound
@@ -911,7 +911,7 @@ Cranky_LoadPauseFont::
 	and $03
 	dec a
 	jr nz, .loop_4613
-	call $cbf6
+	call Cranky_FarCopySprites
 	push hl
 	ld a, BANK(Cranky_WaitLineAndUpdateSound)
 	ld hl, Cranky_WaitLineAndUpdateSound
@@ -928,7 +928,7 @@ Cranky_LoadPauseFont::
 	and $03
 	dec a
 	jr nz, .loop_4630
-	call $cbf6
+	call Cranky_FarCopySprites
 	push hl
 	ld a, BANK(Cranky_WaitLineAndUpdateSound)
 	ld hl, Cranky_WaitLineAndUpdateSound
@@ -945,7 +945,7 @@ Cranky_LoadPauseFont::
 	and $03
 	dec a
 	jr nz, .loop_464d
-	call $cbf6
+	call Cranky_FarCopySprites
 	ret
 
 
@@ -1251,7 +1251,7 @@ Cranky_Shoot_Wanted_Body::
 	inc a
 	ld [wCranky_Wanted + 9], a
 	cp $06
-	jp z, Cranky_CheckGameOver.back_4142
+	jp z, Cranky_CheckGameOver.lose
 	pop af
 	ret
 
@@ -1277,7 +1277,7 @@ Cranky_Shoot_Wanted_Body::
 	inc a
 	ld [wCranky_Wanted + 9], a
 	cp $06
-	jp z, Cranky_CheckGameOver.back_4142
+	jp z, Cranky_CheckGameOver.lose
 	ret
 
 
@@ -2007,7 +2007,7 @@ Cranky_SwapTileBuffer::
 	ldh [rSVBK], a
 	ld a, [wCranky_TileBuffer]
 	or a
-	jr nz, Cranky_SwapTileBuffer_B.continue
+	jr nz, Cranky_SwapTileBuffer_B.swap
 	xor a
 	ldh [rVBK], a
 	ld hl, wCranky_ScreenBuffer
@@ -2043,7 +2043,7 @@ Cranky_SwapTileBuffer_B::
 	call Cranky_CopyOAMBuffer
 	ret
 
-.continue:
+.swap:
 	ld a, $01
 	ldh [rVBK], a
 	ld hl, wCranky_ScreenBuffer + $500
@@ -2083,7 +2083,7 @@ Cranky_SwapTileBuffer_A::
 
 Cranky_CopyOAMBuffer::
 	ld hl, wFE_ShadowOAM
-	ld bc, $cb00
+	ld bc, wCranky_OAMBuffer
 	ld d, $28
 .loop:
 	ld a, [hli]
@@ -2255,7 +2255,7 @@ Cranky_AnimateBackgroundTiles::
 	ld a, [hli]
 	ld h, [hl]
 	ld l, a
-	jp $cbf6
+	jp Cranky_FarCopySprites
 
 
 Cranky_DrawAmmo::
@@ -2272,7 +2272,7 @@ Cranky_DrawAmmo::
 	add hl, bc
 	ld bc, $8fc0
 	ld d, $04
-	jp $cbf6
+	jp Cranky_FarCopySprites
 
 
 Cranky_FlashScore::
@@ -2579,7 +2579,7 @@ Cranky_Pause::
 	and $03
 	dec a
 	jr nz, .loop_4ee7
-	ld b, $c0
+	ld b, HIGH(wFE_ShadowOAM)
 	ld a, BANK(Cranky_CopyOAM)
 	ld hl, Cranky_CopyOAM
 	call FarCall_A_HL
@@ -2623,7 +2623,7 @@ Cranky_Pause::
 	and $03
 	dec a
 	jr nz, .loop_4f48
-	ld b, $c0
+	ld b, HIGH(wFE_ShadowOAM)
 	ld a, BANK(Cranky_CopyOAM)
 	ld hl, Cranky_CopyOAM
 	call FarCall_A_HL
@@ -2647,7 +2647,7 @@ Cranky_Pause::
 	call Cranky_PauseLoop
 	ld a, [wCranky_PauseItem]
 	or a
-	jp z, Cranky_CheckGameOver.back_4160
+	jp z, Cranky_CheckGameOver.quit
 	ld a, BANK(Cranky_WaitLineAndUpdateSound)
 	ld hl, Cranky_WaitLineAndUpdateSound
 	call FarCall_A_HL
@@ -2664,7 +2664,7 @@ Cranky_Pause::
 	and $03
 	dec a
 	jr nz, .loop_4fa2
-	ld b, $c0
+	ld b, HIGH(wFE_ShadowOAM)
 	ld a, BANK(Cranky_CopyOAM)
 	ld hl, Cranky_CopyOAM
 	call FarCall_A_HL
@@ -2689,7 +2689,7 @@ Cranky_Pause::
 	and $03
 	dec a
 	jr nz, .loop_4fd1
-	ld b, $c0
+	ld b, HIGH(wFE_ShadowOAM)
 	ld a, BANK(Cranky_CopyOAM)
 	ld hl, Cranky_CopyOAM
 	call FarCall_A_HL
@@ -2762,7 +2762,7 @@ Cranky_PauseShowCursor::
 	inc e
 	inc e
 	inc e
-	ld d, $c0
+	ld d, HIGH(wFE_ShadowOAM)
 	ld a, [wCranky_PauseItem]
 	ld hl, wCranky_PauseCursorY
 	add a, l
@@ -2793,7 +2793,7 @@ Cranky_PauseShowCursor::
 	and $03
 	dec a
 	jr nz, .loop_5078
-	ld b, $c0
+	ld b, HIGH(wFE_ShadowOAM)
 	ld a, BANK(Cranky_CopyOAM)
 	ld hl, Cranky_CopyOAM
 	call FarCall_A_HL
@@ -2812,7 +2812,7 @@ Cranky_PauseHideCursor::
 	inc e
 	inc e
 	inc e
-	ld d, $c0
+	ld d, HIGH(wFE_ShadowOAM)
 	ld a, [wCranky_PauseItem]
 	ld hl, wCranky_PauseCursorY
 	add a, l
@@ -2843,7 +2843,7 @@ Cranky_PauseHideCursor::
 	and $03
 	dec a
 	jr nz, .loop_50c0
-	ld b, $c0
+	ld b, HIGH(wFE_ShadowOAM)
 	ld a, BANK(Cranky_CopyOAM)
 	ld hl, Cranky_CopyOAM
 	call FarCall_A_HL
@@ -2902,7 +2902,7 @@ Cranky_DrawPauseText::
 	ld a, $f0
 	ld [wFE_FarBank], a
 	push de
-	ld d, $c0
+	ld d, HIGH(wFE_ShadowOAM)
 .loop:
 	ld a, [hli]
 	cp $87
@@ -2926,7 +2926,7 @@ Cranky_DrawPauseText::
 	jr nc, .skip_512b
 	inc h
 .skip_512b:
-	call $c8b9
+	call FE_FarReadByte
 	ld a, c
 	add a, a
 	ld [de], a
@@ -3002,7 +3002,7 @@ CrankyPauseString_No::
 Cranky_RunActors::
 	xor a
 	ldh [hCranky_Actor], a
-.back:
+.run_actor:
 	ld hl, wCranky_ActorType
 	ldh a, [hCranky_Actor]
 	add a, l
@@ -3029,7 +3029,7 @@ Cranky_NextActor::
 	inc a
 	ldh [hCranky_Actor], a
 	cp $20
-	jr nz, Cranky_RunActors.back
+	jr nz, Cranky_RunActors.run_actor
 	ret
 
 
@@ -3155,7 +3155,7 @@ Cranky_Actor_BuddiesBeware_Pop::
 	dec a
 	ld [wCranky_Result], a
 	jp nz, Cranky_NextActor
-	jp Cranky_CheckGameOver.back_4142
+	jp Cranky_CheckGameOver.lose
 
 
 Cranky_Actor_BuddiesBeware_Run::
@@ -3655,7 +3655,7 @@ Cranky_Actor_Kremling_Hide::
 	ld a, [hl]
 	inc a
 	cp $04
-	jp z, Cranky_CheckGameOver.back_4142
+	jp z, Cranky_CheckGameOver.lose
 	inc [hl]
 	ld hl, wCranky_ActorTarget
 	ldh a, [hCranky_Actor]
@@ -5197,7 +5197,7 @@ Cranky_Spawn_Wanted_Body::
 	inc a
 	ld [wCranky_Wanted + 9], a
 	cp $06
-	jp z, Cranky_CheckGameOver.back_4142
+	jp z, Cranky_CheckGameOver.lose
 	xor a
 	ld [wCranky_Wanted + $0b], a
 .continue_5dcd:
@@ -5206,7 +5206,7 @@ Cranky_Spawn_Wanted_Body::
 	ret nz
 	ld a, [wCranky_Wanted + 3]
 	or a
-	jp z, Cranky_CheckGameOver.continue
+	jp z, Cranky_CheckGameOver.win
 	ld a, [wCranky_Wanted + 5]
 	or a
 	jr z, .else
@@ -5387,7 +5387,7 @@ Cranky_Wanted_ShowPoster::
 	dec a
 	jr nz, .loop_5eed
 	call Cranky_AnimateBackgroundTiles
-	ld b, $cb
+	ld b, HIGH(wCranky_OAMBuffer)
 	ld a, BANK(Cranky_CopyOAM)
 	ld hl, Cranky_CopyOAM
 	call FarCall_A_HL
@@ -5427,7 +5427,7 @@ Cranky_Wanted_PosterFrames::
 	dec a
 	jr nz, .loop_5f39
 	call Cranky_AnimateBackgroundTiles
-	ld b, $cb
+	ld b, HIGH(wCranky_OAMBuffer)
 	ld a, BANK(Cranky_CopyOAM)
 	ld hl, Cranky_CopyOAM
 	call FarCall_A_HL

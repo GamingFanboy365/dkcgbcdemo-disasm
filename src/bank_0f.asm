@@ -25,14 +25,14 @@ Shop_CandysChallenge::
 	rrca
 	add a, l
 	ld l, a
-	ld h, $b0
+	ld h, HIGH(sSaveFile0)
 	bit 6, [hl]
 	jr nz, .continue
 	ld a, [wSaveFile]
 	rrca
 	rrca
 	ld l, a
-	ld h, $b0
+	ld h, HIGH(sSaveFile0)
 	xor a
 .loop:
 	bit 6, [hl]
@@ -226,7 +226,7 @@ ObjInit_FunkysPlane_Bob::
 	obj_byte OBJ_PALETTE, $37
 	obj_word OBJ_FRAME, Frame_FunkysPlane_Bob
 	obj_word OBJ_X, $0030
-	obj_byte OBJ_VAR_2E, $3c
+	obj_byte PLANE_BASE_Y, $3c
 	obj_end
 
 ObjInit_Shop_Input_3::
@@ -292,7 +292,7 @@ Shop_SpawnOnce::
 	pop bc
 .skip:
 	call AnimateObject
-	jp RunObjects.else
+	jp NextObject
 
 
 ObjInit_Shop_KongReactTimer::
@@ -302,13 +302,13 @@ ObjInit_Shop_KongReactTimer::
 	obj_byte OBJ_PALETTE, $33
 	obj_word OBJ_ANIM, Anim_Shop_KongReactTimer_2
 	obj_word OBJ_XVEL, $fe80
-	obj_byte OBJ_VAR_2E, $2d
+	obj_byte SHOP_TIMER, $2d
 	obj_word OBJ_X, $0074
 	obj_word OBJ_Y, $0050
 	obj_end
 
 Shop_KongReactTimer::
-	ld hl, wObjects + OBJ_VAR_2E
+	ld hl, wObjects + SHOP_TIMER
 	add hl, bc
 	dec [hl]
 	jr nz, .continue
@@ -327,7 +327,7 @@ Shop_KongReactTimer::
 .continue:
 	call ApplyVelocity
 	call AnimateObject
-	jp RunObjects.else
+	jp NextObject
 
 
 Shop_KongCelebrate::
@@ -345,11 +345,11 @@ Shop_KongCelebrate::
 	ld [hl], HIGH(Anim_Shop_KongCelebrate_3)
 .skip:
 	call AnimateObject
-	jp RunObjects.else
+	jp NextObject
 
 
 FunkysPlane_Bob::
-	ld hl, wObjects + OBJ_VAR_2F
+	ld hl, wObjects + PLANE_ANGLE
 	add hl, bc
 	ld a, [hl]
 	inc a
@@ -359,14 +359,14 @@ FunkysPlane_Bob::
 	sra e
 	sra e
 	sra e
-	ld hl, wObjects + OBJ_VAR_2E
+	ld hl, wObjects + PLANE_BASE_Y
 	add hl, bc
 	ld a, [hl]
 	add a, e
 	ld hl, wObjects + OBJ_Y
 	add hl, bc
 	ld [hl], a
-	jp RunObjects.else
+	jp NextObject
 
 
 Shop_Input::
@@ -377,10 +377,10 @@ Shop_Input::
 	jr nz, .else_42e8
 .loop:
 	call AnimateObject
-	jp RunObjects.else
+	jp NextObject
 
 .else_42b5:
-	ld a, [wPlayer + OBJ_VAR_2F]
+	ld a, [wPlayer + SHOP_BUSY]
 	or a
 	jr nz, .loop
 	ld a, [wLevel]
@@ -436,13 +436,13 @@ ObjInit_Shop_FlyAwayTimer_1::
 ObjInit_Shop_FlyAwayTimer_2::
 	obj_include ObjInit_Shop_FlyAwayTimer_1
 	obj_word OBJ_XVEL, $00cc
-	obj_byte OBJ_VAR_2E, $23
+	obj_byte SHOP_TIMER, $23
 	obj_end
 
 ObjInit_Shop_FlyAwayTimer_3::
 	obj_include ObjInit_Shop_FlyAwayTimer_1
 	obj_word OBJ_XVEL, $01cb
-	obj_byte OBJ_VAR_2E, $27
+	obj_byte SHOP_TIMER, $27
 	obj_end
 
 ObjInit_Shop_SetKongAnim::
@@ -470,7 +470,7 @@ Shop_SetKongAnim::
 	call ApplyObjInit
 .continue:
 	call AnimateObject
-	jp RunObjects.else
+	jp NextObject
 
 
 ObjInit_Shop_LeaveTimer::
@@ -478,12 +478,12 @@ ObjInit_Shop_LeaveTimer::
 	obj_word OBJ_HANDLER, Shop_LeaveTimer
 	obj_byte OBJ_ANIM_FLAGS, $81
 	obj_word OBJ_XVEL, $fecd
-	obj_byte OBJ_VAR_2E, $40
+	obj_byte SHOP_TIMER, $40
 	obj_byte OBJ_ANIM_TIMER, $00
 	obj_end
 
 Shop_LeaveTimer::
-	ld hl, wObjects + OBJ_VAR_2E
+	ld hl, wObjects + SHOP_TIMER
 	add hl, bc
 	dec [hl]
 	jr nz, .skip
@@ -493,25 +493,25 @@ Shop_LeaveTimer::
 .skip:
 	call ApplyVelocity
 	call AnimateObject
-	jp RunObjects.else
+	jp NextObject
 
 
 Shop_FlyAwayTimer::
-	ld hl, wObjects + OBJ_VAR_2E
+	ld hl, wObjects + SHOP_TIMER
 	add hl, bc
 	dec [hl]
 	jr z, .else
 	call UpdateVelocity
 	call ApplyVelocity
 	call AnimateObject
-.loop:
-	jp RunObjects.else
+.jp_NextObject:
+	jp NextObject
 
 .else:
 	ld a, $fe
 	ld [wShopExit], a
 	rst_farcall Obj_SetIdle
-	jr .loop
+	jr .jp_NextObject
 
 
 Shop_Update::
@@ -527,7 +527,7 @@ Shop_Update::
 	or a
 	jr z, .else_43cc
 	ld a, $01
-	ld [wPlayer + OBJ_VAR_2F], a
+	ld [wPlayer + SHOP_BUSY], a
 	ld a, [wShopExit]
 	or a
 	jr z, .else_43e5
@@ -536,7 +536,7 @@ Shop_Update::
 	dec a
 	jp z, .else_4426
 	xor a
-	ld [wPlayer + OBJ_VAR_2F], a
+	ld [wPlayer + SHOP_BUSY], a
 	ret
 
 .else_43cc:
@@ -569,8 +569,8 @@ Shop_Update::
 	ld e, a
 	ld a, $8c
 	sub e
-	ldh [$ffc4], a
-	ldh [$ffc5], a
+	ldh [hSplitTop], a
+	ldh [hSplitBottom], a
 	ldh [hSplitTarget], a
 	sub e
 	cpl
@@ -584,17 +584,17 @@ Shop_Update::
 	ret
 
 .else_440f:
-	ldh a, [$ffc5]
+	ldh a, [hSplitBottom]
 	cp $8c
 	jp z, .done_44cc
 	inc a
-	ldh [$ffc5], a
+	ldh [hSplitBottom], a
 	ld hl, hSplitTarget
 	sub [hl]
 	cpl
 	inc a
 	add a, [hl]
-	ldh [$ffc4], a
+	ldh [hSplitTop], a
 	xor a
 	ldh [hShopTextScroll], a
 	ret
@@ -607,7 +607,7 @@ Shop_Update::
 	cp $03
 	jr nz, .skip_4435
 	xor a
-	ld [wPlayer + OBJ_VAR_2F], a
+	ld [wPlayer + SHOP_BUSY], a
 .skip_4435:
 	ldh a, [hJoyPressed]
 	and $01
@@ -658,16 +658,16 @@ Shop_Update::
 
 .else_4479:
 	ld hl, hSplitTarget
-	ldh a, [$ffc5]
+	ldh a, [hSplitBottom]
 	cp [hl]
 	jr z, .done_44cc
 	dec a
-	ldh [$ffc5], a
+	ldh [hSplitBottom], a
 	sub [hl]
 	cpl
 	inc a
 	add a, [hl]
-	ldh [$ffc4], a
+	ldh [hSplitTop], a
 	ret
 
 .else_448b:
@@ -797,7 +797,7 @@ Save_StartFile::
 	rrca
 	rrca
 	ld l, a
-	ld h, $b0
+	ld h, HIGH(sSaveFile0)
 	ld a, l
 	or $30
 	ld l, a
@@ -830,7 +830,7 @@ Save_MarkLevelCleared::
 	rrca
 	or l
 	ld l, a
-	ld h, $b0
+	ld h, HIGH(sSaveFile0)
 	ld a, [hl]
 	and $07
 	jr nz, .skip_45b7
@@ -839,7 +839,7 @@ Save_MarkLevelCleared::
 	jr nc, .skip_45b7
 	set 3, [hl]
 .skip_45b7:
-	ld a, [$b0c1]
+	ld a, [sOptions]
 	bit 2, a
 	jr z, .else_45c7
 	ld a, [hl]
@@ -876,7 +876,7 @@ Save_MarkLevelCleared::
 	add a, a
 	add a, a
 	ld l, a
-	ld h, $d4
+	ld h, HIGH(wBonusesFound)
 	ld a, [hli]
 	ld c, a
 	ld a, [hli]
@@ -974,8 +974,8 @@ Save_Checksum::
 	rrca
 	rrca
 	ld l, a
-	ld h, $b0
-	ld bc, sLevelObjects + $255
+	ld h, HIGH(sSaveFile0)
+	ld bc, $aa55
 	ld e, $3e
 .loop:
 	ld a, [hli]
@@ -998,7 +998,7 @@ Save_EraseFile::
 	rrca
 	rrca
 	ld l, a
-	ld h, $b0
+	ld h, HIGH(sSaveFile0)
 	ld c, $40
 	xor a
 .loop:
@@ -1019,7 +1019,7 @@ NewGame_EverythingOpen::
 	rrca
 	rrca
 	ld l, a
-	ld h, $b0
+	ld h, HIGH(sSaveFile0)
 	ld c, $30
 	ld a, $01
 .loop:

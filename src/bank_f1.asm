@@ -380,12 +380,12 @@ FE_LoadMenuFont::
 	cp $01
 	jr nz, .loop
 	ld a, $ff
-	call $c8cd
+	call FE_HDMA
 	ld hl, $7a00
 	ld bc, $8fd0
 	ld d, $02
 	ld a, $ff
-	call $c8cd
+	call FE_HDMA
 	ret
 
 
@@ -978,7 +978,7 @@ FE_DrawMenu::
 	ldh a, [hFE_Scratch2]
 	dec a
 	ld d, a
-	call $c8cd
+	call FE_HDMA
 	call FE_OAMDMA
 	ret
 
@@ -1262,7 +1262,7 @@ FE_DrawMenuTurning::
 	ldh a, [hFE_Scratch2]
 	dec a
 	ld d, a
-	call $c8cd
+	call FE_HDMA
 	call FE_OAMDMA
 	ret
 
@@ -1894,13 +1894,13 @@ FE_CopyTo_Confirm::
 	add a, a
 	add a, a
 	ld l, a
-	ld h, $b0
+	ld h, HIGH(sSaveFile0)
 	ld a, [wFE_CopyDest]
 	swap a
 	add a, a
 	add a, a
 	ld c, a
-	ld b, $b0
+	ld b, HIGH(sSaveFile0)
 	ld d, $40
 .loop:
 	ld a, [hli]
@@ -1972,7 +1972,7 @@ FE_EraseFile_Confirm::
 	add a, a
 	add a, a
 	ld l, a
-	ld h, $b0
+	ld h, HIGH(sSaveFile0)
 	xor a
 	ld d, $40
 .loop:
@@ -2049,15 +2049,15 @@ FE_DrawRingLabel::
 	add hl, bc
 	ld a, $f0
 	ld [wFE_FarBank], a
-	call $c8a3
+	call FE_FarReadWord
 	ld hl, $0000
 	add hl, bc
-	call $c8a3
+	call FE_FarReadWord
 	ld h, $00
 	ld l, e
 	add hl, hl
 	add hl, bc
-	call $c8a3
+	call FE_FarReadWord
 	ld a, c
 	ld c, b
 	ld b, a
@@ -2079,11 +2079,11 @@ FE_DrawRingLabel::
 	ldh a, [hFE_VBlankFlag]
 	cp $01
 	jr nz, .loop
-	call $c8cd
+	call FE_HDMA
 	xor a
 	ldh [rVBK], a
 	ld hl, wFE_ScreenBuffer + $400
-	call $c8cd
+	call FE_HDMA
 	ld a, $01
 	ldh [rSVBK], a
 	ret
@@ -2113,11 +2113,11 @@ FE_ClearBGMap::
 	ldh a, [hFE_VBlankFlag]
 	cp $01
 	jr nz, .loop_4e33
-	call $c8cd
+	call FE_HDMA
 	xor a
 	ldh [rVBK], a
 	ld hl, wFE_ScreenBuffer + $400
-	call $c8cd
+	call FE_HDMA
 	ld a, $01
 	ldh [rSVBK], a
 	ret
@@ -2305,10 +2305,10 @@ FE_DrawRingLabelPicture::
 	add hl, bc
 	ld bc, $54ca
 	add hl, bc
-	call $c8b9
+	call FE_FarReadByte
 	ld a, c
 	push af
-	call $c8a3
+	call FE_FarReadWord
 	ld d, h
 	ld e, l
 	pop af
@@ -2325,7 +2325,7 @@ FE_DrawRingLabelPicture::
 	ld a, $14
 .loop_4fb2:
 	push af
-	call $c8b9
+	call FE_FarReadByte
 	ldh a, [hFE_Scratch2 + 1]
 	ld [de], a
 	set 2, d
@@ -2349,10 +2349,10 @@ FE_DrawRingLabelPicture::
 	inc hl
 	ld a, $f0
 	ld [wFE_FarBank], a
-	call $c8b9
+	call FE_FarReadByte
 	ld a, c
 	push af
-	call $c8a3
+	call FE_FarReadWord
 	ld l, c
 	ld h, b
 	ld a, $01
@@ -2596,13 +2596,13 @@ LoadLanguageWordTiles::
 	cp $01
 	jr nz, .loop
 	ld a, $f1
-	call $c8cd
+	call FE_HDMA
 	ld hl, BGTiles_TitleOptionDigits
 	ld bc, $8e60
 	ld d, $09
 	ldh a, [hFE_ROMBank]
 	ld a, $f1
-	call $c8cd
+	call FE_HDMA
 	ret
 
 
@@ -2768,7 +2768,7 @@ FE_DrawYesNo::
 	ldh a, [hFE_Scratch2]
 	dec a
 	ld d, a
-	call $c8cd
+	call FE_HDMA
 	call FE_OAMDMA
 	ret
 
@@ -2827,35 +2827,35 @@ FE_JP_VBlank_Menu::
 
 
 FE_JP_VBlank_Plain::
-	jp $ccfd
+	jp FE_VBlank_Plain
 
 
 FE_JP_VBlank_Link::
-	jp $cd05
+	jp FE_VBlank_Link
 
 
 FE_JP_STAT_Gradient::
-	jp $cd45
+	jp FE_STAT_Gradient
 
 
 FE_JP_STAT_Sound::
-	jp $cdd8
+	jp FE_STAT_Sound
 
 
 FE_JP_Serial_Printer::
-	jp $cddd
+	jp FE_Serial_Printer
 
 
 FE_JP_Serial_Handshake::
-	jp $cded
+	jp FE_Serial_Handshake
 
 
 FE_JP_Serial_WaitForPartner::
-	jp $ce2c
+	jp FE_Serial_WaitForPartner
 
 
 FE_JP_Serial_Flag::
-	jp $ce7e
+	jp FE_Serial_Flag
 
 
 FE_InstallInterruptHandlers::
@@ -2869,7 +2869,7 @@ FE_InstallInterruptHandlers::
 	dec d
 	jr nz, .loop_5330
 	ld hl, $54bd
-	ld bc, $cd45
+	ld bc, FE_STAT_Gradient
 	ld d, $93
 .loop_533e:
 	ld a, [hli]
@@ -2878,7 +2878,7 @@ FE_InstallInterruptHandlers::
 	dec d
 	jr nz, .loop_533e
 	ld hl, $5475
-	ld bc, $ccfd
+	ld bc, FE_VBlank_Plain
 	ld d, $08
 .loop_534c:
 	ld a, [hli]
@@ -2887,7 +2887,7 @@ FE_InstallInterruptHandlers::
 	dec d
 	jr nz, .loop_534c
 	ld hl, $5550
-	ld bc, $cdd8
+	ld bc, FE_STAT_Sound
 	ld d, $05
 .loop_535a:
 	ld a, [hli]
@@ -2896,7 +2896,7 @@ FE_InstallInterruptHandlers::
 	dec d
 	jr nz, .loop_535a
 	ld hl, $547d
-	ld bc, $cd05
+	ld bc, FE_VBlank_Link
 	ld d, $40
 .loop_5368:
 	ld a, [hli]
@@ -2905,7 +2905,7 @@ FE_InstallInterruptHandlers::
 	dec d
 	jr nz, .loop_5368
 	ld hl, $5555
-	ld bc, $cddd
+	ld bc, FE_Serial_Printer
 	ld d, $10
 .loop_5376:
 	ld a, [hli]
@@ -2914,7 +2914,7 @@ FE_InstallInterruptHandlers::
 	dec d
 	jr nz, .loop_5376
 	ld hl, $5565
-	ld bc, $cded
+	ld bc, FE_Serial_Handshake
 	ld d, $3f
 .loop_5384:
 	ld a, [hli]
@@ -2923,7 +2923,7 @@ FE_InstallInterruptHandlers::
 	dec d
 	jr nz, .loop_5384
 	ld hl, $55a4
-	ld bc, $ce7e
+	ld bc, FE_Serial_Flag
 	ld d, $07
 .loop_5392:
 	ld a, [hli]
@@ -2932,7 +2932,7 @@ FE_InstallInterruptHandlers::
 	dec d
 	jr nz, .loop_5392
 	ld hl, $55ab
-	ld bc, $ce2c
+	ld bc, FE_Serial_WaitForPartner
 	ld d, $52
 .loop_53a0:
 	ld a, [hli]
@@ -3056,7 +3056,7 @@ FE_RAMCode_VBlank_Menu::
 	ldh [rBCPD], a
 	pop af
 	ldh [rSVBK], a
-	ld hl, $ccf7
+	ld hl, FE_VBlankMenuColours
 	ld a, [hli]
 	ldh [rBCPD], a
 	ld a, [hli]
@@ -3077,8 +3077,7 @@ FE_RAMCode_VBlank_Menu::
 
 FE_RAMCode_VBlank_FlagOnly::
 	; runs from $ccfd
-	DEF RAMCode_f1_ccfd EQU $ccfd
-; RAMCode_f1_ccfd:
+; FE_VBlank_Plain:
 	ei
 	push af
 	ld a, $01
@@ -3089,10 +3088,9 @@ FE_RAMCode_VBlank_FlagOnly::
 
 FE_RAMCode_VBlank_Printer::
 	; runs from $cd05
-	DEF RAMCode_f1_cd05 EQU $cd05
 	DEF RAMCode_f1_cd26 EQU $cd26
 	DEF RAMCode_f1_cd31 EQU $cd31
-; RAMCode_f1_cd05:
+; FE_VBlank_Link:
 	push af
 	push bc
 	ld a, $01
@@ -3114,7 +3112,7 @@ FE_RAMCode_VBlank_Printer::
 	or a
 	jr z, @ +7 ; RAMCode_f1_cd31
 	ld a, $01
-	ld [FE_VBlank_Menu], a
+	ld [wFE_PrinterTick], a
 ; RAMCode_f1_cd31:
 	ld a, $10
 	ldh [rP1], a
@@ -3123,7 +3121,7 @@ FE_RAMCode_VBlank_Printer::
 	and $0f
 	cp $0f
 	jp z, $45e9
-	call $c930
+	call FE_UpdateSound
 	pop bc
 	pop af
 	reti
@@ -3131,11 +3129,10 @@ FE_RAMCode_VBlank_Printer::
 
 FE_RAMCode_STAT_Gradient::
 	; runs from $cd45
-	DEF RAMCode_f1_cd45 EQU $cd45
 	DEF RAMCode_f1_cd7a EQU $cd7a
 	DEF RAMCode_f1_cd92 EQU $cd92
 	DEF RAMCode_f1_cdce EQU $cdce
-; RAMCode_f1_cd45:
+; FE_STAT_Gradient:
 	ei
 	push af
 	ldh a, [rSVBK]
@@ -3150,7 +3147,7 @@ FE_RAMCode_STAT_Gradient::
 	bit 0, a
 	jr nz, @ +56 ; RAMCode_f1_cd92
 	push hl
-	ld h, $db
+	ld h, HIGH(wFE_GradientColours)
 	ld l, a
 	ld a, $86
 	ldh [rBCPS], a
@@ -3174,7 +3171,7 @@ FE_RAMCode_STAT_Gradient::
 	bit 0, a
 	jr nz, @ +22 ; RAMCode_f1_cd92
 	push hl
-	ld h, $db
+	ld h, HIGH(wFE_GradientColours)
 	ld l, a
 	ld a, $80
 	ldh [rBCPS], a
@@ -3230,7 +3227,7 @@ FE_RAMCode_STAT_Gradient::
 
 ; RAMCode_f1_cdce:
 	cp $65
-	call z, $c930
+	call z, FE_UpdateSound
 	pop af
 	ldh [rSVBK], a
 	pop af
@@ -3239,22 +3236,20 @@ FE_RAMCode_STAT_Gradient::
 
 FE_RAMCode_Timer_Sound::
 	; runs from $cdd8
-	DEF RAMCode_f1_cdd8 EQU $cdd8
-; RAMCode_f1_cdd8:
+; FE_STAT_Sound:
 	ei
-	call $c930
+	call FE_UpdateSound
 	reti
 
 
 FE_RAMCode_Serial_Printer::
 	; runs from $cddd
-	DEF RAMCode_f1_cddd EQU $cddd
-; RAMCode_f1_cddd:
+; FE_Serial_Printer:
 	push af
 	push bc
 	push de
 	push hl
-	call $ce85
+	call FE_PrinterSerial
 	ld a, $01
 	ldh [hFE_SerialDone], a
 	pop hl
@@ -3266,10 +3261,9 @@ FE_RAMCode_Serial_Printer::
 
 FE_RAMCode_Serial_FindPartner::
 	; runs from $cded
-	DEF RAMCode_f1_cded EQU $cded
 	DEF RAMCode_f1_ce0a EQU $ce0a
 	DEF RAMCode_f1_ce25 EQU $ce25
-; RAMCode_f1_cded:
+; FE_Serial_Handshake:
 	push af
 	push hl
 	ldh a, [rSB]
@@ -3312,8 +3306,7 @@ FE_RAMCode_Serial_FindPartner::
 
 FE_RAMCode_Serial_FlagOnly::
 	; runs from $ce7e
-	DEF RAMCode_f1_ce7e EQU $ce7e
-; RAMCode_f1_ce7e:
+; FE_Serial_Flag:
 	push af
 	ld a, $01
 	ldh [hFE_SerialDone], a
@@ -3323,10 +3316,9 @@ FE_RAMCode_Serial_FlagOnly::
 
 FE_RAMCode_Serial_StartLinkGame::
 	; runs from $ce2c
-	DEF RAMCode_f1_ce2c EQU $ce2c
 	DEF RAMCode_f1_ce5c EQU $ce5c
 	DEF RAMCode_f1_ce65 EQU $ce65
-; RAMCode_f1_ce2c:
+; FE_Serial_WaitForPartner:
 	push af
 	push bc
 	push hl
@@ -3579,9 +3571,9 @@ FE_LoadViewItemsScreen::
 	ld hl, $5500
 	ld a, $f0
 	ld [wFE_FarBank], a
-	call $c8b9
+	call FE_FarReadByte
 	ld d, c
-	call $c8a3
+	call FE_FarReadWord
 	ld a, d
 	ld [wFE_FarBank], a
 	push bc
@@ -3593,9 +3585,9 @@ FE_LoadViewItemsScreen::
 	ld hl, $5509
 	ld a, $f0
 	ld [wFE_FarBank], a
-	call $c8b9
+	call FE_FarReadByte
 	ld d, c
-	call $c8a3
+	call FE_FarReadWord
 	ld a, d
 	ld [wFE_FarBank], a
 	push bc
@@ -3617,7 +3609,7 @@ FE_LoadViewItemsScreen::
 	ldh a, [hFE_VBlankFlag]
 	cp $01
 	jr nz, .loop_57a5
-	call $c8cd
+	call FE_HDMA
 	xor a
 	ldh [rVBK], a
 	ld hl, wFE_ScreenBuffer + $400
@@ -3627,7 +3619,7 @@ FE_LoadViewItemsScreen::
 	ldh a, [hFE_VBlankFlag]
 	cp $01
 	jr nz, .loop_57b7
-	call $c8cd
+	call FE_HDMA
 	ld a, $01
 	ldh [rSVBK], a
 	ret
@@ -3654,7 +3646,7 @@ FE_CopyTileRows::
 	push af
 	ld b, $10
 .loop:
-	call $c8b9
+	call FE_FarReadByte
 	ld a, c
 	ld [de], a
 	inc de
@@ -3688,7 +3680,7 @@ FE_ViewItems_ShowPage::
 	ldh a, [hFE_Scratch2]
 	dec a
 	ld d, a
-	call $c8cd
+	call FE_HDMA
 	call FE_OAMDMA
 	ldh a, [rSCX]
 	add a, $fc
@@ -3997,22 +3989,22 @@ FE_ViewItems_SetUpPage::
 	dec a
 	jr nz, .loop_59ab
 	ld l, $98
-	ld h, $c0
+	ld h, HIGH(wFE_ShadowOAM)
 	ld de, wFE_SavedBGMap + $518
 	ld a, $08
 	call FE_ViewItems_StepBack
 	ld l, $90
-	ld h, $c0
+	ld h, HIGH(wFE_ShadowOAM)
 	ld de, wFE_SavedBGMap + $512
 	ld a, $18
 	call FE_ViewItems_StepBack
 	ld l, $88
-	ld h, $c0
+	ld h, HIGH(wFE_ShadowOAM)
 	ld de, wFE_SavedBGMap + $50c
 	ld a, $18
 	call FE_ViewItems_StepBack
 	ld l, $80
-	ld h, $c0
+	ld h, HIGH(wFE_ShadowOAM)
 	ld de, wFE_GradientRGBTarget + $7e
 	ld a, $08
 	call FE_ViewItems_StepBack
@@ -4026,7 +4018,7 @@ FE_Printer_InitPackets::
 	ld hl, wFE_PrinterInitPacket
 	call FE_FillBytes_F1
 	ld bc, $009d
-	ld hl, $ce85
+	ld hl, FE_PrinterSerial
 	ld de, $5cc6
 	call FE_CopyBytes_F1
 	ld hl, wFE_PrinterInitPacket
@@ -4160,7 +4152,7 @@ FE_Printer_SendPacket::
 	ld a, $01
 	ld [wFE_PrinterBusy], a
 	di
-	call $ceb1
+	call FE_PrinterSendByte
 	ei
 .loop_5b06:
 	ld a, [wFE_PrinterSending]
@@ -4357,7 +4349,7 @@ FE_Printer_CopyAcrossWRAMBanks::
 	ld a, d
 	cp $e0
 	jr nz, .skip
-	ld d, $d0
+	ld d, HIGH(wWRAMX)
 	ldh a, [hFE_Scratch + 1]
 	inc a
 	ldh [hFE_Scratch + 1], a
@@ -4482,7 +4474,7 @@ FE_PrinterSerial_Code::
 	ld a, $03
 	ld [wFE_PrinterBusy], a
 .continue:
-	call $ceb1
+	call FE_PrinterSendByte
 	ret
 
 
@@ -4555,7 +4547,7 @@ FE_FarCopyBankSwitching_Code::
 FE_FarCopyBankSwitching::
 	ldh a, [hFE_ROMBank]
 	push af
-	call $cef5
+	call FE_FarCopyBankSwitchingRAM
 	pop af
 	ldh [hFE_ROMBank], a
 	ld [rROMB0], a
@@ -5094,7 +5086,7 @@ FE_PrintPicture::
 	ld a, $01
 	ld [wFE_PrinterTickOn], a
 .loop_603f:
-	ld a, [FE_VBlank_Menu]
+	ld a, [wFE_PrinterTick]
 	or a
 	jr z, .skip
 	ld bc, $000a
@@ -5190,7 +5182,7 @@ FE_PrintStickerPage::
 	ld a, $01
 	ld [wFE_PrinterTickOn], a
 .loop_60f8:
-	ld a, [FE_VBlank_Menu]
+	ld a, [wFE_PrinterTick]
 	or a
 	jr z, .skip_610a
 	ld bc, $000a
@@ -5224,7 +5216,7 @@ FE_PrintStickerPage::
 	ld a, $01
 	ld [wFE_PrinterTickOn], a
 .loop_6135:
-	ld a, [FE_VBlank_Menu]
+	ld a, [wFE_PrinterTick]
 	or a
 	jr z, .skip_6147
 	ld bc, $000a
@@ -5906,13 +5898,13 @@ SoundTestEffects::
 
 FE_StickerBook::
 	ld a, $ff
-	ld [$c994], a
+	ld [wFE_StickersFound], a
 	ld a, $ff
-	ld [$c995], a
+	ld [wFE_StickersFound + 1], a
 	ld a, $ff
-	ld [$c996], a
+	ld [wFE_StickersFound + 2], a
 	ld a, $ff
-	ld [$c997], a
+	ld [wFE_StickersFound + 3], a
 	call FE_ClearBGMap
 	call FE_StickerBook_Reset
 	call FE_StickerBook_LoadItem
@@ -6631,7 +6623,7 @@ FE_DrawSubMenu::
 	ldh a, [hFE_Scratch2]
 	dec a
 	ld d, a
-	call $c8cd
+	call FE_HDMA
 	call FE_OAMDMA
 	ret
 
@@ -7010,7 +7002,7 @@ FE_TestStickerBit::
 	srl a
 	ld c, a
 	ld b, $00
-	ld hl, $c994
+	ld hl, wFE_StickersFound
 	add hl, bc
 	pop af
 	and $07
@@ -7065,7 +7057,7 @@ FE_SetStickerBit::
 	srl a
 	ld c, a
 	ld b, $00
-	ld hl, $c994
+	ld hl, wFE_StickersFound
 	add hl, bc
 	ld a, d
 	and $07
@@ -7380,7 +7372,7 @@ FE_StickerBook_DrawSticker::
 	and $e0
 	ld l, a
 	xor h
-	add a, $d0
+	add a, HIGH(wFE_ScreenBuffer)
 	ld h, a
 	ld a, e
 	add a, l
@@ -7435,7 +7427,7 @@ FE_StickerBook_DrawSticker::
 	jr nz, .loop_7704
 	ld a, d
 	ld d, $1d
-	call $c8cd
+	call FE_HDMA
 	ret
 
 
@@ -7579,10 +7571,10 @@ FE_LoadPictureRow::
 	add hl, bc
 	ld a, $f0
 	ld [wFE_FarBank], a
-	call $c8b9
+	call FE_FarReadByte
 	ld a, c
 	push af
-	call $c8a3
+	call FE_FarReadWord
 	pop af
 	ld [wFE_FarBank], a
 	ld a, [wFE_MapCell + 1]
@@ -7654,7 +7646,7 @@ FE_CopyPictureRowTiles::
 .skip:
 	ld a, e
 	cp $80
-	jr c, FE_CopyPictureRowTiles_A.continue
+	jr c, FE_CopyPictureRowTiles_A.copy
 	add a, $14
 	jr c, FE_CopyPictureRowTiles_B.copy
 	ld d, $14
@@ -7687,7 +7679,7 @@ FE_CopyPictureRowTiles::
 FE_CopyPictureRowTiles_A::
 	ret
 
-.continue:
+.copy:
 	add a, $94
 	jp c, FE_CopyPictureRowTiles_D.copy
 	ld d, $14
@@ -8021,7 +8013,7 @@ FE_Alphabet_DrawArrows::
 	ld hl, wFE_ScreenBuffer
 	ld bc, $8000
 	ld d, $4f
-	call $c8cd
+	call FE_HDMA
 	call FE_OAMDMA
 	ret
 
@@ -8379,7 +8371,7 @@ FE_LanguageSelect_Draw::
 	ldh a, [hFE_VBlankFlag]
 	cp $01
 	jr nz, .loop
-	call $c8cd
+	call FE_HDMA
 	call FE_OAMDMA
 	ldh a, [rSCX]
 	add a, $fc

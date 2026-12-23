@@ -110,7 +110,7 @@ Fishing_LinkGame::
 	ldh [rIE], a
 	xor a
 	ldh [rIF], a
-	ld hl, $cffb
+	ld hl, wSerialHandlerAddr
 	ld a, $00
 	ld [hli], a
 	ld a, $cb
@@ -136,7 +136,7 @@ Fishing_LinkGame::
 	jr .loop_40e3
 
 .else_40ce:
-	ld hl, $ff8a
+	ld hl, hFishing_LinkOut
 	ld a, l
 	ldh [hFishing_LinkPos], a
 	ldh a, [hFishing_LinkLength]
@@ -475,7 +475,7 @@ Fishing_Init::
 	ld [wFishing_LinkTimeout], a
 	xor a
 	ld [wFishing_LinkPacketIn], a
-	ldh [$ffd9], a
+	ldh [hFishing_SerialHold], a
 	ld [wFishing_FrameCounter], a
 	ld [wFishing_TileBufferHalf], a
 	ld [wFishing_PacketApplied], a
@@ -501,11 +501,11 @@ Fishing_LinkSendState::
 	ldh a, [hFishing_LinkBuffer]
 	xor $01
 	jr z, .else_4386
-	ld hl, $ffaa
+	ld hl, hFishing_LinkInB
 	jr .continue_4389
 
 .else_4386:
-	ld hl, $ff9a
+	ld hl, hFishing_LinkInA
 .continue_4389:
 	push hl
 	xor a
@@ -2544,7 +2544,7 @@ Fishing_ClearVRAM::
 
 
 Fishing_ClearHRAM::
-	ld hl, $ff80
+	ld hl, _HRAM
 	ld b, $5b
 	xor a
 .loop:

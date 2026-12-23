@@ -970,7 +970,7 @@ NAMES = {
     (0x00, 0x20B7): "WordTable_AnimateWorldMapTiles",
     (0x00, 0x2271): "ByteTable_UpdateWorldMapScroll",
     (0x00, 0x2988): "ObjInit_StopGoTimer",
-    (0x00, 0x29A0): "ObjInit_LightsTimer",
+    (0x00, 0x29A0): "ObjInit_LightsFlicker",
     (0x00, 0x29B2): "ObjInit_LightsFlicker",
     (0x00, 0x29D3): "ObjInit_AnimalBonus_LoadMask",
     (0x00, 0x2C00): "FrameTable_DrawPauseScreen",

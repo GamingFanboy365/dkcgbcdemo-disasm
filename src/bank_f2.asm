@@ -538,7 +538,7 @@ FE_MakeFlag_DrawKeyboard::
 	ldh a, [hFE_Scratch2]
 	dec a
 	ld d, a
-	call $c8cd
+	call FE_HDMA
 	call FE_OAMDMA
 	ret
 
@@ -870,7 +870,7 @@ FE_MakeFlag_DarknessMenu::
 	ldh a, [hFE_Scratch2]
 	dec a
 	ld d, a
-	call $c8cd
+	call FE_HDMA
 	call FE_OAMDMA
 	ldh a, [rSCX]
 	add a, $fc
@@ -1224,7 +1224,7 @@ FE_MakeFlag_DrawBorderChoice::
 	ldh a, [hFE_Scratch2]
 	dec a
 	ld d, a
-	call $c8cd
+	call FE_HDMA
 	call FE_OAMDMA
 	ldh a, [rSCX]
 	add a, $fc
@@ -1258,7 +1258,7 @@ FE_MakeFlag_BorderLoop::
 	ldh a, [hFE_Scratch2]
 	dec a
 	ld d, a
-	call $c8cd
+	call FE_HDMA
 	call FE_OAMDMA
 	ldh a, [rSCX]
 	add a, $fc
@@ -1338,11 +1338,11 @@ FE_TurnChoiceRight::
 	add hl, bc
 	ld a, $f1
 	ld [wFE_FarBank], a
-	call $c8a3
+	call FE_FarReadWord
 	ld l, c
 	ld h, b
 	inc hl
-	call $c8b9
+	call FE_FarReadByte
 	ld a, c
 .loop:
 	push af
@@ -1384,11 +1384,11 @@ FE_TurnChoiceLeft::
 	add hl, bc
 	ld a, $f1
 	ld [wFE_FarBank], a
-	call $c8a3
+	call FE_FarReadWord
 	ld l, c
 	ld h, b
 	inc hl
-	call $c8b9
+	call FE_FarReadByte
 	ld a, c
 .loop:
 	push af
@@ -1956,7 +1956,7 @@ FE_DrawBigLetter::
 	add hl, bc
 	ld a, $f0
 	ld [wFE_FarBank], a
-	call $c8b9
+	call FE_FarReadByte
 	ld l, c
 	ld h, $00
 	add hl, hl
@@ -2049,7 +2049,7 @@ FE_DrawBigLetterTile::
 	push bc
 	ldh a, [hFE_Scratch + 3]
 	ld [wFE_FarBank], a
-	call $c8b9
+	call FE_FarReadByte
 	ld a, c
 	swap a
 	ld h, a
@@ -2187,7 +2187,7 @@ FE_DrawBannerBorder::
 FE_CopyFarBytesTwice::
 	push af
 	push bc
-	call $c8b9
+	call FE_FarReadByte
 	ld a, c
 	pop bc
 	ld [de], a
@@ -2291,7 +2291,7 @@ FE_CopyBannerPiece::
 
 
 FE_FarCopyB::
-	call $c8b9
+	call FE_FarReadByte
 	ld a, c
 	ld [de], a
 	inc de
@@ -3617,7 +3617,7 @@ FE_LinkCranky1_AfterGame::
 	ld a, BANK(FE_LinkGameResults)
 	ld hl, FE_LinkGameResults
 	call FarCall_A_HL
-	jp FE_RestorePalette7.continue
+	jp FE_RestorePalette7.return_to_menu
 
 .start:
 	ld a, $01
@@ -3672,7 +3672,7 @@ FE_LinkFishing1_AfterGame::
 	ld a, BANK(FE_LinkGameResults)
 	ld hl, FE_LinkGameResults
 	call FarCall_A_HL
-	jp FE_RestorePalette7.continue
+	jp FE_RestorePalette7.return_to_menu
 
 .show_menu:
 	ld a, BANK(FE_EnableInterrupts_VBlankOnly)
@@ -3795,7 +3795,7 @@ FE_LinkCranky2_AfterGame::
 	ld a, BANK(FE_LinkGameResults)
 	ld hl, FE_LinkGameResults
 	call FarCall_A_HL
-	jp FE_RestorePalette7.continue
+	jp FE_RestorePalette7.return_to_menu
 
 .continue:
 	ld a, $01
@@ -3850,7 +3850,7 @@ FE_LinkFishing2_AfterGame::
 	ld a, BANK(FE_LinkGameResults)
 	ld hl, FE_LinkGameResults
 	call FarCall_A_HL
-	jp FE_RestorePalette7.continue
+	jp FE_RestorePalette7.return_to_menu
 
 
 FE_Link_Nop::
@@ -4236,16 +4236,16 @@ FE_Link_ExchangeChoices::
 
 
 FE_Link_AgreeOnChoices::
-	ld hl, $ff9d
+	ld hl, hFE_LinkBuffer
 	call FE_Link_MajorityOfThree
 	ld [wFE_Ring], a
-	ld hl, $ffa0
+	ld hl, hFE_LinkBuffer + 3
 	call FE_Link_MajorityOfThree
 	ld [wFE_RingItem], a
-	ld hl, $ffa3
+	ld hl, hFE_LinkBuffer + 6
 	call FE_Link_MajorityOfThree
 	ldh [hFE_RandomState], a
-	ld hl, $ffa6
+	ld hl, hFE_LinkBuffer + 9
 	call FE_Link_MajorityOfThree
 	ldh [hFE_RandomState + 1], a
 	ret
@@ -4302,7 +4302,7 @@ FE_RestorePalette7::
 	ldh [rBCPD], a
 	ret
 
-.continue:
+.return_to_menu:
 	ld a, BANK(FE_FadeOut)
 	ld hl, FE_FadeOut
 	call FarCall_A_HL

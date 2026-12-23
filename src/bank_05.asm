@@ -220,7 +220,7 @@ WorldMap_DrawLevelMarkers::
 .loop_41a2:
 	push bc
 	push hl
-	ld h, $c8
+	ld h, HIGH(wMapNodeState)
 	ld l, c
 	ld a, [hl]
 	cp $ff
@@ -290,7 +290,7 @@ WorldMap_DrawCursor::
 	push hl
 	ld a, [wMapNode]
 	ld c, a
-	ld b, $ca
+	ld b, HIGH(wMapNodePaths)
 	ld a, [bc]
 	ld e, a
 	or a

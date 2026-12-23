@@ -28,24 +28,24 @@ GroundEnemy_Walk::
 	call Obj_PatrolOnTerrain
 	call AnimateObject
 	call DespawnIfOutOfRange
-	jp RunObjects.else
+	jp NextObject
 
 
 DroppedEnemy::
 	call Obj_MoveOnTerrain
-	ld hl, wObjects + OBJ_VAR_0A
+	ld hl, wObjects + OBJ_CONTACT
 	add hl, bc
 	bit 1, [hl]
-	jr z, .skip
-	ld hl, wPlayer + OBJ_XVEL
+	jr z, .animate
+	ld hl, wObjects + OBJ_XVEL
 	call NegateObjectWord
-	ld hl, wPlayer + OBJ_TARGET_XVEL
+	ld hl, wObjects + OBJ_TARGET_XVEL
 	call NegateObjectWord
 	call Obj_TurnAround
-.skip:
+.animate:
 	call AnimateObject
 	call DespawnIfOutOfRange
-	jp RunObjects.else
+	jp NextObject
 
 
 LevelExit_Touch::
@@ -53,7 +53,7 @@ LevelExit_Touch::
 	and $7f
 	cp $1a
 	jr z, .skip
-	ld a, [wPlayer + OBJ_VAR_37]
+	ld a, [wPlayer + PLAYER_HOLD_KIND]
 	cp $04
 	jr z, .skip
 	ld a, [wLevelKind]
@@ -62,7 +62,7 @@ LevelExit_Touch::
 	jr z, .skip
 	ldh a, [hJoyHeld]
 	and $10
-	jr z, .continue
+	jr z, .jp_next_object
 .skip:
 	ld hl, wObjects + OBJ_COLLISION
 	add hl, bc
@@ -76,24 +76,24 @@ LevelExit_Touch::
 	add a, a
 	inc a
 	ld l, a
-	ld h, $d4
+	ld h, HIGH(wBonusesFound)
 	res 7, [hl]
 	rst_farcall Player_BeginExit
 	pop bc
-.continue:
+.jp_next_object:
 	jp CheckPlayerContact.next_object
 
 
 ReturnExit_Touch::
-	ld hl, wObjects + OBJ_VAR_2E
+	ld hl, wObjects + RETURN_BUTTONS
 	add hl, bc
 	ld a, [hl]
 	or a
-	jr z, .skip
+	jr z, .leave
 	ld hl, hJoyHeld
 	and [hl]
-	jr z, .continue
-.skip:
+	jr z, .jp_next_object
+.leave:
 	ld hl, wObjects + OBJ_COLLISION
 	add hl, bc
 	ld [hl], $00
@@ -103,7 +103,7 @@ ReturnExit_Touch::
 	ld a, [wReturnEntrance + 1]
 	ld [hli], a
 	rst_farcall Player_ExitToEntrance
-.continue:
+.jp_next_object:
 	jp CheckPlayerContact.next_object
 
 
@@ -114,14 +114,14 @@ GiveExtraLife::
 	cp $ff
 	ret z
 	cp $99
-	jr z, .else
+	jr z, .over_99
 	or a
 	inc a
 	daa
 	ld [wLives], a
 	ret
 
-.else:
+.over_99:
 	ld a, [wLivesOver99]
 	cp $ff
 	ret z
@@ -135,22 +135,22 @@ LoseLife::
 	ld [wSFXQueue + 3], a
 	ld a, [wLivesOver99]
 	or a
-	jr z, .else
+	jr z, .no_spares
 	dec a
 	ld [wLivesOver99], a
 	ret
 
-.else:
+.no_spares:
 	xor a
 	ld a, [wLives]
 	or a
-	jr z, .done
+	jr z, .last_life
 	dec a
 	daa
 	ld [wLives], a
 	ret
 
-.done:
+.last_life:
 	dec a
 	ld [wLives], a
 	ret
@@ -168,40 +168,40 @@ SetOrbitPosition::
 	ld d, [hl]
 	xor a
 	bit 5, d
-	jr z, .skip_4107
+	jr z, .x_bit_4
 	add a, e
-.skip_4107:
+.x_bit_4:
 	sra e
 	bit 4, d
-	jr z, .skip_410e
+	jr z, .x_bit_3
 	add a, e
-.skip_410e:
+.x_bit_3:
 	sra e
 	bit 3, d
-	jr z, .skip_4115
+	jr z, .x_bit_2
 	add a, e
-.skip_4115:
+.x_bit_2:
 	sra e
 	bit 2, d
-	jr z, .skip_411c
+	jr z, .x_bit_1
 	add a, e
-.skip_411c:
+.x_bit_1:
 	sra e
 	bit 1, d
-	jr z, .skip_4123
+	jr z, .x_bit_0
 	add a, e
-.skip_4123:
+.x_bit_0:
 	sra e
 	bit 0, d
-	jr z, .skip_412a
+	jr z, .x_scaled
 	add a, e
-.skip_412a:
+.x_scaled:
 	ld e, a
 	rlca
 	ld d, $00
-	jr nc, .skip_4131
+	jr nc, .got_x_high
 	dec d
-.skip_4131:
+.got_x_high:
 	ld hl, wObjects + OBJ_XVEL
 	add hl, bc
 	ld a, [hli]
@@ -227,40 +227,40 @@ SetOrbitPosition::
 	ld d, [hl]
 	xor a
 	bit 5, d
-	jr z, .skip_4158
+	jr z, .y_bit_4
 	add a, e
-.skip_4158:
+.y_bit_4:
 	sra e
 	bit 4, d
-	jr z, .skip_415f
+	jr z, .y_bit_3
 	add a, e
-.skip_415f:
+.y_bit_3:
 	sra e
 	bit 3, d
-	jr z, .skip_4166
+	jr z, .y_bit_2
 	add a, e
-.skip_4166:
+.y_bit_2:
 	sra e
 	bit 2, d
-	jr z, .skip_416d
+	jr z, .y_bit_1
 	add a, e
-.skip_416d:
+.y_bit_1:
 	sra e
 	bit 1, d
-	jr z, .skip_4174
+	jr z, .y_bit_0
 	add a, e
-.skip_4174:
+.y_bit_0:
 	sra e
 	bit 0, d
-	jr z, .skip_417b
+	jr z, .y_scaled
 	add a, e
-.skip_417b:
+.y_scaled:
 	ld e, a
 	rlca
 	ld d, $00
-	jr nc, .skip_4182
+	jr nc, .got_y_high
 	dec d
-.skip_4182:
+.got_y_high:
 	ld hl, wObjects + OBJ_YVEL
 	add hl, bc
 	ld a, [hli]
@@ -286,25 +286,25 @@ Enemy_HandleContact::
 	ldh a, [hContactObject + 1]
 	ld d, a
 	or e
-	jr nz, .else
+	jr nz, .hit_by_object
 	call CheckPlayerAttack
-	jr nc, .done_41d0
+	jr nc, .survived
 	call BouncePlayer
-	jr .continue
+	jr .defeat
 
-.else:
+.hit_by_object:
 	push bc
 	ld b, d
 	ld c, e
 	call BreakBarrel
 	pop bc
-.continue:
+.defeat:
 	call DefeatObject
-	ld hl, wObjects + OBJ_VAR_2C
+	ld hl, wObjects + OBJ_KIND
 	add hl, bc
 	ld a, [hl]
 	add a, a
-	jr z, .done_41ce
+	jr z, .defeated
 	ld e, a
 	ld d, $00
 	ld hl, $41d2
@@ -315,11 +315,11 @@ Enemy_HandleContact::
 	add hl, bc
 	ld [hli], a
 	ld [hl], d
-.done_41ce:
+.defeated:
 	scf
 	ret
 
-.done_41d0:
+.survived:
 	xor a
 	ret
 
@@ -397,15 +397,15 @@ Obj_FaceMovement::
 
 
 Obj_PatrolOnTerrain::
-	ld hl, wObjects + OBJ_VAR_0A
+	ld hl, wObjects + OBJ_CONTACT
 	add hl, bc
 	bit 1, [hl]
-	jr z, .skip
-	ld hl, wPlayer + OBJ_TARGET_XVEL
+	jr z, .check_range
+	ld hl, wObjects + OBJ_TARGET_XVEL
 	call NegateObjectWord
-	ld hl, wPlayer + OBJ_XVEL
+	ld hl, wObjects + OBJ_XVEL
 	call NegateObjectWord
-.skip:
+.check_range:
 	call TurnAtRangeLimitX
 	call Obj_TurnAround
 	jr Obj_MoveOnTerrain
@@ -439,7 +439,7 @@ Obj_TurnAround::
 	ld hl, wObjects + OBJ_ANIM_FLAGS
 	add hl, bc
 	ld [hl], $88
-	ld hl, wObjects + OBJ_VAR_2C
+	ld hl, wObjects + OBJ_KIND
 	add hl, bc
 	ld a, [hl]
 	add a, a
@@ -562,10 +562,10 @@ CheckPlayerContact::
 	ldh [hContactMask], a
 	ld a, b
 	or c
-	jr nz, .skip_440c
-	ld hl, wPlayer + OBJ_VAR_2E
+	jr nz, .store_object
+	ld hl, wPlayer + PLAYER_STATE
 	res 7, [hl]
-.skip_440c:
+.store_object:
 	ld hl, hContactObject
 	ld a, c
 	ld [hli], a
@@ -598,31 +598,31 @@ CheckPlayerContact::
 	ldh [hScratch + 4], a
 	ld a, [hli]
 	ldh [hScratch + 6], a
-	jr z, .else
+	jr z, .not_flipped
 	ldh a, [hScratch]
 	sub [hl]
 	ldh [hScratch], a
 	ldh a, [hScratch + 1]
 	sbc a, $00
 	bit 7, [hl]
-	jr z, .skip_4450
+	jr z, .got_left_flipped
 	inc a
-.skip_4450:
+.got_left_flipped:
 	ldh [hScratch + 1], a
-	jr .continue
+	jr .get_top
 
-.else:
+.not_flipped:
 	ldh a, [hScratch]
 	add a, [hl]
 	ldh [hScratch], a
 	ldh a, [hScratch + 1]
 	adc a, $00
 	bit 7, [hl]
-	jr z, .skip_4462
+	jr z, .got_left
 	dec a
-.skip_4462:
+.got_left:
 	ldh [hScratch + 1], a
-.continue:
+.get_top:
 	inc hl
 	ldh a, [hScratch + 2]
 	add a, [hl]
@@ -630,21 +630,21 @@ CheckPlayerContact::
 	ldh a, [hScratch + 3]
 	adc a, $00
 	bit 7, [hl]
-	jr z, .skip_4473
+	jr z, .got_top
 	dec a
-.skip_4473:
+.got_top:
 	ldh [hScratch + 3], a
 	push bc
 	ld bc, $0040
-.loop:
+.check_object:
 	ld hl, hContactObject
 	ld a, [hli]
 	cp c
-	jr nz, .skip_4485
+	jr nz, .check_collision
 	ld a, [hl]
 	cp b
 	jp z, .next_object
-.skip_4485:
+.check_collision:
 	ld hl, wObjects + OBJ_COLLISION
 	add hl, bc
 	ldh a, [hContactMask]
@@ -664,14 +664,14 @@ CheckPlayerContact::
 	sbc a, [hl]
 	ld d, a
 	rlca
-	jr nc, .skip_44ac
+	jr nc, .check_x_distance
 	xor a
 	sub e
 	ld e, a
 	ld a, $00
 	sbc a, d
 	ld d, a
-.skip_44ac:
+.check_x_distance:
 	or a
 	jr nz, .next_object
 	ld a, e
@@ -711,9 +711,9 @@ CheckPlayerContact::
 	ldh a, [hTempY + 1]
 	adc a, $00
 	bit 7, [hl]
-	jr z, .skip_44ec
+	jr z, .got_other_top
 	dec a
-.skip_44ec:
+.got_other_top:
 	ld d, a
 	ldh a, [hScratch + 2]
 	sub e
@@ -722,14 +722,14 @@ CheckPlayerContact::
 	sbc a, d
 	ld d, a
 	rlca
-	jr nc, .skip_44ff
+	jr nc, .check_y_distance
 	xor a
 	sub e
 	ld e, a
 	ld a, $00
 	sbc a, d
 	ld d, a
-.skip_44ff:
+.check_y_distance:
 	or a
 	jr nz, .next_object
 	ld d, e
@@ -753,13 +753,13 @@ CheckPlayerContact::
 	sub c
 	ld b, a
 	cp $08
-	jp nz, .loop
+	jp nz, .check_object
 	pop bc
 	ret
 
 
 SpellBonus_CheckTouch::
-	ld hl, wObjects + OBJ_VAR_2E
+	ld hl, wObjects + BONUS_GAME
 	add hl, bc
 	ld a, [hli]
 	ld d, [hl]
@@ -768,61 +768,61 @@ SpellBonus_CheckTouch::
 	add hl, de
 	ld a, [hl]
 	or a
-	jr nz, .done
+	jr nz, .ignored
 	ld hl, wObjects + OBJ_ANIM_WORD
 	add hl, de
 	or [hl]
-	jr nz, .done
+	jr nz, .ignored
 	inc [hl]
 	ret
 
-.done:
+.ignored:
 	xor a
 	ret
 
 
 SpellBonus_Letter_Touch::
 	call SpellBonus_CheckTouch
-	jr z, .continue
-	ld hl, wObjects + OBJ_VAR_37
+	jr z, .jp_next_object
+	ld hl, wObjects + SPELL_NEXT_LETTER
 	add hl, de
 	ld a, [hl]
-	ld hl, wObjects + OBJ_VAR_33
+	ld hl, wObjects + SPELL_ITEM_LETTER
 	add hl, bc
 	cp [hl]
-	jp nz, .else
+	jp nz, .wrong_letter
 	inc a
-	ld hl, wObjects + OBJ_VAR_37
+	ld hl, wObjects + SPELL_NEXT_LETTER
 	add hl, de
 	ld [hl], a
-	ld hl, wObjects + OBJ_VAR_3A
+	ld hl, wObjects + SPELL_LETTERS_LEFT
 	add hl, de
 	dec [hl]
-	jp nz, .skip
+	jp nz, .right_letter
 	ld hl, wObjects + OBJ_ANIM_WORD + 1
 	add hl, de
 	ld [hl], $01
-.skip:
+.right_letter:
 	ld a, $08
 	ld [wSFXQueue + 1], a
-	jr .continue
+	jr .jp_next_object
 
-.else:
+.wrong_letter:
 	ld hl, wObjects + OBJ_ANIM_WORD + 1
 	add hl, de
 	ld [hl], $02
-	ld hl, wPlayer + OBJ_VAR_31
+	ld hl, wObjects + OBJ_VAR_31
 	call NegateObjectWord
 	ld a, $28
 	ld [wSFXQueue + 1], a
-.continue:
+.jp_next_object:
 	jp CheckPlayerContact.next_object
 
 
 SpellBonus_BlueBanana_Touch::
 	call SpellBonus_CheckTouch
-	jr z, .continue
-	ld hl, wObjects + OBJ_VAR_31
+	jr z, .jp_next_object
+	ld hl, wObjects + SPELL_SPEED
 	add hl, de
 	xor a
 	sub [hl]
@@ -830,14 +830,14 @@ SpellBonus_BlueBanana_Touch::
 	ld a, $00
 	sbc a, [hl]
 	ld [hl], a
-.continue:
+.jp_next_object:
 	jp CheckPlayerContact.next_object
 
 
 SpellBonus_GreenBanana_Touch::
 	call SpellBonus_CheckTouch
-	jr z, .skip
-	ld hl, wObjects + OBJ_VAR_31
+	jr z, .jp_next_object
+	ld hl, wObjects + SPELL_SPEED
 	add hl, de
 	ld a, [hli]
 	add a, $40
@@ -846,182 +846,182 @@ SpellBonus_GreenBanana_Touch::
 	adc a, $00
 	ld d, a
 	cp $05
-	jr nc, .skip
+	jr nc, .jp_next_object
 	ld [hld], a
 	ld [hl], e
-.skip:
+.jp_next_object:
 	jp CheckPlayerContact.next_object
 
 
 MatchBonus_Item_Touch::
-	ld hl, wObjects + OBJ_VAR_2E
+	ld hl, wObjects + BONUS_GAME
 	add hl, bc
 	ld a, [hli]
 	ld d, [hl]
 	ld e, a
-	ld hl, wObjects + OBJ_VAR_36
+	ld hl, wObjects + MATCH_RESULT
 	add hl, de
 	ld a, [hl]
 	or a
-	jr nz, .continue_4633
-	ld hl, wObjects + OBJ_VAR_35
+	jr nz, .jp_next_object
+	ld hl, wObjects + MATCH_TOUCHED
 	add hl, de
 	or [hl]
-	jr nz, .continue_4633
+	jr nz, .jp_next_object
 	inc [hl]
 	ld hl, wObjects + OBJ_COLLISION
 	add hl, bc
 	ld [hl], $00
 	ld hl, wObjects + OBJ_HANDLER
 	add hl, bc
-	ld [hl], $be
+	ld [hl], LOW(MatchBonus_Item_Stopped)
 	inc l
-	ld [hl], $46
-	ld hl, wObjects + OBJ_VAR_2F
+	ld [hl], HIGH(MatchBonus_Item_Stopped)
+	ld hl, wObjects + MATCH_ORDERED
 	add hl, de
 	ld a, [hl]
 	or a
-	jr z, .else_45e9
-	ld hl, wObjects + OBJ_VAR_33
+	jr z, .any_order
+	ld hl, wObjects + MATCH_ITEM_NUMBER
 	add hl, bc
 	ld a, [hl]
-	ld hl, wObjects + OBJ_VAR_32
+	ld hl, wObjects + MATCH_ITEM_PICTURE
 	add hl, bc
 	cp [hl]
-	jr nz, .else_4628
-	ld hl, wObjects + OBJ_VAR_37
+	jr nz, .lose
+	ld hl, wObjects + MATCH_MATCHED
 	add hl, de
 	inc [hl]
-	jr .continue_460f
+	jr .matched
 
-.else_45e9:
-	ld hl, wObjects + OBJ_VAR_37
+.any_order:
+	ld hl, wObjects + MATCH_MATCHED
 	add hl, de
 	ld a, [hl]
 	inc [hl]
 	or a
-	jr nz, .else_4603
-	ld hl, wObjects + OBJ_VAR_32
+	jr nz, .check_same
+	ld hl, wObjects + MATCH_ITEM_PICTURE
 	add hl, bc
 	ld a, [hl]
-	ld hl, wObjects + OBJ_VAR_2E
+	ld hl, wObjects + BONUS_PRIZE
 	add hl, de
 	ld [hl], a
 	ld a, $08
 	ld [wSFXQueue + 1], a
-	jr .continue_4633
+	jr .jp_next_object
 
-.else_4603:
-	ld hl, wObjects + OBJ_VAR_2E
+.check_same:
+	ld hl, wObjects + BONUS_PRIZE
 	add hl, de
 	ld a, [hl]
-	ld hl, wObjects + OBJ_VAR_32
+	ld hl, wObjects + MATCH_ITEM_PICTURE
 	add hl, bc
 	cp [hl]
-	jr nz, .else_4628
-.continue_460f:
+	jr nz, .lose
+.matched:
 	ld a, $08
 	ld [wSFXQueue + 1], a
-	ld hl, wObjects + OBJ_VAR_30
+	ld hl, wObjects + MATCH_COUNT
 	add hl, de
 	ld a, [hl]
-	ld hl, wObjects + OBJ_VAR_37
+	ld hl, wObjects + MATCH_MATCHED
 	add hl, de
 	cp [hl]
-	jr nz, .continue_4633
-	ld hl, wObjects + OBJ_VAR_36
+	jr nz, .jp_next_object
+	ld hl, wObjects + MATCH_RESULT
 	add hl, de
 	ld [hl], $01
-	jr .continue_4633
+	jr .jp_next_object
 
-.else_4628:
-	ld hl, wObjects + OBJ_VAR_36
+.lose:
+	ld hl, wObjects + MATCH_RESULT
 	add hl, de
 	ld [hl], $02
 	ld a, $28
 	ld [wSFXQueue + 1], a
-.continue_4633:
+.jp_next_object:
 	jp CheckPlayerContact.next_object
 
 
 ShuffleBonus_Spot_Touch::
-	ld hl, wObjects + OBJ_VAR_2E
+	ld hl, wObjects + BONUS_GAME
 	add hl, bc
 	ld a, [hli]
 	ld d, [hl]
 	ld e, a
-	ld hl, wObjects + OBJ_VAR_34
+	ld hl, wObjects + SHUFFLE_MOVES_LEFT
 	add hl, de
 	ld a, [hl]
 	or a
-	jr nz, .continue
-	ld hl, wObjects + OBJ_VAR_30
+	jr nz, .jp_next_object
+	ld hl, wObjects + BONUS_RESULT
 	add hl, de
 	ld a, [hl]
 	or a
-	jr nz, .continue
-	ld hl, wObjects + OBJ_VAR_33
+	jr nz, .jp_next_object
+	ld hl, wObjects + SHUFFLE_SPOT
 	add hl, de
 	ld a, [hl]
-	ld hl, wObjects + OBJ_VAR_30
+	ld hl, wObjects + SHUFFLE_ITEM_NUMBER
 	add hl, bc
 	cp [hl]
-	jr z, .else
-	ld hl, wObjects + OBJ_VAR_30
+	jr z, .right_spot
+	ld hl, wObjects + BONUS_RESULT
 	add hl, de
 	ld [hl], $02
 	ld a, $28
 	ld [wSFXQueue + 1], a
-	jr .continue
+	jr .jp_next_object
 
-.else:
-	ld hl, wObjects + OBJ_VAR_30
+.right_spot:
+	ld hl, wObjects + BONUS_RESULT
 	add hl, de
 	ld [hl], $01
 	ld a, $08
 	ld [wSFXQueue + 1], a
-.continue:
+.jp_next_object:
 	jp CheckPlayerContact.next_object
 
 
 StompBonus_Klaptrap_Touch::
-	ld hl, wObjects + OBJ_VAR_2E
+	ld hl, wObjects + BONUS_GAME
 	add hl, bc
 	ld a, [hli]
 	ld d, [hl]
 	ld e, a
-	ld hl, wObjects + OBJ_VAR_30
+	ld hl, wObjects + BONUS_RESULT
 	add hl, de
 	ld a, [hl]
 	or a
-	jr nz, .loop
+	jr nz, .jp_next_object
 	call CheckPlayerAttack
-	jr nc, .continue
+	jr nc, .lose
 	ld a, [wPlayer + OBJ_ANIM_FLAGS]
 	and $7f
 	cp $03
-	jr z, .else
+	jr z, .hurt
 	call BouncePlayer
 	ld hl, ObjInit_StompBonus_Klaptrap_Stomped
 	call ApplyObjInit
 	ldh a, [hContactMask]
 	and $fb
 	ldh [hContactMask], a
-.loop:
+.jp_next_object:
 	jp CheckPlayerContact.next_object
 
-.else:
+.hurt:
 	call HurtPlayer
-.continue:
-	ld hl, wObjects + OBJ_VAR_2E
+.lose:
+	ld hl, wObjects + BONUS_GAME
 	add hl, bc
 	ld a, [hli]
 	ld d, [hl]
 	ld e, a
-	ld hl, wObjects + OBJ_VAR_30
+	ld hl, wObjects + BONUS_RESULT
 	add hl, de
 	ld [hl], $02
-	jr .loop
+	jr .jp_next_object
 
 
 ObjInit_StompBonus_Klaptrap_Stomped::
@@ -1030,26 +1030,26 @@ ObjInit_StompBonus_Klaptrap_Stomped::
 	obj_word OBJ_HANDLER, StompBonus_Klaptrap_Stomped
 	obj_word OBJ_ANIM, Anim_StompBonus_Klaptrap_Stomped
 	obj_byte OBJ_COLLISION, $00
-	obj_byte OBJ_VAR_30, $64
-	obj_byte OBJ_VAR_31, $3c
+	obj_byte STOMP_TIMER, $64
+	obj_byte STOMP_PAUSE, $3c
 	obj_end
 
 StompBonus_Bananas_Touch::
-	ld hl, wObjects + OBJ_VAR_2E
+	ld hl, wObjects + BONUS_GAME
 	add hl, bc
 	ld a, [hli]
 	ld d, [hl]
 	ld e, a
-	ld hl, wObjects + OBJ_VAR_35
+	ld hl, wObjects + STOMP_BUNCHES
 	add hl, de
 	inc [hl]
 	ld a, [hl]
-	ld hl, wObjects + OBJ_VAR_2E
+	ld hl, wObjects + BONUS_GAME
 	add hl, bc
 	ld [hl], a
 	cp $0a
 	jr nz, .jp_BananaBunch_Touch
-	ld hl, wObjects + OBJ_VAR_30
+	ld hl, wObjects + BONUS_RESULT
 	add hl, de
 	ld [hl], $01
 .jp_BananaBunch_Touch:
@@ -1073,7 +1073,7 @@ BonusCoin_Touch::
 	ld hl, wObjects + OBJ_COLLISION
 	add hl, bc
 	ld [hl], $00
-	ld hl, wObjects + OBJ_VAR_2F
+	ld hl, wObjects + FLY_TIMER
 	add hl, bc
 	ld [hl], $20
 	ld hl, wObjects + OBJ_FLAGS
@@ -1093,76 +1093,76 @@ StompBoss_Touch::
 	ld a, [wPlayer + OBJ_ANIM_FLAGS]
 	and $7f
 	cp $03
-	jr z, .skip_477a
+	jr z, .recoil
 	cp $1b
-	jr z, .skip_477a
+	jr z, .recoil
 	cp $0a
-	jr nz, .skip_473c
+	jr nz, .check_attack
 	ld a, [wPlayer + OBJ_YVEL + 1]
 	rlca
-	jr c, .loop
-.skip_473c:
+	jr c, .jp_next_object
+.check_attack:
 	call CheckPlayerAttack
-	jr nc, .else_477f
-	ld hl, wObjects + OBJ_VAR_2F
+	jr nc, .not_attacked
+	ld hl, wObjects + BOSS_GUARD
 	add hl, bc
 	ld a, [hl]
 	or a
-	jr nz, .else_476c
+	jr nz, .guarded
 	inc a
 	ld [hld], a
 	ld a, [hl]
 	inc a
 	cp $05
-	jr z, .else_4790
+	jr z, .defeated
 	cp $0a
-	jr z, .else_4790
+	jr z, .defeated
 	ld [hl], a
-	ld hl, wObjects + OBJ_VAR_35
+	ld hl, wObjects + BOSS_KIND
 	add hl, bc
 	bit 0, [hl]
 	ld hl, ObjInit_VeryGnawty_Hit
-	jr z, .skip_4764
+	jr z, .apply_hit
 	ld hl, ObjInit_MasterNecky_Withdraw_1
-.skip_4764:
+.apply_hit:
 	call ApplyObjInit
 	call BouncePlayer
-	jr .loop
+	jr .jp_next_object
 
-.else_476c:
-	ld hl, wObjects + OBJ_VAR_35
+.guarded:
+	ld hl, wObjects + BOSS_KIND
 	add hl, bc
 	bit 0, [hl]
-	jr z, .skip_477a
+	jr z, .recoil
 	ld hl, ObjInit_MasterNecky_Recoil
 	call ApplyObjInit
-.skip_477a:
+.recoil:
 	call Player_Recoil
-	jr .loop
+	jr .jp_next_object
 
-.else_477f:
-	ld hl, wObjects + OBJ_VAR_35
+.not_attacked:
+	ld hl, wObjects + BOSS_KIND
 	add hl, bc
 	bit 0, [hl]
-	jr nz, .loop
+	jr nz, .jp_next_object
 	ld hl, ObjInit_VeryGnawty_Recoil
 	call ApplyObjInit
-.loop:
+.jp_next_object:
 	jp CheckPlayerContact.next_object
 
-.else_4790:
+.defeated:
 	ld a, $50
 	ld [wCameraPlayerX], a
-	ld hl, wObjects + OBJ_VAR_35
+	ld hl, wObjects + BOSS_KIND
 	add hl, bc
 	bit 0, [hl]
 	ld hl, ObjInit_BossDefeated_1
-	jr z, .skip_47a3
+	jr z, .apply_defeat
 	ld hl, ObjInit_MasterNecky_Defeated
-.skip_47a3:
+.apply_defeat:
 	call ApplyObjInit
 	call BouncePlayer
-	jr .loop
+	jr .jp_next_object
 
 
 ObjInit_VeryGnawty_Hit::
@@ -1216,30 +1216,30 @@ QueenB_Touch::
 	ld d, [hl]
 	ld e, a
 	or d
-	jr nz, .else
+	jr nz, .hit_by_barrel
 	call HurtPlayer
-	jr .continue
+	jr .jp_next_object
 
-.else:
+.hit_by_barrel:
 	push bc
 	ld b, d
 	ld c, e
 	call BreakBarrel
 	pop bc
-	ld hl, wObjects + OBJ_VAR_2F
+	ld hl, wObjects + BOSS_GUARD
 	add hl, bc
 	bit 0, [hl]
-	jr nz, .continue
-	ld hl, wObjects + OBJ_VAR_2E
+	jr nz, .jp_next_object
+	ld hl, wObjects + BOSS_HITS
 	add hl, bc
 	ld a, [hl]
 	inc a
 	ld [hl], a
 	cp $05
 	ld hl, ObjInit_BossDefeated_2
-	jr z, .skip_4827
+	jr z, .apply_hit
 	ld hl, ObjInit_QueenB_Hit
-.skip_4827:
+.apply_hit:
 	call ApplyObjInit
 	ld hl, wObjects + OBJ_X
 	add hl, bc
@@ -1250,15 +1250,15 @@ QueenB_Touch::
 	sbc a, [hl]
 	rlca
 	ld de, $0200
-	jr c, .skip_4840
+	jr c, .set_speed
 	ld de, $fe00
-.skip_4840:
+.set_speed:
 	ld hl, wObjects + OBJ_XVEL
 	add hl, bc
 	ld a, e
 	ld [hli], a
 	ld [hl], d
-.continue:
+.jp_next_object:
 	jp CheckPlayerContact.next_object
 
 
@@ -1266,8 +1266,8 @@ ObjInit_QueenB_Hit::
 	obj_byte OBJ_BANK, BANK(QueenB_Hit)
 	obj_word OBJ_HANDLER, QueenB_Hit
 	obj_word OBJ_ANIM, Anim_QueenB_Hit
-	obj_byte OBJ_VAR_2F, $01
-	obj_byte OBJ_VAR_30, $50
+	obj_byte BOSS_GUARD, $01
+	obj_byte QUEEN_B_TIMER, $50
 	obj_byte OBJ_COLLISION, $00
 	obj_word OBJ_XACCEL, $0010
 	obj_word OBJ_TARGET_XVEL, $0000
@@ -1290,18 +1290,18 @@ ObjInit_BossDefeated_2::
 	obj_end
 
 KingKRool_Touch::
-	ld hl, wObjects + OBJ_VAR_2F
+	ld hl, wObjects + BOSS_GUARD
 	add hl, bc
 	ld a, [hl]
 	rrca
 	jr nc, .else
 	call HurtPlayer
-	jr .continue_48d4
+	jr .jp_next_object
 
 .else:
 	call CheckPlayerAttack
-	jr nc, .continue_48d4
-	ld hl, wObjects + OBJ_VAR_2E
+	jr nc, .jp_next_object
+	ld hl, wObjects + BOSS_HITS
 	add hl, bc
 	ld a, [hl]
 	inc a
@@ -1309,35 +1309,35 @@ KingKRool_Touch::
 	inc [hl]
 	cp $07
 	ld hl, ObjInit_KingKRool_FakeDefeat
-	jr z, .skip
+	jr z, .apply_hit
 	cp $0a
 	ld hl, ObjInit_BossDefeated_3
-	jr z, .skip
+	jr z, .apply_hit
 	ld hl, ObjInit_KingKRool_BeginRuns_1
-.skip:
+.apply_hit:
 	call ApplyObjInit
 	ld hl, wObjects + OBJ_SPAWN_INDEX
 	add hl, bc
 	ld a, [hl]
 	ldh [hSavedSlot], a
 	ld l, a
-	ld h, $af
+	ld h, HIGH(sSpawnGroupCount)
 	ld a, [hl]
 	or a
-	jr z, .continue_48cc
+	jr z, .play_sound
 	push bc
-	ld hl, wObjects + OBJ_VAR_33
+	ld hl, wObjects + K_ROOL_CROWN
 	add hl, bc
 	ld a, [hli]
 	ld b, [hl]
 	ld c, a
 	call DeleteObject
 	pop bc
-.continue_48cc:
+.play_sound:
 	ld a, $50
 	ld [wSFXQueue + 1], a
 	call BouncePlayer
-.continue_48d4:
+.jp_next_object:
 	jp CheckPlayerContact.next_object
 
 
@@ -1345,7 +1345,7 @@ ObjInit_KingKRool_BeginRuns_1::
 	obj_byte OBJ_BANK, BANK(KingKRool_BeginRuns)
 	obj_word OBJ_HANDLER, KingKRool_BeginRuns
 	obj_byte OBJ_COLLISION, $00
-	obj_byte OBJ_VAR_30, $1e
+	obj_byte K_ROOL_TIMER, $1e
 	obj_word OBJ_ANIM, Anim_KingKRool_BeginRuns_1
 	obj_byte OBJ_ANIM_FLAGS, $80
 	obj_end
@@ -1367,7 +1367,7 @@ ObjInit_BossDefeated_3::
 	obj_end
 
 Player_FreeFlight::
-	ld hl, wPlayer + OBJ_VAR_2E
+	ld hl, wPlayer + PLAYER_STATE
 	set 0, [hl]
 	ldh a, [hJoyHeld]
 	ld de, $0000
@@ -1402,7 +1402,7 @@ Player_FreeFlight::
 	jr z, .skip_4946
 	xor a
 	ld [wFreeFlight], a
-	ld hl, wPlayer + OBJ_VAR_2E
+	ld hl, wPlayer + PLAYER_STATE
 	res 0, [hl]
 .skip_4946:
 	call ApplyVelocity
@@ -1411,7 +1411,7 @@ Player_FreeFlight::
 
 Player_EnterLevel::
 	xor a
-	ld [wPlayer + OBJ_VAR_3B], a
+	ld [wPlayer + PLAYER_BOUNCES], a
 	push bc
 	call AllocObject
 	ld hl, wObjects + OBJ_FLAGS
@@ -1424,10 +1424,10 @@ Player_EnterLevel::
 	inc l
 	ld [hl], HIGH(LevelFadeIn)
 	pop bc
-	ld a, [wPlayer + OBJ_VAR_3A]
+	ld a, [wPlayer + PLAYER_ENTRY]
 	cp $03
 	jr nz, Player_EnterLevel_Begin
-	ld hl, wPlayer + OBJ_VAR_2E
+	ld hl, wPlayer + PLAYER_STATE
 	set 0, [hl]
 	ld a, $50
 	ld [wCameraPlayerX], a
@@ -1435,7 +1435,7 @@ Player_EnterLevel::
 	ld [wCameraPlayerY], a
 	ld hl, ObjInit_Player_EnterInBarrel
 	call InitObject
-	jp RunObjects.else
+	jp NextObject
 
 
 ObjInit_Player_EnterInBarrel::
@@ -1447,7 +1447,7 @@ ObjInit_Player_EnterInBarrel::
 	obj_byte OBJ_ANIM_TIMER, $00
 	obj_word OBJ_TARGET_YVEL, $07ff
 	obj_word OBJ_YACCEL, $0080
-	obj_word OBJ_VAR_30, $001e
+	obj_word PLAYER_BLINK_TIMER, $001e
 	obj_end
 
 Player_EnterLevel_Begin::
@@ -1459,79 +1459,79 @@ Player_EnterLevel_Begin::
 	ld [wPlayer + OBJ_LAYER], a
 	ld a, [wEntranceKind]
 	and $40
-	jr z, .skip_49b9
+	jr z, .choose_player
 	ld a, [wPlayer + OBJ_OAM_ATTR]
 	or $20
 	ld [wPlayer + OBJ_OAM_ATTR], a
-.skip_49b9:
+.choose_player:
 	ld a, [wLevelKind]
 	and $70
-	jr nz, .else_49ed
+	jr nz, .animal_level
 	ld a, [wLevelKind]
 	and $08
-	jr nz, .skip_49ce
+	jr nz, .start_as_kong
 	ld a, [wKongs]
 	bit 3, a
-	jr nz, .else_49fb
-.skip_49ce:
+	jr nz, .keep_animal
+.start_as_kong:
 	ld a, [wLevelKind]
 	and $0f
 	cp $07
-	jr z, .else_49e8
+	jr z, .in_water
 	ld a, [wLevelKind]
 	cp $02
-	jr nz, .skip_49e3
-	ld hl, wPlayer + OBJ_VAR_30
+	jr nz, .on_land
+	ld hl, wPlayer + PLAYER_BLINK_TIMER
 	set 2, [hl]
-.skip_49e3:
+.on_land:
 	call Player_SetKongOnLand
-	jr .else_4a1b
+	jr .check_entry
 
-.else_49e8:
+.in_water:
 	call Player_SetKongSwimming
-	jr .else_4a1b
+	jr .check_entry
 
-.else_49ed:
+.animal_level:
 	cp $10
-	jr z, .else_4a0c
+	jr z, .rambi
 	cp $20
-	jr z, .else_4a11
+	jr z, .expresso
 	cp $30
-	jr z, .else_4a16
-	jr .continue
+	jr z, .enguarde
+	jr .winky
 
-.else_49fb:
+.keep_animal:
 	swap a
 	and $0f
-	jr z, .else_4a0c
+	jr z, .rambi
 	dec a
-	jr z, .else_4a11
+	jr z, .expresso
 	dec a
-	jr z, .else_4a16
-.continue:
+	jr z, .enguarde
+.winky:
 	call Player_SetWinky
-	jr .else_4a1b
+	jr .check_entry
 
-.else_4a0c:
+.rambi:
 	call Player_SetRambi
-	jr .else_4a1b
+	jr .check_entry
 
-.else_4a11:
+.expresso:
 	call Player_SetExpresso
-	jr .else_4a1b
+	jr .check_entry
 
-.else_4a16:
+.enguarde:
 	call Player_SetEnguarde
-	jr .else_4a1b
+	jr .check_entry
 
-.else_4a1b:
-	ld a, [wPlayer + OBJ_VAR_3A]
+.check_entry:
+	ld a, [wPlayer + PLAYER_ENTRY]
 	cp $02
-	jr z, .else_4a25
-.loop:
-	jp RunObjects.else
+	jr z, .launched
+.jp_NextObject:
+	jp NextObject
 
-.else_4a25:
+.launched:
 	ld a, $14
 	ld [wSFXQueue + 3], a
 	ld hl, wPlayer + OBJ_XVEL
@@ -1551,41 +1551,41 @@ Player_EnterLevel_Begin::
 	inc l
 	ld [hl], HIGH(Player_Launched)
 	ld a, $ff
-	ld [wPlayer + OBJ_VAR_31], a
+	ld [wPlayer + PLAYER_LOCK_TIMER], a
 	ld a, $01
-	ld [wPlayer + OBJ_VAR_32], a
-	ld a, [wPlayer + OBJ_VAR_35]
+	ld [wPlayer + PLAYER_COAST_TIMER], a
+	ld a, [wPlayer + PLAYER_ANIMAL]
 	or a
-	jr nz, .else_4a60
+	jr nz, .launched_animal
 	rst_farcall Player_ResetAnim
-	jr .loop
+	jr .jp_NextObject
 
-.else_4a60:
+.launched_animal:
 	cp $08
 	ld de, $46f1
-	jr z, .skip_4a78
+	jr z, .set_animation
 	cp $18
 	ld de, $478f
-	jr z, .skip_4a78
+	jr z, .set_animation
 	cp $28
 	ld de, $46a5
-	jr z, .skip_4a78
+	jr z, .set_animation
 	ld de, $4827
-.skip_4a78:
+.set_animation:
 	ld hl, wPlayer + OBJ_ANIM
 	ld a, e
 	ld [hli], a
 	ld [hl], d
-	jr .loop
+	jr .jp_NextObject
 
 
 Player_SetKongOnLand::
 	ld a, [wKongs]
 	rrca
 	ld a, $01
-	jr nc, .skip_4a8a
+	jr nc, .set_palette
 	ld a, $02
-.skip_4a8a:
+.set_palette:
 	call SetPlayerPalette
 	call Player_StoreFacing
 	ld hl, ObjInit_Player_OnGround
@@ -1594,9 +1594,9 @@ Player_SetKongOnLand::
 	and $0f
 	cp $03
 	ld de, $0080
-	jr nz, .skip_4aa5
+	jr nz, .set_accel
 	ld de, $0010
-.skip_4aa5:
+.set_accel:
 	ld hl, wPlayer + OBJ_XACCEL
 	ld a, e
 	ld [hli], a
@@ -1622,32 +1622,32 @@ Player_OnGround::
 	jp nz, Player_FreeFlight
 	ld a, [wPlayer + OBJ_TERRAIN_B]
 	and $10
-	jp nz, .else_4cb6
+	jp nz, .start_crawl
 	ldh a, [hJoyHeld]
 	bit 0, a
-	jp nz, .else_4c12
-.loop_4ada:
+	jp nz, .pressed_a
+.check_b:
 	bit 1, a
-	jp nz, .else_4c34
-	ld a, [wPlayer + OBJ_VAR_36]
+	jp nz, .pressed_b
+	ld a, [wPlayer + PLAYER_ROLL_PAUSE]
 	or a
-	jr z, .loop_4ae9
+	jr z, .check_select
 	dec a
-	ld [wPlayer + OBJ_VAR_36], a
-.loop_4ae9:
+	ld [wPlayer + PLAYER_ROLL_PAUSE], a
+.check_select:
 	ldh a, [hJoyPressed]
 	bit 2, a
-	jp nz, .else_4cab
-.loop_4af0:
+	jp nz, .swap_kongs
+.check_down:
 	ldh a, [hJoyHeld]
 	bit 7, a
-	jr nz, .else_4b28
-.loop_4af6:
+	jr nz, .start_crouch
+.check_direction:
 	ldh a, [hJoyHeld]
 	bit 4, a
-	jr nz, .else_4b44
+	jr nz, .held_right
 	bit 5, a
-	jp nz, .else_4bab
+	jp nz, .held_left
 	xor a
 	ld hl, wPlayer + OBJ_TARGET_XVEL
 	ld [hli], a
@@ -1655,24 +1655,24 @@ Player_OnGround::
 	ld hl, wPlayer + OBJ_XVEL
 	ld a, [hli]
 	or [hl]
-	jr nz, .loop_4b1d
+	jr nz, .update
 	ld hl, wPlayer + OBJ_ANIM_FLAGS
 	bit 7, [hl]
-	jr nz, .loop_4b1d
+	jr nz, .update
 	ld a, $00
 	cp [hl]
-	jr z, .loop_4b1d
+	jr z, .update
 	call SetPlayerAnimation
-.loop_4b1d:
+.update:
 	call Player_ApplySlope_Entry
 	ld a, $5e
 	call CheckPlayerContact
 	jp HurtKong_RunAway.common_update
 
-.else_4b28:
-	ld a, [wPlayer + OBJ_VAR_0A]
+.start_crouch:
+	ld a, [wPlayer + OBJ_CONTACT]
 	rrca
-	jr nc, .loop_4af6
+	jr nc, .check_direction
 	ld hl, wPlayer + OBJ_HANDLER
 	ld [hl], LOW(Player_Crouch)
 	inc l
@@ -1684,47 +1684,47 @@ Player_OnGround::
 	add hl, bc
 	ld [hli], a
 	ld [hl], a
-	jr .loop_4b1d
+	jr .update
 
-.else_4b44:
+.held_right:
 	ld a, [wPlayer + OBJ_TERRAIN_B]
 	bit 3, a
-	jr nz, .skip_4b52
+	jr nz, .walk_right
 	and $07
 	cp $06
-	jp nc, .loop_4b1d
-.skip_4b52:
+	jp nc, .update
+.walk_right:
 	ld e, $00
 	call Player_SetFacingBits
 	ldh a, [hJoyUsed]
 	bit 1, a
-	jr z, .else_4b76
+	jr z, .no_run_right
 	ld de, $0200
 	ld hl, wObjects + OBJ_ANIM_FLAGS
 	add hl, bc
 	ld a, [hl]
 	cp $88
-	jr z, .skip_4b8d
+	jr z, .set_speed_right
 	and $7f
 	cp $02
-	jr z, .skip_4b8d
+	jr z, .set_speed_right
 	ld a, $82
 	call SetPlayerAnimation
-	jr .skip_4b8d
+	jr .set_speed_right
 
-.else_4b76:
+.no_run_right:
 	ld de, $0133
 	ld hl, wObjects + OBJ_ANIM_FLAGS
 	add hl, bc
 	ld a, [hl]
 	cp $88
-	jr z, .skip_4b8d
+	jr z, .set_speed_right
 	and $7f
 	cp $01
-	jr z, .skip_4b8d
+	jr z, .set_speed_right
 	ld a, $81
 	call SetPlayerAnimation
-.skip_4b8d:
+.set_speed_right:
 	ld hl, wObjects + OBJ_TARGET_XVEL
 	add hl, bc
 	ld a, e
@@ -1733,55 +1733,55 @@ Player_OnGround::
 	ld hl, wObjects + OBJ_OAM_ATTR
 	add hl, bc
 	bit 5, [hl]
-	jr z, .skip_4ba8
+	jr z, .right_done
 	ld hl, wObjects + OBJ_ANIM_FLAGS
 	add hl, bc
 	ld a, $88
 	cp [hl]
-	jr z, .skip_4ba8
+	jr z, .right_done
 	call SetPlayerAnimation
-.skip_4ba8:
-	jp .loop_4b1d
+.right_done:
+	jp .update
 
-.else_4bab:
+.held_left:
 	ld a, [wPlayer + OBJ_TERRAIN_B]
 	bit 3, a
-	jr z, .skip_4bb9
+	jr z, .walk_left
 	and $07
 	cp $06
-	jp nc, .loop_4b1d
-.skip_4bb9:
+	jp nc, .update
+.walk_left:
 	ld e, $0f
 	call Player_SetFacingBits
 	ldh a, [hJoyUsed]
 	bit 1, a
-	jr z, .else_4bdd
+	jr z, .no_run_left
 	ld de, $fe00
 	ld hl, wObjects + OBJ_ANIM_FLAGS
 	add hl, bc
 	ld a, [hl]
 	cp $88
-	jr z, .skip_4bf4
+	jr z, .set_speed_left
 	and $7f
 	cp $02
-	jr z, .skip_4bf4
+	jr z, .set_speed_left
 	ld a, $82
 	call SetPlayerAnimation
-	jr .skip_4bf4
+	jr .set_speed_left
 
-.else_4bdd:
+.no_run_left:
 	ld de, $fecd
 	ld hl, wObjects + OBJ_ANIM_FLAGS
 	add hl, bc
 	ld a, [hl]
 	cp $88
-	jr z, .skip_4bf4
+	jr z, .set_speed_left
 	and $7f
 	cp $01
-	jr z, .skip_4bf4
+	jr z, .set_speed_left
 	ld a, $81
 	call SetPlayerAnimation
-.skip_4bf4:
+.set_speed_left:
 	ld hl, wObjects + OBJ_TARGET_XVEL
 	add hl, bc
 	ld a, e
@@ -1790,41 +1790,41 @@ Player_OnGround::
 	ld hl, wObjects + OBJ_OAM_ATTR
 	add hl, bc
 	bit 5, [hl]
-	jr nz, .skip_4c0f
+	jr nz, .left_done
 	ld hl, wObjects + OBJ_ANIM_FLAGS
 	add hl, bc
 	ld a, $88
 	cp [hl]
-	jr z, .skip_4c0f
+	jr z, .left_done
 	call SetPlayerAnimation
-.skip_4c0f:
-	jp .loop_4b1d
+.left_done:
+	jp .update
 
-.else_4c12:
+.pressed_a:
 	ldh a, [hJoyUsed]
 	bit 0, a
-	jp nz, .loop_4ada
+	jp nz, .check_b
 	set 0, a
 	ldh [hJoyUsed], a
-	ld a, [wPlayer + OBJ_VAR_0A]
+	ld a, [wPlayer + OBJ_CONTACT]
 	rrca
-	jp nc, .loop_4af0
+	jp nc, .check_down
 	ld a, [wPlayer + OBJ_TERRAIN_B]
 	and $07
 	cp $06
-	jp nc, .loop_4af0
+	jp nc, .check_down
 	call Player_Jump
-	jp .loop_4b1d
+	jp .update
 
-.else_4c34:
+.pressed_b:
 	ldh a, [hJoyUsed]
 	bit 1, a
-	jp nz, .loop_4ae9
+	jp nz, .check_select
 	set 1, a
 	ldh [hJoyUsed], a
-	ld a, [wPlayer + OBJ_VAR_0A]
+	ld a, [wPlayer + OBJ_CONTACT]
 	rrca
-	jp nc, .loop_4ae9
+	jp nc, .check_select
 	xor a
 	ld hl, wPlayer + OBJ_TARGET_XVEL
 	ld [hli], a
@@ -1838,33 +1838,33 @@ Player_OnGround::
 	ld [hl], $00
 	ldh a, [hJoyHeld]
 	bit 5, a
-	jr nz, .else_4c7b
+	jr nz, .roll_left
 	bit 4, a
-	jr nz, .else_4c6c
+	jr nz, .roll_right
 	ld hl, wPlayer + OBJ_OAM_ATTR
 	bit 5, [hl]
-	jr nz, .else_4c85
-	jr .else_4c76
+	jr nz, .roll_left_standing
+	jr .roll_right_standing
 
-.else_4c6c:
+.roll_right:
 	ld hl, wPlayer + OBJ_OAM_ATTR
 	res 5, [hl]
 	ld de, $02c2
-	jr .continue
+	jr .start_roll
 
-.else_4c76:
+.roll_right_standing:
 	ld de, $0161
-	jr .continue
+	jr .start_roll
 
-.else_4c7b:
+.roll_left:
 	ld hl, wPlayer + OBJ_OAM_ATTR
 	set 5, [hl]
 	ld de, $fd3e
-	jr .continue
+	jr .start_roll
 
-.else_4c85:
+.roll_left_standing:
 	ld de, $fe9f
-.continue:
+.start_roll:
 	ld hl, wPlayer + OBJ_XVEL
 	ld a, e
 	ld [hli], a
@@ -1878,26 +1878,26 @@ Player_OnGround::
 	ld a, [wKongs]
 	rrca
 	ld a, $0f
-	jr nc, .skip_4ca5
+	jr nc, .set_roll_time
 	ld a, $14
-.skip_4ca5:
-	ld [wPlayer + OBJ_VAR_32], a
-	jp .loop_4b1d
+.set_roll_time:
+	ld [wPlayer + PLAYER_COAST_TIMER], a
+	jp .update
 
-.else_4cab:
+.swap_kongs:
 	call Player_SwapKongs
 	ld a, $00
 	call SetPlayerAnimation
-	jp RunObjects.else
+	jp NextObject
 
-.else_4cb6:
+.start_crawl:
 	ld hl, wPlayer + OBJ_HANDLER
 	ld [hl], LOW(Player_Crawl)
 	inc l
 	ld [hl], HIGH(Player_Crawl)
 	ld a, $9c
 	call SetPlayerAnimation
-	jp .loop_4b1d
+	jp .update
 
 
 Player_InAir::
@@ -1908,35 +1908,35 @@ Player_InAir::
 	call Player_SteerX
 	ld a, [wPlayer + OBJ_YVEL + 1]
 	rlca
-	jr c, .skip
+	jr c, .check_landing
 	ld a, [wPlayer + OBJ_ANIM_FLAGS]
 	cp $07
-	jr z, .skip
-	ld hl, wPlayer + OBJ_VAR_0B
+	jr z, .check_landing
+	ld hl, wPlayer + OBJ_GROUND_DIST
 	ld a, [hli]
 	ld d, [hl]
 	ld e, a
 	ld hl, $001e
 	add hl, de
-	jr nc, .skip
+	jr nc, .check_landing
 	ld a, $07
 	call SetPlayerAnimation
-.skip:
-	ld a, [wPlayer + OBJ_VAR_0A]
+.check_landing:
+	ld a, [wPlayer + OBJ_CONTACT]
 	rrca
-	jr nc, .else
+	jr nc, .move
 	ld a, [wPlayer + OBJ_YVEL + 1]
 	rlca
-	jr c, .else
+	jr c, .move
 	call Player_SetKongOnLand
 	ldh a, [hJoyHeld]
 	bit 1, a
-	jr z, .else
+	jr z, .move
 	ld hl, hJoyUsed
 	set 1, [hl]
-	jr .else
+	jr .move
 
-.else:
+.move:
 	call Player_SetGravity
 	call Player_Move
 	ld a, $5e
@@ -1947,34 +1947,34 @@ Player_InAir::
 Player_Crouch::
 	ldh a, [hJoyPressed]
 	bit 1, a
-	jr z, .else_4d3d
+	jr z, .check_stand_up
 	ld hl, hJoyUsed
 	set 1, [hl]
 	ld a, [wKongs]
 	rrca
-	jr c, .else_4d3b
+	jr c, .diddy
 	ld hl, wPlayer + OBJ_HANDLER
 	ld [hl], LOW(Player_HandSlap)
 	inc l
 	ld [hl], HIGH(Player_HandSlap)
 	ld a, $9b
 	call SetPlayerAnimation
-	jr .skip
+	jr .update
 
-.else_4d3b:
-	jr .skip
+.diddy:
+	jr .update
 
-.else_4d3d:
+.check_stand_up:
 	ld a, [wPlayer + OBJ_ANIM_FLAGS]
 	rlca
-	jr c, .skip
+	jr c, .update
 	ldh a, [hJoyHeld]
 	bit 7, a
-	jr nz, .skip
+	jr nz, .update
 	call Player_SetKongOnLand
 	ld a, $98
 	call SetPlayerAnimation
-.skip:
+.update:
 	xor a
 	ld hl, wPlayer + OBJ_TARGET_XVEL
 	ld [hli], a
@@ -2002,9 +2002,9 @@ Player_HandSlap::
 	ld hl, wPlayer + OBJ_OAM_ATTR
 	bit 5, [hl]
 	ld de, $0020
-	jr z, .skip
+	jr z, .place_hitbox
 	ld de, $ffe0
-.skip:
+.place_hitbox:
 	ld hl, wObjects + OBJ_XSUB
 	add hl, bc
 	xor a
@@ -2036,7 +2036,7 @@ ObjInit_HandSlap_Hitbox::
 	obj_byte OBJ_BANK, BANK(HandSlap_Hitbox)
 	obj_word OBJ_HANDLER, HandSlap_Hitbox
 	obj_word OBJ_HITBOX, $0029
-	obj_byte OBJ_VAR_2E, $10
+	obj_byte EFFECT_TIMER, $10
 	obj_end $c3
 
 Unused_Player_HandSlap::
@@ -2045,19 +2045,19 @@ Unused_Player_HandSlap::
 HandSlap_Hitbox::
 	ld a, $84
 	call CheckPlayerContact
-	ld hl, wObjects + OBJ_VAR_2E
+	ld hl, wObjects + EFFECT_TIMER
 	add hl, bc
 	dec [hl]
 	call z, DeleteObject
-	jp RunObjects.else
+	jp NextObject
 
 
 Player_HandSlapEnd::
 	ld a, [wPlayer + OBJ_ANIM_FLAGS]
 	rlca
-	jr c, .skip
+	jr c, .update
 	call Player_SetKongOnLand
-.skip:
+.update:
 	call Player_Move
 	ld a, $de
 	call CheckPlayerContact
@@ -2067,49 +2067,49 @@ Player_HandSlapEnd::
 Player_Roll::
 	ldh a, [hJoyHeld]
 	bit 0, a
-	jp nz, .else_4e81
+	jp nz, .jump
 	bit 5, a
-	jr nz, .else_4e4c
+	jr nz, .held_left
 	bit 4, a
-	jr nz, .else_4e66
-.loop_4df8:
+	jr nz, .held_right
+.check_end:
 	ld a, [wPlayer + OBJ_ANIM_FLAGS]
 	rlca
-	jr c, .else_4e2e
-	ld a, [wPlayer + OBJ_VAR_0A]
+	jr c, .coast
+	ld a, [wPlayer + OBJ_CONTACT]
 	rrca
-	jr nc, .skip
-	ld hl, wPlayer + OBJ_VAR_2E
+	jr nc, .roll_on
+	ld hl, wPlayer + PLAYER_STATE
 	bit 6, [hl]
-	jr z, .else_4e1d
+	jr z, .stop_rolling
 	ldh a, [hJoyUsed]
 	bit 1, a
-	jr z, .else_4e1d
-.skip:
-	ld hl, wPlayer + OBJ_VAR_2E
+	jr z, .stop_rolling
+.roll_on:
+	ld hl, wPlayer + PLAYER_STATE
 	res 6, [hl]
 	ld a, $84
 	call SetPlayerAnimation
-	jr .else_4e2e
+	jr .coast
 
-.else_4e1d:
-	ld a, [wPlayer + OBJ_VAR_36]
+.stop_rolling:
+	ld a, [wPlayer + PLAYER_ROLL_PAUSE]
 	or a
-	jp nz, .else_4e97
+	jp nz, .pause
 	call Player_SetKongOnLand
 	ld a, $0a
-	ld [wPlayer + OBJ_VAR_36], a
-	jr .loop_4e3a
+	ld [wPlayer + PLAYER_ROLL_PAUSE], a
+	jr .move
 
-.else_4e2e:
-	ld hl, wPlayer + OBJ_VAR_32
+.coast:
+	ld hl, wPlayer + PLAYER_COAST_TIMER
 	ld a, [hl]
 	dec [hl]
 	or a
-	jr nz, .loop_4e3a
+	jr nz, .move
 	ld [hl], a
 	call UpdateVelocity
-.loop_4e3a:
+.move:
 	call ApplyVelocity
 	call Player_ClampToLevel
 	rst_farcall CollideWithTerrain
@@ -2117,11 +2117,11 @@ Player_Roll::
 	call CheckPlayerContact
 	jp HurtKong_RunAway.common_update
 
-.else_4e4c:
+.held_left:
 	ld hl, wPlayer + OBJ_XVEL + 1
 	ld a, [hld]
 	rlca
-	jr c, .loop_4df8
+	jr c, .check_end
 	xor a
 	sub [hl]
 	ld [hli], a
@@ -2130,15 +2130,15 @@ Player_Roll::
 	ld [hl], a
 	ld hl, wPlayer + OBJ_OAM_ATTR
 	set 5, [hl]
-	ld hl, wPlayer + OBJ_VAR_2E
+	ld hl, wPlayer + PLAYER_STATE
 	res 6, [hl]
-	jr .loop_4df8
+	jr .check_end
 
-.else_4e66:
+.held_right:
 	ld hl, wPlayer + OBJ_XVEL + 1
 	ld a, [hld]
 	rlca
-	jr nc, .loop_4df8
+	jr nc, .check_end
 	xor a
 	sub [hl]
 	ld [hli], a
@@ -2147,11 +2147,11 @@ Player_Roll::
 	ld [hl], a
 	ld hl, wPlayer + OBJ_OAM_ATTR
 	res 5, [hl]
-	ld hl, wPlayer + OBJ_VAR_2E
+	ld hl, wPlayer + PLAYER_STATE
 	res 6, [hl]
-	jp .loop_4df8
+	jp .check_end
 
-.else_4e81:
+.jump:
 	ld a, [wPlayer + OBJ_XVEL]
 	ld [wPlayer + OBJ_TARGET_XVEL], a
 	ld a, [wPlayer + OBJ_XVEL + 1]
@@ -2159,55 +2159,55 @@ Player_Roll::
 	call Player_Jump
 	ld hl, hJoyUsed
 	set 0, [hl]
-	jr .loop_4e3a
+	jr .move
 
-.else_4e97:
-	ld hl, wPlayer + OBJ_VAR_2E
+.pause:
+	ld hl, wPlayer + PLAYER_STATE
 	res 6, [hl]
 	ld hl, ObjInit_Player_RollPause
 	call ApplyObjInit
 	ld a, $00
 	call SetPlayerAnimation
-	jr .loop_4e3a
+	jr .move
 
 
 ObjInit_Player_RollPause::
 	obj_byte OBJ_BANK, BANK(Player_RollPause)
 	obj_word OBJ_HANDLER, Player_RollPause
-	obj_byte OBJ_VAR_36, $0a
+	obj_byte PLAYER_ROLL_PAUSE, $0a
 	obj_end
 
 Player_Crawl::
 	ldh a, [hJoyHeld]
 	bit 5, a
-	jr nz, .else_4ee7
+	jr nz, .crawl_left
 	bit 4, a
-	jr nz, .else_4efd
+	jr nz, .crawl_right
 	xor a
 	ld hl, wPlayer + OBJ_TARGET_XVEL
 	ld [hli], a
 	ld [hl], a
 	ld a, [wPlayer + OBJ_ANIM_FLAGS]
 	rlca
-	jr c, .skip_4ed2
+	jr c, .check_ceiling
 	ld a, $1d
-.loop:
+.set_animation:
 	ld hl, wPlayer + OBJ_ANIM_FLAGS
 	cp [hl]
-	jr z, .skip_4ed2
+	jr z, .check_ceiling
 	call SetPlayerAnimation
-.skip_4ed2:
+.check_ceiling:
 	ld a, [wPlayer + OBJ_TERRAIN_B]
 	and $10
-	jr nz, .skip_4edc
+	jr nz, .update
 	call Player_SetKongOnLand
-.skip_4edc:
+.update:
 	call Player_ApplySlope_Entry
 	ld a, $5e
 	call CheckPlayerContact
 	jp HurtKong_RunAway.common_update
 
-.else_4ee7:
+.crawl_left:
 	ld hl, wPlayer + OBJ_TARGET_XVEL
 	ld [hl], $00
 	inc l
@@ -2217,9 +2217,9 @@ Player_Crawl::
 	ld hl, wPlayer + OBJ_OAM_ATTR
 	set 5, [hl]
 	ld a, $9c
-	jr .loop
+	jr .set_animation
 
-.else_4efd:
+.crawl_right:
 	ld hl, wPlayer + OBJ_TARGET_XVEL
 	ld [hl], $00
 	inc l
@@ -2229,37 +2229,37 @@ Player_Crawl::
 	ld hl, wPlayer + OBJ_OAM_ATTR
 	res 5, [hl]
 	ld a, $9c
-	jr .loop
+	jr .set_animation
 
 
 Player_RollPause::
-	ld a, [wPlayer + OBJ_VAR_36]
+	ld a, [wPlayer + PLAYER_ROLL_PAUSE]
 	or a
-	jr z, .else
+	jr z, .pause_over
 	dec a
-	ld [wPlayer + OBJ_VAR_36], a
-.loop:
+	ld [wPlayer + PLAYER_ROLL_PAUSE], a
+.update:
 	ld a, $5e
 	call CheckPlayerContact
 	jp HurtKong_RunAway.common_update
 
-.else:
+.pause_over:
 	call Player_SetKongOnLand
-	ld hl, wObjects + OBJ_VAR_36
+	ld hl, wObjects + PLAYER_ROLL_PAUSE
 	add hl, bc
 	ld [hl], $0a
-	jr .loop
+	jr .update
 
 
 Player_SetKongSwimming::
 	ld a, [wKongs]
 	rrca
 	ld a, $01
-	jr nc, .skip
+	jr nc, .set_palette
 	ld a, $02
-.skip:
+.set_palette:
 	call SetPlayerPalette
-	ld hl, wPlayer + OBJ_VAR_2E
+	ld hl, wPlayer + PLAYER_STATE
 	set 0, [hl]
 	ld a, $15
 	call SetPlayerAnimation
@@ -2280,76 +2280,76 @@ ObjInit_Player_Swim::
 Player_Swim::
 	ldh a, [hJoyPressed]
 	bit 2, a
-	jr nz, .else_4fd6
+	jr nz, .swap_kongs
 	bit 0, a
-	jr nz, .else_4fa5
-.loop_4f69:
+	jr nz, .stroke
+.steer:
 	ld a, [wKongs]
 	rrca
 	ld de, $0100
-	jr nc, .skip_4f75
+	jr nc, .got_side_speed
 	ld de, $0133
-.skip_4f75:
+.got_side_speed:
 	call Player_SteerX
 	ldh a, [hJoyHeld]
 	bit 7, a
-	jr nz, .else_4f91
+	jr nz, .held_down
 	ld hl, wPlayer + OBJ_TARGET_YVEL
 	ld [hl], $80
 	inc l
 	ld [hl], $00
-.loop_4f86:
+.move:
 	call Player_Move
 	ld a, $5e
 	call CheckPlayerContact
 	jp HurtKong_RunAway.common_update
 
-.else_4f91:
+.held_down:
 	ld a, [wKongs]
 	rrca
 	ld de, $0145
-	jr nc, .skip_4f9d
+	jr nc, .set_dive_speed
 	ld de, $0186
-.skip_4f9d:
+.set_dive_speed:
 	ld hl, wPlayer + OBJ_TARGET_YVEL
 	ld a, e
 	ld [hli], a
 	ld [hl], d
-	jr .loop_4f86
+	jr .move
 
-.else_4fa5:
+.stroke:
 	ld a, [wPlayer + OBJ_ANIM_FLAGS]
 	rlca
-	jr c, .skip_4fb0
+	jr c, .get_stroke_speed
 	ld a, $96
 	call SetPlayerAnimation
-.skip_4fb0:
+.get_stroke_speed:
 	ld a, [wKongs]
 	rrca
 	ld de, $fd9b
-	jr nc, .skip_4fbc
+	jr nc, .check_down
 	ld de, $fdd9
-.skip_4fbc:
+.check_down:
 	ldh a, [hJoyHeld]
 	bit 7, a
-	jr z, .skip_4fce
+	jr z, .set_stroke_speed
 	ld a, [wKongs]
 	rrca
 	ld de, $fe8b
-	jr nc, .skip_4fce
+	jr nc, .set_stroke_speed
 	ld de, $fee9
-.skip_4fce:
+.set_stroke_speed:
 	ld hl, wPlayer + OBJ_YVEL
 	ld a, e
 	ld [hli], a
 	ld [hl], d
-	jr .loop_4f69
+	jr .steer
 
-.else_4fd6:
+.swap_kongs:
 	call Player_SwapKongs
 	ld a, $15
 	call SetPlayerAnimation
-	jp RunObjects.else
+	jp NextObject
 
 
 Player_SetRambi::
@@ -2371,56 +2371,56 @@ ObjInit_PlayerRambi::
 	obj_word OBJ_XACCEL, $0060
 	obj_word OBJ_YACCEL, $0080
 	obj_byte OBJ_HITBOX, $2c
-	obj_byte OBJ_VAR_35, $08
+	obj_byte PLAYER_ANIMAL, $08
 	obj_end
 
 PlayerRambi::
 	ld a, [wLevelKind]
 	and $70
-	jr nz, .skip_5017
+	jr nz, .check_b
 	ldh a, [hJoyPressed]
 	bit 2, a
-	jp nz, .else_510d
-.skip_5017:
+	jp nz, .dismount
+.check_b:
 	ldh a, [hJoyHeld]
 	bit 1, a
-	jr z, .else_5031
+	jr z, .check_a
 	ld hl, hJoyUsed
 	bit 1, [hl]
-	jr nz, .else_5031
+	jr nz, .check_a
 	set 1, [hl]
-	ld a, [wPlayer + OBJ_VAR_0A]
+	ld a, [wPlayer + OBJ_CONTACT]
 	rrca
-	jr nc, .else_5031
+	jr nc, .check_a
 	call PlayerRambi_Bounce
-	jr .loop_5086
+	jr .update
 
-.else_5031:
+.check_a:
 	bit 0, a
-	jr z, .else_5058
+	jr z, .check_direction
 	ldh a, [hJoyUsed]
 	bit 0, a
-	jr nz, .else_5058
+	jr nz, .check_direction
 	set 0, a
 	ldh [hJoyUsed], a
-	ld a, [wPlayer + OBJ_VAR_0A]
+	ld a, [wPlayer + OBJ_CONTACT]
 	rrca
-	jr nc, .else_5058
+	jr nc, .check_direction
 	ld a, [wPlayer + OBJ_TERRAIN_B]
 	and $07
 	cp $06
-	jr nc, .else_5058
+	jr nc, .check_direction
 	ld a, $68
 	ld [wSFXQueue + 1], a
 	call PlayerRambi_Jump
-	jr .loop_5086
+	jr .update
 
-.else_5058:
+.check_direction:
 	ldh a, [hJoyHeld]
 	bit 5, a
-	jp nz, .else_50ce
+	jp nz, .walk_left
 	bit 4, a
-	jp nz, .else_5091
+	jp nz, .held_right
 	xor a
 	ld hl, wPlayer + OBJ_TARGET_XVEL
 	ld [hli], a
@@ -2428,35 +2428,35 @@ PlayerRambi::
 	ld hl, wPlayer + OBJ_XVEL
 	ld a, [hli]
 	or [hl]
-	jr nz, .loop_5086
+	jr nz, .update
 	ld hl, wPlayer + OBJ_ANIM_FLAGS
 	bit 7, [hl]
-	jr nz, .loop_5086
+	jr nz, .update
 	ld a, $00
 	cp [hl]
-	jr z, .loop_5086
+	jr z, .update
 	ld [hl], a
 	ld hl, wPlayer + OBJ_ANIM
 	ld [hl], LOW(Anim_PlayerRambi_1)
 	inc l
 	ld [hl], HIGH(Anim_PlayerRambi_1)
-.loop_5086:
+.update:
 	call Player_ApplySlope_Entry
 	ld a, $7e
 	call CheckPlayerContact
-.loop_508e:
+.jp_common_update:
 	jp HurtKong_RunAway.common_update
 
-.else_5091:
+.held_right:
 	ld e, $00
 	call Player_SetFacingBits
 	ld hl, wPlayer + OBJ_ANIM_FLAGS
 	ld a, [hl]
 	bit 7, a
-	jr nz, .continue_50b5
+	jr nz, .get_speed_right
 	and $7f
 	cp $01
-	jr z, .continue_50b5
+	jr z, .get_speed_right
 	ld a, $81
 	ld [wPlayer + OBJ_ANIM_FLAGS], a
 	xor a
@@ -2465,32 +2465,32 @@ PlayerRambi::
 	ld [hl], LOW(Anim_PlayerRambi_2)
 	inc l
 	ld [hl], HIGH(Anim_PlayerRambi_2)
-.continue_50b5:
+.get_speed_right:
 	ldh a, [hJoyUsed]
 	bit 1, a
 	ld de, $0155
-	jr z, .skip_50c1
+	jr z, .set_speed_right
 	ld de, $0294
-.skip_50c1:
+.set_speed_right:
 	ld hl, wPlayer + OBJ_TARGET_XVEL
 	ld a, e
 	ld [hli], a
 	ld [hl], d
 	ld hl, wPlayer + OBJ_OAM_ATTR
 	res 5, [hl]
-	jr .loop_5086
+	jr .update
 
-.else_50ce:
+.walk_left:
 	ld e, $0f
 	call Player_SetFacingBits
 	ld hl, wObjects + OBJ_ANIM_FLAGS
 	add hl, bc
 	ld a, [hl]
 	bit 7, a
-	jr nz, .continue_50f3
+	jr nz, .get_speed_left
 	and $7f
 	cp $01
-	jr z, .continue_50f3
+	jr z, .get_speed_left
 	ld a, $81
 	ld [wPlayer + OBJ_ANIM_FLAGS], a
 	xor a
@@ -2499,44 +2499,44 @@ PlayerRambi::
 	ld [hl], LOW(Anim_PlayerRambi_2)
 	inc l
 	ld [hl], HIGH(Anim_PlayerRambi_2)
-.continue_50f3:
+.get_speed_left:
 	ldh a, [hJoyUsed]
 	bit 1, a
 	ld de, $feab
-	jr z, .skip_50ff
+	jr z, .set_speed_left
 	ld de, $fd6c
-.skip_50ff:
+.set_speed_left:
 	ld hl, wPlayer + OBJ_TARGET_XVEL
 	ld a, e
 	ld [hli], a
 	ld [hl], d
 	ld hl, wPlayer + OBJ_OAM_ATTR
 	set 5, [hl]
-	jp .loop_5086
+	jp .update
 
-.else_510d:
+.dismount:
 	ld a, $1e
 	ld [wSFXQueue + 1], a
 	call Player_LeaveAnimal
-	jp .loop_508e
+	jp .jp_common_update
 
 
 PlayerRambi_InAir::
 	ldh a, [hJoyHeld]
 	bit 1, a
-	jr z, .else
+	jr z, .check_landing
 	ld hl, hJoyUsed
 	bit 1, [hl]
-	jp nz, .else
+	jp nz, .check_landing
 	set 1, [hl]
 	call PlayerRambi_Bounce
-	jr .continue
+	jr .move
 
-.else:
-	ld a, [wPlayer + OBJ_VAR_0A]
+.check_landing:
+	ld a, [wPlayer + OBJ_CONTACT]
 	rrca
 	call c, Player_SetRambi
-.continue:
+.move:
 	ld de, $0200
 	call Player_SteerX
 	call Player_SetGravity
@@ -2602,26 +2602,26 @@ ObjInit_PlayerExpresso::
 	obj_word OBJ_XVEL, $0000
 	obj_word OBJ_TARGET_YVEL, $07ff
 	obj_byte OBJ_HITBOX, $2d
-	obj_byte OBJ_VAR_35, $18
+	obj_byte PLAYER_ANIMAL, $18
 	obj_end
 
 PlayerExpresso::
 	ld a, [wLevelKind]
 	and $70
-	jr nz, .skip
+	jr nz, .check_a
 	ldh a, [hJoyPressed]
 	bit 2, a
-	jp nz, .else_528f
-.skip:
+	jp nz, .dismount
+.check_a:
 	ldh a, [hJoyHeld]
 	bit 0, a
-	jp nz, .else_51fd
-.loop_51c4:
+	jp nz, .pressed_a
+.check_direction:
 	ldh a, [hJoyHeld]
 	bit 5, a
-	jp nz, .else_5258
+	jp nz, .walk_left
 	bit 4, a
-	jp nz, .else_5224
+	jp nz, .walk_right
 	xor a
 	ld hl, wPlayer + OBJ_TARGET_XVEL
 	ld [hli], a
@@ -2629,53 +2629,53 @@ PlayerExpresso::
 	ld hl, wPlayer + OBJ_XVEL
 	ld a, [hli]
 	or [hl]
-	jr nz, .loop_51f2
+	jr nz, .update
 	ld hl, wPlayer + OBJ_ANIM_FLAGS
 	bit 7, [hl]
-	jr nz, .loop_51f2
+	jr nz, .update
 	ld a, $00
 	cp [hl]
-	jr z, .loop_51f2
+	jr z, .update
 	ld [hl], a
 	ld hl, wPlayer + OBJ_ANIM
 	ld [hl], LOW(Anim_PlayerExpresso_Start)
 	inc l
 	ld [hl], HIGH(Anim_PlayerExpresso_Start)
-.loop_51f2:
+.update:
 	call Player_ApplySlope_Entry
 	ld a, $5e
 	call CheckPlayerContact
-.loop_51fa:
+.jp_common_update:
 	jp HurtKong_RunAway.common_update
 
-.else_51fd:
+.pressed_a:
 	ldh a, [hJoyUsed]
 	bit 0, a
-	jp nz, .loop_51c4
+	jp nz, .check_direction
 	set 0, a
 	ldh [hJoyUsed], a
-	ld a, [wPlayer + OBJ_VAR_0A]
+	ld a, [wPlayer + OBJ_CONTACT]
 	rrca
-	jp nc, .loop_51c4
+	jp nc, .check_direction
 	ld a, [wPlayer + OBJ_TERRAIN_B]
 	and $07
 	cp $06
-	jp nc, .loop_51c4
+	jp nc, .check_direction
 	ld a, $68
 	ld [wSFXQueue + 1], a
 	call PlayerExpresso_Jump
-	jp .loop_51f2
+	jp .update
 
-.else_5224:
+.walk_right:
 	ld e, $00
 	call Player_SetFacingBits
 	ld hl, wPlayer + OBJ_ANIM_FLAGS
 	ld a, [hl]
 	bit 7, a
-	jr nz, .continue_5248
+	jr nz, .set_speed_right
 	and $7f
 	cp $01
-	jr z, .continue_5248
+	jr z, .set_speed_right
 	ld a, $81
 	ld [wPlayer + OBJ_ANIM_FLAGS], a
 	xor a
@@ -2684,26 +2684,26 @@ PlayerExpresso::
 	ld [hl], LOW(Anim_PlayerExpresso_2)
 	inc l
 	ld [hl], HIGH(Anim_PlayerExpresso_2)
-.continue_5248:
+.set_speed_right:
 	ld hl, wPlayer + OBJ_TARGET_XVEL
 	ld [hl], $00
 	inc l
 	ld [hl], $03
 	ld hl, wPlayer + OBJ_OAM_ATTR
 	res 5, [hl]
-	jp .loop_51f2
+	jp .update
 
-.else_5258:
+.walk_left:
 	ld e, $0f
 	call Player_SetFacingBits
 	ld hl, wObjects + OBJ_ANIM_FLAGS
 	add hl, bc
 	ld a, [hl]
 	bit 7, a
-	jr nz, .continue_527d
+	jr nz, .set_speed_left
 	and $7f
 	cp $01
-	jr z, .continue_527d
+	jr z, .set_speed_left
 	ld a, $81
 	ld [wPlayer + OBJ_ANIM_FLAGS], a
 	xor a
@@ -2712,7 +2712,7 @@ PlayerExpresso::
 	ld [hl], LOW(Anim_PlayerExpresso_2)
 	inc l
 	ld [hl], HIGH(Anim_PlayerExpresso_2)
-.continue_527d:
+.set_speed_left:
 	ld hl, wObjects + OBJ_TARGET_XVEL
 	add hl, bc
 	ld [hl], $00
@@ -2721,13 +2721,13 @@ PlayerExpresso::
 	ld hl, wObjects + OBJ_OAM_ATTR
 	add hl, bc
 	set 5, [hl]
-	jp .loop_51f2
+	jp .update
 
-.else_528f:
+.dismount:
 	ld a, $1e
 	ld [wSFXQueue + 1], a
 	call Player_LeaveAnimal
-	jp .loop_51fa
+	jp .jp_common_update
 
 
 PlayerExpresso_Jump::
@@ -2750,28 +2750,28 @@ ObjInit_PlayerExpresso_InAir::
 PlayerExpresso_InAir::
 	ldh a, [hJoyHeld]
 	bit 0, a
-	jr nz, .else
-.loop_52bd:
+	jr nz, .pressed_a
+.steer:
 	ld de, $0200
 	call Player_SteerX
-	ld a, [wPlayer + OBJ_VAR_0A]
+	ld a, [wPlayer + OBJ_CONTACT]
 	rrca
 	call c, Player_SetExpresso
-.loop_52ca:
+.move:
 	call Player_SetGravity
 	call Player_Move
 	ld a, $5e
 	call CheckPlayerContact
 	jp HurtKong_RunAway.common_update
 
-.else:
+.pressed_a:
 	ld hl, hJoyUsed
 	bit 0, [hl]
-	jp nz, .loop_52bd
+	jp nz, .steer
 	set 0, [hl]
 	ld hl, ObjInit_PlayerExpresso_Flap
 	call ApplyObjInit
-	jr .loop_52ca
+	jr .move
 
 
 ObjInit_PlayerExpresso_Flap::
@@ -2787,13 +2787,13 @@ ObjInit_PlayerExpresso_Flap::
 PlayerExpresso_Flap::
 	ld a, [wPlayer + OBJ_ANIM_FLAGS]
 	rlca
-	jr c, .continue
+	jr c, .move
 	ldh a, [hJoyHeld]
 	bit 0, a
-	jr z, .continue
+	jr z, .move
 	ldh a, [hJoyUsed]
 	bit 0, a
-	jp nz, .continue
+	jp nz, .move
 	set 0, a
 	ldh [hJoyUsed], a
 	ld a, $86
@@ -2802,10 +2802,10 @@ PlayerExpresso_Flap::
 	ld [hl], $9a
 	inc l
 	ld [hl], $fe
-.continue:
+.move:
 	ld de, $0200
 	call Player_SteerX
-	ld a, [wPlayer + OBJ_VAR_0A]
+	ld a, [wPlayer + OBJ_CONTACT]
 	rrca
 	call c, Player_SetExpresso
 	call Player_Move
@@ -2821,7 +2821,7 @@ Player_SetEnguarde::
 	ld [wCameraPlayerX], a
 	ld a, $48
 	ld [wCameraPlayerY], a
-	ld hl, wPlayer + OBJ_VAR_2E
+	ld hl, wPlayer + PLAYER_STATE
 	set 0, [hl]
 	ld hl, ObjInit_PlayerEnguarde
 	call ApplyObjInit
@@ -2838,52 +2838,52 @@ ObjInit_PlayerEnguarde::
 	obj_word OBJ_XACCEL, $0010
 	obj_word OBJ_YACCEL, $0010
 	obj_byte OBJ_HITBOX, $2f
-	obj_byte OBJ_VAR_35, $28
+	obj_byte PLAYER_ANIMAL, $28
 	obj_end
 
 PlayerEnguarde::
 	ld a, [wLevelKind]
 	and $70
-	jr nz, .skip
+	jr nz, .check_stab
 	ldh a, [hJoyPressed]
 	bit 2, a
-	jp nz, .else_53f1
-.skip:
+	jp nz, .dismount
+.check_stab:
 	ld a, [wPlayer + OBJ_ANIM_FLAGS]
 	rlca
-	jr c, .loop_53a3
+	jr c, .up_down
 	ldh a, [hJoyPressed]
 	and $03
-	jr nz, .else_53b4
+	jr nz, .stab
 	ld hl, wPlayer + OBJ_TARGET_XVEL
 	ldh a, [hJoyHeld]
 	bit 5, a
-	jr nz, .else_53cc
+	jr nz, .held_left
 	bit 4, a
-	jr nz, .else_53b9
+	jr nz, .held_right
 	xor a
 	ld [hli], a
 	ld [hl], a
 	ld a, [wPlayer + OBJ_ANIM_FLAGS]
 	rlca
-	jr c, .loop_53a3
+	jr c, .up_down
 	ld a, $15
 	ld [wPlayer + OBJ_ANIM_FLAGS], a
-.loop_53a3:
+.up_down:
 	ld de, $01f0
 	call PlayerEnguarde_UpDown
-.loop_53a9:
+.move:
 	call Player_Move
 	ld a, $5e
 	call CheckPlayerContact
-.loop_53b1:
+.jp_common_update:
 	jp HurtKong_RunAway.common_update
 
-.else_53b4:
+.stab:
 	call PlayerEnguarde_Stab
-	jr .loop_53a9
+	jr .move
 
-.else_53b9:
+.held_right:
 	ld [hl], $f0
 	inc l
 	ld [hl], $01
@@ -2891,10 +2891,10 @@ PlayerEnguarde::
 	call Player_SetFacingBits
 	ld a, [wPlayer + OBJ_OAM_ATTR]
 	bit 5, a
-	jr z, .loop_53a3
-	jr .continue
+	jr z, .up_down
+	jr .turn
 
-.else_53cc:
+.held_left:
 	ld [hl], $10
 	inc l
 	ld [hl], $fe
@@ -2902,25 +2902,25 @@ PlayerEnguarde::
 	call Player_SetFacingBits
 	ld a, [wPlayer + OBJ_OAM_ATTR]
 	bit 5, a
-	jr nz, .loop_53a3
-.continue:
+	jr nz, .up_down
+.turn:
 	ld hl, wPlayer + OBJ_ANIM_FLAGS
 	ld a, $80
 	cp [hl]
-	jr z, .loop_53a3
+	jr z, .up_down
 	ld [hl], a
 	ld hl, wObjects + OBJ_ANIM
 	add hl, bc
 	ld [hl], LOW(Anim_PlayerEnguarde_3)
 	inc l
 	ld [hl], HIGH(Anim_PlayerEnguarde_3)
-	jr .loop_53a3
+	jr .up_down
 
-.else_53f1:
+.dismount:
 	ld a, $1e
 	ld [wSFXQueue + 1], a
 	call Player_LeaveAnimal
-	jp .loop_53b1
+	jp .jp_common_update
 
 
 PlayerEnguarde_Stab::
@@ -2930,9 +2930,9 @@ PlayerEnguarde_Stab::
 	ld a, [wPlayer + OBJ_OAM_ATTR]
 	bit 5, a
 	ld de, $038f
-	jr z, .skip
+	jr z, .set_speed
 	ld de, $fc71
-.skip:
+.set_speed:
 	ld hl, wPlayer + OBJ_XVEL
 	ld a, e
 	ld [hli], a
@@ -2967,26 +2967,26 @@ ObjInit_PlayerWinky::
 	obj_word OBJ_XVEL, $0000
 	obj_word OBJ_TARGET_YVEL, $07ff
 	obj_byte OBJ_HITBOX, $2e
-	obj_byte OBJ_VAR_35, $38
+	obj_byte PLAYER_ANIMAL, $38
 	obj_end
 
 PlayerWinky::
 	ld a, [wLevelKind]
 	and $70
-	jr nz, .skip
+	jr nz, .check_a
 	ldh a, [hJoyPressed]
 	bit 2, a
-	jp nz, .else_552c
-.skip:
+	jp nz, .dismount
+.check_a:
 	ldh a, [hJoyHeld]
 	bit 0, a
-	jp nz, .else_549f
-.loop_5466:
+	jp nz, .pressed_a
+.check_direction:
 	ldh a, [hJoyHeld]
 	bit 5, a
-	jp nz, .else_54f5
+	jp nz, .walk_left
 	bit 4, a
-	jp nz, .else_54c1
+	jp nz, .walk_right
 	xor a
 	ld hl, wPlayer + OBJ_TARGET_XVEL
 	ld [hli], a
@@ -2994,51 +2994,51 @@ PlayerWinky::
 	ld hl, wPlayer + OBJ_XVEL
 	ld a, [hli]
 	or [hl]
-	jr nz, .loop_5494
+	jr nz, .update
 	ld hl, wPlayer + OBJ_ANIM_FLAGS
 	bit 7, [hl]
-	jr nz, .loop_5494
+	jr nz, .update
 	ld a, $00
 	cp [hl]
-	jr z, .loop_5494
+	jr z, .update
 	ld [hl], a
 	ld hl, wPlayer + OBJ_ANIM
 	ld [hl], LOW(Anim_PlayerWinky_1)
 	inc l
 	ld [hl], HIGH(Anim_PlayerWinky_1)
-.loop_5494:
+.update:
 	call Player_ApplySlope_Entry
 	ld a, $5e
 	call CheckPlayerContact
-.loop_549c:
+.jp_common_update:
 	jp HurtKong_RunAway.common_update
 
-.else_549f:
+.pressed_a:
 	ldh a, [hJoyUsed]
 	bit 0, a
-	jp nz, .loop_5466
+	jp nz, .check_direction
 	set 0, a
 	ldh [hJoyUsed], a
-	ld a, [wPlayer + OBJ_VAR_0A]
+	ld a, [wPlayer + OBJ_CONTACT]
 	rrca
-	jp nc, .loop_5466
+	jp nc, .check_direction
 	ld a, [wPlayer + OBJ_TERRAIN_B]
 	and $07
 	cp $06
-	jp nc, .loop_5466
+	jp nc, .check_direction
 	call PlayerWinky_Jump
-	jp .loop_5494
+	jp .update
 
-.else_54c1:
+.walk_right:
 	ld e, $00
 	call Player_SetFacingBits
 	ld hl, wPlayer + OBJ_ANIM_FLAGS
 	ld a, [hl]
 	bit 7, a
-	jr nz, .continue_54e5
+	jr nz, .set_speed_right
 	and $7f
 	cp $01
-	jr z, .continue_54e5
+	jr z, .set_speed_right
 	ld a, $81
 	ld [wPlayer + OBJ_ANIM_FLAGS], a
 	xor a
@@ -3047,26 +3047,26 @@ PlayerWinky::
 	ld [hl], LOW(Anim_PlayerWinky_3)
 	inc l
 	ld [hl], HIGH(Anim_PlayerWinky_3)
-.continue_54e5:
+.set_speed_right:
 	ld hl, wPlayer + OBJ_TARGET_XVEL
 	ld [hl], $80
 	inc l
 	ld [hl], $02
 	ld hl, wPlayer + OBJ_OAM_ATTR
 	res 5, [hl]
-	jp .loop_5494
+	jp .update
 
-.else_54f5:
+.walk_left:
 	ld e, $0f
 	call Player_SetFacingBits
 	ld hl, wObjects + OBJ_ANIM_FLAGS
 	add hl, bc
 	ld a, [hl]
 	bit 7, a
-	jr nz, .continue_551a
+	jr nz, .set_speed_left
 	and $7f
 	cp $01
-	jr z, .continue_551a
+	jr z, .set_speed_left
 	ld a, $81
 	ld [wPlayer + OBJ_ANIM_FLAGS], a
 	xor a
@@ -3075,7 +3075,7 @@ PlayerWinky::
 	ld [hl], LOW(Anim_PlayerWinky_3)
 	inc l
 	ld [hl], HIGH(Anim_PlayerWinky_3)
-.continue_551a:
+.set_speed_left:
 	ld hl, wObjects + OBJ_TARGET_XVEL
 	add hl, bc
 	ld [hl], $80
@@ -3084,13 +3084,13 @@ PlayerWinky::
 	ld hl, wObjects + OBJ_OAM_ATTR
 	add hl, bc
 	set 5, [hl]
-	jp .loop_5494
+	jp .update
 
-.else_552c:
+.dismount:
 	ld a, $1e
 	ld [wSFXQueue + 1], a
 	call Player_LeaveAnimal
-	jp .loop_549c
+	jp .jp_common_update
 
 
 PlayerWinky_Jump::
@@ -3117,20 +3117,20 @@ PlayerWinky_InAir::
 	call Player_SteerX
 	ld a, [wPlayer + OBJ_YVEL + 1]
 	rlca
-	jr c, .skip
+	jr c, .check_landing
 	ld a, [wPlayer + OBJ_ANIM_FLAGS]
 	rlca
-	jr c, .skip
+	jr c, .check_landing
 	cp $07
-	jr z, .skip
+	jr z, .check_landing
 	ld a, $87
 	ld [wPlayer + OBJ_ANIM_FLAGS], a
 	ld hl, wPlayer + OBJ_ANIM
 	ld [hl], LOW(Anim_PlayerWinky_InAir_3)
 	inc l
 	ld [hl], HIGH(Anim_PlayerWinky_InAir_3)
-.skip:
-	ld a, [wPlayer + OBJ_VAR_0A]
+.check_landing:
+	ld a, [wPlayer + OBJ_CONTACT]
 	rrca
 	call c, Player_SetWinky
 	call Player_SetGravity
@@ -3163,23 +3163,23 @@ PlayerWinky_InAir::
 
 Player_LeaveAnimal::
 	xor a
-	ld [wPlayer + OBJ_VAR_35], a
+	ld [wPlayer + PLAYER_ANIMAL], a
 	ld a, [wKongs]
 	and $03
 	ld [wKongs], a
-	ld hl, wObjects + OBJ_VAR_33
+	ld hl, wObjects + PLAYER_HELD_OBJECT
 	add hl, bc
 	ld l, [hl]
-	ld h, $a8
+	ld h, HIGH(sLevelObjState)
 	res 1, [hl]
 	ld a, [wLevelKind]
 	and $0f
 	cp $07
-	jr z, .else
+	jr z, .in_water
 	call Player_SetKongOnLand
 	ret
 
-.else:
+.in_water:
 	call Player_SetKongSwimming
 	ret
 
@@ -3187,19 +3187,19 @@ Player_LeaveAnimal::
 Player_Defeated_Fall::
 	ld hl, wLevelFlags
 	res 4, [hl]
-	ld a, [wPlayer + OBJ_VAR_0A]
+	ld a, [wPlayer + OBJ_CONTACT]
 	rrca
-	jr nc, .skip
+	jr nc, .move
 	call IsMusicPlaying
-	jr nz, .skip
+	jr nz, .move
 	ld hl, wPlayer + OBJ_HANDLER
 	ld [hl], LOW(Player_Defeated_Begin)
 	inc l
 	ld [hl], HIGH(Player_Defeated_Begin)
-.skip:
+.move:
 	call Player_Move
 	call AnimateObject
-	jp RunObjects.else
+	jp NextObject
 
 
 Player_Defeated_Begin::
@@ -3219,65 +3219,65 @@ Player_Defeated_Begin::
 	ld [hli], a
 	ld [hl], a
 	call AnimateObject
-	jp RunObjects.else
+	jp NextObject
 
 
 Player_Defeated_Wait::
 	ld hl, wHUDFlags
 	bit 0, [hl]
-	jr nz, .skip
+	jr nz, .animate
 	call LoseLife
 	ld hl, wPlayer + OBJ_HANDLER
 	ld [hl], LOW(Player_Defeated_Exit)
 	inc l
 	ld [hl], HIGH(Player_Defeated_Exit)
-.skip:
+.animate:
 	call AnimateObject
-	jp RunObjects.else
+	jp NextObject
 
 
 Player_Defeated_Exit::
 	ld hl, wHUDState
 	bit 0, [hl]
-	jr nz, .skip
+	jr nz, .animate
 	ld hl, wLevelFlags
 	set 1, [hl]
 	ld a, [wLives]
 	cp $ff
-	jr nz, .skip
+	jr nz, .animate
 	set 2, [hl]
-.skip:
+.animate:
 	call AnimateObject
-	jp RunObjects.else
+	jp NextObject
 
 
 Player_Launched::
-	ld a, [wPlayer + OBJ_VAR_0A]
+	ld a, [wPlayer + OBJ_CONTACT]
 	and $03
-	jr nz, .else_5693
-	ld hl, wPlayer + OBJ_VAR_31
+	jr nz, .hit_something
+	ld hl, wPlayer + PLAYER_LOCK_TIMER
 	ld a, [hl]
 	dec [hl]
-	jr nz, .skip_566b
+	jr nz, .check_steer
 	ld hl, wPlayer + OBJ_XACCEL
 	ld [hl], $40
 	inc l
 	ld [hl], $00
-.skip_566b:
+.check_steer:
 	or a
-	jr nz, .skip_5675
+	jr nz, .check_coast
 	ld [hl], a
 	ld de, $0200
 	call Player_SteerX
-.skip_5675:
-	ld hl, wPlayer + OBJ_VAR_32
+.check_coast:
+	ld hl, wPlayer + PLAYER_COAST_TIMER
 	ld a, [hl]
 	dec [hl]
 	or a
-	jr nz, .loop
+	jr nz, .move
 	ld [hl], a
 	call UpdateVelocity
-.loop:
+.move:
 	call ApplyVelocity
 	call Player_ClampToLevel
 	rst_farcall CollideWithTerrain
@@ -3285,59 +3285,59 @@ Player_Launched::
 	call CheckPlayerContact
 	jp HurtKong_RunAway.common_update
 
-.else_5693:
+.hit_something:
 	xor a
 	ld hl, wPlayer + OBJ_XVEL
 	ld [hli], a
 	ld [hl], a
-	ld a, [wPlayer + OBJ_VAR_35]
+	ld a, [wPlayer + PLAYER_ANIMAL]
 	or a
-	jr nz, .else_56b7
+	jr nz, .riding_animal
 	ld a, [wLevelKind]
 	and $0f
 	cp $07
-	jr z, .else_56b2
-	ld hl, wPlayer + OBJ_VAR_2E
+	jr z, .in_water
+	ld hl, wPlayer + PLAYER_STATE
 	res 0, [hl]
 	call Player_SetKongOnLand
-	jr .loop
+	jr .move
 
-.else_56b2:
+.in_water:
 	call Player_SetKongSwimming
-	jr .loop
+	jr .move
 
-.else_56b7:
-	ld hl, wPlayer + OBJ_VAR_2E
+.riding_animal:
+	ld hl, wPlayer + PLAYER_STATE
 	res 0, [hl]
 	cp $08
-	jr z, .else_56cd
+	jr z, .rambi
 	cp $18
-	jr z, .else_56d2
+	jr z, .expresso
 	cp $28
-	jr z, .else_56d7
+	jr z, .enguarde
 	cp $38
-	jr z, .else_56dc
+	jr z, .winky
 	ret
 
-.else_56cd:
+.rambi:
 	call Player_SetRambi
-	jr .loop
+	jr .move
 
-.else_56d2:
+.expresso:
 	call Player_SetExpresso
-	jr .loop
+	jr .move
 
-.else_56d7:
+.enguarde:
 	call Player_SetEnguarde
-	jr .loop
+	jr .move
 
-.else_56dc:
+.winky:
 	call Player_SetWinky
-	jr .loop
+	jr .move
 
 
 Player_Hurt::
-	ld hl, wPlayer + OBJ_VAR_31
+	ld hl, wPlayer + PLAYER_LOCK_TIMER
 	dec [hl]
 	call z, Player_SetKongOnLand
 	call Player_Move
@@ -3349,16 +3349,16 @@ Player_Hurt::
 Player_HoldBarrel::
 	ldh a, [hJoyUsed]
 	bit 1, a
-	jp z, .else_57a3
+	jp z, .released_b
 	ldh a, [hJoyHeld]
 	bit 0, a
-	jp nz, .else_5736
-.loop_5701:
+	jp nz, .pressed_a
+.check_direction:
 	ldh a, [hJoyHeld]
 	bit 5, a
-	jp nz, .else_577c
+	jp nz, .walk_left
 	bit 4, a
-	jp nz, .else_5758
+	jp nz, .held_right
 	xor a
 	ld hl, wObjects + OBJ_TARGET_XVEL
 	add hl, bc
@@ -3367,58 +3367,58 @@ Player_HoldBarrel::
 	ld hl, wPlayer + OBJ_XVEL
 	ld a, [hli]
 	or [hl]
-	jr nz, .loop_572b
+	jr nz, .update
 	ld hl, wObjects + OBJ_ANIM_FLAGS
 	add hl, bc
 	bit 7, [hl]
-	jr nz, .loop_572b
+	jr nz, .update
 	ld a, $0f
 	cp [hl]
-	jr z, .loop_572b
+	jr z, .update
 	call SetPlayerAnimation
-.loop_572b:
+.update:
 	call Player_ApplySlope_Entry
 	ld a, $5e
 	call CheckPlayerContact
-.loop_5733:
+.jp_common_update:
 	jp HurtKong_RunAway.common_update
 
-.else_5736:
+.pressed_a:
 	ldh a, [hJoyUsed]
 	bit 0, a
-	jp nz, .loop_5701
+	jp nz, .check_direction
 	set 0, a
 	ldh [hJoyUsed], a
-	ld a, [wPlayer + OBJ_VAR_0A]
+	ld a, [wPlayer + OBJ_CONTACT]
 	rrca
-	jp nc, .loop_5701
+	jp nc, .check_direction
 	ld a, [wPlayer + OBJ_TERRAIN_B]
 	and $07
 	cp $06
-	jp nc, .loop_5701
+	jp nc, .check_direction
 	call Player_Jump
-	jp .loop_572b
+	jp .update
 
-.else_5758:
+.held_right:
 	ld e, $00
 	call Player_SetFacingBits
 	ld hl, wPlayer + OBJ_ANIM_FLAGS
 	ld a, [hl]
 	and $7f
 	cp $0e
-	jr z, .skip_576c
+	jr z, .set_speed_right
 	ld a, $8e
 	call SetPlayerAnimation
-.skip_576c:
+.set_speed_right:
 	ld hl, wPlayer + OBJ_TARGET_XVEL
 	ld [hl], $00
 	inc l
 	ld [hl], $02
 	ld hl, wPlayer + OBJ_OAM_ATTR
 	res 5, [hl]
-	jp .loop_572b
+	jp .update
 
-.else_577c:
+.walk_left:
 	ld e, $0f
 	call Player_SetFacingBits
 	ld hl, wObjects + OBJ_ANIM_FLAGS
@@ -3426,10 +3426,10 @@ Player_HoldBarrel::
 	ld a, [hl]
 	and $7f
 	cp $0e
-	jr z, .skip_5791
+	jr z, .set_speed_left
 	ld a, $8e
 	call SetPlayerAnimation
-.skip_5791:
+.set_speed_left:
 	ld hl, wObjects + OBJ_TARGET_XVEL
 	add hl, bc
 	ld [hl], $00
@@ -3438,12 +3438,12 @@ Player_HoldBarrel::
 	ld hl, wObjects + OBJ_OAM_ATTR
 	add hl, bc
 	set 5, [hl]
-	jp .loop_572b
+	jp .update
 
-.else_57a3:
+.released_b:
 	ldh a, [hJoyHeld]
 	bit 7, a
-	jr z, .else_57c0
+	jr z, .throw
 	ld a, $8c
 	call SetPlayerAnimation
 	ld hl, wPlayer + OBJ_HANDLER
@@ -3455,50 +3455,50 @@ Player_HoldBarrel::
 	add hl, bc
 	ld [hli], a
 	ld [hl], a
-	jp .loop_5733
+	jp .jp_common_update
 
-.else_57c0:
+.throw:
 	xor a
 	ld hl, wObjects + OBJ_TARGET_XVEL
 	add hl, bc
 	ld [hli], a
 	ld [hl], a
 	call Player_BeginThrow
-	jp .loop_5733
+	jp .jp_common_update
 
 
 Player_HoldBarrel_InAir::
 	ldh a, [hJoyUsed]
 	bit 1, a
-	jr z, .else
+	jr z, .throw
 	ld de, $0200
 	call Player_SteerX
-	ld a, [wPlayer + OBJ_VAR_0A]
+	ld a, [wPlayer + OBJ_CONTACT]
 	rrca
-	jr nc, .loop
+	jr nc, .move
 	ld a, [wLevelKind]
 	and $0f
 	cp $03
 	ld de, $0080
-	jr nz, .skip
+	jr nz, .set_accel
 	ld de, $0010
-.skip:
+.set_accel:
 	ld a, e
 	ld hl, wPlayer + OBJ_XACCEL
 	ld [hli], a
 	ld [hl], d
 	ld hl, ObjInit_Player_HoldBarrel
 	call ApplyObjInit
-.loop:
+.move:
 	call Player_SetGravity
 	call Player_Move
 	ld a, $5e
 	call CheckPlayerContact
 	jp HurtKong_RunAway.common_update
 
-.else:
+.throw:
 	call Player_BeginThrow
-	jr .loop
+	jr .move
 
 
 ObjInit_Player_HoldBarrel::
@@ -3511,14 +3511,14 @@ ObjInit_Player_HoldBarrel::
 Player_LiftBarrel::
 	ld a, [wPlayer + OBJ_ANIM_FLAGS]
 	rlca
-	jr c, .continue
+	jr c, .move
 	ld hl, wPlayer + OBJ_HANDLER
 	ld [hl], LOW(Player_HoldBarrel)
 	inc l
 	ld [hl], HIGH(Player_HoldBarrel)
 	ld a, $0f
 	call SetPlayerAnimation
-	ld hl, wPlayer + OBJ_VAR_33
+	ld hl, wPlayer + PLAYER_HELD_OBJECT
 	ld a, [hli]
 	ld d, [hl]
 	ld e, a
@@ -3531,7 +3531,7 @@ Player_LiftBarrel::
 	ld [hl], LOW(Barrel_Carried)
 	inc l
 	ld [hl], HIGH(Barrel_Carried)
-.continue:
+.move:
 	call Player_Move
 	ld a, $5e
 	call CheckPlayerContact
@@ -3541,12 +3541,12 @@ Player_LiftBarrel::
 Player_ThrowBarrel::
 	ld a, [wPlayer + OBJ_ANIM_FLAGS]
 	rlca
-	jr c, .skip
+	jr c, .move
 	ld hl, wPlayer + OBJ_ANIM_FLAGS
 	set 7, [hl]
 	call Player_ThrowCarried
 	call Player_SetKongOnLand
-.skip:
+.move:
 	call Player_Move
 	ld a, $5e
 	call CheckPlayerContact
@@ -3555,8 +3555,8 @@ Player_ThrowBarrel::
 
 Player_ThrowCarried::
 	xor a
-	ld [wPlayer + OBJ_VAR_37], a
-	ld hl, wPlayer + OBJ_VAR_33
+	ld [wPlayer + PLAYER_HOLD_KIND], a
+	ld hl, wPlayer + PLAYER_HELD_OBJECT
 	push bc
 	ld a, [hli]
 	ld b, [hl]
@@ -3566,9 +3566,9 @@ Player_ThrowCarried::
 	ld a, [wPlayer + OBJ_OAM_ATTR]
 	bit 5, a
 	ld de, $0400
-	jr z, .skip
+	jr z, .set_speed
 	ld de, $fc00
-.skip:
+.set_speed:
 	ld a, e
 	ld hl, wObjects + OBJ_XVEL
 	add hl, bc
@@ -3597,10 +3597,10 @@ ObjInit_Barrel_Thrown::
 Player_PutDownBarrel::
 	ld a, [wPlayer + OBJ_ANIM_FLAGS]
 	rlca
-	jr c, .continue
+	jr c, .move
 	xor a
-	ld [wPlayer + OBJ_VAR_37], a
-	ld hl, wPlayer + OBJ_VAR_33
+	ld [wPlayer + PLAYER_HOLD_KIND], a
+	ld hl, wPlayer + PLAYER_HELD_OBJECT
 	push bc
 	ld a, [hli]
 	ld b, [hl]
@@ -3608,7 +3608,7 @@ Player_PutDownBarrel::
 	call Barrel_PutDown
 	pop bc
 	call Player_SetKongOnLand
-.continue:
+.move:
 	call Player_Move
 	ld a, $5e
 	call CheckPlayerContact
@@ -3628,7 +3628,7 @@ Player_PickUp::
 	ld a, $8b
 	call SetPlayerAnimation
 	ld a, $01
-	ld [wPlayer + OBJ_VAR_37], a
+	ld [wPlayer + PLAYER_HOLD_KIND], a
 	xor a
 	ld hl, wPlayer + OBJ_XVEL
 	ld [hli], a
@@ -3653,7 +3653,7 @@ Player_BeginThrow::
 
 
 Player_OnRope::
-	ld hl, wPlayer + OBJ_VAR_33
+	ld hl, wPlayer + PLAYER_HELD_OBJECT
 	ld a, [hli]
 	ld d, [hl]
 	ld e, a
@@ -3665,35 +3665,35 @@ Player_OnRope::
 	ld [wPlayer + OBJ_X + 1], a
 	ldh a, [hJoyHeld]
 	bit 0, a
-	jp nz, .else_5a82
+	jp nz, .jump_off
 	bit 6, a
-	jp nz, .loop_5a0a
+	jp nz, .climb_up
 	bit 7, a
-	jp nz, .else_5a2e
+	jp nz, .slide_down
 	xor a
 	ld hl, wPlayer + OBJ_TARGET_YVEL
 	ld [hli], a
 	ld [hl], a
 	ld a, [wPlayer + OBJ_ANIM_FLAGS]
 	bit 7, a
-	jr nz, .loop_5944
+	jr nz, .check_turn
 	ld a, $11
 	cp [hl]
-	jr z, .loop_5944
+	jr z, .check_turn
 	call SetPlayerAnimation
-.loop_5944:
+.check_turn:
 	ldh a, [hJoyHeld]
 	bit 5, a
-	jp nz, .else_5a52
+	jp nz, .held_left
 	bit 4, a
-	jp nz, .else_5a6a
-.loop_5950:
+	jp nz, .held_right
+.follow_rope:
 	push bc
-	ld hl, wPlayer + OBJ_VAR_33
+	ld hl, wPlayer + PLAYER_HELD_OBJECT
 	ld a, [hli]
 	ld d, [hl]
 	ld e, a
-	ld hl, wObjects + OBJ_VAR_32
+	ld hl, wObjects + ROPE_SPEED
 	add hl, de
 	ld a, [wPlayer + OBJ_TARGET_YVEL]
 	add a, [hl]
@@ -3711,7 +3711,7 @@ Player_OnRope::
 	ld a, [wPlayer + OBJ_Y + 1]
 	sbc a, [hl]
 	ld b, a
-	ld hl, wObjects + OBJ_VAR_36
+	ld hl, wObjects + ROPE_TOP
 	add hl, de
 	ld a, c
 	sub [hl]
@@ -3719,13 +3719,13 @@ Player_OnRope::
 	ld a, b
 	sbc a, [hl]
 	rlca
-	jr nc, .continue
+	jr nc, .check_bottom
 	ld hl, wObjects + OBJ_Y
 	add hl, de
 	ld a, [hli]
 	ld b, [hl]
 	ld c, a
-	ld hl, wObjects + OBJ_VAR_36
+	ld hl, wObjects + ROPE_TOP
 	add hl, de
 	ld a, [hli]
 	add a, c
@@ -3742,8 +3742,8 @@ Player_OnRope::
 	ld [hli], a
 	ld [hl], a
 	ld bc, $0000
-.continue:
-	ld hl, wObjects + OBJ_VAR_34
+.check_bottom:
+	ld hl, wObjects + ROPE_BOTTOM
 	add hl, de
 	ld a, [hli]
 	sub c
@@ -3751,13 +3751,13 @@ Player_OnRope::
 	sbc a, b
 	rlca
 	pop bc
-	jr nc, .loop_59c2
+	jr nc, .look_and_move
 	call Player_SetKongOnLand
 	ld a, $00
 	call SetPlayerAnimation
 	call Player_LetGoOfRope
-.loop_59c2:
-	ld hl, wPlayer + OBJ_VAR_33
+.look_and_move:
+	ld hl, wPlayer + PLAYER_HELD_OBJECT
 	ld a, [hli]
 	ld d, [hl]
 	ld e, a
@@ -3766,29 +3766,29 @@ Player_OnRope::
 	ld hl, wObjects + OBJ_ANIM_WORD + 1
 	add hl, de
 	bit 3, [hl]
-	jr nz, .else_59d9
+	jr nz, .rope_carries
 	ld e, $08
-	jr .skip_59f6
+	jr .set_look
 
-.else_59d9:
+.rope_carries:
 	ld hl, wObjects + OBJ_XVEL
 	add hl, de
 	ld a, [hli]
 	or [hl]
-	jr nz, .else_59ee
+	jr nz, .look_along_motion
 	ld a, [wPlayer + OBJ_OAM_ATTR]
 	bit 5, a
 	ld e, $04
-	jr z, .skip_59f6
+	jr z, .set_look
 	ld e, $0c
-	jr .skip_59f6
+	jr .set_look
 
-.else_59ee:
+.look_along_motion:
 	bit 7, [hl]
 	ld e, $00
-	jr z, .skip_59f6
+	jr z, .set_look
 	ld e, $0f
-.skip_59f6:
+.set_look:
 	call Player_SetFacingBits
 	call UpdateVelocity
 	call ApplyVelocity
@@ -3797,80 +3797,80 @@ Player_OnRope::
 	call CheckPlayerContact
 	jp HurtKong_RunAway.common_update
 
-.loop_5a0a:
+.climb_up:
 	ld de, $fea5
 	bit 1, a
-	jr z, .loop_5a14
+	jr z, .set_climb_speed
 	ld de, $fe3e
-.loop_5a14:
+.set_climb_speed:
 	ld hl, wPlayer + OBJ_TARGET_YVEL
 	ld a, e
 	ld [hli], a
 	ld [hl], d
 	ld hl, wPlayer + OBJ_ANIM_FLAGS
 	bit 7, [hl]
-	jp nz, .loop_5944
+	jp nz, .check_turn
 	ld a, $13
 	cp [hl]
-	jp z, .loop_5944
+	jp z, .check_turn
 	call SetPlayerAnimation
-	jp .loop_5944
+	jp .check_turn
 
-.else_5a2e:
+.slide_down:
 	ld de, $015b
 	bit 1, a
-	jr z, .skip_5a38
+	jr z, .set_slide_speed
 	ld de, $01c2
-.skip_5a38:
+.set_slide_speed:
 	ld hl, wPlayer + OBJ_TARGET_YVEL
 	ld a, e
 	ld [hli], a
 	ld [hl], d
 	ld hl, wPlayer + OBJ_ANIM_FLAGS
 	bit 7, [hl]
-	jp nz, .loop_5944
+	jp nz, .check_turn
 	ld a, $14
 	cp [hl]
-	jp z, .loop_5944
+	jp z, .check_turn
 	call SetPlayerAnimation
-	jp .loop_5944
+	jp .check_turn
 
-.else_5a52:
+.held_left:
 	ld hl, wPlayer + OBJ_OAM_ATTR
 	bit 5, [hl]
-	jp z, .loop_5950
+	jp z, .follow_rope
 	ld hl, wPlayer + OBJ_ANIM_FLAGS
 	bit 7, [hl]
-	jp nz, .loop_5950
+	jp nz, .follow_rope
 	ld a, $92
 	call SetPlayerAnimation
-	jp .loop_5950
+	jp .follow_rope
 
-.else_5a6a:
+.held_right:
 	ld hl, wPlayer + OBJ_OAM_ATTR
 	bit 5, [hl]
-	jp nz, .loop_5950
+	jp nz, .follow_rope
 	ld hl, wPlayer + OBJ_ANIM_FLAGS
 	bit 7, [hl]
-	jp nz, .loop_5950
+	jp nz, .follow_rope
 	ld a, $92
 	call SetPlayerAnimation
-	jp .loop_5950
+	jp .follow_rope
 
-.else_5a82:
+.jump_off:
 	ld hl, hJoyUsed
 	bit 0, [hl]
-	jr nz, .loop_5a0a
+	jr nz, .climb_up
 	set 0, [hl]
 	ld de, $fea5
 	and $30
-	jr z, .loop_5a14
+	jr z, .set_climb_speed
 	ld de, $0540
 	ldh a, [hJoyHeld]
 	bit 4, a
-	jr nz, .skip_5a9e
+	jr nz, .set_jump_speed
 	ld de, $fac0
-.skip_5a9e:
+.set_jump_speed:
 	ld hl, wObjects + OBJ_XVEL
 	add hl, bc
 	ld a, e
@@ -3883,18 +3883,18 @@ Player_OnRope::
 	inc l
 	ld [hl], $fb
 	call Player_LetGoOfRope
-	jp .loop_59c2
+	jp .look_and_move
 
 
 Player_LetGoOfRope::
-	ld hl, wPlayer + OBJ_VAR_37
+	ld hl, wPlayer + PLAYER_HOLD_KIND
 	ld a, [hl]
 	or a
 	ret z
 	ld [hl], $00
-	ld hl, wPlayer + OBJ_VAR_2E
+	ld hl, wPlayer + PLAYER_STATE
 	res 0, [hl]
-	ld hl, wPlayer + OBJ_VAR_33
+	ld hl, wPlayer + PLAYER_HELD_OBJECT
 	ld a, [hli]
 	ld d, [hl]
 	ld e, a
@@ -3913,7 +3913,7 @@ Player_LetGoOfRope::
 
 Player_GrabRope::
 	ld a, $02
-	ld [wPlayer + OBJ_VAR_37], a
+	ld [wPlayer + PLAYER_HOLD_KIND], a
 	ld hl, wPlayer + OBJ_HANDLER
 	ld [hl], LOW(Player_OnRope)
 	inc l
@@ -3927,7 +3927,7 @@ Player_GrabRope::
 	ld hl, wPlayer + OBJ_X
 	ld [hli], a
 	ld [hl], d
-	ld hl, wPlayer + OBJ_VAR_33
+	ld hl, wPlayer + PLAYER_HELD_OBJECT
 	ld a, c
 	ld [hli], a
 	ld [hl], b
@@ -3935,7 +3935,7 @@ Player_GrabRope::
 	ld [hl], $40
 	inc l
 	ld [hl], $00
-	ld hl, wPlayer + OBJ_VAR_2E
+	ld hl, wPlayer + PLAYER_STATE
 	set 0, [hl]
 	xor a
 	ld hl, wPlayer + OBJ_XVEL
@@ -3954,7 +3954,7 @@ Player_GrabRope::
 
 
 Player_InBarrelCannon::
-	ld hl, wPlayer + OBJ_VAR_33
+	ld hl, wPlayer + PLAYER_HELD_OBJECT
 	ld a, [hli]
 	ld d, [hl]
 	ld e, a
@@ -3973,7 +3973,7 @@ Player_InBarrelCannon::
 	call Player_ClampToLevel
 	ld a, $02
 	call CheckPlayerContact
-	jp RunObjects.else
+	jp NextObject
 
 
 Player_ResetAnim::
@@ -3988,24 +3988,24 @@ Player_OnSwingingRope::
 	call Player_SetFacingBits
 	ldh a, [hJoyPressed]
 	bit 0, a
-	jr nz, .else
-.loop:
+	jr nz, .jump_off
+.update:
 	ld a, $46
 	call CheckPlayerContact
 	call Player_UpdateBlink
-	jp RunObjects.else
+	jp NextObject
 
-.else:
+.jump_off:
 	ld hl, hJoyUsed
 	set 0, [hl]
 	call Player_Jump
-	ld hl, wPlayer + OBJ_VAR_37
+	ld hl, wPlayer + PLAYER_HOLD_KIND
 	ld a, [hl]
 	or a
-	jr z, .loop
+	jr z, .update
 	xor a
 	ld [hl], a
-	ld hl, wPlayer + OBJ_VAR_33
+	ld hl, wPlayer + PLAYER_HELD_OBJECT
 	ld a, [hli]
 	ld d, [hl]
 	ld e, a
@@ -4016,32 +4016,32 @@ Player_OnSwingingRope::
 	ld [hl], LOW(SwingingRope_Released)
 	inc l
 	ld [hl], HIGH(SwingingRope_Released)
-	ld hl, wObjects + OBJ_VAR_30
+	ld hl, wObjects + SWING_RELEASE_TIMER
 	add hl, de
 	ld [hl], $1e
 	ld hl, wObjects + OBJ_COLLISION
 	add hl, de
 	ld [hl], $00
-	jr .loop
+	jr .update
 
 
 HurtKong_RunAway::
-	ld hl, wObjects + OBJ_VAR_2E
+	ld hl, wObjects + EFFECT_TIMER
 	add hl, bc
 	dec [hl]
-	jr z, .else_5bac
+	jr z, .gone
 	call ApplyVelocity
 	call AnimateObject
-	jp RunObjects.else
+	jp NextObject
 
-.else_5bac:
+.gone:
 	call DeleteObject
 	ld a, [wKongs]
 	rrca
 	ld a, $01
-	jr nc, .skip_5bb9
+	jr nc, .set_palette
 	ld a, $02
-.skip_5bb9:
+.set_palette:
 	call SetPlayerPalette
 	ld a, $01
 	ldh [hObjectRunMask], a
@@ -4052,7 +4052,7 @@ HurtKong_RunAway::
 	ld a, [wLevelKind]
 	and $0f
 	cp $07
-	jr z, .else_5bec
+	jr z, .in_water
 	push bc
 	ld bc, $0000
 	call Player_SetKongOnLand
@@ -4065,61 +4065,61 @@ HurtKong_RunAway::
 	ld hl, wPlayer + OBJ_XVEL
 	ld [hli], a
 	ld [hl], a
-	jp RunObjects.else
+	jp NextObject
 
-.else_5bec:
+.in_water:
 	push bc
 	ld bc, $0000
 	call Player_SetKongSwimming
 	pop bc
-	jp RunObjects.else
+	jp NextObject
 
 .common_update:
 	call AnimateObject
 	call Player_UpdateBlink
-	ld a, [wPlayer + OBJ_VAR_37]
+	ld a, [wPlayer + PLAYER_HOLD_KIND]
 	cp $01
-	jr nz, .skip_5c08
+	jr nz, .check_look_ahead
 	rst_farcall Obj_GetFacingOffset
-.skip_5c08:
-	ld a, [wPlayer + OBJ_VAR_2E]
+.check_look_ahead:
+	ld a, [wPlayer + PLAYER_STATE]
 	bit 2, a
 	call z, Player_GetFacingOffset
-	jp RunObjects.else
+	jp NextObject
 
 
 Player_UpdateBlink::
 	ld hl, wPlayer + OBJ_FLAGS
 	res 5, [hl]
-	ld a, [wPlayer + OBJ_VAR_30]
+	ld a, [wPlayer + PLAYER_BLINK_TIMER]
 	or a
 	ret z
 	dec a
-	ld [wPlayer + OBJ_VAR_30], a
+	ld [wPlayer + PLAYER_BLINK_TIMER], a
 	set 5, [hl]
 	ret
 
 
 CheckPlayerAttack::
-	ld a, [wPlayer + OBJ_VAR_35]
+	ld a, [wPlayer + PLAYER_ANIMAL]
 	or a
-	jr nz, .else_5c94
+	jr nz, .riding_animal
 	ld a, [wPlayer + OBJ_ANIM_FLAGS]
 	and $7f
 	cp $0a
-	jr z, .done_5c6f
+	jr z, .attack_works
 	cp $03
-	jr z, .done_5c6f
+	jr z, .attack_works
 	cp $04
-	jr z, .done_5c6f
+	jr z, .attack_works
 	cp $1a
-	jr z, .done_5c6f
+	jr z, .attack_works
 	cp $1b
-	jr z, .else_5c71
-	ld a, [wPlayer + OBJ_VAR_0A]
+	jr z, .hand_slap
+	ld a, [wPlayer + OBJ_CONTACT]
 	rrca
 	jp c, HurtPlayer
-	ld a, [wPlayer + OBJ_VAR_37]
+	ld a, [wPlayer + PLAYER_HOLD_KIND]
 	cp $02
 	jp z, HurtPlayer
 	cp $03
@@ -4138,11 +4138,11 @@ CheckPlayerAttack::
 	sbc a, d
 	rlca
 	jp c, HurtPlayer
-.done_5c6f:
+.attack_works:
 	scf
 	ret
 
-.else_5c71:
+.hand_slap:
 	ld hl, wObjects + OBJ_X
 	add hl, bc
 	ld a, [wPlayer + OBJ_X]
@@ -4159,21 +4159,21 @@ CheckPlayerAttack::
 	jr z, HurtPlayer
 	rst_farcall SaveObjectPosition
 	call SpawnCollectedBanana
-	jr .done_5c6f
+	jr .attack_works
 
-.done_5c92:
+.no_attack:
 	xor a
 	ret
 
-.else_5c94:
+.riding_animal:
 	cp $08
-	jr z, .else_5cb6
+	jr z, .rambi
 	cp $38
-	jr z, .else_5c9e
-	jr .else_5ce5
+	jr z, .winky
+	jr .other_animal
 
-.else_5c9e:
-	ld a, [wPlayer + OBJ_VAR_0A]
+.winky:
+	ld a, [wPlayer + OBJ_CONTACT]
 	rrca
 	jr c, HurtPlayer
 	ld hl, wObjects + OBJ_Y
@@ -4184,10 +4184,10 @@ CheckPlayerAttack::
 	ld a, [wPlayer + OBJ_Y + 1]
 	sbc a, [hl]
 	rlca
-	jr c, .done_5c6f
+	jr c, .attack_works
 	jr HurtPlayer
 
-.else_5cb6:
+.rambi:
 	ld hl, wObjects + OBJ_X
 	add hl, bc
 	ld a, [wPlayer + OBJ_X]
@@ -4200,8 +4200,8 @@ CheckPlayerAttack::
 	ld hl, wPlayer + OBJ_OAM_ATTR
 	xor [hl]
 	and $20
-	jr nz, .done_5c6f
-	ld a, [wPlayer + OBJ_VAR_0A]
+	jr nz, .attack_works
+	ld a, [wPlayer + OBJ_CONTACT]
 	rrca
 	jr c, HurtPlayer
 	ld hl, wObjects + OBJ_Y
@@ -4212,10 +4212,10 @@ CheckPlayerAttack::
 	ld a, [wPlayer + OBJ_Y + 1]
 	sbc a, [hl]
 	rlca
-	jr c, .done_5c6f
+	jr c, .attack_works
 	jr HurtPlayer
 
-.else_5ce5:
+.other_animal:
 	ldh a, [hSavedSlot]
 	ld e, a
 	ldh a, [hTempY]
@@ -4226,40 +4226,40 @@ CheckPlayerAttack::
 	sub e
 	ld e, a
 	cp $ec
-	jr nc, .done_5c92
+	jr nc, .no_attack
 	jr HurtPlayer
 
 
 HurtPlayer::
-	ld a, [wPlayer + OBJ_VAR_30]
+	ld a, [wPlayer + PLAYER_BLINK_TIMER]
 	or a
 	jr nz, .done
-	ld a, [wPlayer + OBJ_VAR_37]
+	ld a, [wPlayer + PLAYER_HOLD_KIND]
 	cp $04
-	jr z, .else_5d0e
+	jr z, .in_mine_cart
 	ld a, $3c
 	ld [wSFXQueue + 1], a
-	jr .continue
+	jr .check_bonus_room
 
-.else_5d0e:
+.in_mine_cart:
 	ld a, $34
 	ld [wSFXQueue + 3], a
 	ld a, $36
 	ld [wSFXQueue + 1], a
-.continue:
+.check_bonus_room:
 	ld a, [wLevelKind]
 	and $80
 	jp nz, Player_HurtExitToEntrance
-	ld hl, wPlayer + OBJ_VAR_35
+	ld hl, wPlayer + PLAYER_ANIMAL
 	ld a, [hl]
 	or a
-	jp nz, .else_5e7e
-	ld hl, wPlayer + OBJ_VAR_37
+	jp nz, .lose_animal
+	ld hl, wPlayer + PLAYER_HOLD_KIND
 	ld a, [hl]
 	ld [hl], $00
 	or a
 	call nz, Player_LetGoWhenHurt
-	ld hl, wPlayer + OBJ_VAR_2E
+	ld hl, wPlayer + PLAYER_STATE
 	set 7, [hl]
 	ldh a, [hContactMask]
 	and $02
@@ -4270,7 +4270,7 @@ HurtPlayer::
 	ldh [hObjectRunMask], a
 	ld a, [wKongs]
 	bit 1, a
-	jp nz, .else_5d64
+	jp nz, .partner_takes_over
 	ld a, $89
 	call SetPlayerAnimation
 	push bc
@@ -4284,7 +4284,7 @@ HurtPlayer::
 	xor a
 	ret
 
-.else_5d64:
+.partner_takes_over:
 	ld a, [wKongs]
 	and $fd
 	xor $01
@@ -4297,7 +4297,7 @@ HurtPlayer::
 	xor a
 	ld [wPlayer + OBJ_PALETTE], a
 	ld a, $3c
-	ld [wPlayer + OBJ_VAR_30], a
+	ld [wPlayer + PLAYER_BLINK_TIMER], a
 	push bc
 	call AllocObject
 	ld hl, wObjects + OBJ_FLAGS
@@ -4312,9 +4312,9 @@ HurtPlayer::
 	ld a, [wKongs]
 	rrca
 	ld de, $40f5
-	jr nc, .skip_5da3
+	jr nc, .set_partner_anim
 	ld de, $4473
-.skip_5da3:
+.set_partner_anim:
 	ld hl, wObjects + OBJ_ANIM
 	add hl, bc
 	ld a, e
@@ -4323,9 +4323,9 @@ HurtPlayer::
 	ld a, [wKongs]
 	rrca
 	ld a, $01
-	jr nc, .skip_5db4
+	jr nc, .set_partner_palette
 	ld a, $02
-.skip_5db4:
+.set_partner_palette:
 	ld hl, wObjects + OBJ_PALETTE
 	add hl, bc
 	ld [hl], a
@@ -4365,7 +4365,7 @@ HurtPlayer::
 	sbc a, [hl]
 	ld d, a
 	call MoveTowardsY
-	ld hl, wObjects + OBJ_VAR_2E
+	ld hl, wObjects + EFFECT_TIMER
 	add hl, bc
 	ld [hl], $20
 	pop bc
@@ -4383,9 +4383,9 @@ HurtPlayer::
 	ld a, [wKongs]
 	rrca
 	ld de, $4115
-	jr c, .skip_5e21
+	jr c, .set_hurt_anim
 	ld de, $4491
-.skip_5e21:
+.set_hurt_anim:
 	ld hl, wObjects + OBJ_ANIM
 	add hl, bc
 	ld a, e
@@ -4394,9 +4394,9 @@ HurtPlayer::
 	ld a, [wKongs]
 	rrca
 	ld a, $01
-	jr c, .skip_5e32
+	jr c, .set_hurt_palette
 	ld a, $02
-.skip_5e32:
+.set_hurt_palette:
 	ld hl, wObjects + OBJ_PALETTE
 	add hl, bc
 	ld [hl], a
@@ -4438,13 +4438,13 @@ HurtPlayer::
 	pop bc
 	jp .done
 
-.else_5e7e:
+.lose_animal:
 	push bc
 	ld bc, $0000
 	call Player_LeaveAnimal
 	pop bc
 	ld a, $3c
-	ld [wPlayer + OBJ_VAR_30], a
+	ld [wPlayer + PLAYER_BLINK_TIMER], a
 	ld a, $00
 	ld [wPlayer + OBJ_YVEL], a
 	ld a, $fb
@@ -4485,17 +4485,17 @@ Player_LetGoWhenHurt::
 	cp $01
 	jp z, Player_DropCarried.drop
 	cp $02
-	jr z, .else_5ee3
+	jr z, .rope
 	cp $03
-	jr z, .else_5efb
+	jr z, .swinging_rope
 	cp $04
-	jr z, .else_5f14
+	jr z, .mine_cart
 	ret
 
-.else_5ee3:
-	ld hl, wPlayer + OBJ_VAR_2E
+.rope:
+	ld hl, wPlayer + PLAYER_STATE
 	res 0, [hl]
-	ld hl, wPlayer + OBJ_VAR_33
+	ld hl, wPlayer + PLAYER_HELD_OBJECT
 	ld a, [hli]
 	ld d, [hl]
 	ld e, a
@@ -4508,8 +4508,8 @@ Player_LetGoWhenHurt::
 	ld [hl], HIGH(Rope)
 	ret
 
-.else_5efb:
-	ld hl, wPlayer + OBJ_VAR_33
+.swinging_rope:
+	ld hl, wPlayer + PLAYER_HELD_OBJECT
 	ld a, [hli]
 	ld d, [hl]
 	ld e, a
@@ -4525,9 +4525,9 @@ Player_LetGoWhenHurt::
 	ld [hl], $08
 	ret
 
-.else_5f14:
+.mine_cart:
 	push bc
-	ld hl, wPlayer + OBJ_VAR_33
+	ld hl, wPlayer + PLAYER_HELD_OBJECT
 	ld a, [hli]
 	ld b, [hl]
 	ld c, a
@@ -4545,17 +4545,17 @@ ObjInit_Obj_Animate_3::
 	obj_end
 
 BouncePlayer::
-	ld a, [wPlayer + OBJ_VAR_35]
+	ld a, [wPlayer + PLAYER_ANIMAL]
 	or a
-	jr nz, .else_5fa9
-	ld a, [wPlayer + OBJ_VAR_37]
+	jr nz, .riding_animal
+	ld a, [wPlayer + PLAYER_HOLD_KIND]
 	cp $04
 	ret z
 	push bc
 	ld bc, $0000
 	ld a, $5c
 	ld [wSFXQueue + 1], a
-	ld a, [wPlayer + OBJ_VAR_37]
+	ld a, [wPlayer + PLAYER_HOLD_KIND]
 	cp $01
 	call z, Player_ThrowCarried
 	ld a, [wPlayer + OBJ_ANIM_FLAGS]
@@ -4565,41 +4565,41 @@ BouncePlayer::
 	cp $1b
 	jr z, .done
 	cp $03
-	jr z, .else_5f89
+	jr z, .rolling
 	cp $04
-	jr z, .else_5f89
+	jr z, .rolling
 	cp $0a
-	jr z, .skip
+	jr z, .count_bounce
 	ld a, $0a
 	call SetPlayerAnimation
 	xor a
-	ld [wPlayer + OBJ_VAR_3B], a
-.skip:
-	ld a, [wPlayer + OBJ_VAR_3B]
+	ld [wPlayer + PLAYER_BOUNCES], a
+.count_bounce:
+	ld a, [wPlayer + PLAYER_BOUNCES]
 	cp $07
-	jr z, .else_5f79
+	jr z, .extra_life
 	inc a
-	ld [wPlayer + OBJ_VAR_3B], a
-	jr .continue
+	ld [wPlayer + PLAYER_BOUNCES], a
+	jr .launch
 
-.else_5f79:
+.extra_life:
 	ld hl, wHUDFlags
 	set 0, [hl]
 	call GiveExtraLife
-.continue:
+.launch:
 	ld hl, ObjInit_Player_Launched
 	call ApplyObjInit
 .done:
 	pop bc
 	ret
 
-.else_5f89:
-	ld hl, wPlayer + OBJ_VAR_2E
+.rolling:
+	ld hl, wPlayer + PLAYER_STATE
 	set 6, [hl]
 	ld hl, wPlayer + OBJ_XVEL + 1
 	ld a, [hld]
 	rlca
-	jr c, .else_5f9f
+	jr c, .rolling_left
 	ld a, [hl]
 	add a, $90
 	ld [hli], a
@@ -4608,7 +4608,7 @@ BouncePlayer::
 	ld [hl], a
 	jr .done
 
-.else_5f9f:
+.rolling_left:
 	ld a, [hl]
 	sub $90
 	ld [hli], a
@@ -4617,7 +4617,7 @@ BouncePlayer::
 	ld [hl], a
 	jr .done
 
-.else_5fa9:
+.riding_animal:
 	cp $08
 	jp z, PlayerRambi_Bounce
 	cp $28
@@ -4633,19 +4633,19 @@ ObjInit_Player_Launched::
 	obj_word OBJ_YACCEL, $0050
 	obj_word OBJ_YVEL, $f900
 	obj_word OBJ_TARGET_YVEL, $07ff
-	obj_word OBJ_VAR_31, $0000
+	obj_word PLAYER_LOCK_TIMER, $0000
 	obj_end
 
 Player_Jump::
-	ld a, [wPlayer + OBJ_VAR_35]
+	ld a, [wPlayer + PLAYER_ANIMAL]
 	or a
-	jr nz, .else_6016
+	jr nz, .riding_animal
 	ld a, [wKongs]
 	rrca
 	ld de, $f980
-	jr nc, .skip
+	jr nc, .set_speed
 	ld de, $f95c
-.skip:
+.set_speed:
 	ld hl, wPlayer + OBJ_YVEL
 	ld a, e
 	ld [hli], a
@@ -4658,9 +4658,9 @@ Player_Jump::
 	ld [hl], $ff
 	inc l
 	ld [hl], $07
-	ld a, [wPlayer + OBJ_VAR_37]
+	ld a, [wPlayer + PLAYER_HOLD_KIND]
 	cp $01
-	jr z, .else_6008
+	jr z, .holding_barrel
 	ld a, $06
 	call SetPlayerAnimation
 	ld hl, wPlayer + OBJ_HANDLER
@@ -4669,7 +4669,7 @@ Player_Jump::
 	ld [hl], HIGH(Player_InAir)
 	ret
 
-.else_6008:
+.holding_barrel:
 	ld a, $10
 	call SetPlayerAnimation
 	ld hl, wPlayer + OBJ_HANDLER
@@ -4678,7 +4678,7 @@ Player_Jump::
 	ld [hl], HIGH(Player_HoldBarrel_InAir)
 	ret
 
-.else_6016:
+.riding_animal:
 	cp $08
 	jp z, PlayerRambi_Jump
 	cp $18
@@ -4695,9 +4695,9 @@ Player_Recoil::
 	ld a, [wPlayer + OBJ_OAM_ATTR]
 	bit 5, a
 	ld de, $fe00
-	jr z, .skip_603c
+	jr z, .set_speed
 	ld de, $0200
-.skip_603c:
+.set_speed:
 	ld hl, wPlayer + OBJ_XVEL
 	ld a, e
 	ld [hli], a
@@ -4705,14 +4705,14 @@ Player_Recoil::
 	ld hl, wPlayer + OBJ_YVEL + 1
 	ld a, [hld]
 	rlca
-	jr c, .skip_6050
+	jr c, .set_animation
 	xor a
 	sub [hl]
 	ld [hli], a
 	ld a, $00
 	sbc a, [hl]
 	ld [hl], a
-.skip_6050:
+.set_animation:
 	ld hl, ObjInit_Player_Hurt
 	call ApplyObjInit
 	pop bc
@@ -4725,22 +4725,22 @@ ObjInit_Player_Hurt::
 	obj_word OBJ_TARGET_XVEL, $0000
 	obj_word OBJ_XACCEL, $0005
 	obj_word OBJ_YACCEL, $0080
-	obj_byte OBJ_VAR_31, $14
+	obj_byte PLAYER_LOCK_TIMER, $14
 	obj_end
 
 Player_SteerX::
 	ld hl, wPlayer + OBJ_TARGET_XVEL
 	ldh a, [hJoyHeld]
 	bit 5, a
-	jr nz, .else_6088
+	jr nz, .left
 	bit 4, a
-	jr nz, .else_607a
+	jr nz, .right
 	xor a
 	ld [hli], a
 	ld [hl], a
 	ret
 
-.else_607a:
+.right:
 	ld a, e
 	ld [hli], a
 	ld [hl], d
@@ -4750,7 +4750,7 @@ Player_SteerX::
 	call Player_SetFacingBits
 	ret
 
-.else_6088:
+.left:
 	xor a
 	sub e
 	ld [hli], a
@@ -4768,21 +4768,21 @@ PlayerEnguarde_UpDown::
 	ld hl, wPlayer + OBJ_TARGET_YVEL
 	ldh a, [hJoyHeld]
 	bit 6, a
-	jr nz, .done_60af
+	jr nz, .up
 	bit 7, a
-	jr nz, .done_60ab
+	jr nz, .down
 	xor a
 	ld [hli], a
 	ld [hl], a
 	ret
 
-.done_60ab:
+.down:
 	ld a, e
 	ld [hli], a
 	ld [hl], d
 	ret
 
-.done_60af:
+.up:
 	xor a
 	sub e
 	ld [hli], a
@@ -4793,16 +4793,16 @@ PlayerEnguarde_UpDown::
 
 
 Player_DropCarried::
-	ld hl, wPlayer + OBJ_VAR_37
+	ld hl, wPlayer + PLAYER_HOLD_KIND
 	ld a, [hl]
 	ld [hl], $00
 	cp $01
 	ret nz
 .drop:
 	push bc
-	ld a, [wPlayer + OBJ_VAR_33]
+	ld a, [wPlayer + PLAYER_HELD_OBJECT]
 	ld c, a
-	ld a, [wPlayer + OBJ_VAR_34]
+	ld a, [wPlayer + PLAYER_HELD_OBJECT + 1]
 	ld b, a
 	call Obj_FallOffScreen
 	ld hl, wObjects + OBJ_FLAGS
@@ -4818,9 +4818,9 @@ Player_SetGravity::
 	ld de, $0080
 	ldh a, [hJoyUsed]
 	bit 0, a
-	jr z, .done
+	jr z, .set
 	ld de, $0050
-.done:
+.set:
 	ld hl, wPlayer + OBJ_YACCEL
 	ld a, e
 	ld [hli], a
@@ -4832,16 +4832,16 @@ Player_SwapKongs::
 	ld a, [wLevelKind]
 	and $0f
 	cp $07
-	jr z, .continue
-	ld a, [wPlayer + OBJ_VAR_0A]
+	jr z, .check_partner
+	ld a, [wPlayer + OBJ_CONTACT]
 	bit 0, a
 	ret z
 	bit 2, a
 	ret nz
-	ld a, [wPlayer + OBJ_VAR_37]
+	ld a, [wPlayer + PLAYER_HOLD_KIND]
 	cp $04
 	ret z
-.continue:
+.check_partner:
 	ld a, [wKongs]
 	bit 1, a
 	ret z
@@ -4874,9 +4874,9 @@ Player_SwapKongs::
 	ld a, [wKongs]
 	rrca
 	ld de, $40f5
-	jr nc, .skip_6149
+	jr nc, .set_partner_anim
 	ld de, $4473
-.skip_6149:
+.set_partner_anim:
 	ld hl, wObjects + OBJ_ANIM
 	add hl, bc
 	ld a, e
@@ -4885,9 +4885,9 @@ Player_SwapKongs::
 	ld a, [wKongs]
 	rrca
 	ld a, $01
-	jr nc, .skip_615a
+	jr nc, .set_partner_palette
 	ld a, $02
-.skip_615a:
+.set_partner_palette:
 	ld hl, wObjects + OBJ_PALETTE
 	add hl, bc
 	ld [hl], a
@@ -4927,7 +4927,7 @@ Player_SwapKongs::
 	sbc a, [hl]
 	ld d, a
 	call MoveTowardsY
-	ld hl, wObjects + OBJ_VAR_2E
+	ld hl, wObjects + EFFECT_TIMER
 	add hl, bc
 	ld [hl], $20
 	pop bc
@@ -4945,9 +4945,9 @@ Player_SwapKongs::
 	ld a, [wKongs]
 	rrca
 	ld de, $40f5
-	jr c, .skip_61c7
+	jr c, .set_leaving_anim
 	ld de, $4473
-.skip_61c7:
+.set_leaving_anim:
 	ld hl, wObjects + OBJ_ANIM
 	add hl, bc
 	ld a, e
@@ -4956,9 +4956,9 @@ Player_SwapKongs::
 	ld a, [wKongs]
 	rrca
 	ld a, $01
-	jr c, .skip_61d8
+	jr c, .set_leaving_palette
 	ld a, $02
-.skip_61d8:
+.set_leaving_palette:
 	ld hl, wObjects + OBJ_PALETTE
 	add hl, bc
 	ld [hl], a
@@ -4998,7 +4998,7 @@ Player_SwapKongs::
 	call MoveTowardsX
 	ld de, $008c
 	call MoveTowardsY
-	ld hl, wObjects + OBJ_VAR_2E
+	ld hl, wObjects + EFFECT_TIMER
 	add hl, bc
 	ld [hl], $20
 	pop bc
@@ -5006,37 +5006,37 @@ Player_SwapKongs::
 
 
 Obj_MoveForTime::
-	ld hl, wObjects + OBJ_VAR_2E
+	ld hl, wObjects + EFFECT_TIMER
 	add hl, bc
 	dec [hl]
-	jr z, .else
+	jr z, .time_over
 	call ApplyVelocity
 	call AnimateObject
-.loop:
-	jp RunObjects.else
+.jp_NextObject:
+	jp NextObject
 
-.else:
+.time_over:
 	call DeleteObject
-	jr .loop
+	jr .jp_NextObject
 
 
 SwapKongs_Partner::
-	ld hl, wObjects + OBJ_VAR_2E
+	ld hl, wObjects + EFFECT_TIMER
 	add hl, bc
 	dec [hl]
-	jr z, .else_624e
+	jr z, .arrived
 	call ApplyVelocity
 	call AnimateObject
-	jp RunObjects.else
+	jp NextObject
 
-.else_624e:
+.arrived:
 	call DeleteObject
 	ld a, [wKongs]
 	rrca
 	ld a, $01
-	jr nc, .skip
+	jr nc, .set_palette
 	ld a, $02
-.skip:
+.set_palette:
 	call SetPlayerPalette
 	ld a, $01
 	ldh [hObjectRunMask], a
@@ -5047,23 +5047,23 @@ SwapKongs_Partner::
 	ld a, [wLevelKind]
 	and $0f
 	cp $07
-	jr z, .else_6280
+	jr z, .in_water
 	push bc
 	ld bc, $0000
 	call Player_SetKongOnLand
 	pop bc
-	jp RunObjects.else
+	jp NextObject
 
-.else_6280:
+.in_water:
 	push bc
 	ld bc, $0000
 	call Player_SetKongSwimming
 	pop bc
-	jp RunObjects.else
+	jp NextObject
 
 
 Player_ApplySlope::
-	ld a, [wPlayer + OBJ_VAR_0A]
+	ld a, [wPlayer + OBJ_CONTACT]
 	rrca
 	ret nc
 	ld a, [wPlayer + OBJ_TERRAIN_B]
@@ -5073,9 +5073,9 @@ Player_ApplySlope::
 	and $0f
 	cp $03
 	ld hl, TerrainTable_Player_ApplySlope_1
-	jr nz, .skip
+	jr nz, .got_table
 	ld hl, TerrainTable_Player_ApplySlope_2
-.skip:
+.got_table:
 	ld a, e
 	and $07
 	add a, a
@@ -5086,7 +5086,7 @@ Player_ApplySlope::
 	ld d, [hl]
 	ld e, a
 	ld hl, wPlayer + OBJ_TARGET_XVEL
-	jr z, .done
+	jr z, .subtract
 	ld a, [hl]
 	add a, e
 	ld [hli], a
@@ -5095,7 +5095,7 @@ Player_ApplySlope::
 	ld [hl], a
 	ret
 
-.done:
+.subtract:
 	ld a, [hl]
 	sub e
 	ld [hli], a
@@ -5114,55 +5114,55 @@ TerrainTable_Player_ApplySlope_2::
 Player_InMineCart::
 	ld a, $14
 	ld [wCameraPlayerX], a
-	ld a, [wPlayer + OBJ_VAR_0A]
+	ld a, [wPlayer + OBJ_CONTACT]
 	rrca
-	jr nc, .continue
-	ld hl, wPlayer + OBJ_VAR_33
+	jr nc, .check_launch
+	ld hl, wPlayer + PLAYER_HELD_OBJECT
 	ld a, [hli]
 	ld d, [hl]
 	ld e, a
-	ld hl, wObjects + OBJ_VAR_2E
+	ld hl, wObjects + CART_SPEED
 	add hl, de
 	ld e, [hl]
 	rst_farcall MineCart_SetSlopeVelocity
-.continue:
+.check_launch:
 	ld a, [wPlayer + OBJ_TERRAIN_B]
 	and $20
-	jp nz, .else_6385
+	jp nz, .launch
 	ldh a, [hJoyHeld]
 	bit 0, a
-	jr nz, .else_632a
-.loop:
+	jr nz, .pressed_a
+.move:
 	call Player_Move
 	ld a, $4e
 	call CheckPlayerContact
-	ld a, [wPlayer + OBJ_VAR_0A]
+	ld a, [wPlayer + OBJ_CONTACT]
 	rrca
-	jr c, .skip
+	jr c, .draw
 	ld a, $05
 	ld [wPlayer + OBJ_TERRAIN_B], a
-.skip:
+.draw:
 	call Player_SetMineCartFrame
 	call Player_DrawMineCart
 	call Player_UpdateBlink
-	jp RunObjects.else
+	jp NextObject
 
-.else_632a:
+.pressed_a:
 	ld hl, hJoyUsed
 	bit 0, [hl]
-	jr nz, .loop
+	jr nz, .move
 	set 0, [hl]
-	ld hl, wPlayer + OBJ_VAR_33
+	ld hl, wPlayer + PLAYER_HELD_OBJECT
 	ld a, [hli]
 	ld d, [hl]
 	ld e, a
-	ld hl, wObjects + OBJ_VAR_2E
+	ld hl, wObjects + CART_SPEED
 	add hl, de
 	bit 0, [hl]
-	jr nz, .else_6359
-	ld a, [wPlayer + OBJ_VAR_0A]
+	jr nz, .jump_out
+	ld a, [wPlayer + OBJ_CONTACT]
 	rrca
-	jr nc, .loop
+	jr nc, .move
 	ld hl, wPlayer + OBJ_HANDLER
 	ld [hl], LOW(Player_MineCartJump)
 	inc l
@@ -5171,9 +5171,9 @@ Player_InMineCart::
 	ld [hl], $80
 	inc l
 	ld [hl], $f9
-	jr .loop
+	jr .move
 
-.else_6359:
+.jump_out:
 	ld hl, wObjects + OBJ_FLAGS
 	add hl, de
 	ld [hl], $11
@@ -5191,13 +5191,13 @@ Player_InMineCart::
 	or $80
 	ld [wPlayer + OBJ_FLAGS], a
 	xor a
-	ld [wPlayer + OBJ_VAR_37], a
-	ld hl, wPlayer + OBJ_VAR_33
+	ld [wPlayer + PLAYER_HOLD_KIND], a
+	ld hl, wPlayer + PLAYER_HELD_OBJECT
 	ld [hli], a
 	ld [hl], a
 	jp HurtKong_RunAway.common_update
 
-.else_6385:
+.launch:
 	ld hl, wPlayer + OBJ_YVEL
 	ld [hl], $00
 	inc l
@@ -5206,20 +5206,20 @@ Player_InMineCart::
 	ld [hl], $80
 	inc l
 	ld [hl], $02
-	jp .loop
+	jp .move
 
 
 Player_MineCartJump::
-	ld a, [wPlayer + OBJ_VAR_0A]
+	ld a, [wPlayer + OBJ_CONTACT]
 	rrca
-	jr nc, .skip
+	jr nc, .move
 	ld a, $32
 	ld [wSFXQueue + 1], a
 	ld hl, wPlayer + OBJ_HANDLER
 	ld [hl], LOW(Player_InMineCart)
 	inc l
 	ld [hl], HIGH(Player_InMineCart)
-.skip:
+.move:
 	call Player_SetGravity
 	call Player_Move
 	ld a, $4e
@@ -5229,7 +5229,7 @@ Player_MineCartJump::
 	call Player_SetMineCartFrame
 	call Player_DrawMineCart
 	call Player_UpdateBlink
-	jp RunObjects.else
+	jp NextObject
 
 
 Player_SetMineCartFrame::
@@ -5241,9 +5241,9 @@ Player_SetMineCartFrame::
 	ld e, a
 	sla e
 	bit 0, [hl]
-	jr z, .skip
+	jr z, .got_index
 	inc e
-.skip:
+.got_index:
 	sla e
 	ld d, $00
 	ld hl, FrameTable_Player_SetMineCartFrame
@@ -5270,7 +5270,7 @@ FrameTable_Player_SetMineCartFrame::
 Player_DrawMineCart::
 	rst_farcall SaveObjectPosition
 	push bc
-	ld hl, wObjects + OBJ_VAR_33
+	ld hl, wObjects + PLAYER_HELD_OBJECT
 	add hl, bc
 	ld a, [hli]
 	ld b, [hl]
@@ -5287,17 +5287,17 @@ Player_RidingBarrel::
 	call Player_StoreFacing
 	ldh a, [hJoyPressed]
 	bit 0, a
-	jr z, .else_645a
+	jr z, .check_wall
 	ld hl, hJoyUsed
 	bit 0, [hl]
-	jr nz, .else_645a
+	jr nz, .check_wall
 	set 0, [hl]
-	jr .else_64b3
+	jr .jump_off
 
-.else_645a:
-	ld hl, wPlayer + OBJ_VAR_0A
+.check_wall:
+	ld hl, wPlayer + OBJ_CONTACT
 	bit 1, [hl]
-	jr z, .skip_6494
+	jr z, .move
 	ld a, $32
 	ld [wSFXQueue + 1], a
 	ld hl, wPlayer + OBJ_TARGET_XVEL
@@ -5316,10 +5316,10 @@ Player_RidingBarrel::
 	bit 7, d
 	ld hl, wPlayer + OBJ_OAM_ATTR
 	res 5, [hl]
-	jr z, .skip_6483
+	jr z, .turn_barrel
 	set 5, [hl]
-.skip_6483:
-	ld hl, wObjects + OBJ_VAR_33
+.turn_barrel:
+	ld hl, wObjects + PLAYER_HELD_OBJECT
 	add hl, bc
 	ld a, [hli]
 	ld d, [hl]
@@ -5327,15 +5327,15 @@ Player_RidingBarrel::
 	ld hl, wObjects + OBJ_OAM_ATTR
 	add hl, de
 	res 5, [hl]
-	jr z, .skip_6494
+	jr z, .move
 	set 5, [hl]
-.skip_6494:
+.move:
 	call Player_Move
 	ld a, $26
 	call CheckPlayerContact
 	rst_farcall SaveObjectPosition
 	push bc
-	ld hl, wObjects + OBJ_VAR_33
+	ld hl, wObjects + PLAYER_HELD_OBJECT
 	add hl, bc
 	ld a, [hli]
 	ld b, [hl]
@@ -5343,12 +5343,12 @@ Player_RidingBarrel::
 	rst_farcall MoveObjectToSavedPosition
 	call DrawObject
 	pop bc
-.loop:
+.jp_common_update:
 	jp HurtKong_RunAway.common_update
 
-.else_64b3:
+.jump_off:
 	xor a
-	ld hl, wObjects + OBJ_VAR_33
+	ld hl, wObjects + PLAYER_HELD_OBJECT
 	add hl, bc
 	ld e, [hl]
 	ld [hli], a
@@ -5371,7 +5371,7 @@ Player_RidingBarrel::
 	add hl, de
 	set 4, [hl]
 	call Player_Jump
-	jr .loop
+	jr .jp_common_update
 
 
 Player_StartBarrelRide::
@@ -5416,12 +5416,12 @@ Player_WinAndExit::
 	ld bc, $0000
 	ld a, [wKongs]
 	rrca
-	jr c, .else
+	jr c, .diddy
 	ld hl, ObjInit_Player_ExitAfterJingle_1
 	call ApplyObjInit
 	jr .done
 
-.else:
+.diddy:
 	ld hl, ObjInit_Player_ExitAfterJingle_2
 	call ApplyObjInit
 .done:
@@ -5436,7 +5436,7 @@ ObjInit_Player_ExitAfterJingle_1::
 	obj_byte OBJ_ANIM_TIMER, $00
 	obj_word OBJ_TARGET_XVEL, $0000
 	obj_word OBJ_XVEL, $0000
-	obj_byte OBJ_VAR_30, $00
+	obj_byte PLAYER_BLINK_TIMER, $00
 	obj_end
 
 ObjInit_Player_ExitAfterJingle_2::
@@ -5446,7 +5446,7 @@ ObjInit_Player_ExitAfterJingle_2::
 	obj_byte OBJ_ANIM_TIMER, $00
 	obj_word OBJ_TARGET_XVEL, $0000
 	obj_word OBJ_XVEL, $0000
-	obj_byte OBJ_VAR_30, $00
+	obj_byte PLAYER_BLINK_TIMER, $00
 	obj_end
 
 Player_LoseAndExit::
@@ -5460,12 +5460,12 @@ Player_LoseAndExit::
 	ld bc, $0000
 	ld a, [wKongs]
 	rrca
-	jr c, .else
+	jr c, .diddy
 	ld hl, ObjInit_Player_ExitAfterJingle_3
 	call ApplyObjInit
 	jr .done
 
-.else:
+.diddy:
 	ld hl, ObjInit_Player_ExitAfterJingle_4
 	call ApplyObjInit
 .done:
@@ -5480,7 +5480,7 @@ ObjInit_Player_ExitAfterJingle_3::
 	obj_byte OBJ_ANIM_TIMER, $00
 	obj_word OBJ_TARGET_XVEL, $0000
 	obj_word OBJ_XVEL, $0000
-	obj_byte OBJ_VAR_30, $00
+	obj_byte PLAYER_BLINK_TIMER, $00
 	obj_end
 
 ObjInit_Player_ExitAfterJingle_4::
@@ -5490,7 +5490,7 @@ ObjInit_Player_ExitAfterJingle_4::
 	obj_byte OBJ_ANIM_TIMER, $00
 	obj_word OBJ_TARGET_XVEL, $0000
 	obj_word OBJ_XVEL, $0000
-	obj_byte OBJ_VAR_30, $00
+	obj_byte PLAYER_BLINK_TIMER, $00
 	obj_end
 
 Player_ExitToEntrance::
@@ -5502,7 +5502,7 @@ Player_ExitToEntrance::
 	jr Player_BeginExit
 
 .else:
-	jp Init.loop_0155
+	jp Init.restart
 
 
 Player_BeginExit::
@@ -5522,7 +5522,7 @@ Player_BeginExit::
 	ld [hl], LOW(Player_ExitWait)
 	inc l
 	ld [hl], HIGH(Player_ExitWait)
-	ld hl, wPlayer + OBJ_VAR_2E
+	ld hl, wPlayer + PLAYER_STATE
 	ld [hl], $80
 	ret
 
@@ -5530,7 +5530,7 @@ Player_BeginExit::
 Player_ExitWait::
 	ld a, [wItemsInFlight]
 	or a
-	jr nz, .continue
+	jr nz, .jp_NextObject
 	ld hl, wObjects + OBJ_BANK
 	add hl, bc
 	ld [hl], $08
@@ -5538,35 +5538,35 @@ Player_ExitWait::
 	ld [hl], LOW(Player_ExitFade)
 	inc l
 	ld [hl], HIGH(Player_ExitFade)
-	ld hl, wObjects + OBJ_VAR_2E
+	ld hl, wObjects + PLAYER_STATE
 	add hl, bc
 	ld [hl], $80
-.continue:
-	jp RunObjects.else
+.jp_NextObject:
+	jp NextObject
 
 
 Player_ExitAfterJingle::
 	call IsMusicPlaying
-	jr nz, .else
+	jr nz, .still_playing
 	ld hl, wLevelEntrance
 	ld a, [wReturnEntrance]
 	ld [hli], a
 	ld a, [wReturnEntrance + 1]
 	ld [hli], a
 	call Player_ExitToEntrance
-	jr .continue
+	jr .jp_NextObject
 
-.else:
+.still_playing:
 	call Player_Move
 	call AnimateObject
-.continue:
-	jp RunObjects.else
+.jp_NextObject:
+	jp NextObject
 
 
 Player_EnterInBarrel::
-	ld hl, wPlayer + OBJ_VAR_30
+	ld hl, wPlayer + PLAYER_BLINK_TIMER
 	dec [hl]
-	jr nz, .continue
+	jr nz, .animate
 	ld a, $12
 	ld [wSFXQueue + 3], a
 	call SpawnBarrelDebris
@@ -5576,11 +5576,11 @@ Player_EnterInBarrel::
 	ld [hl], LOW(Player_EnterLevel_Begin)
 	inc l
 	ld [hl], HIGH(Player_EnterLevel_Begin)
-	ld hl, wPlayer + OBJ_VAR_2E
+	ld hl, wPlayer + PLAYER_STATE
 	res 0, [hl]
-.continue:
+.animate:
 	call AnimateObject
-	jp RunObjects.else
+	jp NextObject
 
 
 Player_ClampToLevel::
@@ -5594,7 +5594,7 @@ Player_ClampToLevel::
 	ld l, a
 	ld a, [wCameraRegion]
 	rrca
-	jr c, .else_6664
+	jr c, .left_is_link
 	ld a, $10
 	add a, l
 	ld l, a
@@ -5606,24 +5606,24 @@ Player_ClampToLevel::
 	ld a, d
 	sbc a, h
 	rlca
-	jr c, .else_66c8
-	jr .continue_666b
+	jr c, .stop_at_edge
+	jr .check_right
 
-.else_6664:
+.left_is_link:
 	ld a, e
 	sub l
 	ld a, d
 	sbc a, h
 	rlca
-	jr c, .else_66b2
-.continue_666b:
+	jr c, .past_left
+.check_right:
 	ld hl, wCameraRegion + 6
 	ld a, [hli]
 	ld h, [hl]
 	ld l, a
 	ld a, [wCameraRegion + 4]
 	rrca
-	jr c, .else_6688
+	jr c, .right_is_link
 	ld a, l
 	sub $10
 	ld l, a
@@ -5635,24 +5635,24 @@ Player_ClampToLevel::
 	ld a, d
 	sbc a, h
 	rlca
-	jr nc, .else_66c8
-	jr .loop
+	jr nc, .stop_at_edge
+	jr .check_vertical
 
-.else_6688:
+.right_is_link:
 	ld a, e
 	sub l
 	ld a, d
 	sbc a, h
 	rlca
-	jr nc, .else_66b7
-.loop:
+	jr nc, .past_right
+.check_vertical:
 	ld hl, wPlayer + OBJ_Y
 	ld a, [hli]
 	ld d, [hl]
 	ld e, a
 	ld a, [wCameraRegion + 8]
 	rrca
-	jr nc, .continue_66a6
+	jr nc, .check_bottom
 	ld hl, wCameraRegion + $0a
 	ld a, [hli]
 	ld h, [hl]
@@ -5660,8 +5660,8 @@ Player_ClampToLevel::
 	ld a, h
 	sbc a, d
 	rlca
-	jr nc, .else_66da
-.continue_66a6:
+	jr nc, .past_top
+.check_bottom:
 	ld hl, wCameraRegion + $0e
 	ld a, [hli]
 	ld h, [hl]
@@ -5669,16 +5669,16 @@ Player_ClampToLevel::
 	ld a, h
 	sbc a, d
 	rlca
-	jr c, .else_66df
+	jr c, .past_bottom
 	ret
 
-.else_66b2:
+.past_left:
 	ld hl, wCameraRegion
-	jr .continue_66ba
+	jr .switch_region
 
-.else_66b7:
+.past_right:
 	ld hl, wCameraRegion + 4
-.continue_66ba:
+.switch_region:
 	ld a, [hli]
 	and $f0
 	ld e, a
@@ -5686,9 +5686,9 @@ Player_ClampToLevel::
 	ld d, a
 	call SetCameraRegion
 	call InitCamera
-	jr .loop
+	jr .check_vertical
 
-.else_66c8:
+.stop_at_edge:
 	ld e, l
 	ld d, h
 	ld hl, wPlayer + OBJ_XSUB
@@ -5701,17 +5701,17 @@ Player_ClampToLevel::
 	ld hl, wPlayer + OBJ_XVEL
 	ld [hli], a
 	ld [hl], a
-	jr .loop
+	jr .check_vertical
 
-.else_66da:
+.past_top:
 	ld hl, wCameraRegion + 8
-	jr .else_6728
+	jr .switch_region_vertical
 
-.else_66df:
+.past_bottom:
 	ld hl, wCameraRegion + $0c
 	ld a, [hl]
 	rrca
-	jr c, .else_6728
+	jr c, .switch_region_vertical
 	ld hl, hCameraY
 	ld a, [hli]
 	add a, $d0
@@ -5737,14 +5737,14 @@ Player_ClampToLevel::
 	res 4, [hl]
 	ld a, [wLevelKind]
 	and $80
-	jr nz, .done
+	jr nz, .leave_bonus_room
 	ld hl, wPlayer + OBJ_HANDLER
 	ld [hl], LOW(Player_Defeated_Begin)
 	inc l
 	ld [hl], HIGH(Player_Defeated_Begin)
 	ret
 
-.done:
+.leave_bonus_room:
 	ld hl, wLevelEntrance
 	ld a, [wReturnEntrance]
 	ld [hli], a
@@ -5753,7 +5753,7 @@ Player_ClampToLevel::
 	rst_farcall Player_ExitToEntrance
 	ret
 
-.else_6728:
+.switch_region_vertical:
 	ld a, [hli]
 	and $f0
 	ld e, a
@@ -5765,7 +5765,7 @@ Player_ClampToLevel::
 
 
 Player_SetFacingBits::
-	ld hl, wPlayer + OBJ_VAR_2F
+	ld hl, wPlayer + PLAYER_LOOK_AHEAD
 	ld a, [hl]
 	and $f0
 	or e
@@ -5774,7 +5774,7 @@ Player_SetFacingBits::
 
 
 Player_GetFacingOffset::
-	ld a, [wPlayer + OBJ_VAR_2F]
+	ld a, [wPlayer + PLAYER_LOOK_AHEAD]
 	ld e, a
 	and $0f
 	ld d, a
@@ -5795,15 +5795,15 @@ Player_GetFacingOffset::
 	sub d
 	ret z
 	rlca
-	jr c, .else
+	jr c, .step_forward
 	dec e
-	jr .done
+	jr .store
 
-.else:
+.step_forward:
 	inc e
-.done:
+.store:
 	swap e
-	ld hl, wPlayer + OBJ_VAR_2F
+	ld hl, wPlayer + PLAYER_LOOK_AHEAD
 	ld a, [hl]
 	and $0f
 	or e
@@ -5830,9 +5830,9 @@ Player_StoreFacing::
 	ld a, [wPlayer + OBJ_OAM_ATTR]
 	bit 5, a
 	ld e, $00
-	jr z, .skip
+	jr z, .set_look
 	ld e, $0f
-.skip:
+.set_look:
 	call Player_SetFacingBits
 	ld a, $55
 	ld [wCameraPlayerY], a
@@ -5843,9 +5843,9 @@ Obj_KnockAway::
 	ld a, [wPlayer + OBJ_OAM_ATTR]
 	bit 5, a
 	ld de, $fd00
-	jr nz, .done
+	jr nz, .set_speed
 	ld de, $0300
-.done:
+.set_speed:
 	ld hl, wObjects + OBJ_XVEL
 	add hl, bc
 	ld a, e
@@ -5863,10 +5863,10 @@ SetPlayerAnimation::
 	ld e, a
 	ld a, [wKongs]
 	rrca
-	jr nc, .skip
+	jr nc, .got_index
 	inc e
 	inc e
-.skip:
+.got_index:
 	xor a
 	ld [wPlayer + OBJ_ANIM_TIMER], a
 	ld d, a
@@ -5927,7 +5927,7 @@ KongLetter_Touch::
 	ld hl, wObjects + OBJ_COLLISION
 	add hl, bc
 	ld [hl], $00
-	ld hl, wObjects + OBJ_VAR_2F
+	ld hl, wObjects + FLY_TIMER
 	add hl, bc
 	ld [hl], $20
 	ld hl, wObjects + OBJ_FLAGS
@@ -5936,47 +5936,47 @@ KongLetter_Touch::
 	or $0b
 	ld [hl], a
 	call Obj_ToScreenCoords
-	ld hl, wObjects + OBJ_VAR_2E
+	ld hl, wObjects + LETTER_BIT
 	add hl, bc
 	ld e, [hl]
 	ld a, $1e
-.loop:
+.find_hud_x:
 	add a, $14
 	rrc e
-	jr nc, .loop
+	jr nc, .find_hud_x
 	ld d, $00
 	ld e, a
 	call MoveTowardsX
 	ld de, $000c
 	call MoveTowardsY
-	ld hl, wObjects + OBJ_VAR_2E
+	ld hl, wObjects + LETTER_BIT
 	add hl, bc
 	ld a, [hl]
 	dec a
-	jr z, .else_68ba
+	jr z, .letter_k
 	dec a
-	jr z, .else_68c1
+	jr z, .letter_o
 	dec a
 	dec a
-	jr z, .else_68c8
+	jr z, .letter_n
 	ld a, $07
 	ld [wSFXQueue + 1], a
-	jr .continue
+	jr .jp_next_object
 
-.else_68ba:
+.letter_k:
 	ld a, $01
 	ld [wSFXQueue + 1], a
-	jr .continue
+	jr .jp_next_object
 
-.else_68c1:
+.letter_o:
 	ld a, $03
 	ld [wSFXQueue + 1], a
-	jr .continue
+	jr .jp_next_object
 
-.else_68c8:
+.letter_n:
 	ld a, $05
 	ld [wSFXQueue + 1], a
-.continue:
+.jp_next_object:
 	jp CheckPlayerContact.next_object
 
 
@@ -5985,7 +5985,7 @@ AnimalToken_Touch::
 	inc [hl]
 	ld a, $2e
 	ld [wSFXQueue], a
-	ld hl, wObjects + OBJ_VAR_2F
+	ld hl, wObjects + TOKEN_ANIMAL
 	add hl, bc
 	ld a, [hl]
 	swap a
@@ -6007,14 +6007,14 @@ AnimalToken_Touch::
 	or $0b
 	ld [hl], a
 	call Obj_ToScreenCoords
-	ld hl, wObjects + OBJ_VAR_2F
+	ld hl, wObjects + TOKEN_ANIMAL
 	add hl, bc
 	ld a, [hl]
 	ld hl, wAnimalTokensPending
 	add a, l
 	ld l, a
 	inc [hl]
-	ld hl, wObjects + OBJ_VAR_2F
+	ld hl, wObjects + TOKEN_ANIMAL
 	add hl, bc
 	ld a, [hl]
 	ld hl, wAnimalTokens
@@ -6025,20 +6025,20 @@ AnimalToken_Touch::
 	and $03
 	ld e, a
 	cp $03
-	jr nz, .skip
+	jr nz, .find_hud_x
 	ldh a, [hObjectRunMask]
 	and $fc
 	or $02
 	ldh [hObjectRunMask], a
 	ld hl, wLevelFlags
 	res 4, [hl]
-.skip:
+.find_hud_x:
 	ld a, $26
-.loop:
+.next_place:
 	add a, $14
 	dec e
-	jr nz, .loop
-	ld hl, wObjects + OBJ_VAR_31
+	jr nz, .next_place
+	ld hl, wObjects + TOKEN_FLY_TIMER
 	add hl, bc
 	ld [hl], $20
 	ld d, $00
@@ -6078,13 +6078,13 @@ Bananas_Touch::
 	ld a, $04
 	ldh [rSVBK], a
 	push bc
-.loop_6979:
+.next_row:
 	ld e, $80
 	ld a, [hli]
 	or [hl]
 	inc l
 	ld d, a
-	jr z, .continue_69da
+	jr z, .advance_y
 	ldh a, [hTempY]
 	and $f8
 	ld c, a
@@ -6093,16 +6093,16 @@ Bananas_Touch::
 	ldh a, [hScratch + 2]
 	sub c
 	bit 7, a
-	jr z, .skip_6992
+	jr z, .got_y_distance
 	cpl
 	inc a
-.skip_6992:
+.got_y_distance:
 	and $f8
 	cp b
-	jr nc, .continue_69da
-.loop_6997:
+	jr nc, .advance_y
+.next_banana:
 	sla d
-	jr nc, .continue_69c8
+	jr nc, .advance_x
 	ldh a, [hTempX]
 	and $f8
 	ld c, a
@@ -6111,13 +6111,13 @@ Bananas_Touch::
 	ldh a, [hScratch]
 	sub c
 	bit 7, a
-	jr z, .skip_69ac
+	jr z, .got_x_distance
 	cpl
 	inc a
-.skip_69ac:
+.got_x_distance:
 	and $f8
 	cp b
-	jr nc, .continue_69c8
+	jr nc, .advance_x
 	dec hl
 	dec hl
 	ld a, [hl]
@@ -6136,7 +6136,7 @@ Bananas_Touch::
 	pop de
 	pop hl
 	nop
-.continue_69c8:
+.advance_x:
 	ldh a, [hTempX]
 	add a, $08
 	ldh [hTempX], a
@@ -6146,8 +6146,8 @@ Bananas_Touch::
 	srl e
 	ld a, d
 	or a
-	jr nz, .loop_6997
-.continue_69da:
+	jr nz, .next_banana
+.advance_y:
 	ldh a, [hTempY]
 	add a, $08
 	ldh [hTempY], a
@@ -6161,7 +6161,7 @@ Bananas_Touch::
 	ldh a, [hSpriteAttr]
 	dec a
 	ldh [hSpriteAttr], a
-	jr nz, .loop_6979
+	jr nz, .next_row
 	pop bc
 	jp CheckPlayerContact.next_object
 
@@ -6181,7 +6181,7 @@ BananaBunch_Touch::
 	ld hl, wObjects + OBJ_COLLISION
 	add hl, bc
 	ld [hl], $00
-	ld hl, wObjects + OBJ_VAR_2F
+	ld hl, wObjects + BUNCH_TIMER
 	add hl, bc
 	ld [hl], $01
 	ld hl, wHUDFlags
@@ -6192,7 +6192,7 @@ BananaBunch_Touch::
 	and $ef
 	or $03
 	ld [hl], a
-	ld hl, wObjects + OBJ_VAR_2E
+	ld hl, wObjects + BUNCH_COUNT
 	add hl, bc
 	ld a, [wBananasPending]
 	add a, [hl]
@@ -6201,10 +6201,10 @@ BananaBunch_Touch::
 
 
 BananaBunch_Count::
-	ld hl, wObjects + OBJ_VAR_2F
+	ld hl, wObjects + BUNCH_TIMER
 	add hl, bc
 	dec [hl]
-	jr nz, .skip
+	jr nz, .jp_NextObject
 	ld [hl], $05
 	ld hl, wObjects + OBJ_X
 	add hl, bc
@@ -6221,15 +6221,15 @@ BananaBunch_Count::
 	ld hl, wBananasPending
 	dec [hl]
 	call SpawnCollectedBanana
-	ld hl, wObjects + OBJ_VAR_2E
+	ld hl, wObjects + BUNCH_COUNT
 	add hl, bc
 	dec [hl]
-	jr nz, .skip
+	jr nz, .jp_NextObject
 	call DeleteObjectForGood
 	ld hl, wItemsInFlight
 	dec [hl]
-.skip:
-	jp RunObjects.else
+.jp_NextObject:
+	jp NextObject
 
 
 CollectedBanana_Fly::
@@ -6237,18 +6237,18 @@ CollectedBanana_Fly::
 	set 1, [hl]
 	call ApplyVelocity
 	call DrawCollectedBanana
-	ld hl, wObjects + OBJ_VAR_2E
+	ld hl, wObjects + EFFECT_TIMER
 	add hl, bc
 	dec [hl]
-	jr nz, .skip
+	jr nz, .jp_NextObject
 	ld hl, wItemsInFlight
 	dec [hl]
 	ld hl, wBananasPending
 	dec [hl]
 	call AddBanana
 	call DeleteObject
-.skip:
-	jp RunObjects.else
+.jp_NextObject:
+	jp NextObject
 
 
 Obj_ToScreenCoords::
@@ -6297,12 +6297,12 @@ AddBanana::
 SpawnCollectedBanana::
 	push bc
 	call AllocObject
-	jr nc, .else
+	jr nc, .spawn
 	call AddBanana
 	pop bc
 	ret
 
-.else:
+.spawn:
 	ld hl, wItemsInFlight
 	inc [hl]
 	ld hl, wBananasPending
@@ -6325,7 +6325,7 @@ SpawnCollectedBanana::
 	ld hl, wObjects + OBJ_OAM_ATTR
 	add hl, bc
 	ld [hl], $00
-	ld hl, wObjects + OBJ_VAR_2E
+	ld hl, wObjects + EFFECT_TIMER
 	add hl, bc
 	ld [hl], $20
 	ldh a, [hCameraX]
@@ -6383,24 +6383,24 @@ AnimTable_SpawnCollectedBanana_2::
 Barrel_Touch::
 	ldh a, [hJoyHeld]
 	bit 1, a
-	jr z, .continue
+	jr z, .jp_next_object
 	and $30
-	jr nz, .continue
-	ld a, [wPlayer + OBJ_VAR_37]
+	jr nz, .jp_next_object
+	ld a, [wPlayer + PLAYER_HOLD_KIND]
 	or a
-	jr nz, .continue
-	ld a, [wPlayer + OBJ_VAR_35]
+	jr nz, .jp_next_object
+	ld a, [wPlayer + PLAYER_ANIMAL]
 	or a
-	jr nz, .continue
-	ld a, [wPlayer + OBJ_VAR_0A]
+	jr nz, .jp_next_object
+	ld a, [wPlayer + OBJ_CONTACT]
 	rrca
-	jr nc, .continue
+	jr nc, .jp_next_object
 	rst_farcall Player_PickUp
-	ld hl, wPlayer + OBJ_VAR_33
+	ld hl, wPlayer + PLAYER_HELD_OBJECT
 	ld a, c
 	ld [hli], a
 	ld [hl], b
-	ld hl, wObjects + OBJ_VAR_2E
+	ld hl, wObjects + BARREL_TYPE
 	add hl, bc
 	ld a, [hl]
 	add a, a
@@ -6427,17 +6427,17 @@ Barrel_Touch::
 	ld hl, wObjects + OBJ_COLLISION
 	add hl, bc
 	ld [hl], $00
-.continue:
+.jp_next_object:
 	jp CheckPlayerContact.next_object
 
 
 Barrel_RideTouch::
 	ld a, [wPlayer + OBJ_YVEL + 1]
 	rlca
-	jr c, .continue
-	ld a, [wPlayer + OBJ_VAR_0A]
+	jr c, .jp_next_object
+	ld a, [wPlayer + OBJ_CONTACT]
 	rrca
-	jr c, .continue
+	jr c, .jp_next_object
 	ld hl, wObjects + OBJ_BANK
 	add hl, bc
 	ld [hl], $08
@@ -6451,7 +6451,7 @@ Barrel_RideTouch::
 	ld hl, wObjects + OBJ_FLAGS
 	add hl, bc
 	res 4, [hl]
-	ld hl, wPlayer + OBJ_VAR_33
+	ld hl, wPlayer + PLAYER_HELD_OBJECT
 	ld a, c
 	ld [hli], a
 	ld [hl], b
@@ -6461,7 +6461,7 @@ Barrel_RideTouch::
 	rst_farcall MoveObjectToSavedPosition
 	pop bc
 	rst_farcall Player_StartBarrelRide
-.continue:
+.jp_next_object:
 	jp CheckPlayerContact.next_object
 
 
@@ -6469,13 +6469,13 @@ Barrel_Carried::
 	ld a, $24
 	call CheckPlayerContact
 	call AnimateObject
-	jp RunObjects.else
+	jp NextObject
 
 
 Barrel_PutDown::
 	ld hl, ObjInit_Barrel_Dropped
 	call ApplyObjInit
-	ld hl, wObjects + OBJ_VAR_2E
+	ld hl, wObjects + BARREL_TYPE
 	add hl, bc
 	ld a, [hl]
 	sla a
@@ -6528,29 +6528,29 @@ Barrel_Thrown::
 	ld a, [hli]
 	sbc a, d
 	rlca
-	jr nc, .else
-	ld hl, wObjects + OBJ_VAR_0A
+	jr nc, .break
+	ld hl, wObjects + OBJ_CONTACT
 	add hl, bc
 	ld a, [hl]
 	and $03
-	jp z, RunObjects.else
+	jp z, NextObject
 	ld hl, wObjects + OBJ_HITBOX
 	add hl, bc
 	ld [hl], $07
-	ld hl, wObjects + OBJ_VAR_2F
+	ld hl, wObjects + BARREL_FRAGILE
 	add hl, bc
 	bit 0, [hl]
-	jr nz, .else
-	ld hl, wObjects + OBJ_VAR_2E
+	jr nz, .break
+	ld hl, wObjects + BARREL_TYPE
 	add hl, bc
 	ld a, [hl]
 	cp $02
-	jr nz, .skip
+	jr nz, .start_rolling
 	push af
 	ld a, $32
 	ld [wSFXQueue + 1], a
 	pop af
-.skip:
+.start_rolling:
 	add a, a
 	add a, a
 	add a, a
@@ -6571,14 +6571,14 @@ Barrel_Thrown::
 	ld [hl], LOW(Barrel_Rolling)
 	inc l
 	ld [hl], HIGH(Barrel_Rolling)
-	ld hl, wObjects + OBJ_VAR_32
+	ld hl, wObjects + BARREL_BOUNCES
 	add hl, bc
 	ld [hl], $00
-	ld hl, wObjects + OBJ_VAR_2E
+	ld hl, wObjects + BARREL_TYPE
 	add hl, bc
 	ld a, [hl]
 	cp $02
-	jr nz, .continue
+	jr nz, .jp_NextObject
 	ld hl, wObjects + OBJ_TOUCH_HANDLER
 	add hl, bc
 	ld [hl], LOW(Barrel_RideTouch)
@@ -6587,48 +6587,48 @@ Barrel_Thrown::
 	ld hl, wObjects + OBJ_COLLISION
 	add hl, bc
 	ld [hl], $08
-.continue:
-	jp RunObjects.else
+.jp_NextObject:
+	jp NextObject
 
-.else:
+.break:
 	call BreakBarrel
-	jp RunObjects.else
+	jp NextObject
 
 
 Barrel_Rolling::
 	ld a, $24
 	call CheckPlayerContact
-	ld hl, wObjects + OBJ_VAR_0A
+	ld hl, wObjects + OBJ_CONTACT
 	add hl, bc
 	bit 1, [hl]
-	jr nz, .else_6ce6
-.loop:
+	jr nz, .hit_wall
+.move:
 	call UpdateVelocity
 	call ApplyVelocity
 	rst_farcall CollideWithTerrain
 	call AnimateObject
 	call DespawnIfOutOfRange
-	jp RunObjects.else
+	jp NextObject
 
-.else_6ce6:
-	ld hl, wObjects + OBJ_VAR_2E
+.hit_wall:
+	ld hl, wObjects + BARREL_TYPE
 	add hl, bc
 	ld a, [hl]
 	cp $02
-	jr z, .else_6cf5
+	jr z, .steel_barrel
 	call BreakBarrel
-	jp RunObjects.else
+	jp NextObject
 
-.else_6cf5:
+.steel_barrel:
 	ld a, $32
 	ld [wSFXQueue + 1], a
-	ld hl, wObjects + OBJ_VAR_32
+	ld hl, wObjects + BARREL_BOUNCES
 	add hl, bc
 	inc [hl]
 	ld a, [hl]
 	cp $04
-	jr nc, .else_6d22
-	ld hl, wPlayer + OBJ_TARGET_XVEL
+	jr nc, .fall
+	ld hl, wObjects + OBJ_TARGET_XVEL
 	call NegateObjectWord
 	ld hl, wObjects + OBJ_TARGET_XVEL
 	add hl, bc
@@ -6641,22 +6641,22 @@ Barrel_Rolling::
 	ld hl, wObjects + OBJ_OAM_ATTR
 	add hl, bc
 	res 5, [hl]
-	jr z, .skip
+	jr z, .turned
 	set 5, [hl]
-.skip:
-	jr .loop
+.turned:
+	jr .move
 
-.else_6d22:
+.fall:
 	call Obj_FallOffScreen
-	jr .loop
+	jr .move
 
 
 DKBarrel_Touch::
-	ld hl, wObjects + OBJ_VAR_2E
+	ld hl, wObjects + BARREL_TYPE
 	add hl, bc
 	ld a, [hl]
 	or a
-	jr z, .else
+	jr z, .dk_barrel
 	ld hl, wObjects + OBJ_COLLISION
 	add hl, bc
 	ld [hl], $00
@@ -6666,7 +6666,7 @@ DKBarrel_Touch::
 	add a, a
 	add a, a
 	ld l, a
-	ld h, $d4
+	ld h, HIGH(wBonusesFound)
 	ld a, [hli]
 	ld e, a
 	set 7, [hl]
@@ -6690,29 +6690,29 @@ DKBarrel_Touch::
 	ld [hl], LOW(Anim_DKBarrel_Touch_1)
 	inc l
 	ld [hl], HIGH(Anim_DKBarrel_Touch_1)
-	ld hl, wObjects + OBJ_VAR_2E
+	ld hl, wObjects + BARREL_TYPE
 	add hl, bc
 	ld [hl], $64
 	call SpawnBarrelDebris
 	call MarkObjectSpawnDone
 	ld a, $12
 	ld [wSFXQueue + 3], a
-	jr .skip
+	jr .jp_next_object
 
-.else:
+.dk_barrel:
 	ld a, [wKongs]
 	bit 1, a
-	jr nz, .skip
+	jr nz, .jp_next_object
 	ld hl, wObjects + OBJ_COLLISION
 	add hl, bc
 	ld [hl], $00
 	call BreakBarrel
-.skip:
+.jp_next_object:
 	jp CheckPlayerContact.next_object
 
 
 FuelBarrel_Touch::
-	ld hl, wObjects + OBJ_VAR_2E
+	ld hl, wObjects + FUEL_AMOUNT
 	add hl, bc
 	ld a, [wLevelTimer]
 	add a, [hl]
@@ -6737,45 +6737,45 @@ FuelBarrel_Touch::
 
 
 BreakBarrel::
-	ld hl, wObjects + OBJ_VAR_2C
+	ld hl, wObjects + OBJ_KIND
 	add hl, bc
 	ld a, [hl]
 	cp $0c
 	ret nz
-	ld a, [wPlayer + OBJ_VAR_37]
+	ld a, [wPlayer + PLAYER_HOLD_KIND]
 	cp $01
-	jr nz, .else_6de9
-	ld hl, wPlayer + OBJ_VAR_33
+	jr nz, .not_held
+	ld hl, wPlayer + PLAYER_HELD_OBJECT
 	ld a, [hli]
 	cp c
-	jr nz, .else_6de9
+	jr nz, .not_held
 	ld a, [hl]
 	cp b
-	jr nz, .else_6de9
-	ld hl, wPlayer + OBJ_VAR_37
+	jr nz, .not_held
+	ld hl, wPlayer + PLAYER_HOLD_KIND
 	ld [hl], $00
 	push bc
 	ld bc, $0000
 	call Player_SetKongOnLand
 	pop bc
-	ld hl, wObjects + OBJ_VAR_2E
+	ld hl, wObjects + BARREL_TYPE
 	add hl, bc
 	ld a, [hl]
 	cp $02
-	jr nz, .else_6df6
+	jr nz, .smash
 	call MarkObjectSpawnDone
 	jp Obj_FallOffScreen
 
-.else_6de9:
-	ld hl, wObjects + OBJ_VAR_2E
+.not_held:
+	ld hl, wObjects + BARREL_TYPE
 	add hl, bc
 	ld a, [hl]
 	cp $02
-	jr nz, .else_6df6
+	jr nz, .smash
 	call MarkObjectSpawnDone
 	ret
 
-.else_6df6:
+.smash:
 	call SpawnBarrelDebris
 	call MarkObjectSpawnDone
 	ld hl, wObjects + OBJ_FLAGS
@@ -6783,23 +6783,23 @@ BreakBarrel::
 	ld a, [hl]
 	or $03
 	ld [hl], a
-	ld hl, wObjects + OBJ_VAR_2E
+	ld hl, wObjects + BARREL_TYPE
 	add hl, bc
 	ld a, [hl]
 	or a
-	jr z, .else_6e19
+	jr z, .dk_barrel
 	cp $03
-	jr z, .else_6e43
-.loop:
+	jr z, .tnt_barrel
+.delete:
 	ld a, $12
 	ld [wSFXQueue + 3], a
 	call DeleteObject
 	ret
 
-.else_6e19:
+.dk_barrel:
 	ld a, [wKongs]
 	bit 1, a
-	jr nz, .loop
+	jr nz, .delete
 	ld a, $12
 	ld [wSFXQueue + 3], a
 	ldh a, [hObjectRunMask]
@@ -6815,7 +6815,7 @@ BreakBarrel::
 	call MoveTowardsY
 	ret
 
-.else_6e43:
+.tnt_barrel:
 	ld a, $14
 	ld [wSFXQueue + 3], a
 	ld hl, ObjInit_BarrelBreak_Effect
@@ -6835,8 +6835,8 @@ ObjInit_DKBarrel_Open::
 	obj_byte OBJ_FLAGS, $03
 	obj_byte OBJ_BANK, BANK(DKBarrel_Open)
 	obj_word OBJ_HANDLER, DKBarrel_Open
-	obj_byte OBJ_VAR_2E, $20
-	obj_byte OBJ_VAR_2C, $0d
+	obj_byte BARREL_TIMER, $20
+	obj_byte OBJ_KIND, $0d
 	obj_end
 
 ObjInit_BarrelBreak_Effect::
@@ -6844,7 +6844,7 @@ ObjInit_BarrelBreak_Effect::
 	obj_word OBJ_HANDLER, BarrelBreak_Effect
 	obj_byte OBJ_ANIM_FLAGS, $80
 	obj_word OBJ_ANIM, Anim_BarrelBreak_Effect_1
-	obj_byte OBJ_VAR_2C, $0e
+	obj_byte OBJ_KIND, $0e
 	obj_byte OBJ_COLLISION, $00
 	obj_byte OBJ_HITBOX, $0d
 	obj_end
@@ -6923,23 +6923,23 @@ BarrelBreak_Effect::
 	ld hl, wObjects + OBJ_ANIM_FLAGS
 	add hl, bc
 	bit 7, [hl]
-	jp nz, RunObjects.else
+	jp nz, NextObject
 	call DeleteObject
-	jp RunObjects.else
+	jp NextObject
 
 
 Barrel_BreakAfterDelay::
-	ld hl, wObjects + OBJ_VAR_31
+	ld hl, wObjects + BARREL_FUSE
 	add hl, bc
 	ld a, [hl]
 	dec [hl]
 	or a
-	jr nz, .skip
+	jr nz, .animate
 	call BreakBarrel
-.skip:
+.animate:
 	call AnimateObject
 	call DespawnIfOutOfRange
-	jp RunObjects.else
+	jp NextObject
 
 
 Zinger_Touch::
@@ -6947,25 +6947,25 @@ Zinger_Touch::
 	ld a, [hli]
 	ld d, [hl]
 	ld e, a
-	ld hl, wObjects + OBJ_VAR_2C
+	ld hl, wObjects + OBJ_KIND
 	add hl, de
 	ld a, [hl]
 	cp $0c
-	jr z, .else_6f3f
-	ld a, [wPlayer + OBJ_VAR_35]
+	jr z, .hit_by_barrel
+	ld a, [wPlayer + PLAYER_ANIMAL]
 	cp $38
-	jr z, .else_6f73
-.loop_6f3a:
+	jr z, .winky
+.hurt:
 	call HurtPlayer
-	jr .continue
+	jr .jp_next_object
 
-.else_6f3f:
+.hit_by_barrel:
 	push bc
 	ld b, d
 	ld c, e
 	call BreakBarrel
 	pop bc
-.loop_6f46:
+.defeat:
 	ld hl, wObjects + OBJ_ANIM
 	add hl, bc
 	ld [hl], LOW(Anim_Zinger_Touch_1)
@@ -6989,13 +6989,13 @@ Zinger_Touch::
 	add hl, bc
 	ld [hli], a
 	ld [hl], a
-.continue:
+.jp_next_object:
 	jp CheckPlayerContact.next_object
 
-.else_6f73:
-	ld hl, wPlayer + OBJ_VAR_0A
+.winky:
+	ld hl, wPlayer + OBJ_CONTACT
 	bit 0, [hl]
-	jr nz, .loop_6f3a
+	jr nz, .hurt
 	ld hl, wObjects + OBJ_Y
 	add hl, bc
 	ld a, [wPlayer + OBJ_Y]
@@ -7004,8 +7004,8 @@ Zinger_Touch::
 	ld a, [wPlayer + OBJ_Y + 1]
 	sbc a, [hl]
 	rlca
-	jr c, .loop_6f46
-	jr .loop_6f3a
+	jr c, .defeat
+	jr .hurt
 
 
 Klump_Touch::
@@ -7014,54 +7014,54 @@ Klump_Touch::
 	ld d, [hl]
 	ld e, a
 	or d
-	jr nz, .else_6fd3
+	jr nz, .hit_by_barrel
 	call CheckPlayerAttack
-	jr nc, .continue
-	ld a, [wPlayer + OBJ_VAR_35]
+	jr nc, .jp_next_object
+	ld a, [wPlayer + PLAYER_ANIMAL]
 	or a
-	jr nz, .skip
+	jr nz, .bounce
 	ld a, [wPlayer + OBJ_ANIM_FLAGS]
 	and $7f
 	cp $1a
-	jr z, .skip
+	jr z, .bounce
 	cp $03
-	jr z, .skip
+	jr z, .bounce
 	ld a, [wKongs]
 	rrca
-	jr c, .else_6fc4
-.skip:
+	jr c, .recoil
+.bounce:
 	call BouncePlayer
-.loop:
+.defeat:
 	ld hl, wObjects + OBJ_ANIM
 	add hl, bc
 	ld [hl], LOW(Anim_Klump_Touch_1)
 	inc l
 	ld [hl], HIGH(Anim_Klump_Touch_1)
 	call DefeatObject
-	jr .continue
+	jr .jp_next_object
 
-.else_6fc4:
+.recoil:
 	ld hl, ObjInit_Klump_Recoil
 	call ApplyObjInit
 	call Obj_KnockAway
 	call Player_Recoil
-.continue:
+.jp_next_object:
 	jp CheckPlayerContact.next_object
 
-.else_6fd3:
+.hit_by_barrel:
 	push bc
 	ld b, d
 	ld c, e
 	call BreakBarrel
 	pop bc
-	jr .loop
+	jr .defeat
 
 
 ObjInit_Klump_Recoil::
 	obj_byte OBJ_BANK, BANK(Klump_Recoil)
 	obj_word OBJ_HANDLER, Klump_Recoil
 	obj_word OBJ_ANIM, Anim_Klump_3
-	obj_byte OBJ_VAR_32, $14
+	obj_byte KLUMP_RECOIL_TIMER, $14
 	obj_end
 
 BouncingCoconut_Touch::
@@ -7070,26 +7070,26 @@ BouncingCoconut_Touch::
 	ld d, [hl]
 	ld e, a
 	or d
-	jr nz, .else_7006
-	ld a, [wPlayer + OBJ_VAR_35]
+	jr nz, .hit_by_barrel
+	ld a, [wPlayer + PLAYER_ANIMAL]
 	cp $08
-	jr z, .else_6ffc
+	jr z, .rambi
 	call HurtPlayer
-	jr .continue_7025
+	jr .jp_next_object
 
-.else_6ffc:
+.rambi:
 	call CheckPlayerAttack
-	jr nc, .continue_7025
+	jr nc, .jp_next_object
 	call BouncePlayer
-	jr .continue_700d
+	jr .knock_away
 
-.else_7006:
+.hit_by_barrel:
 	push bc
 	ld b, d
 	ld c, e
 	call BreakBarrel
 	pop bc
-.continue_700d:
+.knock_away:
 	ld hl, wObjects + OBJ_BANK
 	add hl, bc
 	ld [hl], $08
@@ -7100,16 +7100,16 @@ BouncingCoconut_Touch::
 	ld hl, wObjects + OBJ_COLLISION
 	add hl, bc
 	ld [hl], $00
-	ld hl, wPlayer + OBJ_XVEL
+	ld hl, wObjects + OBJ_XVEL
 	call NegateObjectWord
-.continue_7025:
+.jp_next_object:
 	jp CheckPlayerContact.next_object
 
 
 TireHalf_Touch::
 	ld a, [wPlayer + OBJ_YVEL + 1]
 	rlca
-	jr c, .skip
+	jr c, .jp_next_object
 	ld hl, wObjects + OBJ_ANIM_WORD + 1
 	add hl, bc
 	ld e, [hl]
@@ -7127,14 +7127,14 @@ TireHalf_Touch::
 	ld hl, wObjects + OBJ_ANIM_FLAGS
 	add hl, bc
 	bit 7, [hl]
-	jr nz, .skip
+	jr nz, .jp_next_object
 	ld [hl], $80
 	ld hl, wObjects + OBJ_ANIM
 	add hl, bc
 	ld [hl], LOW(Anim_TireHalf_Touch_1)
 	inc l
 	ld [hl], HIGH(Anim_TireHalf_Touch_1)
-.skip:
+.jp_next_object:
 	jp CheckPlayerContact.next_object
 
 
@@ -7174,7 +7174,7 @@ Tire_SmallBounce_Touch::
 
 
 Tire_Touch::
-	ld hl, wPlayer + OBJ_VAR_0A
+	ld hl, wPlayer + OBJ_CONTACT
 	bit 0, [hl]
 	jp z, Tire_Top_Touch
 	ldh a, [hTempX2]
@@ -7186,35 +7186,35 @@ Tire_Touch::
 	sub [hl]
 	ld d, a
 	bit 7, a
-	jr z, .else
+	jr z, .tire_on_right
 	ld hl, wPlayer + OBJ_XVEL
 	ld a, [hli]
 	or [hl]
-	jr z, .skip_70b5
+	jr z, .tire_on_left
 	bit 7, [hl]
-	jr z, .continue_70ea
-.skip_70b5:
+	jr z, .jp_next_object
+.tire_on_left:
 	ld a, d
 	add a, e
 	ld e, a
 	cp $06
 	jp nc, Tire_Top_Touch
-	jr .continue_70cd
+	jr .push_tire
 
-.else:
+.tire_on_right:
 	ld hl, wPlayer + OBJ_XVEL + 1
 	bit 7, [hl]
-	jr nz, .continue_70ea
+	jr nz, .jp_next_object
 	sub e
 	ld e, a
 	cp $fa
 	jp c, Tire_Top_Touch
-.continue_70cd:
+.push_tire:
 	ld d, $00
 	bit 7, e
-	jr z, .skip_70d4
+	jr z, .got_high
 	dec d
-.skip_70d4:
+.got_high:
 	ld hl, wObjects + OBJ_X
 	add hl, bc
 	ld a, [hl]
@@ -7229,7 +7229,7 @@ Tire_Touch::
 	ld [hli], a
 	ld a, [wPlayer + OBJ_XVEL + 1]
 	ld [hl], a
-.continue_70ea:
+.jp_next_object:
 	jp CheckPlayerContact.next_object
 
 
@@ -7237,7 +7237,7 @@ Tire::
 	call UpdateVelocity
 	call ApplyVelocity
 	rst_farcall CollideWithTerrain
-	ld hl, wObjects + OBJ_VAR_0A
+	ld hl, wObjects + OBJ_CONTACT
 	add hl, bc
 	bit 1, [hl]
 	jr z, .skip
@@ -7255,7 +7255,7 @@ Tire::
 	add hl, bc
 	ld a, [hli]
 	ld d, [hl]
-	ld hl, wObjects + OBJ_VAR_2E
+	ld hl, wObjects + TIRE_ROLL
 	add hl, bc
 	add a, [hl]
 	ld [hli], a
@@ -7277,7 +7277,7 @@ Tire::
 	ld [hl], d
 .loop:
 	call DespawnIfOutOfRange
-	jp RunObjects.else
+	jp NextObject
 
 .else:
 	call AnimateObject
@@ -7308,10 +7308,10 @@ Tire_Top_Touch::
 	ld hl, wObjects + OBJ_ANIM_FLAGS
 	add hl, bc
 	bit 7, [hl]
-	jr z, .else
+	jr z, .squash
 	jp CheckPlayerContact.next_object
 
-.else:
+.squash:
 	ld [hl], $80
 	ld hl, wObjects + OBJ_ANIM
 	add hl, bc
@@ -7327,21 +7327,21 @@ Obj_Patrol::
 	call ApplyVelocity
 	call AnimateObject
 	call DespawnIfOutOfRange
-	jp RunObjects.else
+	jp NextObject
 
 
 Tire_BouncePlayer::
 	ld hl, wObjects + OBJ_ANIM_WORD
 	add hl, bc
 	bit 7, [hl]
-	jr nz, .else_71a2
-	ld hl, $ff82
+	jr nz, .small_bounce
+	ld hl, hJoyUsed
 	ldh a, [hJoyHeld]
 	bit 0, a
-	jr nz, .else_71ba
+	jr nz, .big_bounce
 	ret
 
-.else_71a2:
+.small_bounce:
 	res 7, [hl]
 	push bc
 	ld bc, $0000
@@ -7355,7 +7355,7 @@ Tire_BouncePlayer::
 	ld [wSFXQueue + 1], a
 	ret
 
-.else_71ba:
+.big_bounce:
 	set 0, [hl]
 	push bc
 	ld bc, $0000
@@ -7392,15 +7392,15 @@ BarrelCannon_Touch::
 	ld [hl], HIGH(Player_InBarrelCannon)
 	call Player_DropCarried
 	ld a, $05
-	ld [wPlayer + OBJ_VAR_37], a
-	ld hl, wPlayer + OBJ_VAR_33
+	ld [wPlayer + PLAYER_HOLD_KIND], a
+	ld hl, wPlayer + PLAYER_HELD_OBJECT
 	ld a, c
 	ld [hli], a
 	ld [hl], b
-	ld hl, wPlayer + OBJ_VAR_2E
+	ld hl, wPlayer + PLAYER_STATE
 	set 0, [hl]
 	set 2, [hl]
-	ld hl, wObjects + OBJ_VAR_3A
+	ld hl, wObjects + CANNON_CAMERA
 	add hl, bc
 	ld a, [hli]
 	ld [wCameraPlayerX], a
@@ -7415,7 +7415,7 @@ BarrelCannon::
 	ld [hl], LOW(BarrelCannon_Idle)
 	inc l
 	ld [hl], HIGH(BarrelCannon_Idle)
-	ld hl, wObjects + OBJ_VAR_32
+	ld hl, wObjects + CANNON_AIM
 	add hl, bc
 	ld a, [hl]
 	and $f0
@@ -7423,21 +7423,21 @@ BarrelCannon::
 	add hl, bc
 	ld [hl], a
 	call BarrelCannon_SetFrame
-	jp RunObjects.else
+	jp NextObject
 
 
 BarrelCannon_Idle::
-	ld hl, wObjects + OBJ_VAR_3C
+	ld hl, wObjects + CANNON_OPTIONS
 	add hl, bc
 	bit 0, [hl]
 	call nz, BarrelCannon_Move
 	call BarrelCannon_SetFrame
 	call DespawnIfOutOfRange
-	jp RunObjects.else
+	jp NextObject
 
 
 BarrelCannon_Loaded::
-	ld hl, wObjects + OBJ_VAR_3C
+	ld hl, wObjects + CANNON_OPTIONS
 	add hl, bc
 	bit 1, [hl]
 	call nz, BarrelCannon_Move
@@ -7445,9 +7445,9 @@ BarrelCannon_Loaded::
 	ld hl, wObjects + OBJ_ANIM_WORD + 1
 	add hl, bc
 	dec [hl]
-	jp nz, RunObjects.else
+	jp nz, NextObject
 	ld de, $727d
-	ld hl, wObjects + OBJ_VAR_3C
+	ld hl, wObjects + CANNON_OPTIONS
 	add hl, bc
 	bit 5, [hl]
 	jr z, .skip_726c
@@ -7462,16 +7462,16 @@ BarrelCannon_Loaded::
 	ld a, e
 	ld [hli], a
 	ld [hl], d
-	jp RunObjects.else
+	jp NextObject
 
 
 BarrelCannon_TurnToAim::
-	ld hl, wObjects + OBJ_VAR_3C
+	ld hl, wObjects + CANNON_OPTIONS
 	add hl, bc
 	bit 1, [hl]
 	call nz, BarrelCannon_Move
 	call BarrelCannon_SetFrame
-	ld hl, wObjects + OBJ_VAR_32
+	ld hl, wObjects + CANNON_AIM
 	add hl, bc
 	ld a, [hl]
 	and $0f
@@ -7486,31 +7486,31 @@ BarrelCannon_TurnToAim::
 	jr z, .else_72be
 	bit 7, a
 	jr z, .else_72b0
-	ld hl, wObjects + OBJ_VAR_33
+	ld hl, wObjects + CANNON_TURN_SPEED
 	add hl, bc
 	ld a, d
 	add a, [hl]
 	ld hl, wObjects + OBJ_ANIM_WORD
 	add hl, bc
 	ld [hl], a
-	jp RunObjects.else
+	jp NextObject
 
 .else_72b0:
-	ld hl, wObjects + OBJ_VAR_33
+	ld hl, wObjects + CANNON_TURN_SPEED
 	add hl, bc
 	ld a, d
 	sub [hl]
 	ld hl, wObjects + OBJ_ANIM_WORD
 	add hl, bc
 	ld [hl], a
-	jp RunObjects.else
+	jp NextObject
 
 .else_72be:
 	ld hl, wObjects + OBJ_ANIM_WORD + 1
 	add hl, bc
 	ld [hl], $05
 	ld de, $72dc
-	ld hl, wObjects + OBJ_VAR_3C
+	ld hl, wObjects + CANNON_OPTIONS
 	add hl, bc
 	bit 3, [hl]
 	jr nz, .skip
@@ -7521,11 +7521,11 @@ BarrelCannon_TurnToAim::
 	ld a, e
 	ld [hli], a
 	ld [hl], d
-	jp RunObjects.else
+	jp NextObject
 
 
 BarrelCannon_Fire::
-	ld hl, wObjects + OBJ_VAR_3C
+	ld hl, wObjects + CANNON_OPTIONS
 	add hl, bc
 	bit 1, [hl]
 	call nz, BarrelCannon_Move
@@ -7533,7 +7533,7 @@ BarrelCannon_Fire::
 	ld hl, wObjects + OBJ_ANIM_WORD + 1
 	add hl, bc
 	dec [hl]
-	jp nz, RunObjects.else
+	jp nz, NextObject
 	ld a, $16
 	ld [wSFXQueue + 3], a
 	ld hl, wPlayer + OBJ_FLAGS
@@ -7553,17 +7553,17 @@ BarrelCannon_Fire::
 	ld [wPlayer + OBJ_Y], a
 	ld a, [hli]
 	ld [wPlayer + OBJ_Y + 1], a
-	ld hl, wObjects + OBJ_VAR_36
+	ld hl, wObjects + CANNON_COAST_TIME
 	add hl, bc
 	ld a, [hl]
-	ld hl, wPlayer + OBJ_VAR_32
+	ld hl, wPlayer + PLAYER_COAST_TIMER
 	ld [hl], a
-	ld hl, wObjects + OBJ_VAR_37
+	ld hl, wObjects + CANNON_LOCK_TIME
 	add hl, bc
 	ld a, [hl]
-	ld hl, wPlayer + OBJ_VAR_31
+	ld hl, wPlayer + PLAYER_LOCK_TIMER
 	ld [hl], a
-	ld hl, wPlayer + OBJ_VAR_2E
+	ld hl, wPlayer + PLAYER_STATE
 	res 0, [hl]
 	res 2, [hl]
 	ld hl, wObjects + OBJ_ANIM_WORD
@@ -7579,7 +7579,7 @@ BarrelCannon_Fire::
 	bit 7, [hl]
 	jr z, .skip_7365
 	push hl
-	ld hl, wObjects + OBJ_VAR_34
+	ld hl, wObjects + CANNON_LAUNCH_SPEED
 	add hl, bc
 	ld a, [hli]
 	ld d, [hl]
@@ -7609,7 +7609,7 @@ BarrelCannon_Fire::
 	bit 3, [hl]
 	jr z, .skip_7390
 	push hl
-	ld hl, wObjects + OBJ_VAR_34
+	ld hl, wObjects + CANNON_LAUNCH_SPEED
 	add hl, bc
 	ld a, [hli]
 	ld d, [hl]
@@ -7650,8 +7650,8 @@ BarrelCannon_Fire::
 	inc l
 	ld [hl], $00
 	xor a
-	ld [wPlayer + OBJ_VAR_0A], a
-	ld [wPlayer + OBJ_VAR_37], a
+	ld [wPlayer + OBJ_CONTACT], a
+	ld [wPlayer + PLAYER_HOLD_KIND], a
 	ld a, $55
 	ld [wCameraPlayerY], a
 	ld hl, wPlayer + OBJ_OAM_ATTR
@@ -7665,7 +7665,7 @@ BarrelCannon_Fire::
 	ld [hl], LOW(Player_Launched)
 	inc l
 	ld [hl], HIGH(Player_Launched)
-	ld a, [wPlayer + OBJ_VAR_35]
+	ld a, [wPlayer + PLAYER_ANIMAL]
 	or a
 	jr nz, .else
 	rst_farcall Player_ResetAnim
@@ -7696,11 +7696,11 @@ BarrelCannon_Fire::
 	ld [hl], LOW(BarrelCannon_AfterFire)
 	inc l
 	ld [hl], HIGH(BarrelCannon_AfterFire)
-	ld hl, wObjects + OBJ_VAR_3C
+	ld hl, wObjects + CANNON_OPTIONS
 	add hl, bc
 	bit 7, [hl]
 	call nz, DeleteObjectForGood
-	jp RunObjects.else
+	jp NextObject
 
 
 Flags_BarrelCannon_Fire::
@@ -7708,7 +7708,7 @@ Flags_BarrelCannon_Fire::
 	db %00001000, %11101000, %11001000, %11001010, %11000000, %11001110, %11001100, %11101100
 
 BarrelCannon_AfterFire::
-	ld hl, wObjects + OBJ_VAR_3C
+	ld hl, wObjects + CANNON_OPTIONS
 	add hl, bc
 	bit 1, [hl]
 	call nz, BarrelCannon_Move
@@ -7716,7 +7716,7 @@ BarrelCannon_AfterFire::
 	ld hl, wObjects + OBJ_ANIM_WORD + 1
 	add hl, bc
 	dec [hl]
-	jp nz, RunObjects.else
+	jp nz, NextObject
 	ld hl, wObjects + OBJ_HANDLER
 	add hl, bc
 	ld [hl], LOW(BarrelCannon_Cooldown)
@@ -7728,11 +7728,11 @@ BarrelCannon_AfterFire::
 	ld hl, wObjects + OBJ_ANIM_WORD + 1
 	add hl, bc
 	ld [hl], $0a
-	jp RunObjects.else
+	jp NextObject
 
 
 BarrelCannon_Cooldown::
-	ld hl, wObjects + OBJ_VAR_3C
+	ld hl, wObjects + CANNON_OPTIONS
 	add hl, bc
 	bit 1, [hl]
 	call nz, BarrelCannon_Move
@@ -7740,22 +7740,22 @@ BarrelCannon_Cooldown::
 	ld hl, wObjects + OBJ_ANIM_WORD + 1
 	add hl, bc
 	dec [hl]
-	jp nz, RunObjects.else
+	jp nz, NextObject
 	ld hl, wObjects + OBJ_HANDLER
 	add hl, bc
 	ld [hl], LOW(BarrelCannon_TurnBack)
 	inc l
 	ld [hl], HIGH(BarrelCannon_TurnBack)
-	jp RunObjects.else
+	jp NextObject
 
 
 BarrelCannon_TurnBack::
-	ld hl, wObjects + OBJ_VAR_3C
+	ld hl, wObjects + CANNON_OPTIONS
 	add hl, bc
 	bit 1, [hl]
 	call nz, BarrelCannon_Move
 	call BarrelCannon_SetFrame
-	ld hl, wObjects + OBJ_VAR_32
+	ld hl, wObjects + CANNON_AIM
 	add hl, bc
 	ld a, [hl]
 	and $f0
@@ -7768,7 +7768,7 @@ BarrelCannon_TurnBack::
 	sub e
 	jr z, .else
 	bit 7, a
-	ld hl, wObjects + OBJ_VAR_33
+	ld hl, wObjects + CANNON_TURN_SPEED
 	add hl, bc
 	ld a, [hl]
 	jr nz, .skip
@@ -7779,7 +7779,7 @@ BarrelCannon_TurnBack::
 	ld hl, wObjects + OBJ_ANIM_WORD
 	add hl, bc
 	ld [hl], a
-	jp RunObjects.else
+	jp NextObject
 
 .else:
 	ld hl, wObjects + OBJ_HANDLER
@@ -7787,19 +7787,19 @@ BarrelCannon_TurnBack::
 	ld [hl], LOW(BarrelCannon_Idle)
 	inc l
 	ld [hl], HIGH(BarrelCannon_Idle)
-	jp RunObjects.else
+	jp NextObject
 
 
 BarrelCannon_AutoRotate::
-	ld hl, wObjects + OBJ_VAR_3C
+	ld hl, wObjects + CANNON_OPTIONS
 	add hl, bc
 	bit 1, [hl]
 	call nz, BarrelCannon_Move
-	ld hl, wObjects + OBJ_VAR_3C
+	ld hl, wObjects + CANNON_OPTIONS
 	add hl, bc
 	bit 5, [hl]
-	jr z, .continue_74d4
-	ld hl, wObjects + OBJ_VAR_33
+	jr z, .continue
+	ld hl, wObjects + CANNON_TURN_SPEED
 	add hl, bc
 	ld a, [hl]
 	ld hl, wObjects + OBJ_ANIM_WORD
@@ -7807,7 +7807,7 @@ BarrelCannon_AutoRotate::
 	add a, [hl]
 	ld [hl], a
 	call BarrelCannon_SetFrame
-.continue_74d4:
+.continue:
 	ld de, wPlayer + OBJ_X
 	ld hl, wObjects + OBJ_X
 	add hl, bc
@@ -7826,7 +7826,7 @@ BarrelCannon_AutoRotate::
 	ld [de], a
 	ldh a, [hJoyPressed]
 	bit 0, a
-	jr z, .continue_750a
+	jr z, .jp_NextObject
 	ld hl, wObjects + OBJ_ANIM_WORD + 1
 	add hl, bc
 	ld [hl], $05
@@ -7835,26 +7835,26 @@ BarrelCannon_AutoRotate::
 	ld [hl], LOW(BarrelCannon_Fire)
 	inc l
 	ld [hl], HIGH(BarrelCannon_Fire)
-	ld hl, wObjects + OBJ_VAR_3C
+	ld hl, wObjects + CANNON_OPTIONS
 	add hl, bc
 	bit 5, [hl]
 	call nz, BarrelCannon_SnapAngle
-.continue_750a:
-	jp RunObjects.else
+.jp_NextObject:
+	jp NextObject
 
 
 BarrelCannon_SwingForward::
-	ld hl, wObjects + OBJ_VAR_3C
+	ld hl, wObjects + CANNON_OPTIONS
 	add hl, bc
 	bit 1, [hl]
 	call nz, BarrelCannon_Move
 	ldh a, [hJoyPressed]
 	bit 0, a
-	jr nz, BarrelCannon_SwingBack.else_7590
+	jr nz, BarrelCannon_SwingBack.swing_back
 	ld hl, wObjects + OBJ_ANIM_WORD
 	add hl, bc
 	ld a, [hl]
-	ld hl, wObjects + OBJ_VAR_33
+	ld hl, wObjects + CANNON_TURN_SPEED
 	add hl, bc
 	add a, [hl]
 	ld hl, wObjects + OBJ_ANIM_WORD
@@ -7863,7 +7863,7 @@ BarrelCannon_SwingForward::
 	sub $07
 	and $e0
 	ld d, a
-	ld hl, wObjects + OBJ_VAR_32
+	ld hl, wObjects + CANNON_AIM
 	add hl, bc
 	ld a, [hl]
 	swap a
@@ -7873,7 +7873,7 @@ BarrelCannon_SwingForward::
 	jr z, .else
 .loop:
 	call BarrelCannon_SetFrame
-	jp RunObjects.else
+	jp NextObject
 
 .else:
 	ld hl, wObjects + OBJ_HANDLER
@@ -7885,18 +7885,18 @@ BarrelCannon_SwingForward::
 
 
 BarrelCannon_SwingBack::
-	ld hl, wObjects + OBJ_VAR_3C
+	ld hl, wObjects + CANNON_OPTIONS
 	add hl, bc
 	bit 1, [hl]
 	call nz, BarrelCannon_Move
 	ldh a, [hJoyPressed]
 	bit 0, a
-	jr nz, .else_7590
+	jr nz, .swing_back
 	call BarrelCannon_SetFrame
 	ld hl, wObjects + OBJ_ANIM_WORD
 	add hl, bc
 	ld a, [hl]
-	ld hl, wObjects + OBJ_VAR_33
+	ld hl, wObjects + CANNON_TURN_SPEED
 	add hl, bc
 	sub [hl]
 	ld hl, wObjects + OBJ_ANIM_WORD
@@ -7905,18 +7905,18 @@ BarrelCannon_SwingBack::
 	add a, $1f
 	and $e0
 	ld d, a
-	ld hl, wObjects + OBJ_VAR_32
+	ld hl, wObjects + CANNON_AIM
 	add hl, bc
 	ld a, [hl]
 	and $f0
 	ld e, a
 	cp d
-	jr z, .else_7585
+	jr z, .else
 .loop:
 	call BarrelCannon_SetFrame
-	jp RunObjects.else
+	jp NextObject
 
-.else_7585:
+.else:
 	ld hl, wObjects + OBJ_HANDLER
 	add hl, bc
 	ld [hl], LOW(BarrelCannon_SwingForward)
@@ -7924,7 +7924,7 @@ BarrelCannon_SwingBack::
 	ld [hl], HIGH(BarrelCannon_SwingForward)
 	jr .loop
 
-.else_7590:
+.swing_back:
 	ld hl, wObjects + OBJ_ANIM_WORD + 1
 	add hl, bc
 	ld [hl], $01
@@ -7935,7 +7935,7 @@ BarrelCannon_SwingBack::
 	ld [hl], HIGH(BarrelCannon_Fire)
 	call BarrelCannon_SnapAngle
 	call BarrelCannon_SetFrame
-	jp RunObjects.else
+	jp NextObject
 
 
 BarrelCannon_SnapAngle::
@@ -7955,7 +7955,7 @@ BarrelCannon_SetFrame::
 	and $f0
 	swap a
 	add a, a
-	ld hl, wObjects + OBJ_VAR_3C
+	ld hl, wObjects + CANNON_OPTIONS
 	add hl, bc
 	bit 3, [hl]
 	jr z, .skip
@@ -7997,108 +7997,108 @@ Army_Touch::
 	ld d, [hl]
 	ld e, a
 	or d
-	jr nz, .else_7666
+	jr nz, .hit_by_barrel
 	call CheckPlayerAttack
-	jr nc, .continue_7663
-	ld hl, wObjects + OBJ_VAR_31
+	jr nc, .jp_next_object
+	ld hl, wObjects + ARMY_UNCURLED
 	add hl, bc
 	ld a, [hl]
 	or a
-	jr nz, .continue_7646
+	jr nz, .bounce
 	ld a, [wPlayer + OBJ_ANIM_FLAGS]
 	and $7f
 	cp $03
-	jr z, .else_7657
+	jr z, .roll_up
 	ld a, [wKongs]
 	rrca
-	jr c, .else_7657
-.continue_7646:
+	jr c, .roll_up
+.bounce:
 	call BouncePlayer
-.loop:
+.defeat:
 	ld hl, wObjects + OBJ_ANIM
 	add hl, bc
 	ld [hl], LOW(Anim_Army_Touch_1)
 	inc hl
 	ld [hl], HIGH(Anim_Army_Touch_1)
 	call DefeatObject
-	jr .continue_7663
+	jr .jp_next_object
 
-.else_7657:
+.roll_up:
 	ld hl, ObjInit_Army_Roll
 	call ApplyObjInit
 	call Obj_KnockAway
 	call Player_Recoil
-.continue_7663:
+.jp_next_object:
 	jp CheckPlayerContact.next_object
 
-.else_7666:
+.hit_by_barrel:
 	push bc
 	ld b, d
 	ld c, e
 	call BreakBarrel
 	pop bc
-	jr .loop
+	jr .defeat
 
 
 ObjInit_Army_Roll::
 	obj_word OBJ_ANIM, Anim_Army_Roll
 	obj_byte OBJ_BANK, BANK(Army_Roll)
 	obj_word OBJ_HANDLER, Army_Roll
-	obj_byte OBJ_VAR_32, $14
+	obj_byte ARMY_RECOIL_TIMER, $14
 	obj_end
 
 Squidge_Touch::
 	call Fish_HandleContact
-	jr nc, .skip
+	jr nc, .jp_next_object
 	ld hl, wObjects + OBJ_ANIM
 	add hl, bc
 	ld [hl], LOW(Anim_Squidge_Touch_1)
 	inc l
 	ld [hl], HIGH(Anim_Squidge_Touch_1)
-.skip:
+.jp_next_object:
 	jp CheckPlayerContact.next_object
 
 
 Chomps_Touch::
 	call Fish_HandleContact
-	jr nc, .skip
+	jr nc, .jp_next_object
 	ld hl, wObjects + OBJ_ANIM
 	add hl, bc
 	ld [hl], LOW(Anim_Chomps_Touch_1)
 	inc l
 	ld [hl], HIGH(Anim_Chomps_Touch_1)
-.skip:
+.jp_next_object:
 	jp CheckPlayerContact.next_object
 
 
 ChompsJr_Touch::
 	call Fish_HandleContact
-	jr nc, .skip
+	jr nc, .jp_next_object
 	ld hl, wObjects + OBJ_ANIM
 	add hl, bc
 	ld [hl], LOW(Anim_ChompsJr_Touch_1)
 	inc l
 	ld [hl], HIGH(Anim_ChompsJr_Touch_1)
-.skip:
+.jp_next_object:
 	jp CheckPlayerContact.next_object
 
 
 Bitesize_Touch::
 	call Fish_HandleContact
-	jr nc, .skip
+	jr nc, .jp_next_object
 	ld hl, wObjects + OBJ_ANIM
 	add hl, bc
 	ld [hl], LOW(Anim_Bitesize_Touch_1)
 	inc l
 	ld [hl], HIGH(Anim_Bitesize_Touch_1)
-.skip:
+.jp_next_object:
 	jp CheckPlayerContact.next_object
 
 
 Fish_HandleContact::
-	ld a, [wPlayer + OBJ_VAR_35]
+	ld a, [wPlayer + PLAYER_ANIMAL]
 	cp $28
-	jr nz, .continue
+	jr nz, .hurt
 	ld hl, wObjects + OBJ_X
 	add hl, bc
 	ld a, [wPlayer + OBJ_X]
@@ -8111,13 +8111,13 @@ Fish_HandleContact::
 	ld hl, wPlayer + OBJ_OAM_ATTR
 	xor [hl]
 	and $20
-	jr nz, .else
-.continue:
+	jr nz, .defeat
+.hurt:
 	call HurtPlayer
 	xor a
 	ret
 
-.else:
+.defeat:
 	call BouncePlayer
 	call DefeatObject
 	scf
@@ -8127,31 +8127,31 @@ Fish_HandleContact::
 ClamboPearl::
 	call ApplyVelocity
 	call DespawnIfOutOfRange
-	jp RunObjects.else
+	jp NextObject
 
 
 BuriedItem_Touch::
-	ld hl, wObjects + OBJ_VAR_2F
+	ld hl, wObjects + BURIED_SLAP
 	add hl, bc
 	ld a, [hl]
 	or a
-	jr z, .skip_7700
+	jr z, .check_landing
 	ldh a, [hContactMask]
 	and $80
-	jr nz, .continue_7723
-.skip_7700:
+	jr nz, .dig_up
+.check_landing:
 	ld a, [wPlayer + OBJ_YVEL]
 	sub $ff
 	ld e, a
 	ld a, [wPlayer + OBJ_YVEL + 1]
 	sbc a, $07
 	or e
-	jr nz, .continue_7781
+	jr nz, .jp_next_object
 	ld a, $16
 	ld [wSFXQueue + 3], a
 	call BouncePlayer
 	push bc
-	ld hl, wObjects + OBJ_VAR_30
+	ld hl, wObjects + BURIED_PATCH
 	add hl, bc
 	ld a, [hli]
 	ld h, [hl]
@@ -8159,16 +8159,16 @@ BuriedItem_Touch::
 	or h
 	call nz, ApplyMapPatch
 	pop bc
-.continue_7723:
+.dig_up:
 	call MarkObjectSpawnDone
-	ld hl, wObjects + OBJ_VAR_2E
+	ld hl, wObjects + BURIED_ITEM
 	add hl, bc
 	ld a, [hl]
 	bit 7, a
 	ld de, $0100
-	jr z, .skip_7735
+	jr z, .set_speed
 	ld de, $ff00
-.skip_7735:
+.set_speed:
 	ld hl, wObjects + OBJ_XVEL
 	add hl, bc
 	ld [hl], e
@@ -8184,7 +8184,7 @@ BuriedItem_Touch::
 	add a, a
 	add a, a
 	ld l, a
-	ld h, $d4
+	ld h, HIGH(wBonusesFound)
 	pop af
 	or a
 	jr nz, .else_7759
@@ -8220,7 +8220,7 @@ BuriedItem_Touch::
 	ld e, a
 	ld d, $00
 	rst_farcall InitObjectByKind
-.continue_7781:
+.jp_next_object:
 	jp CheckPlayerContact.next_object
 
 
@@ -8233,12 +8233,12 @@ BreakableWall_Touch::
 	ld b, [hl]
 	ld c, a
 	or b
-	jr z, .skip_7796
+	jr z, .patch_map
 	call BreakBarrel
-.skip_7796:
+.patch_map:
 	pop bc
 	push bc
-	ld hl, wObjects + OBJ_VAR_32
+	ld hl, wObjects + ENTRANCE_PATCH
 	add hl, bc
 	ld a, [hli]
 	ld h, [hl]
@@ -8249,7 +8249,7 @@ BreakableWall_Touch::
 	ld hl, wObjects + OBJ_SPAWN_INDEX
 	add hl, bc
 	ld l, a
-	ld h, $a8
+	ld h, HIGH(sLevelObjState)
 	set 2, [hl]
 	ld hl, wItemsInFlight
 	inc [hl]
@@ -8258,14 +8258,14 @@ BreakableWall_Touch::
 	ld hl, ObjInit_Entrance_WaitForSound
 	call ApplyObjInit
 	rst_farcall SetLevelFlag
-	ld hl, wObjects + OBJ_VAR_35
+	ld hl, wObjects + ENTRANCE_FLAG
 	add hl, bc
 	ld a, [hl]
 	or a
-	jr z, .skip_77ca
+	jr z, .jp_next_object
 	inc a
 	ld [hl], a
-.skip_77ca:
+.jp_next_object:
 	jp CheckPlayerContact.next_object
 
 
@@ -8282,26 +8282,26 @@ Entrance_Touch::
 	ld a, [wPlayer + OBJ_ANIM_FLAGS]
 	and $7f
 	cp $1a
-	jr z, .skip
-	ld hl, wObjects + OBJ_VAR_34
+	jr z, .enter
+	ld hl, wObjects + ENTRANCE_BUTTONS
 	add hl, bc
 	ld a, [hl]
 	or a
-	jr z, .skip
+	jr z, .enter
 	ld hl, hJoyHeld
 	and [hl]
-	jr z, .continue_7829
-.skip:
+	jr z, .jp_next_object
+.enter:
 	rst_farcall SetLevelFlag
 	ld hl, wObjects + OBJ_SPAWN_INDEX
 	add hl, bc
 	ld l, a
-	ld h, $a8
+	ld h, HIGH(sLevelObjState)
 	bit 2, [hl]
-	jr nz, .continue_7811
+	jr nz, .go_through
 	set 2, [hl]
 	push bc
-	ld hl, wObjects + OBJ_VAR_32
+	ld hl, wObjects + ENTRANCE_PATCH
 	add hl, bc
 	ld a, [hli]
 	ld h, [hl]
@@ -8309,8 +8309,8 @@ Entrance_Touch::
 	or h
 	call nz, ApplyMapPatch
 	pop bc
-.continue_7811:
-	ld hl, wObjects + OBJ_VAR_2E
+.go_through:
+	ld hl, wObjects + ENTRANCE_TO
 	add hl, bc
 	ld a, [hli]
 	ld [wLevelEntrance], a
@@ -8321,7 +8321,7 @@ Entrance_Touch::
 	ld a, [hli]
 	ld [wReturnEntrance + 1], a
 	rst_farcall Player_ExitToEntrance
-.continue_7829:
+.jp_next_object:
 	jp CheckPlayerContact.next_object
 
 
@@ -8329,7 +8329,7 @@ Entrance_Blast_Touch::
 	ld a, $5e
 	ld [wSFXQueue + 3], a
 	rst_farcall SetLevelFlag
-	ld hl, wObjects + OBJ_VAR_2E
+	ld hl, wObjects + ENTRANCE_TO
 	add hl, bc
 	ld a, [hli]
 	ld [wLevelEntrance], a
@@ -8345,7 +8345,7 @@ Entrance_Blast_Touch::
 	ld hl, wPlayer + OBJ_FLAGS
 	res 4, [hl]
 	ld a, $05
-	ld [wPlayer + OBJ_VAR_37], a
+	ld [wPlayer + PLAYER_HOLD_KIND], a
 	call Player_DropCarried
 	rst_farcall Player_ExitToEntrance
 	jp CheckPlayerContact.next_object
@@ -8363,14 +8363,14 @@ ObjInit_Sticker_Appear::
 	obj_word OBJ_HANDLER, Sticker_Appear
 	obj_word OBJ_TOUCH_HANDLER, Sticker_Touch
 	obj_byte OBJ_COLLISION, $00
-	obj_byte OBJ_VAR_2F, $3c
+	obj_byte FLY_TIMER, $3c
 	obj_end
 
 Sticker_Touch::
 	ld a, $1a
 	ld [wSFXQueue + 1], a
 	push bc
-	ld hl, wObjects + OBJ_VAR_2E
+	ld hl, wObjects + STICKER_NUMBER
 	add hl, bc
 	ld a, [hl]
 	dec a
@@ -8386,7 +8386,7 @@ Sticker_Touch::
 	rrca
 	or l
 	ld l, a
-	ld h, $b0
+	ld h, HIGH(sSaveFile0)
 	set 5, [hl]
 	ld a, [wSaveFile]
 	rst_farcall Save_WriteFile
@@ -8406,7 +8406,7 @@ ObjInit_Sticker_FlyToHUD::
 	obj_byte OBJ_BANK, BANK(Sticker_FlyToHUD)
 	obj_word OBJ_HANDLER, Sticker_FlyToHUD
 	obj_byte OBJ_COLLISION, $00
-	obj_byte OBJ_VAR_2F, $20
+	obj_byte FLY_TIMER, $20
 	obj_end
 
 Klaptrap_Touch::
@@ -8415,35 +8415,35 @@ Klaptrap_Touch::
 	ld d, [hl]
 	ld e, a
 	or d
-	jr nz, .else_78f4
+	jr nz, .hit_by_barrel
 	call CheckPlayerAttack
-	jr nc, .continue
+	jr nc, .jp_next_object
 	ld a, [wPlayer + OBJ_ANIM_FLAGS]
 	and $7f
 	cp $03
-	jr z, .else_78fd
+	jr z, .hurt
 	cp $04
-	jr z, .else_78fd
+	jr z, .hurt
 	call BouncePlayer
-.loop:
+.defeat:
 	ld hl, wObjects + OBJ_ANIM
 	add hl, bc
 	ld [hl], LOW(Anim_Klaptrap_Touch_1)
 	inc hl
 	ld [hl], HIGH(Anim_Klaptrap_Touch_1)
 	call DefeatObject
-.continue:
+.jp_next_object:
 	jp CheckPlayerContact.next_object
 
-.else_78f4:
+.hit_by_barrel:
 	push bc
 	ld b, d
 	ld c, e
 	call BreakBarrel
 	pop bc
-	jr .loop
+	jr .defeat
 
-.else_78fd:
+.hurt:
 	call HurtPlayer
 	jp CheckPlayerContact.next_object
 
@@ -8457,7 +8457,7 @@ Rockkroc::
 	rst_farcall Obj_FaceMovement
 	call DespawnIfOutOfRange
 	call AnimateObject
-	jp RunObjects.else
+	jp NextObject
 
 
 Rockkroc_Run::
@@ -8465,13 +8465,13 @@ Rockkroc_Run::
 	ld hl, wLevelTimer
 	ld a, [hli]
 	or [hl]
-	jr z, .skip
+	jr z, .animate
 	ld hl, ObjInit_Rockkroc_CurledUp
 	call ApplyObjInit
-.skip:
+.animate:
 	call DespawnIfOutOfRange
 	call AnimateObject
-	jp RunObjects.else
+	jp NextObject
 
 
 ObjInit_Rockkroc_CurledUp::
@@ -8489,11 +8489,11 @@ Rockkroc_CurledUp::
 	ld hl, wObjects + OBJ_ANIM_FLAGS
 	add hl, bc
 	bit 7, [hl]
-	jr nz, .continue
+	jr nz, .animate
 	ld hl, wLevelTimer
 	ld a, [hli]
 	or [hl]
-	jr nz, .continue
+	jr nz, .animate
 	ld hl, wObjects + OBJ_HANDLER
 	add hl, bc
 	ld [hl], LOW(Rockkroc_Uncurl)
@@ -8507,10 +8507,10 @@ Rockkroc_CurledUp::
 	ld hl, wObjects + OBJ_ANIM_FLAGS
 	add hl, bc
 	ld [hl], $80
-.continue:
+.animate:
 	call DespawnIfOutOfRange
 	call AnimateObject
-	jp RunObjects.else
+	jp NextObject
 
 
 Rockkroc_Uncurl::
@@ -8518,7 +8518,7 @@ Rockkroc_Uncurl::
 	ld hl, wObjects + OBJ_ANIM_FLAGS
 	add hl, bc
 	bit 7, [hl]
-	jr nz, .continue
+	jr nz, .animate
 	ld hl, wObjects + OBJ_HANDLER
 	add hl, bc
 	ld [hl], LOW(Rockkroc_Run)
@@ -8532,20 +8532,20 @@ Rockkroc_Uncurl::
 	ld hl, wObjects + OBJ_COLLISION
 	add hl, bc
 	ld [hl], $40
-.continue:
+.animate:
 	call DespawnIfOutOfRange
 	call AnimateObject
-	jp RunObjects.else
+	jp NextObject
 
 
 Platform_Touch::
 	ld a, [wPlayer + OBJ_YVEL + 1]
 	rlca
-	jr c, .skip
-	ld hl, wObjects + OBJ_VAR_32
+	jr c, .jp_next_object
+	ld hl, wObjects + PLATFORM_FLAGS
 	add hl, bc
 	set 0, [hl]
-.skip:
+.jp_next_object:
 	jp CheckPlayerContact.next_object
 
 
@@ -8555,37 +8555,37 @@ BlackDrum_Touch::
 	ld d, [hl]
 	ld e, a
 	or d
-	jr z, .else_7a01
-	ld hl, wObjects + OBJ_VAR_2E
+	jr z, .touched_by_player
+	ld hl, wObjects + DRUM_OPTIONS
 	add hl, bc
 	ld a, [hl]
 	and $06
 	jp z, CheckPlayerContact.next_object
-	ld hl, wObjects + OBJ_VAR_2C
+	ld hl, wObjects + OBJ_KIND
 	add hl, de
 	ld a, [hl]
 	cp $0e
-	jr z, .continue_79e6
+	jr z, .blow_up
 	cp $0c
-	jr nz, .loop_7a3d
-	ld hl, wObjects + OBJ_VAR_2E
+	jr nz, .jp_next_object
+	ld hl, wObjects + BARREL_TYPE
 	add hl, de
 	ld a, [hl]
 	cp $03
-	jr nz, .loop_7a3d
+	jr nz, .jp_next_object
 	push bc
 	ld b, d
 	ld c, e
 	call BreakBarrel
 	pop bc
-.continue_79e6:
-	ld hl, wObjects + OBJ_VAR_2E
+.blow_up:
+	ld hl, wObjects + DRUM_OPTIONS
 	add hl, bc
 	ld a, [hl]
 	and $04
-	jr z, .continue_79fc
+	jr z, .delete
 	push bc
-	ld hl, wObjects + OBJ_VAR_2F
+	ld hl, wObjects + DRUM_PATCH
 	add hl, bc
 	ld a, [hli]
 	ld h, [hl]
@@ -8593,11 +8593,11 @@ BlackDrum_Touch::
 	or h
 	call nz, ApplyMapPatch
 	pop bc
-.continue_79fc:
+.delete:
 	call DeleteObjectForGood
-	jr .loop_7a3d
+	jr .jp_next_object
 
-.else_7a01:
+.touched_by_player:
 	ldh a, [hSavedSlot]
 	ld e, a
 	ldh a, [hTempY]
@@ -8605,55 +8605,55 @@ BlackDrum_Touch::
 	sub [hl]
 	ld d, a
 	bit 7, a
-	jr z, .else_7a2b
-	ld hl, wObjects + OBJ_VAR_2E
+	jr z, .drum_below
+	ld hl, wObjects + DRUM_OPTIONS
 	add hl, bc
 	bit 0, [hl]
-	jr z, .else_7a7b
+	jr z, .check_side
 	ld hl, wPlayer + OBJ_YVEL
 	ld a, [hli]
 	or [hl]
-	jr z, .skip_7a22
+	jr z, .drum_above
 	bit 7, [hl]
-	jr z, .loop_7a3d
-.skip_7a22:
+	jr z, .jp_next_object
+.drum_above:
 	ld a, d
 	add a, e
 	ld e, a
 	cp $0a
-	jr c, .skip_7a4f
-	jr .else_7a7b
+	jr c, .push_y
+	jr .check_side
 
-.else_7a2b:
+.drum_below:
 	ld hl, wPlayer + OBJ_YVEL + 1
 	bit 7, [hl]
-	jr nz, .loop_7a3d
+	jr nz, .jp_next_object
 	sub e
 	ld e, a
 	cp $f6
-	jr nc, .else_7a40
-	jr .else_7a7b
+	jr nc, .on_top
+	jr .check_side
 
-.loop_7a3a:
+.hurt:
 	call HurtPlayer
-.loop_7a3d:
+.jp_next_object:
 	jp CheckPlayerContact.next_object
 
-.else_7a40:
+.on_top:
 	inc e
-	ld a, [wPlayer + OBJ_VAR_30]
+	ld a, [wPlayer + PLAYER_BLINK_TIMER]
 	or a
-	jr nz, .skip_7a4f
-	ld hl, wObjects + OBJ_VAR_2E
+	jr nz, .push_y
+	ld hl, wObjects + DRUM_OPTIONS
 	add hl, bc
 	bit 7, [hl]
-	jr nz, .loop_7a3a
-.skip_7a4f:
+	jr nz, .hurt
+.push_y:
 	ld d, $00
 	bit 7, e
-	jr z, .skip_7a56
+	jr z, .got_y_high
 	dec d
-.skip_7a56:
+.got_y_high:
 	ld a, [wPlayer + OBJ_Y]
 	add a, e
 	ld [wPlayer + OBJ_Y], a
@@ -8666,11 +8666,11 @@ BlackDrum_Touch::
 	ld [wPlayer + OBJ_YSUB], a
 	ld [wPlayer + OBJ_TERRAIN_B], a
 	ld [wPlayer + OBJ_TERRAIN_A], a
-	ld hl, wPlayer + OBJ_VAR_0A
+	ld hl, wPlayer + OBJ_CONTACT
 	set 0, [hl]
-	jr .loop_7a3d
+	jr .jp_next_object
 
-.else_7a7b:
+.check_side:
 	ldh a, [hTempX2]
 	ld e, a
 	ld hl, wObjects + OBJ_X
@@ -8680,38 +8680,38 @@ BlackDrum_Touch::
 	sub [hl]
 	ld d, a
 	bit 7, a
-	jr z, .else_7a9c
+	jr z, .drum_on_right
 	ld hl, wPlayer + OBJ_XVEL
 	ld a, [hli]
 	or [hl]
-	jr z, .skip_7a97
+	jr z, .drum_on_left
 	bit 7, [hl]
-	jr z, .loop_7a3d
-.skip_7a97:
+	jr z, .jp_next_object
+.drum_on_left:
 	ld a, d
 	add a, e
 	ld e, a
-	jr .continue_7aa5
+	jr .push_x
 
-.else_7a9c:
+.drum_on_right:
 	ld hl, wPlayer + OBJ_XVEL + 1
 	bit 7, [hl]
-	jr nz, .loop_7a3d
+	jr nz, .jp_next_object
 	sub e
 	ld e, a
-.continue_7aa5:
+.push_x:
 	ld d, $00
 	bit 7, e
-	jr z, .skip_7aac
+	jr z, .got_x_high
 	dec d
-.skip_7aac:
+.got_x_high:
 	ld a, [wPlayer + OBJ_X]
 	add a, e
 	ld [wPlayer + OBJ_X], a
 	ld a, [wPlayer + OBJ_X + 1]
 	adc a, d
 	ld [wPlayer + OBJ_X + 1], a
-	ld hl, wPlayer + OBJ_VAR_0A
+	ld hl, wPlayer + OBJ_CONTACT
 	set 1, [hl]
 	xor a
 	ld [wPlayer + OBJ_XVEL], a
@@ -8721,21 +8721,21 @@ BlackDrum_Touch::
 
 
 ArrowPlatform_Move::
-	ld hl, wObjects + OBJ_VAR_2E
+	ld hl, wObjects + ARROW_TIMER
 	add hl, bc
 	dec [hl]
 	ld a, [hl]
-	jr z, .else
-.loop:
+	jr z, .fall
+.update:
 	call ApplyVelocity
 	call DespawnIfOutOfRange
 	rst_farcall Platform_Register
-	jp RunObjects.else
+	jp NextObject
 
-.else:
+.fall:
 	ld hl, ObjInit_ArrowPlatform_Fall_1
 	call ApplyObjInit
-	jr .loop
+	jr .update
 
 
 ObjInit_ArrowPlatform_Fall_1::
@@ -8752,57 +8752,57 @@ Krusha_Touch::
 	ld d, [hl]
 	ld e, a
 	or d
-	jr nz, .else_7b44
+	jr nz, .hit_by_barrel
 	call CheckPlayerAttack
-	jr nc, .continue_7b41
-	ld a, [wPlayer + OBJ_VAR_35]
+	jr nc, .jp_next_object
+	ld a, [wPlayer + PLAYER_ANIMAL]
 	or a
-	jr nz, .continue_7b27
+	jr nz, .bounce
 	ld a, [wPlayer + OBJ_ANIM_FLAGS]
 	and $7f
 	cp $1a
-	jr z, .continue_7b27
+	jr z, .bounce
 	cp $03
-	jr z, .else_7b38
-	ld hl, wObjects + OBJ_VAR_33
+	jr z, .recoil
+	ld hl, wObjects + KRUSHA_GRAY
 	add hl, bc
 	bit 0, [hl]
-	jr nz, .else_7b38
+	jr nz, .recoil
 	ld a, [wKongs]
 	rrca
-	jr c, .else_7b38
-.continue_7b27:
+	jr c, .recoil
+.bounce:
 	call BouncePlayer
-.loop:
+.defeat:
 	ld hl, wObjects + OBJ_ANIM
 	add hl, bc
 	ld [hl], LOW(Anim_Krusha_Touch_1)
 	inc hl
 	ld [hl], HIGH(Anim_Krusha_Touch_1)
 	call DefeatObject
-	jr .continue_7b41
+	jr .jp_next_object
 
-.else_7b38:
+.recoil:
 	ld hl, ObjInit_Krusha2
 	call ApplyObjInit
 	call Player_Recoil
-.continue_7b41:
+.jp_next_object:
 	jp CheckPlayerContact.next_object
 
-.else_7b44:
+.hit_by_barrel:
 	push bc
 	ld b, d
 	ld c, e
 	call BreakBarrel
 	pop bc
-	jr .loop
+	jr .defeat
 
 
 ObjInit_Krusha2::
 	obj_byte OBJ_BANK, BANK(Krusha2)
 	obj_word OBJ_HANDLER, Krusha2
 	obj_word OBJ_ANIM, Anim_Krusha2_3
-	obj_byte OBJ_VAR_32, $3c
+	obj_byte KRUSHA_LAUGH_TIMER, $3c
 	obj_word OBJ_XVEL, $0000
 	obj_word OBJ_XACCEL, $0000
 	obj_end
@@ -8813,11 +8813,11 @@ Nut_Touch::
 	ld d, [hl]
 	ld e, a
 	or d
-	jr nz, .else
+	jr nz, .hit_by_barrel
 	call HurtPlayer
-	jr .continue
+	jr .jp_next_object
 
-.else:
+.hit_by_barrel:
 	push bc
 	ld b, d
 	ld c, e
@@ -8827,7 +8827,7 @@ Nut_Touch::
 	add hl, bc
 	ld [hl], $00
 	call Obj_FallOffScreen
-.continue:
+.jp_next_object:
 	jp CheckPlayerContact.next_object
 
 
@@ -8835,19 +8835,19 @@ Nut::
 	call ApplyVelocity
 	call DespawnIfOutOfRange
 	call AnimateObject
-	jp RunObjects.else
+	jp NextObject
 
 
 MankyKong_Touch::
 	call Enemy_HandleContact
-	jr nc, .continue
-	ld hl, wObjects + OBJ_VAR_33
+	jr nc, .jp_next_object
+	ld hl, wObjects + MANKY_BARREL
 	add hl, bc
 	ld a, [hli]
 	ld d, [hl]
 	ld e, a
 	or d
-	jr z, .continue
+	jr z, .jp_next_object
 	ld hl, wObjects + OBJ_BANK
 	add hl, de
 	ld [hl], $08
@@ -8855,7 +8855,7 @@ MankyKong_Touch::
 	ld [hl], LOW(Obj_MoveAndAnimate)
 	inc l
 	ld [hl], HIGH(Obj_MoveAndAnimate)
-.continue:
+.jp_next_object:
 	jp CheckPlayerContact.next_object
 
 
@@ -8866,26 +8866,26 @@ MankyBarrel_Touch::
 	ld d, [hl]
 	ld e, a
 	or d
-	jr nz, .else_7bcb
-	ld a, [wPlayer + OBJ_VAR_35]
+	jr nz, .hit_by_barrel
+	ld a, [wPlayer + PLAYER_ANIMAL]
 	cp $08
-	jr nz, .else_7bc6
+	jr nz, .hurt
 	call CheckPlayerAttack
-	jr nc, .continue
+	jr nc, .jp_next_object
 	call BouncePlayer
-	jr .continue
+	jr .jp_next_object
 
-.else_7bc6:
+.hurt:
 	call HurtPlayer
-	jr .continue
+	jr .jp_next_object
 
-.else_7bcb:
+.hit_by_barrel:
 	push bc
 	ld b, d
 	ld c, e
 	call BreakBarrel
 	pop bc
-.continue:
+.jp_next_object:
 	jp CheckPlayerContact.next_object
 
 
@@ -8899,7 +8899,7 @@ MineCartKrash_Touch::
 
 MineCartKrash_Parked_Touch::
 	push bc
-	ld hl, wObjects + OBJ_VAR_33
+	ld hl, wObjects + CART_RIDER
 	add hl, bc
 	ld a, [hli]
 	ld b, [hl]
@@ -8926,7 +8926,7 @@ ObjInit_MineCartKrash_Parked_Touch::
 MineCart_Touch::
 	ld a, [wPlayer + OBJ_YVEL + 1]
 	rlca
-	jr c, .continue
+	jr c, .jp_next_object
 	ld hl, wObjects + OBJ_FLAGS
 	add hl, bc
 	ld [hl], $00
@@ -8965,42 +8965,42 @@ MineCart_Touch::
 	ld [hli], a
 	ld [hl], a
 	ld a, c
-	ld [wPlayer + OBJ_VAR_33], a
+	ld [wPlayer + PLAYER_HELD_OBJECT], a
 	ld a, b
-	ld [wPlayer + OBJ_VAR_34], a
+	ld [wPlayer + PLAYER_HELD_OBJECT + 1], a
 	ld a, $05
 	ld [wPlayer + OBJ_HITBOX], a
 	ld a, $04
-	ld [wPlayer + OBJ_VAR_37], a
-.continue:
+	ld [wPlayer + PLAYER_HOLD_KIND], a
+.jp_next_object:
 	jp CheckPlayerContact.next_object
 
 
 AnimalCrate_Touch::
-	ld a, [wPlayer + OBJ_VAR_35]
+	ld a, [wPlayer + PLAYER_ANIMAL]
 	or a
-	jr nz, .continue_7cd5
-	ld a, [wPlayer + OBJ_VAR_2E]
+	jr nz, .jp_next_object
+	ld a, [wPlayer + PLAYER_STATE]
 	rlca
-	jr c, .continue_7cd5
-	ld hl, wObjects + OBJ_VAR_2E
+	jr c, .jp_next_object
+	ld hl, wObjects + CRATE_ANIMAL
 	add hl, bc
 	ld a, [hl]
 	cp $02
-	jr z, .continue_7c9d
+	jr z, .open
 	ld a, [wPlayer + OBJ_YVEL + 1]
 	bit 7, a
-	jr nz, .continue_7cd5
-	ld a, [wPlayer + OBJ_VAR_0A]
+	jr nz, .jp_next_object
+	ld a, [wPlayer + OBJ_CONTACT]
 	bit 0, a
-	jr nz, .continue_7cd5
+	jr nz, .jp_next_object
 	ld a, [wPlayer + OBJ_ANIM_FLAGS]
 	and $7f
 	cp $03
-	jr z, .continue_7cd5
+	jr z, .jp_next_object
 	cp $04
-	jr z, .continue_7cd5
-.continue_7c9d:
+	jr z, .jp_next_object
+.open:
 	ld hl, wObjects + OBJ_BANK
 	add hl, bc
 	ld [hl], $09
@@ -9028,7 +9028,7 @@ AnimalCrate_Touch::
 	ld bc, $0000
 	rst_farcall MoveObjectToSavedPosition
 	pop bc
-.continue_7cd5:
+.jp_next_object:
 	jp CheckPlayerContact.next_object
 
 
@@ -9036,10 +9036,10 @@ AnimalCrate::
 	ld hl, wObjects + OBJ_SPAWN_INDEX
 	add hl, bc
 	ld l, [hl]
-	ld h, $a8
+	ld h, HIGH(sLevelObjState)
 	bit 2, [hl]
 	jr z, .continue
-	ld a, [wPlayer + OBJ_VAR_35]
+	ld a, [wPlayer + PLAYER_ANIMAL]
 	or a
 	jr nz, .else
 	res 2, [hl]
@@ -9056,7 +9056,7 @@ AnimalCrate::
 	ld [hl], $00
 .continue:
 	rst_farcall Obj_SetIdle
-	jp RunObjects.else
+	jp NextObject
 
 
 AnimalCrate_Open::
@@ -9064,41 +9064,41 @@ AnimalCrate_Open::
 	add hl, bc
 	ld a, [hl]
 	rlca
-	jr nc, .else_7d10
+	jr nc, .opened
 	call AnimateObject
-	jp RunObjects.else
+	jp NextObject
 
-.else_7d10:
+.opened:
 	call Player_DropCarried
 	ld hl, wObjects + OBJ_SPAWN_INDEX
 	add hl, bc
 	ld l, [hl]
-	ld h, $a8
+	ld h, HIGH(sLevelObjState)
 	set 2, [hl]
 	call DeleteObject
-	ld hl, wObjects + OBJ_VAR_2E
+	ld hl, wObjects + CRATE_ANIMAL
 	add hl, bc
 	ld a, [hl]
 	or a
-	jr z, .else_7d47
+	jr z, .rambi
 	dec a
-	jp z, .else_7d5b
+	jp z, .expresso
 	dec a
-	jp z, .else_7d6f
+	jp z, .enguarde
 	dec a
-	jp z, .else_7d83
+	jp z, .winky
 	dec a
-	jp z, .else_7d97
-.loop:
+	jp z, .no_animal
+.resume:
 	ldh a, [hObjectRunMask]
 	and $fc
 	or $01
 	ldh [hObjectRunMask], a
 	ld hl, wPlayer + OBJ_FLAGS
 	set 4, [hl]
-	jp RunObjects.else
+	jp NextObject
 
-.else_7d47:
+.rambi:
 	push bc
 	ld a, [wKongs]
 	and $03
@@ -9107,9 +9107,9 @@ AnimalCrate_Open::
 	ld bc, $0000
 	call Player_SetRambi
 	pop bc
-	jr .loop
+	jr .resume
 
-.else_7d5b:
+.expresso:
 	push bc
 	ld a, [wKongs]
 	and $03
@@ -9118,9 +9118,9 @@ AnimalCrate_Open::
 	ld bc, $0000
 	call Player_SetExpresso
 	pop bc
-	jr .loop
+	jr .resume
 
-.else_7d6f:
+.enguarde:
 	push bc
 	ld a, [wKongs]
 	and $03
@@ -9129,9 +9129,9 @@ AnimalCrate_Open::
 	ld bc, $0000
 	call Player_SetEnguarde
 	pop bc
-	jr .loop
+	jr .resume
 
-.else_7d83:
+.winky:
 	push bc
 	ld a, [wKongs]
 	and $03
@@ -9140,24 +9140,24 @@ AnimalCrate_Open::
 	ld bc, $0000
 	call Player_SetWinky
 	pop bc
-	jr .loop
+	jr .resume
 
-.else_7d97:
-	jr .loop
+.no_animal:
+	jr .resume
 
 
 SwitchBarrel_Touch::
-	ld hl, wObjects + OBJ_VAR_30
+	ld hl, wObjects + SWITCH_PAUSE
 	add hl, bc
 	ld a, [hl]
 	ld [hl], $0a
 	or a
-	jr nz, .continue
+	jr nz, .jp_next_object
 	ld a, [wLevelTimer]
 	ld e, a
 	ld a, [wLevelTimer + 1]
 	ld d, a
-	ld hl, wObjects + OBJ_VAR_2E
+	ld hl, wObjects + SWITCH_TIME
 	add hl, bc
 	ld a, [hli]
 	sub e
@@ -9165,7 +9165,7 @@ SwitchBarrel_Touch::
 	ld a, [hl]
 	sbc a, d
 	ld d, a
-	ld hl, wObjects + OBJ_VAR_2E
+	ld hl, wObjects + SWITCH_TIME
 	add hl, bc
 	ld a, [hli]
 	ld [wLevelTimer], a
@@ -9177,7 +9177,7 @@ SwitchBarrel_Touch::
 	ld a, e
 	cp $0a
 	jr nc, .else
-	jr .continue
+	jr .jp_next_object
 
 .else:
 	ld a, $24
@@ -9186,7 +9186,7 @@ SwitchBarrel_Touch::
 	ld hl, wBGPalettesOut + $40
 	call UploadBGPalettesNow
 	pop bc
-.continue:
+.jp_next_object:
 	jp CheckPlayerContact.next_object
 
 
@@ -9198,7 +9198,7 @@ ExtraLifeBalloon_Touch::
 	rst_farcall SetLevelFlag
 	ld hl, wItemsInFlight
 	inc [hl]
-	ld hl, wObjects + OBJ_VAR_2E
+	ld hl, wObjects + BALLOON_LIVES
 	add hl, bc
 	ld a, [wLivesPending]
 	add a, [hl]
@@ -9221,7 +9221,7 @@ ExtraLifeBalloon_Touch::
 ObjInit_ExtraLifeBalloon_FlyUp::
 	obj_byte OBJ_BANK, BANK(ExtraLifeBalloon_FlyUp)
 	obj_word OBJ_HANDLER, ExtraLifeBalloon_FlyUp
-	obj_byte OBJ_VAR_2F, $20
+	obj_byte FLY_TIMER, $20
 	obj_byte OBJ_COLLISION, $00
 	obj_end
 
@@ -9237,7 +9237,7 @@ BigAnimalToken_Touch::
 	ld [hl], $00
 	ld hl, wItemsInFlight
 	inc [hl]
-	ld hl, wObjects + OBJ_VAR_2E
+	ld hl, wObjects + BIG_TOKEN_LEFT
 	add hl, bc
 	ld a, [wLevelTimer]
 	ld [hli], a
@@ -9275,7 +9275,7 @@ ObjInit_MiniAnimalToken_Collected_2::
 	obj_byte OBJ_FLAGS, $0b
 	obj_byte OBJ_BANK, BANK(MiniAnimalToken_Collected)
 	obj_word OBJ_HANDLER, MiniAnimalToken_Collected
-	obj_byte OBJ_VAR_2E, $20
+	obj_byte MINI_TOKEN_TIMER, $20
 	obj_end
 	ds 122, $00 ; $7e86
 

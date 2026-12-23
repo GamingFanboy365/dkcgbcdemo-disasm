@@ -7,6 +7,7 @@ gives each one a name that says what kind of place it is:
   .done        straight-line code from the label reaches a ret within a few
                instructions (no calls or branches on the way)
   .jp_Name     the label is an unconditional jump to the global label Name
+  .jp_name     the same for a local label named by hand in another routine
   .loop        some instruction later in the same routine jumps back to it
   .skip        a conditional jump a few instructions back skips to it
   .else        the code just before it never falls through (ends in an
@@ -18,8 +19,9 @@ gives each one a name that says what kind of place it is:
 
 A name used once in a routine is written as it is; when a routine has
 several labels of a kind, each gets its address (.loop_44f5, .loop_4502),
-which also keeps them easy to find in a debugger. Labels named by hand
-(HAND_NAMES below) come first.
+which also keeps them easy to find in a debugger. Labels named by hand come
+first: HAND_NAMES below for those other routines jump to, and
+tools/locallabels.py for the engine and the player code.
 """
 
 DONE_MAX = 6     # instructions from the label to the ret for .done
@@ -40,6 +42,7 @@ HAND_NAMES = {
     (0x00, 0x30CD): "store_regs",
     (0x00, 0x3291): "play_note",
     (0x00, 0x3293): "save_stream_pos",
+    (0x00, 0x3298): "set_period",
     (0x00, 0x3369): "update_effects",
     (0x00, 0x337E): "write_regs",
     (0x00, 0x3383): "copy_regs",
@@ -62,12 +65,16 @@ HAND_NAMES = {
     (0x09, 0x4512): "next_object",
     (0x09, 0x5591): "bounced",
     (0x09, 0x5BF7): "common_update",
+    (0x09, 0x603C): "set_speed",
     (0x09, 0x60C0): "drop",
     (0x09, 0x707B): "bounce",
     (0x09, 0x708E): "no_contact",
+    (0x09, 0x7590): "swing_back",
+    (0x0A, 0x4B84): "set_anim",
+    (0x0A, 0x4D1E): "next_run",
     (0x0A, 0x4EC8): "hop",
-    (0x0A, 0x5073): "animate",
     (0x0A, 0x5068): "start_kredits",
+    (0x0A, 0x5073): "animate",
     (0x0A, 0x5A4F): "animate",
     (0x0A, 0x6A84): "spawn",
     (0x50, 0x4224): "far_jump",
@@ -91,8 +98,23 @@ HAND_NAMES = {
     (0xF1, 0x7014): "next_page",
     (0xF1, 0x7038): "previous_page",
     (0xF1, 0x7117): "select",
+    (0xF1, 0x7580): "set_bit0",
+    (0xF1, 0x7584): "set_bit1",
+    (0xF1, 0x7588): "set_bit2",
+    (0xF1, 0x758C): "set_bit3",
+    (0xF1, 0x7590): "set_bit4",
+    (0xF1, 0x7594): "set_bit5",
+    (0xF1, 0x7598): "set_bit6",
+    (0xF1, 0x75BA): "test_bit0",
+    (0xF1, 0x75BD): "test_bit1",
+    (0xF1, 0x75C0): "test_bit2",
+    (0xF1, 0x75C3): "test_bit3",
+    (0xF1, 0x75C6): "test_bit4",
+    (0xF1, 0x75C9): "test_bit5",
+    (0xF1, 0x75CC): "test_bit6",
     (0xF1, 0x75D8): "retry",
     (0xF1, 0x763C): "retry",
+    (0xF1, 0x7888): "copy",
     (0xF1, 0x78B4): "copy",
     (0xF1, 0x791B): "copy",
     (0xF1, 0x7C96): "show",
@@ -108,35 +130,11 @@ HAND_NAMES = {
     (0xF2, 0x6C68): "start",
     (0xF2, 0x6CC2): "show_menu",
     (0xF2, 0x6FE3): "leave",
+    (0xF2, 0x7143): "return_to_menu",
     (0xF2, 0x717A): "signal_partner",
-    (0xFE, 0x4B21): "draw",
-    (0xFE, 0x4D70): "draw_now",
-    (0xFE, 0x58BB): "dir0",
-    (0xFE, 0x58C5): "dir1",
-    (0xFE, 0x58D8): "dir2",
-    (0xFE, 0x58E2): "dir3",
-    (0xFE, 0x58F5): "dir4",
-    (0xFE, 0x58FF): "dir5",
-    (0xFE, 0x5912): "dir6",
-    (0xFE, 0x5BD2): "spawn",
-    (0xFE, 0x5F91): "pick",
-    (0xFE, 0x5FB5): "spawn",
-    (0xFE, 0x6160): "spawn_kremling",
-    (0xFE, 0x6195): "find_slot",
-    (0xF1, 0x7580): "set_bit0",
-    (0xF1, 0x7584): "set_bit1",
-    (0xF1, 0x7588): "set_bit2",
-    (0xF1, 0x758C): "set_bit3",
-    (0xF1, 0x7590): "set_bit4",
-    (0xF1, 0x7594): "set_bit5",
-    (0xF1, 0x7598): "set_bit6",
-    (0xF1, 0x75BA): "test_bit0",
-    (0xF1, 0x75BD): "test_bit1",
-    (0xF1, 0x75C0): "test_bit2",
-    (0xF1, 0x75C3): "test_bit3",
-    (0xF1, 0x75C6): "test_bit4",
-    (0xF1, 0x75C9): "test_bit5",
-    (0xF1, 0x75CC): "test_bit6",
+    (0xFE, 0x4124): "win",
+    (0xFE, 0x4142): "lose",
+    (0xFE, 0x4160): "quit",
     (0xFE, 0x4A50): "test_bit0",
     (0xFE, 0x4A54): "test_bit1",
     (0xFE, 0x4A58): "test_bit2",
@@ -158,6 +156,22 @@ HAND_NAMES = {
     (0xFE, 0x4AD6): "set_bit4",
     (0xFE, 0x4ADA): "set_bit5",
     (0xFE, 0x4ADE): "set_bit6",
+    (0xFE, 0x4B21): "draw",
+    (0xFE, 0x4BB5): "swap",
+    (0xFE, 0x4D70): "draw_now",
+    (0xFE, 0x51BF): "run_actor",
+    (0xFE, 0x58BB): "dir0",
+    (0xFE, 0x58C5): "dir1",
+    (0xFE, 0x58D8): "dir2",
+    (0xFE, 0x58E2): "dir3",
+    (0xFE, 0x58F5): "dir4",
+    (0xFE, 0x58FF): "dir5",
+    (0xFE, 0x5912): "dir6",
+    (0xFE, 0x5BD2): "spawn",
+    (0xFE, 0x5F91): "pick",
+    (0xFE, 0x5FB5): "spawn",
+    (0xFE, 0x6160): "spawn_kremling",
+    (0xFE, 0x6195): "find_slot",
 }
 
 
@@ -211,6 +225,12 @@ def name_locals(locals_, names, insns, bank_size, off):
             o += i.length
         return out
 
+    def where(o):
+        return o // bank_size, (o % bank_size) + (0x4000 if o >= bank_size else 0)
+
+    import locallabels
+    described = locallabels.names({where(o): names.get(scope) for o, (scope, _) in locals_.items()})
+
     prev_of = {o + i.length: o for o, i in insns.items()}
 
     def kind(o, scope):
@@ -225,6 +245,10 @@ def name_locals(locals_, names, insns, bank_size, off):
             t = _target_off(i, o, bank_size, off)
             if t is not None and t in names and not names[t].startswith("."):
                 return "jp_" + names[t], False
+            if t is not None and t in locals_:
+                key = (t // bank_size, (t % bank_size) + (0x4000 if t >= bank_size else 0))
+                if key in HAND_NAMES and locals_[t][0] != scope:
+                    return "jp_" + HAND_NAMES[key].replace("jp_", ""), False
         run = steps(o, DONE_MAX + 1)
         if run and run[-1][1].op in (0xC9, 0xD9) and all(
                 x.flow not in BRANCHES + ("retc", "rst", "jphl") for _, x in run[:-1]):
@@ -265,7 +289,9 @@ def name_locals(locals_, names, insns, bank_size, off):
         for o, (k, hand) in kinds.items():
             addr = (o % bank_size) + (0x4000 if o // bank_size else 0)
             nm = k if hand or count[k] == 1 else "%s_%04x" % (k, addr)
-            locals_[o] = (scope, "." + nm)
+            locals_[o] = (scope, "." + described.get(where(o), nm))
+        here = [locals_[o][1] for o in offs]
+        assert len(here) == len(set(here)), "two local labels of one name in " + names[scope]
     import os
     dump = os.environ.get("LOCALS_DUMP")
     if dump:

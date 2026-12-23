@@ -28,7 +28,6 @@ WRAM = [
     (0xC30B, 1, "wWorld", "current world map (0-7), from the location table at $05:491e"),
     (0xC30C, 1, "wMapLocation", "current location on the world map"),
     (0xC30D, 1, "wLevel", "current level number; also the location type at a shop"),
-    (0xB0C0, 1, "wLanguage", "language; the text bank is $10 + wLanguage"),
     (0xC30E, 1, "wKongs", "bit 0: Diddy leads (else DK), bit 1: the partner Kong is along, "
                           "bit 3: riding an animal, bits 4-5: which (Rambi, Expresso, Enguarde, Winky)"),
     (0xC30F, 1, "wMapFlags", "bits 0-2: tested by the three shops (bit 0 is cleared at a level clear; no code "
@@ -56,6 +55,7 @@ WRAM = [
     (0xC332, 2, "wFrameCounter", "counts frames; wraps at $0e00 (one minute) into wPlayTimeMinutes"),
     (0xC334, 1, "wPlayTimeMinutes", "play time minutes (BCD)"),
     (0xC335, 1, "wPlayTimeHours", "play time hours (BCD)"),
+    (0xC380, 0x40, "wMapColumnBuffer", "tile and attribute pairs of the BG column to write (WriteScrollEdges)"),
     (0xC3C0, 0x40, "wMapRowBuffer", "tile and attribute pairs of the BG row to write"),
     (0xC400, 0x40, "wObjectFreeList", "stack of free object slot offsets (words)"),
     (0xC440, 1, "wObjectFreeCount", "number of entries in wObjectFreeList"),
@@ -140,8 +140,6 @@ WRAM += [
     (0xD5FC, 1, "wPlatformsNextSize", "bytes in wPlatformsNext"),
     (0xD5FD, 1, "wPlatformsCount", "entries in wPlatforms"),
     (0xD5FE, 1, "wPlatformsNextCount", "entries in wPlatformsNext"),
-    (0xD600, 0x80, "wObjPaletteSlots", "WRAM bank 4: OBJ palette slot of each preloaded palette"),
-    (0xD680, 8, "wFreeObjPaletteSlots", "WRAM bank 4: OBJ palette slots not taken by the preload list"),
     (0xD800, 0x400, "wTileAnimBuffer", "WRAM bank 4: the animal bonus mask, tiles of animated objects"),
 ]
 
@@ -151,7 +149,19 @@ UNIONS = [
     (0xC500, 0x100, "wSpriteLayer0", "in levels: sprites of layer 0 (front), merged into wShadowOAM"),
     (0xC600, 0x100, "wSpriteLayer1", "in levels: layer 1"),
     (0xC700, 0x100, "wSpriteLayer2", "in levels: layer 2 (back)"),
-    (0xC900, 0x100, "wMapNodeData", "on the world map: a byte per node (bits 0-6 its song)"),
+    (0xC7A0, 8, "wFreeObjPaletteSlots", "in levels: OBJ palette slots not taken by the preload list (retail: $d680)"),
+    (0xC800, 0x100, "wMapNodeState", "on the world map: a byte per node, the marker drawn on it (0 = none); $ff ends the list"),
+    (0xC900, 0x100, "wMapNodeExits", "on the world map: a byte per node. Bits 4-7: buttons that lead out of it "
+                                     "(as in hJoyHeld)"),
+    (0xCA00, 0x100, "wMapNodePaths", "on the world map: a byte per node, the paths drawn from it (WorldMap_GetPathBits)"),
+    (0xC800, 0x800, "wRareLogoBuffer", "while the Rare logo shows: tiles and map being built (bank $0d)"),
+    (0xD000, 0x100, "wSoundChannel1", "WRAM bank 4: state of sound channel 1, music and its sound effect; "
+                                      "2-4 follow, $100 bytes apart"),
+    (0xD100, 0x100, "wSoundChannel2", ""),
+    (0xD200, 0x100, "wSoundChannel3", ""),
+    (0xD300, 0x100, "wSoundChannel4", ""),
+    (0xD800, 0x800, "wLevelObjStrings", "WRAM bank 4, in levels: 16 bytes per level object, copied by "
+                                        "LoadLevelObjects (a banana string's rows)"),
 ]
 
 # Shadow OAM's end, used as a pointer
@@ -163,8 +173,22 @@ WRAM_EXTRA = [
 # $b000-$b0ff the save files, with backup copies at $b100, $b200 and $b300.
 SRAM = [
     (0xA000, 0x800, "sWorkRAM", "cleared at power-on"),
-    (0xA800, 0x800, "sLevelObjects", "the level's object tables, $100 bytes apart (BuildSpawnGrid)"),
-    (0xB0C2, 1, "sTitlePicture", "title screen picture, advanced at every power-on (0-2)"),
+    # the level's objects: eight tables of 256 bytes, indexed by OBJ_SPAWN_INDEX
+    (0xA800, 0x100, "sLevelObjState", "a byte per object of the level: bit 0 it is out, bit 1 don't bring it back, "
+                                      "bit 2 opened or used, bits 4-7 set by the level's list"),
+    (0xA900, 0x200, "sLevelObjX", "x: 256 low bytes, then 256 high bytes"),
+    (0xAB00, 0x200, "sLevelObjY", "y, likewise"),
+    (0xAD00, 0x200, "sLevelObjInit", "pointer to its ObjInit list, or to its slot in wLevelObjStrings"),
+    (0xAF00, 0x100, "sSpawnGroupCount", "a count per object: objects still out that belong to it (OBJ_SPAWN_GROUP)"),
+    (0xB000, 0x40, "sSaveFile0", "save file 1 (layout: SAVE_* in include/ram.inc)"),
+    (0xB040, 0x40, "sSaveFile1", "save file 2"),
+    (0xB080, 0x40, "sSaveFile2", "save file 3"),
+    (0xB0C0, 1, "sLanguage", "language; the text bank is $10 + sLanguage. First byte of the fourth record (retail keeps "
+                             "the language in WRAM)"),
+    (0xB0C1, 1, "sOptions", "read by Save_MarkLevelCleared only (bit 2 DK Barrels, bit 3 Star Barrels mode); nothing writes it"),
+    (0xB0C2, 1, "sTitlePicture", "title screen picture, advanced at every power-on"),
+    (0xB700, 0x80, "sObjPaletteSlots", "OBJ palette slot of each preloaded palette (retail: wObjPaletteSlots)"),
+    (0xB800, 0x200, "sObjPalettes", "copy of the 64 object palettes, made by PreloadObjPalettes (retail reads them from ROM)"),
 ]
 
 # Offsets in a save file record
@@ -218,7 +242,8 @@ HRAM = [
     (0xFFB8, 2, "hSavedSlot", "object slot kept across a call"),
     (0xFFBD, 3, "hTerrainTemp", "GetTerrainUnderObject's scratch"),
     (0xFFC1, 1, "hFreeObjPalettes", "OBJ palette slots left (AllocObjPalette)"),
-    (0xFFC0, 1, "hSplitTop", "screen line where the shop's text box starts ($ff = none)"),
+    (0xFFC4, 1, "hSplitTop", "screen line where the shop's text box starts ($ff = none)"),
+    (0xFFC5, 1, "hSplitBottom", "line where it ends"),
     (0xFFC2, 1, "hPlatformsCount", "platforms in wPlatforms"),
     (0xFFC3, 1, "hPlatformsNextCount", "platforms registered so far for the next frame"),
     (0xFFC6, 1, "hSplitTarget", "line the box slides to"),
@@ -227,6 +252,7 @@ HRAM = [
     (0xFFC9, 1, "hShopTextScroll", "pixels left to scroll the dialogue text up (8 a line); hSplitSCY follows"),
     (0xFFCA, 1, "hRasterPos", "next entry of wRasterTable (world map)"),
     (0xFFCB, 1, "hMapSCX", "world map rSCX, set at VBlank"),
+    (0xFFCC, 8, "hOAMDMA", "OAMDMARoutine, copied here at power-on; call with a = $c0"),
 ]
 
 
@@ -261,6 +287,9 @@ for _a, _n in list(SRAM_TABLE.items()):
         SRAM_TABLE[_a] = "sSaveFile%d + %s + %s" % ((_a - 0xB000) >> 6, _SAVE[base], _off((_a & 0x3F) - base))
 
 
+RARE_LOGO = _table([e for e in UNIONS if e[2] == "wRareLogoBuffer"])
+
+
 def lookup(v, bank, main=True):
     """Name for RAM address v used in bank, or None. main: code of the main
     game (not the front end or the programs in banks $50+)."""
@@ -268,6 +297,8 @@ def lookup(v, bank, main=True):
         if main or 0xF0 <= bank <= 0xFE or bank == 0x55:
             return SRAM_TABLE.get(v)
         return None
+    if bank == 0x0D and v in RARE_LOGO:
+        return RARE_LOGO[v]
     if main:
         return MAIN.get(v)
     return None
@@ -297,7 +328,7 @@ def write_inc(path):
     block("Other uses of the same WRAM (ld h, $c5 and the like)", UNIONS)
     block("Front end (banks $F0-$FE): shared by the menus and Crosshair Cranky", FE_COMMON + FE_COMMON_HRAM)
     block("Front end: the menus (banks $F0-$F4)", FE_MENUS + FE_MENUS_HRAM)
-    block("Crosshair Cranky (banks $F5, $FE)", CRANKY + CRANKY_HRAM)
+    block("Crosshair Cranky (banks $F4, $FE)", CRANKY + CRANKY_HRAM)
     block("Funky's Fishing (banks $50-$52)", FISHING + FISHING_HRAM)
     block("The Hi-Score screen (bank $55; it also uses Funky's Fishing's HRAM, joypad and palettes)", HISCORE)
     out.append("\n; Front-end code copied to RAM (FE_RAM_CODE)\n")
@@ -316,7 +347,7 @@ def write_inc(path):
 # ---------------------------------------------------------------------------
 # The front-end program (banks $F0-$FE). It has its own memory map; the
 # lists below are used in its banks only. FE_COMMON applies to all of them;
-# Crosshair Cranky (banks $F5 and $FE) reuses some of the menus' RAM, so the
+# Crosshair Cranky (banks $F4 and $FE) reuses some of the menus' RAM, so the
 # menus ($F0-$F2) and Crosshair Cranky have a list each.
 FE_COMMON = [
     (0xC000, 0xA0, "wFE_ShadowOAM", "front end's sprite attributes, copied to OAM by FE_OAMDMA"),
@@ -341,6 +372,7 @@ FE_COMMON_HRAM = [
     (0xFF93, 1, "hFE_JoyPrevious", "buttons held the frame before"),
     (0xFF94, 4, "hFE_RandomState", "FE_Random's state (FE_SeedRandom)"),
     (0xFF98, 2, "hFE_Scratch2", "scratch: sprite position and attributes while placing sprites, box sizes"),
+    (0xFF9B, 1, "hFE_FarCallBank", "bank FarCall_A_HL was asked for"),
     (0xFF9A, 1, "hFE_FrameCounter", "counts menu frames; seeds FE_Random when a game starts"),
 ]
 
@@ -373,6 +405,7 @@ FE_MENUS = [
     (0xC98E, 2, "wFE_GridCursor", "cursor sprite position (x, y)"),
     (0xC990, 2, "wFE_GridCursorSize", "cursor's width and height"),
     (0xC992, 1, "wFE_Sticker", "sticker selected"),
+    (0xC994, 4, "wFE_StickersFound", "a bit per sticker. FE_StickerBook sets them all; retail reads sStickersFound instead"),
     (0xC993, 1, "wFE_StickerSlot", "slot of the selected sticker on the page"),
     (0xC998, 1, "wFE_MenuCursor", "highlighted option of a menu or yes/no box"),
     (0xC999, 1, "wFE_MenuSize", "options in that menu"),
@@ -455,6 +488,7 @@ FE_MENUS_HRAM = [
 ]
 
 CRANKY = [
+    (0xCB00, 0xA0, "wCranky_OAMBuffer", "sprites built during the frame (Cranky_CopyOAMBuffer)"),
     (0xCBB0, 1, "wCranky_Game", "0 Buddies Beware, 1 Barrel O'Kremlings, 2 Wanted, 3 Kremling Krackdown, "
                                "4 Kremlings and Kongs, 5 Galleon Gunner"),
     (0xCBB1, 1, "wCranky_CursorX", "crosshair position"),
@@ -527,8 +561,8 @@ CRANKY_HRAM = [
     (0xFFD8, 1, "hCranky_LinkDelay", ""),
 ]
 
-FE_MENU_BANKS = range(0xF0, 0xF5)
-CRANKY_BANKS = (0xF5, 0xFE)
+FE_MENU_BANKS = range(0xF0, 0xF4)
+CRANKY_BANKS = (0xF4, 0xFE)  # $F5 and $FE in the retail game
 FE_MENU_TABLE = _table(FE_MENUS + FE_MENUS_HRAM + FE_COMMON + FE_COMMON_HRAM)
 CRANKY_TABLE = _table(CRANKY + CRANKY_HRAM + FE_COMMON + FE_COMMON_HRAM)
 
@@ -536,25 +570,22 @@ CRANKY_TABLE = _table(CRANKY + CRANKY_HRAM + FE_COMMON + FE_COMMON_HRAM)
 # Entry points of the front end's code in RAM (hints.RAM_CODE blocks), by
 # the RAM address they run at. Defined in ram.inc so every bank can use them.
 FE_RAM_CODE = {
-    0xCCBA: "FE_VBlank_Menu",             # ei, then FE_VBlank_MenuBody: palette 0 from wFE_GradientPalettes
     0xCCBC: "FE_VBlank_MenuBody",
-    0xCCFB: "FE_VBlank_Plain",
-    0xCD03: "FE_VBlank_Link",             # also counts wFE_VBlankTimer down
-    0xCD47: "FE_STAT_Gradient",           # changes BG colours line by line
-    0xCDDA: "FE_STAT_Sound",
-    0xCDDF: "FE_Serial_Printer",
-    0xCDEF: "FE_Serial_Handshake",
-    0xCE2E: "FE_Serial_WaitForPartner",
-    0xCE80: "FE_Serial_Flag",
-    0xCC0E: "Cranky_SerialHandler",       # copied from $fe:761b by Cranky_InstallLinkRoutines
-    0xCE87: "FE_PrinterSerial",           # FE_PrinterSerial_Code, copied by FE_Printer_InitPackets
-    0xCEB3: "FE_PrinterSendByte",         # FE_PrinterSendByte_Code
-    0xCEF7: "FE_FarCopyBankSwitchingRAM",  # FE_FarCopyBankSwitching_Code
+    0xCCFD: "FE_VBlank_Plain",
+    0xCD05: "FE_VBlank_Link",             # also counts wFE_VBlankTimer down
+    0xCD45: "FE_STAT_Gradient",           # changes BG colours line by line
+    0xCDD8: "FE_STAT_Sound",
+    0xCDDD: "FE_Serial_Printer",
+    0xCDED: "FE_Serial_Handshake",
+    0xCE2C: "FE_Serial_WaitForPartner",
+    0xCE7E: "FE_Serial_Flag",
+    0xCE85: "FE_PrinterSerial",           # FE_PrinterSerial_Code, copied by FE_Printer_InitPackets
+    0xCEB1: "FE_PrinterSendByte",         # FE_PrinterSendByte_Code
+    0xCEF5: "FE_FarCopyBankSwitchingRAM",  # FE_FarCopyBankSwitching_Code
 }
-# Crosshair Cranky copies other code over part of that RAM
+# Crosshair Cranky's own; it has no link routines in the demo
 CRANKY_RAM_CODE = {
-    0xCCDC: "Cranky_FarCopySprites",      # Cranky_FarCopySprites_Code (Cranky_InstallSpriteCopy)
-    0xCC94: "Cranky_LinkPacket",          # Cranky_LinkPacket_Code (Cranky_InstallLinkRoutines)
+    0xCBF6: "Cranky_FarCopySprites",      # Cranky_FarCopySprites_Code (Cranky_InstallSpriteCopy)
 }
 
 
@@ -575,6 +606,8 @@ def fe_lookup(v, bank):
 # Funky's Fishing (code in banks $50-$52). Its own memory map again; its
 # runtime in RAM ($cb00-$cc6c) is named in hints.FISHING_RAM_NAMES.
 FISHING = [
+    (0xCFFB, 0, "wSerialHandlerAddr", "address part of wSerialTrampoline: Funky's Fishing writes $CB00 "
+                                      "(Fishing_SerialHandler) here; the jp opcode before it is written by FE_WriteJumpSlot while the link is set up"),
     (0xC800, 0xA0, "wFishing_OAMBuffer", "sprites built during the frame (Fishing_CopyOAM)"),
     (0xC8A0, 1, "wFishing_LinkFrameIn", "frame number in the last packet from the other Game Boy"),
     (0xC8A1, 1, "wFishing_LinkFrameOut", "frame number sent"),
@@ -655,6 +688,7 @@ FISHING_HRAM = [
     (0xFFD4, 1, "hFishing_TileCount", "sprite tiles to stream this frame"),
     (0xFFD5, 2, "hFishing_TileBufferPos", "next free byte in the sprite tile buffer ($d000)"),
     (0xFFD7, 2, "hFishing_SavedSP", "stack pointer at Fishing_Start, restored by Fishing_Quit"),
+    (0xFFD9, 1, "hFishing_SerialHold", "cleared by Fishing_Init and never set; while nonzero the serial handler would skip its handshake"),
     (0xFFDA, 1, "hFishing_Language", "c given to Fishing_Start"),
 ]
 FISHING_CODE_BANKS = (0x50, 0x51, 0x52)

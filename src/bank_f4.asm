@@ -27,10 +27,10 @@ Cranky_LoadPicture::
 	ld a, $f0
 	ld [wFE_FarBank], a
 	pop hl
-	call $c8b9
+	call FE_FarReadByte
 	ld a, c
 	push af
-	call $c8a3
+	call FE_FarReadWord
 	pop af
 	ld [wFE_FarBank], a
 	push hl
@@ -46,10 +46,10 @@ Cranky_LoadPicture::
 	ld a, $f0
 	ld [wFE_FarBank], a
 	pop hl
-	call $c8b9
+	call FE_FarReadByte
 	ld a, c
 	push af
-	call $c8a3
+	call FE_FarReadWord
 	pop af
 	ld h, b
 	ld l, c
@@ -156,7 +156,7 @@ Cranky_HDMAAcrossBanks::
 	add hl, hl
 	add hl, hl
 	add hl, hl
-	ld bc, wFE_ScreenBuffer
+	ld bc, wCranky_ScreenBuffer
 	add hl, bc
 	ld c, l
 	ld b, h
@@ -164,24 +164,24 @@ Cranky_HDMAAcrossBanks::
 	ld a, [wFE_FarBank]
 	inc a
 	ld [wFE_FarBank], a
-	call wFE_PrinterData + $1e2
-	ld bc, wFE_ScreenBuffer
+	call Cranky_FarCopySprites
+	ld bc, wCranky_ScreenBuffer
 	pop hl
 	ld d, e
 	ld a, [wFE_FarBank]
 	dec a
 	ld [wFE_FarBank], a
-	call wFE_PrinterData + $1e2
+	call Cranky_FarCopySprites
 	jr .continue
 
 .else:
-	ld bc, wFE_ScreenBuffer
+	ld bc, wCranky_ScreenBuffer
 	pop hl
-	call wFE_PrinterData + $1e2
+	call Cranky_FarCopySprites
 .continue:
 	call Cranky_WaitLineAndUpdateSound
 	call Cranky_WaitHBlank
-	ld hl, wFE_ScreenBuffer
+	ld hl, wCranky_ScreenBuffer
 	pop de
 	pop bc
 	dec d
@@ -198,7 +198,7 @@ Cranky_UploadBGMap::
 	ldh [rSVBK], a
 	ld a, $01
 	ldh [rVBK], a
-	ld hl, wFE_ScreenBuffer
+	ld hl, wCranky_ScreenBuffer
 	ld bc, $9800
 	ld d, $3f
 	call Cranky_WaitLineAndUpdateSound
@@ -208,7 +208,7 @@ Cranky_UploadBGMap::
 	call Cranky_WaitHBlank
 	xor a
 	ldh [rVBK], a
-	ld hl, wFE_ScreenBuffer + $400
+	ld hl, wCranky_ScreenBuffer + $400
 	call Cranky_StartHBlankDMA
 	call Cranky_WaitLineAndUpdateSound
 	call Cranky_WaitHBlank
@@ -222,7 +222,7 @@ Cranky_UploadBGMap9C00::
 	ldh [rSVBK], a
 	ld a, $01
 	ldh [rVBK], a
-	ld hl, wFE_ScreenBuffer
+	ld hl, wCranky_ScreenBuffer
 	ld bc, $9c00
 	ld d, $3f
 	call Cranky_WaitLineAndUpdateSound
@@ -232,7 +232,7 @@ Cranky_UploadBGMap9C00::
 	call Cranky_WaitHBlank
 	xor a
 	ldh [rVBK], a
-	ld hl, wFE_ScreenBuffer + $400
+	ld hl, wCranky_ScreenBuffer + $400
 	call Cranky_StartHBlankDMA
 	call Cranky_WaitLineAndUpdateSound
 	call Cranky_WaitHBlank
@@ -243,7 +243,7 @@ Cranky_UploadBGMap9C00::
 
 Cranky_InstallSpriteCopy::
 	ld hl, $442e
-	ld bc, wFE_PrinterData + $1e2
+	ld bc, Cranky_FarCopySprites
 	ld d, $45
 .loop:
 	ld a, [hli]
@@ -921,15 +921,15 @@ Cranky_WaitLineAndUpdateSound::
 	ldh a, [rLY]
 	cp $82
 	jr nz, Cranky_WaitLineAndUpdateSound
-	call $c930
+	call FE_UpdateSound
 	ret
 
 
 Cranky_RestoreBGMap::
 	ld a, $02
 	ldh [rSVBK], a
-	ld hl, wFE_SavedBGMap
-	ld bc, wFE_ScreenBuffer
+	ld hl, $d800
+	ld bc, wCranky_ScreenBuffer
 	ld de, $0800
 	ld a, $44
 	push af

@@ -9,7 +9,6 @@ IF !DEF(RAM_INC)
 DEF RAM_INC EQU 1
 
 ; WRAM
-DEF wLanguage              EQU $b0c0 ; language; the text bank is $10 + wLanguage
 DEF wShadowOAM             EQU $c000 ; (160 bytes) sprite attributes, copied to OAM by DMA
 DEF wShadowOAMEnd          EQU $c0a0 ; end of wShadowOAM
 DEF wBGPalettes            EQU $c100 ; (128 bytes) 8 BG palettes as the level or screen defines them
@@ -48,6 +47,7 @@ DEF wOldFarCallTrampoline  EQU $c32f ; (3 bytes) jp used by OldFarCall
 DEF wFrameCounter          EQU $c332 ; (2 bytes) counts frames; wraps at $0e00 (one minute) into wPlayTimeMinutes
 DEF wPlayTimeMinutes       EQU $c334 ; play time minutes (BCD)
 DEF wPlayTimeHours         EQU $c335 ; play time hours (BCD)
+DEF wMapColumnBuffer       EQU $c380 ; (64 bytes) tile and attribute pairs of the BG column to write (WriteScrollEdges)
 DEF wMapRowBuffer          EQU $c3c0 ; (64 bytes) tile and attribute pairs of the BG row to write
 DEF wObjectFreeList        EQU $c400 ; (64 bytes) stack of free object slot offsets (words)
 DEF wObjectFreeCount       EQU $c440 ; number of entries in wObjectFreeList
@@ -112,15 +112,22 @@ DEF wPlatformsNext         EQU $d57e ; (126 bytes) WRAM bank 4: platforms regist
 DEF wPlatformsNextSize     EQU $d5fc ; bytes in wPlatformsNext
 DEF wPlatformsCount        EQU $d5fd ; entries in wPlatforms
 DEF wPlatformsNextCount    EQU $d5fe ; entries in wPlatformsNext
-DEF wObjPaletteSlots       EQU $d600 ; (128 bytes) WRAM bank 4: OBJ palette slot of each preloaded palette
-DEF wFreeObjPaletteSlots   EQU $d680 ; (8 bytes) WRAM bank 4: OBJ palette slots not taken by the preload list
 DEF wTileAnimBuffer        EQU $d800 ; (1024 bytes) WRAM bank 4: the animal bonus mask, tiles of animated objects
 
 ; Other uses of the same WRAM (ld h, $c5 and the like)
 DEF wSpriteLayer0          EQU $c500 ; (256 bytes) in levels: sprites of layer 0 (front), merged into wShadowOAM
 DEF wSpriteLayer1          EQU $c600 ; (256 bytes) in levels: layer 1
 DEF wSpriteLayer2          EQU $c700 ; (256 bytes) in levels: layer 2 (back)
-DEF wMapNodeData           EQU $c900 ; (256 bytes) on the world map: a byte per node (bits 0-6 its song)
+DEF wFreeObjPaletteSlots   EQU $c7a0 ; (8 bytes) in levels: OBJ palette slots not taken by the preload list (retail: $d680)
+DEF wMapNodeState          EQU $c800 ; (256 bytes) on the world map: a byte per node, the marker drawn on it (0 = none); $ff ends the list
+DEF wRareLogoBuffer        EQU $c800 ; (2048 bytes) while the Rare logo shows: tiles and map being built (bank $0d)
+DEF wMapNodeExits          EQU $c900 ; (256 bytes) on the world map: a byte per node. Bits 4-7: buttons that lead out of it (as in hJoyHeld)
+DEF wMapNodePaths          EQU $ca00 ; (256 bytes) on the world map: a byte per node, the paths drawn from it (WorldMap_GetPathBits)
+DEF wSoundChannel1         EQU $d000 ; (256 bytes) WRAM bank 4: state of sound channel 1, music and its sound effect; 2-4 follow, $100 bytes apart
+DEF wSoundChannel2         EQU $d100 ; (256 bytes) 
+DEF wSoundChannel3         EQU $d200 ; (256 bytes) 
+DEF wSoundChannel4         EQU $d300 ; (256 bytes) 
+DEF wLevelObjStrings       EQU $d800 ; (2048 bytes) WRAM bank 4, in levels: 16 bytes per level object, copied by LoadLevelObjects (a banana string's rows)
 
 ; Front end (banks $F0-$FE): shared by the menus and Crosshair Cranky
 DEF wFE_ShadowOAM          EQU $c000 ; (160 bytes) front end's sprite attributes, copied to OAM by FE_OAMDMA
@@ -143,6 +150,7 @@ DEF hFE_JoyPrevious        EQU $ff93 ; buttons held the frame before
 DEF hFE_RandomState        EQU $ff94 ; (4 bytes) FE_Random's state (FE_SeedRandom)
 DEF hFE_Scratch2           EQU $ff98 ; (2 bytes) scratch: sprite position and attributes while placing sprites, box sizes
 DEF hFE_FrameCounter       EQU $ff9a ; counts menu frames; seeds FE_Random when a game starts
+DEF hFE_FarCallBank        EQU $ff9b ; bank FarCall_A_HL was asked for
 
 ; Front end: the menus (banks $F0-$F4)
 DEF wFE_RingSize           EQU $c960 ; items on the current ring (2-5)
@@ -172,6 +180,7 @@ DEF wFE_GridCursor         EQU $c98e ; (2 bytes) cursor sprite position (x, y)
 DEF wFE_GridCursorSize     EQU $c990 ; (2 bytes) cursor's width and height
 DEF wFE_Sticker            EQU $c992 ; sticker selected
 DEF wFE_StickerSlot        EQU $c993 ; slot of the selected sticker on the page
+DEF wFE_StickersFound      EQU $c994 ; (4 bytes) a bit per sticker. FE_StickerBook sets them all; retail reads sStickersFound instead
 DEF wFE_MenuCursor         EQU $c998 ; highlighted option of a menu or yes/no box
 DEF wFE_MenuSize           EQU $c999 ; options in that menu
 DEF wFE_MapCell            EQU $c99a ; (2 bytes) tile and attribute read by FE_GetMapCell
@@ -248,7 +257,8 @@ DEF hFE_LinkGotByte        EQU $ffaf ; set by the serial handler when a byte arr
 DEF hFE_SerialDone         EQU $ffb0 ; set by the serial handlers when a transfer ends
 DEF hFE_LinkPartnerFound   EQU $ffb1
 
-; Crosshair Cranky (banks $F5, $FE)
+; Crosshair Cranky (banks $F4, $FE)
+DEF wCranky_OAMBuffer      EQU $cb00 ; (160 bytes) sprites built during the frame (Cranky_CopyOAMBuffer)
 DEF wCranky_Game           EQU $cbb0 ; 0 Buddies Beware, 1 Barrel O'Kremlings, 2 Wanted, 3 Kremling Krackdown, 4 Kremlings and Kongs, 5 Galleon Gunner
 DEF wCranky_CursorX        EQU $cbb1 ; crosshair position
 DEF wCranky_CursorY        EQU $cbb2
@@ -328,6 +338,7 @@ DEF wFishing_PauseConfirm  EQU $c8a6 ; QUIT? answer
 DEF wFishing_PartnerPaused EQU $c8a9 ; the other player has paused
 DEF wFishing_BGRGB         EQU $c9a0 ; (96 bytes) BG palettes as R, G, B bytes, for fades (Fishing_UnpackPalettes)
 DEF wFishing_LinkBuffer    EQU $ca00 ; (256 bytes) bytes received from the other Game Boy, stored by frame number (wFishing_LinkFrameOut)
+DEF wSerialHandlerAddr     EQU $cffb ; address part of wSerialTrampoline: Funky's Fishing writes $CB00 (Fishing_SerialHandler) here; the jp opcode before it is written by FE_WriteJumpSlot while the link is set up
 DEF wFishing_BGPalettes    EQU $d800 ; (128 bytes) palettes a fade goes to: BG, then OBJ at $d880
 DEF wFishing_OBJPalettes   EQU $d880 ; (128 bytes) 
 DEF wFishing_OBJRGB        EQU $d900 ; (96 bytes) OBJ palettes as R, G, B bytes, for fades
@@ -395,6 +406,7 @@ DEF hFishing_OAMPos        EQU $ffd2 ; (2 bytes) next free entry in wFishing_OAM
 DEF hFishing_TileCount     EQU $ffd4 ; sprite tiles to stream this frame
 DEF hFishing_TileBufferPos EQU $ffd5 ; (2 bytes) next free byte in the sprite tile buffer ($d000)
 DEF hFishing_SavedSP       EQU $ffd7 ; (2 bytes) stack pointer at Fishing_Start, restored by Fishing_Quit
+DEF hFishing_SerialHold    EQU $ffd9 ; cleared by Fishing_Init and never set; while nonzero the serial handler would skip its handshake
 DEF hFishing_Language      EQU $ffda ; c given to Fishing_Start
 
 ; The Hi-Score screen (bank $55; it also uses Funky's Fishing's HRAM, joypad and palettes)
@@ -409,27 +421,35 @@ DEF wHiScoreNewRank        EQU $ddf9 ; place of the new score
 DEF wHiScoreLetter         EQU $ddfa ; letter of the name being entered (0-2)
 
 ; Front-end code copied to RAM (FE_RAM_CODE)
-DEF Cranky_SerialHandler   EQU $cc0e
-DEF Cranky_LinkPacket      EQU $cc94
-DEF FE_VBlank_Menu         EQU $ccba
+DEF Cranky_FarCopySprites  EQU $cbf6
 DEF FE_VBlank_MenuBody     EQU $ccbc
-DEF Cranky_FarCopySprites  EQU $ccdc
-DEF FE_VBlank_Plain        EQU $ccfb
-DEF FE_VBlank_Link         EQU $cd03
-DEF FE_STAT_Gradient       EQU $cd47
-DEF FE_STAT_Sound          EQU $cdda
-DEF FE_Serial_Printer      EQU $cddf
-DEF FE_Serial_Handshake    EQU $cdef
-DEF FE_Serial_WaitForPartner EQU $ce2e
-DEF FE_Serial_Flag         EQU $ce80
-DEF FE_PrinterSerial       EQU $ce87
-DEF FE_PrinterSendByte     EQU $ceb3
-DEF FE_FarCopyBankSwitchingRAM EQU $cef7
+DEF FE_VBlank_Plain        EQU $ccfd
+DEF FE_VBlank_Link         EQU $cd05
+DEF FE_STAT_Gradient       EQU $cd45
+DEF FE_STAT_Sound          EQU $cdd8
+DEF FE_Serial_Printer      EQU $cddd
+DEF FE_Serial_Handshake    EQU $cded
+DEF FE_Serial_WaitForPartner EQU $ce2c
+DEF FE_Serial_Flag         EQU $ce7e
+DEF FE_PrinterSerial       EQU $ce85
+DEF FE_PrinterSendByte     EQU $ceb1
+DEF FE_FarCopyBankSwitchingRAM EQU $cef5
 
 ; Save RAM (SRAM bank 0)
 DEF sWorkRAM               EQU $a000 ; (2048 bytes) cleared at power-on
-DEF sLevelObjects          EQU $a800 ; (2048 bytes) the level's object tables, $100 bytes apart (BuildSpawnGrid)
-DEF sTitlePicture          EQU $b0c2 ; title screen picture, advanced at every power-on (0-2)
+DEF sLevelObjState         EQU $a800 ; (256 bytes) a byte per object of the level: bit 0 it is out, bit 1 don't bring it back, bit 2 opened or used, bits 4-7 set by the level's list
+DEF sLevelObjX             EQU $a900 ; (512 bytes) x: 256 low bytes, then 256 high bytes
+DEF sLevelObjY             EQU $ab00 ; (512 bytes) y, likewise
+DEF sLevelObjInit          EQU $ad00 ; (512 bytes) pointer to its ObjInit list, or to its slot in wLevelObjStrings
+DEF sSpawnGroupCount       EQU $af00 ; (256 bytes) a count per object: objects still out that belong to it (OBJ_SPAWN_GROUP)
+DEF sSaveFile0             EQU $b000 ; (64 bytes) save file 1 (layout: SAVE_* in include/ram.inc)
+DEF sSaveFile1             EQU $b040 ; (64 bytes) save file 2
+DEF sSaveFile2             EQU $b080 ; (64 bytes) save file 3
+DEF sLanguage              EQU $b0c0 ; language; the text bank is $10 + sLanguage. First byte of the fourth record (retail keeps the language in WRAM)
+DEF sOptions               EQU $b0c1 ; read by Save_MarkLevelCleared only (bit 2 DK Barrels, bit 3 Star Barrels mode); nothing writes it
+DEF sTitlePicture          EQU $b0c2 ; title screen picture, advanced at every power-on
+DEF sObjPaletteSlots       EQU $b700 ; (128 bytes) OBJ palette slot of each preloaded palette (retail: wObjPaletteSlots)
+DEF sObjPalettes           EQU $b800 ; (512 bytes) copy of the 64 object palettes, made by PreloadObjPalettes (retail reads them from ROM)
 
 ; Save file record fields (sSaveFile0-2, $40 bytes each)
 DEF SAVE_LEVELS            EQU $00 ; a byte per level: bits 0-2 cleared (per wGameModeBit), bit 3 first cleared with Diddy leading, bit 4 every bonus found, bit 5 sticker taken; bit 6 of the byte numbered by a world: its bonus coin taken
@@ -475,15 +495,17 @@ DEF hTempY                 EQU $ffb4 ; (2 bytes)
 DEF hTempX2                EQU $ffb6 ; (2 bytes) 
 DEF hSavedSlot             EQU $ffb8 ; (2 bytes) object slot kept across a call
 DEF hTerrainTemp           EQU $ffbd ; (3 bytes) GetTerrainUnderObject's scratch
-DEF hSplitTop              EQU $ffc0 ; screen line where the shop's text box starts ($ff = none)
 DEF hFreeObjPalettes       EQU $ffc1 ; OBJ palette slots left (AllocObjPalette)
 DEF hPlatformsCount        EQU $ffc2 ; platforms in wPlatforms
 DEF hPlatformsNextCount    EQU $ffc3 ; platforms registered so far for the next frame
+DEF hSplitTop              EQU $ffc4 ; screen line where the shop's text box starts ($ff = none)
+DEF hSplitBottom           EQU $ffc5 ; line where it ends
 DEF hSplitTarget           EQU $ffc6 ; line the box slides to
 DEF hTextLines             EQU $ffc7 ; lines LoadTextString wrote
 DEF hSplitSCY              EQU $ffc8 ; rSCY inside the text box
 DEF hShopTextScroll        EQU $ffc9 ; pixels left to scroll the dialogue text up (8 a line); hSplitSCY follows
 DEF hRasterPos             EQU $ffca ; next entry of wRasterTable (world map)
 DEF hMapSCX                EQU $ffcb ; world map rSCX, set at VBlank
+DEF hOAMDMA                EQU $ffcc ; (8 bytes) OAMDMARoutine, copied here at power-on; call with a = $c0
 
 ENDC
