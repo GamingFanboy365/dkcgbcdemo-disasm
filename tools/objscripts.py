@@ -44,7 +44,7 @@ INTERPRETERS = {
     0x6C75: (0x31, {1: ("b", "wait"), 2: ("o", "spawn")}),
     0x6D24: (0x31, {2: ("", "burn (ObjInit_OilDrum_Burn_2)"), 3: ("", "burn (ObjInit_OilDrum_Burn_1)"),
                     4: ("b", "wait (ObjInit_OilDrum_Wait_1)"), 5: ("b", "wait (ObjInit_OilDrum_Wait_2)"),
-                    6: ("", "set OBJ_VAR_2E bit 7"), 7: ("", "clear OBJ_VAR_2E bit 7"),
+                    6: ("", "set DRUM_OPTIONS bit 7"), 7: ("", "clear DRUM_OPTIONS bit 7"),
                     8: ("", "sound $94"), 9: ("", "sound $9a")}),
 }
 # the handler an object starts with -> the interpreter it calls

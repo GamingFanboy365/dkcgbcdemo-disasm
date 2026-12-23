@@ -87,6 +87,9 @@ OTHER = {
 WORDS = {
     (0x00, "AllocObjPalette"): {0xB802: "sObjPalettes + 2"},
     (0x09, "Tire_BouncePlayer"): {0xFF82: "hJoyUsed"},
+    (0x09, "BarrelCannon_Loaded"): {0x727D: "BarrelCannon_TurnToAim", 0x74B5: "BarrelCannon_AutoRotate",
+                                    0x750D: "BarrelCannon_SwingForward"},
+    (0x09, "BarrelCannon_TurnToAim"): {0x72DC: "BarrelCannon_Fire", 0x74B5: "BarrelCannon_AutoRotate"},
     (0x50, "Fishing_ClearHRAM"): {0xFF80: "_HRAM"},
     (0x50, "Fishing_LinkGame"): {0xFF8A: "hFishing_LinkOut"},
     (0x50, "Fishing_LinkSendState"): {0xFFAA: "hFishing_LinkInB", 0xFF9A: "hFishing_LinkInA"},

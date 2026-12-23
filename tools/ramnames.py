@@ -186,7 +186,7 @@ SRAM = [
     (0xB0C0, 1, "sLanguage", "language; the text bank is $10 + sLanguage. First byte of the fourth record (retail keeps "
                              "the language in WRAM)"),
     (0xB0C1, 1, "sOptions", "read by Save_MarkLevelCleared only (bit 2 DK Barrels, bit 3 Star Barrels mode); nothing writes it"),
-    (0xB0C2, 1, "sTitlePicture", "title screen picture, advanced at every power-on"),
+    (0xB0C2, 1, "sTitlePicture", "title screen picture (0-3), advanced after the language select at every power-on; 2 and 3 are the same picture"),
     (0xB700, 0x80, "sObjPaletteSlots", "OBJ palette slot of each preloaded palette (retail: wObjPaletteSlots)"),
     (0xB800, 0x200, "sObjPalettes", "copy of the 64 object palettes, made by PreloadObjPalettes (retail reads them from ROM)"),
 ]

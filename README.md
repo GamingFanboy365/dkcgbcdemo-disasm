@@ -28,12 +28,14 @@ How the demo differs from the retail game is written up in **[docs/differences.m
 | Part | Done | Notes |
 |---|---|---|
 | Byte-for-byte rebuild | **100%** | `make` checks the SHA-1, and `make check` reassembles everything with the Python assembler (0 differing bytes) |
-| Code traced and disassembled | **100%** of what the tracer reaches | 92,860 bytes of code in 13,098 labelled places |
+| Code traced and disassembled | **100%** of what the tracer reaches | 92,860 bytes of code in 13,106 labelled places |
 | Routine names | **100%** | all 1,655 global code labels have real names; most are the retail project's, for the same routine or an earlier form of it |
-| Data label names | **100%** | all 11,445; the names are the retail project's wherever retail has the same data |
-| Main-game RAM names (WRAM, SRAM, HRAM) | **88%** | 152 of the retail project's 173 variables placed; 98% of RAM operands in the code are written by name |
-| Front-end and Crosshair Cranky RAM names | **86%** | 157 of 182 |
-| Funky's Fishing RAM names | **55%** | 69 of 125, and ten that only the demo has; many of the rest belong to parts of the game the demo lacks. The routines it copies to RAM are decoded too |
+| Data label names | **100%** | all 11,451; the names are the retail project's wherever retail has the same data |
+| Main-game RAM names (WRAM, SRAM, HRAM) | **100%** | every address the code reads or writes directly has a name. 201 of the retail project's 219 names are used, and seven that only the demo has; the other 18 belong to things the demo lacks, such as the backup copies of the save |
+| Front-end and Crosshair Cranky RAM names | **100%** | the same: 188 of retail's 219, and three of the demo's own. Most of the others are Crosshair Cranky's link play and shooting, which came later |
+| Funky's Fishing RAM names | **100%** | the same: 70 of retail's 125, and ten that only the demo has. The demo has only the beginnings of the game |
+| Object fields | **99%** | the bytes of an object that mean something else for each kind of object are named by kind, as in retail (`tools/objfields.py`); eight uses are left as `OBJ_VAR_xx`, which nothing explains in retail either |
+| Local labels | **39%** described | 1,049 of 2,667 say what they mark, nearly all of those in the engine and player code (banks `$00` and `$09`); the rest are structural (`.loop`, `.skip`) |
 | Retail hand-chosen names carried over | **70%** | 1,316 of 1,888; the others don't match any demo code closely enough to trust (see below) |
 | Data decoded | **100%** | no block of the ROM is left as plain bytes. Where no reader was found, the source says so; decoded does not always mean understood |
 | Understanding the demo-only code | **~50%** (an estimate) | the boss reset, the locked parts, the level exit, the options and the leftover test code are explained, and the 224 routines that could not be matched automatically have been compared with retail's; routines matched by their first instructions may still differ further on |
@@ -162,8 +164,9 @@ What changed is the knowledge the generator works from:
 
 1. **An address map from retail to demo** (`tools/port/rommap.py`). 152 banks are byte-identical. The others are aligned twice: byte by byte for data, and instruction by instruction with 16-bit operands ignored for code, so code whose call and jump targets moved still lines up. Operands of aligned instructions then vote on where each call target and RAM variable went.
 2. **Names carried over with checks** (`tools/port/port_names.py`, `port_ram.py`). A routine name is kept only when the routine's first instructions match (at least six, or the whole routine if it is shorter). A data label is kept only when at least half of its first bytes match. When two retail names land on the same demo address, the better match wins. The names that failed are dropped rather than guessed.
-3. **Tables found by hand** (`tools/hints.py`, `tools/run_trace.py`, `tools/levelnames.py`, `tools/feanim.py` and the like). The comments give the retail value next to the demo one.
-4. **Decoders not ported yet stay safe.** Claims in `run_trace.py` that still use retail addresses go through `Tracer.lclaim`, which applies them only in banks identical to retail (`hints.RETAIL_IDENTICAL_BANKS`). Elsewhere those bytes are emitted as plain data.
+3. **Names inside the routines** (`tools/objfields.py`, `tools/rampages.py`, `tools/locallabels.py`, `tools/localnames.py`). Object fields, pointer bytes and local labels were carried over by lining up each routine with its retail version, line by line, and the places where the code differs were read by hand.
+4. **Tables found by hand** (`tools/hints.py`, `tools/run_trace.py`, `tools/levelnames.py`, `tools/feanim.py` and the like). The comments give the retail value next to the demo one.
+5. **Decoders not ported yet stay safe.** Claims in `run_trace.py` that still use retail addresses go through `Tracer.lclaim`, which applies them only in banks identical to retail (`hints.RETAIL_IDENTICAL_BANKS`). Elsewhere those bytes are emitted as plain data.
 
 To redo the port, for instance after the retail project names more things, see [tools/port/README.md](tools/port/README.md).
 

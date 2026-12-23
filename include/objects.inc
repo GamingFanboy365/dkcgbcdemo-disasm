@@ -160,6 +160,9 @@ DEF BIG_TOKEN_LEFT       EQU $2e ; (word) tokens still to add, BCD: it doubles t
 ; FLYING: coins and stickers on their way to the counters
 DEF FLY_TIMER            EQU $2f ; frames until it arrives (or until the next thing happens)
 
+; BONUS_COIN: a bonus coin (demo: six numbered coins); also the fields of FLYING
+DEF BONUS_COIN_NUMBER    EQU $2e ; (word) number of the coin, 0-5: which byte of the save file it is marked in
+
 ; STICKER: a sticker; also the fields of FLYING
 DEF STICKER_NUMBER       EQU $2e ; sticker 1-3 of the world
 

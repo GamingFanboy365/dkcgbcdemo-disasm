@@ -1068,7 +1068,7 @@ QueenB::
 
 
 Accel_QueenB::
-	dw $0100, $0180, $0200, $0280, $0300 ; speed by hits taken (OBJ_VAR_2E)
+	dw $0100, $0180, $0200, $0280, $0300 ; speed by hits taken (BOSS_HITS)
 
 QueenB_Fly::
 	call Obj_MoveToTarget
@@ -1437,7 +1437,7 @@ DumbDrum_Hover::
 
 
 Timers_DumbDrum_Hover::
-	db 30, 25, 20, 15, 10, 5 ; frames to wait above the player, by round (OBJ_VAR_2E)
+	db 30, 25, 20, 15, 10, 5 ; frames to wait above the player, by round
 
 DumbDrum_Pause::
 	ld hl, wObjects + DUMB_DRUM_TIMER
@@ -1991,7 +1991,7 @@ ObjInit_Crownerang::
 	obj_end
 
 ObjWordTable_KingKRool_Throw::
-	dw $0200, $0220, $0240, $0280, $02a0, $02c0, $0300, $0320, $0340, $0400 ; x speed of the crown by hits taken (OBJ_VAR_2E)
+	dw $0200, $0220, $0240, $0280, $02a0, $02c0, $0300, $0320, $0340, $0400 ; x speed of the crown by hits taken (BOSS_HITS)
 
 KingKRool_WaitForCrown::
 	ld hl, wObjects + OBJ_SPAWN_INDEX
@@ -3490,7 +3490,7 @@ AnimalToken_Count::
 
 
 AnimalBonusEntrances::
-	dw LevelEntrance_RambiBonus_0, LevelEntrance_ExpressoBonus_0, LevelEntrance_EnguardeBonus_0, LevelEntrance_WinkyBonus_0 ; wLevelEntrance by animal (OBJ_VAR_2F)
+	dw LevelEntrance_RambiBonus_0, LevelEntrance_ExpressoBonus_0, LevelEntrance_EnguardeBonus_0, LevelEntrance_WinkyBonus_0 ; wLevelEntrance by animal
 
 Bananas::
 	call UpdateBananas
@@ -8517,9 +8517,9 @@ ObjInit_Army_2::
 	obj_end
 
 ObjScript_OilDrum_1_Sub::
-	db $06 ; set OBJ_VAR_2E bit 7 -- OilDrum_RunScript
+	db $06 ; set DRUM_OPTIONS bit 7 -- OilDrum_RunScript
 	db $04, $49 ; wait (ObjInit_OilDrum_Wait_1)
-	db $07 ; clear OBJ_VAR_2E bit 7
+	db $07 ; clear DRUM_OPTIONS bit 7
 	db $03 ; burn (ObjInit_OilDrum_Burn_1)
 	db $05, $49 ; wait (ObjInit_OilDrum_Wait_2)
 	db $08 ; sound $94
@@ -8530,13 +8530,13 @@ ObjScript_OilDrum_1_Sub::
 ObjScript_OilDrum_2_Sub::
 	db $09 ; sound $9a -- OilDrum_RunScript
 	db $02 ; burn (ObjInit_OilDrum_Burn_2)
-	db $06 ; set OBJ_VAR_2E bit 7
+	db $06 ; set DRUM_OPTIONS bit 7
 	db $03 ; burn (ObjInit_OilDrum_Burn_1)
 	db $02 ; burn (ObjInit_OilDrum_Burn_2)
 	db $03 ; burn (ObjInit_OilDrum_Burn_1)
 	db $02 ; burn (ObjInit_OilDrum_Burn_2)
 	db $04, $27 ; wait (ObjInit_OilDrum_Wait_1)
-	db $07 ; clear OBJ_VAR_2E bit 7
+	db $07 ; clear DRUM_OPTIONS bit 7
 	db $03 ; burn (ObjInit_OilDrum_Burn_1)
 	db $05, $40 ; wait (ObjInit_OilDrum_Wait_2)
 	db $00 ; jump
@@ -8545,12 +8545,12 @@ ObjScript_OilDrum_2_Sub::
 ObjScript_OilDrum_4_Sub::
 	db $02 ; burn (ObjInit_OilDrum_Burn_2) -- OilDrum_RunScript
 	db $04, $27 ; wait (ObjInit_OilDrum_Wait_1)
-	db $07 ; clear OBJ_VAR_2E bit 7
+	db $07 ; clear DRUM_OPTIONS bit 7
 	db $03 ; burn (ObjInit_OilDrum_Burn_1)
 	db $05, $40 ; wait (ObjInit_OilDrum_Wait_2)
 	db $09 ; sound $9a
 	db $02 ; burn (ObjInit_OilDrum_Burn_2)
-	db $06 ; set OBJ_VAR_2E bit 7
+	db $06 ; set DRUM_OPTIONS bit 7
 	db $03 ; burn (ObjInit_OilDrum_Burn_1)
 	db $02 ; burn (ObjInit_OilDrum_Burn_2)
 	db $03 ; burn (ObjInit_OilDrum_Burn_1)

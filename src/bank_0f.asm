@@ -687,7 +687,7 @@ Shop_Update::
 	jr z, .skip_44c0
 	push af
 	ld d, $06
-	ld hl, $44d1
+	ld hl, ByteTable_Shop_Update
 	ld a, [wWorld]
 	add a, l
 	ld l, a
@@ -712,8 +712,9 @@ Shop_Update::
 	inc [hl]
 	ret
 
-	db $05, $09, $0e, $13, $18, $1b, $1b
 
+ByteTable_Shop_Update::
+	db 5, 9, 14, 19, 24, 27, 27 ; by wWorld
 
 Shop_Leave::
 	ld a, [wLevel]
@@ -725,7 +726,7 @@ Shop_Leave::
 	add a, a
 	ld e, a
 	ld d, $00
-	ld hl, $44fb
+	ld hl, CandysChallengeEntrances
 	add hl, de
 	ld a, [hli]
 	ld d, [hl]
@@ -735,8 +736,9 @@ Shop_Leave::
 	ld de, Flow_CandysChallenge
 	jp SetFlowPointer
 
-	db $29, $59, $41, $59, $29, $59, $29, $59, $29, $59, $29, $59
 
+CandysChallengeEntrances::
+	dw LevelEntrance_CandysChallenge4, LevelEntrance_CandysChallenge5, LevelEntrance_CandysChallenge4, LevelEntrance_CandysChallenge4, LevelEntrance_CandysChallenge4, LevelEntrance_CandysChallenge4 ; by the first challenge not won yet; retail has six different ones
 
 Shop_SetDestination::
 	ld a, [wWorld]

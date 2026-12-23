@@ -26,9 +26,9 @@ CallHL::
 OAMDMARoutine::
 	ldh [rDMA], a
 	ld a, $28
-.loop:
+.wait:
 	dec a
-	jr nz, .loop
+	jr nz, .wait
 	ret
 
 
@@ -45,13 +45,13 @@ CopyBytes::
 
 FillMemory::
 	ld d, a
-.loop:
+.fill:
 	ld a, d
 	ld [hli], a
 	dec bc
 	ld a, b
 	or c
-	jr nz, .loop
+	jr nz, .fill
 	ret
 
 	db $00, $00, $00
@@ -258,10 +258,10 @@ Init::
 	call FillMemory
 	xor a
 	ld c, $80
-.loop_019c:
+.clear_hram:
 	ldh [c], a
 	inc c
-	jr nz, .loop_019c
+	jr nz, .clear_hram
 	ld c, $cc
 	ld b, $08
 	ld hl, $001b
@@ -558,10 +558,10 @@ DisableLCD::
 	bit 7, [hl]
 	jr z, .done
 	ld hl, rLY
-.loop:
+.wait_line:
 	ld a, [hl]
 	cp $91
-	jr c, .loop
+	jr c, .wait_line
 	ld hl, rLCDC
 	res 7, [hl]
 .done:
@@ -571,12 +571,12 @@ DisableLCD::
 
 WaitFrames_Unused::
 	push af
-.loop:
+.wait_vblank:
 	halt
 	nop
 	ldh a, [hVBlankDone]
 	or a
-	jr z, .loop
+	jr z, .wait_vblank
 	xor a
 	ldh [hVBlankDone], a
 	pop af
@@ -2493,13 +2493,13 @@ ClearOAM::
 	xor a
 	ld hl, wShadowOAM
 	ld c, $28
-.loop:
+.hide_sprite:
 	ld [hli], a
 	inc l
 	inc l
 	inc l
 	dec c
-	jr nz, .loop
+	jr nz, .hide_sprite
 	ret
 
 
@@ -3657,7 +3657,7 @@ UpdateBananas::
 	ldh a, [hSpriteLayerFill]
 	ld l, a
 	push bc
-.loop_15d7:
+.next_row:
 	ld a, [de]
 	inc e
 	ld b, a
@@ -3665,24 +3665,24 @@ UpdateBananas::
 	inc e
 	ld c, a
 	or b
-	jr z, .continue_162e
+	jr z, .end_of_row
 	ldh a, [hSpriteY + 1]
 	or a
-	jr nz, .continue_162e
+	jr nz, .end_of_row
 	ldh a, [hSpriteY]
 	cp $a0
-	jr nc, .continue_162e
-.loop_15eb:
+	jr nc, .end_of_row
+.next_banana:
 	bit 7, l
 	jr nz, .done
 	ldh a, [hSpriteX + 1]
 	or a
-	jr nz, .else
+	jr nz, .off_screen
 	ldh a, [hSpriteX]
 	cp $a8
-	jr nc, .else
+	jr nc, .off_screen
 	sla b
-	jr nc, .continue_1609
+	jr nc, .right_half
 	ldh a, [hSpriteY]
 	ld [hli], a
 	ldh a, [hSpriteX]
@@ -3691,9 +3691,9 @@ UpdateBananas::
 	ld [hli], a
 	xor a
 	ld [hli], a
-.continue_1609:
+.right_half:
 	sla c
-	jr nc, .continue_161e
+	jr nc, .next_column
 	ldh a, [hSpriteY]
 	ld [hli], a
 	ldh a, [hSpriteX]
@@ -3702,12 +3702,12 @@ UpdateBananas::
 	ld [hli], a
 	xor a
 	ld [hli], a
-	jr .continue_161e
+	jr .next_column
 
-.else:
+.off_screen:
 	sla b
 	sla c
-.continue_161e:
+.next_column:
 	ldh a, [hSpriteX]
 	add a, $08
 	ldh [hSpriteX], a
@@ -3716,8 +3716,8 @@ UpdateBananas::
 	ldh [hSpriteX + 1], a
 	ld a, c
 	or b
-	jr nz, .loop_15eb
-.continue_162e:
+	jr nz, .next_banana
+.end_of_row:
 	ldh a, [hSpriteY]
 	add a, $08
 	ldh [hSpriteY], a
@@ -3731,7 +3731,7 @@ UpdateBananas::
 	ldh a, [hSpriteAttr]
 	dec a
 	ldh [hSpriteAttr], a
-	jr nz, .loop_15d7
+	jr nz, .next_row
 .done:
 	pop bc
 	ld a, l
@@ -5345,12 +5345,12 @@ WorldMap_SetUpMarkers::
 	adc a, $00
 	ld b, a
 	ld e, $00
-.loop_1f56:
+.next_node:
 	ld a, [bc]
 	cp $ff
-	jr z, .done_1f82
+	jr z, .end_of_path
 	or a
-	jr z, .else_1f88
+	jr z, .no_level
 	ld l, a
 	ld h, $00
 	add hl, hl
@@ -5364,62 +5364,62 @@ WorldMap_SetUpMarkers::
 	ld a, [hli]
 	and $7f
 	cp $01
-	jr z, .else_1f93
+	jr z, .level
 	cp $02
-	jr z, .else_1fb5
+	jr z, .world
 	cp $04
-	jr z, .else_1fe3
-.loop_1f7a:
+	jr z, .shop
+.node_done:
 	inc bc
 	inc bc
 	inc bc
 	inc bc
 	inc e
-	jr .loop_1f56
+	jr .next_node
 
-.done_1f81:
+.stop_after_node:
 	inc e
-.done_1f82:
+.end_of_path:
 	ld a, $ff
 	ld d, HIGH(wMapNodeState)
 	ld [de], a
 	ret
 
-.else_1f88:
+.no_level:
 	ld d, HIGH(wMapNodeState)
 	ld [de], a
 	ld d, HIGH(wMapNodeExits)
 	ld [de], a
 	ld d, HIGH(wMapNodePaths)
 	ld [de], a
-	jr .loop_1f7a
+	jr .node_done
 
-.else_1f93:
+.level:
 	ld l, [hl]
 	call WorldMap_GetLevelState
 	bit 0, [hl]
 	ld a, [bc]
-	jr z, .else_1f9f
+	jr z, .not_cleared
 	add a, a
-	jr .continue_1fa1
+	jr .mark_paths
 
-.else_1f9f:
+.not_cleared:
 	add a, a
 	inc a
-.continue_1fa1:
+.mark_paths:
 	push hl
 	call WorldMap_GetPathBits
 	pop hl
 	bit 0, [hl]
-	jr z, .done_1f81
+	jr z, .stop_after_node
 	bit 4, [hl]
-	jr z, .loop_1f7a
+	jr z, .node_done
 	ld h, HIGH(wMapNodeExits)
 	ld l, e
 	set 0, [hl]
-	jr .loop_1f7a
+	jr .node_done
 
-.else_1fb5:
+.world:
 	ld l, [hl]
 	ld h, $00
 	add hl, hl
@@ -5437,39 +5437,39 @@ WorldMap_SetUpMarkers::
 	bit 0, [hl]
 	push af
 	ld a, [bc]
-	jr z, .else_1fd2
+	jr z, .world_not_cleared
 	add a, a
-	jr .continue_1fd4
+	jr .mark_world_paths
 
-.else_1fd2:
+.world_not_cleared:
 	add a, a
 	inc a
-.continue_1fd4:
+.mark_world_paths:
 	call WorldMap_GetPathBits
 	pop af
-	jr z, .done_1f81
+	jr z, .stop_after_node
 	ld a, [wMapLevelsCleared]
 	inc a
 	ld [wMapLevelsCleared], a
-	jr .loop_1f7a
+	jr .node_done
 
-.else_1fe3:
+.shop:
 	ld a, [hl]
 	add a, $04
 	ld d, HIGH(wMapNodeState)
 	ld [de], a
-.back:
+.mark_shop_paths:
 	ld a, [bc]
 	add a, a
 	call WorldMap_GetPathBits
-	jr .loop_1f7a
+	jr .node_done
 
 
 WorldMap_SetMarker9::
 	ld a, $09
 	ld d, HIGH(wMapNodeState)
 	ld [de], a
-	jr WorldMap_SetUpMarkers.back
+	jr WorldMap_SetUpMarkers.mark_shop_paths
 
 
 WorldMap_GetLevelState::
@@ -5505,19 +5505,19 @@ WorldMap_GetPathBits::
 	ld h, $00
 	ld a, l
 	and $83
-	jr z, .skip_2026
+	jr z, .check_exits_2
 	set 6, h
-.skip_2026:
+.check_exits_2:
 	ld a, l
 	and $0e
-	jr z, .skip_202d
+	jr z, .check_exits_3
 	set 4, h
-.skip_202d:
+.check_exits_3:
 	ld a, l
 	and $38
-	jr z, .skip_2034
+	jr z, .check_exits_4
 	set 7, h
-.skip_2034:
+.check_exits_4:
 	ld a, l
 	and $e0
 	jr z, .done
@@ -5844,7 +5844,7 @@ WorldMap_UpdateNodeSong::
 	cp $20
 	jr z, .advance
 	cp $0c
-	jr z, .else_2220
+	jr z, .check_cleared
 	cp $0d
 	jr z, .end_of_line
 	ld [hl], b
@@ -5863,7 +5863,7 @@ WorldMap_UpdateNodeSong::
 	ld c, a
 	jr .next_char
 
-.else_2220:
+.check_cleared:
 	push hl
 	ld a, [wMapNode]
 	ld l, a
@@ -7508,12 +7508,12 @@ FrameTable_DrawPauseScreen::
 
 Pause_RestorePalette::
 	ld hl, $5c59
-	jr Pause_LoadPalette.continue
+	jr Pause_LoadPalette.load
 
 
 Pause_LoadPalette::
 	ld hl, $5d41
-.continue:
+.load:
 	ld a, $80
 	ld [rROMB0], a
 .wait_hblank:
@@ -7743,12 +7743,12 @@ AllocObjPalette::
 	add hl, de
 	push de
 	ld c, $06
-.loop_2d4f:
+.copy_to_shadow:
 	ld a, [de]
 	ld [hli], a
 	inc e
 	dec c
-	jr nz, .loop_2d4f
+	jr nz, .copy_to_shadow
 	pop de
 	ld hl, $0100
 	add hl, de
@@ -7758,10 +7758,10 @@ AllocObjPalette::
 	ld c, $6a
 	ldh [c], a
 	inc c
-.loop_2d63:
+.wait_hblank:
 	ldh a, [rSTAT]
 	and $03
-	jr nz, .loop_2d63
+	jr nz, .wait_hblank
 	ld a, [hli]
 	ldh [c], a
 	ld a, [hli]
@@ -7808,11 +7808,11 @@ LoadBGPalettesHL::
 	ldh [rBCPS], a
 	ld b, $40
 	inc c
-.loop:
+.copy:
 	ld a, [hli]
 	ldh [c], a
 	dec b
-	jr nz, .loop
+	jr nz, .copy
 	ret
 
 
@@ -7825,10 +7825,10 @@ UploadBGPalettesNow::
 	ldh [c], a
 	ld b, $08
 	inc c
-.loop:
+.wait_hblank:
 	ldh a, [rSTAT]
 	and $03
-	jr nz, .loop
+	jr nz, .wait_hblank
 	ld a, [hli]
 	ldh [c], a
 	ld a, [hli]
@@ -7846,7 +7846,7 @@ UploadBGPalettesNow::
 	ld a, [hli]
 	ldh [c], a
 	dec b
-	jr nz, .loop
+	jr nz, .wait_hblank
 	ret
 
 
@@ -7855,11 +7855,11 @@ LoadOBJPalettesHL::
 	ldh [rOCPS], a
 	ld b, $40
 	ld c, $6b
-.loop:
+.copy:
 	ld a, [hli]
 	ldh [c], a
 	dec b
-	jr nz, .loop
+	jr nz, .copy
 	ret
 
 
@@ -8062,7 +8062,7 @@ Save_EraseFile_Far::
 
 Save_ComputeSummaries::
 	ld bc, $0003
-.loop_2ee0:
+.next_file:
 	push bc
 	ld a, b
 	rrca
@@ -8071,7 +8071,7 @@ Save_ComputeSummaries::
 	ld h, HIGH(sSaveFile0)
 	ld de, $0000
 	ld c, $2a
-.loop_2eec:
+.count_level:
 	ld a, [hli]
 	push af
 	rrca
@@ -8087,17 +8087,17 @@ Save_ComputeSummaries::
 	rrca
 	call AddCarryBCD
 	dec c
-	jr nz, .loop_2eec
+	jr nz, .count_level
 	ld a, l
 	and $c0
 	ld l, a
 	ld c, $22
 	ld a, [hli]
-.loop_2f0f:
+.and_all_levels:
 	and [hl]
 	inc l
 	dec c
-	jr nz, .loop_2f0f
+	jr nz, .and_all_levels
 	rrca
 	call AddCarryBCD
 	rrca
@@ -8132,7 +8132,7 @@ Save_ComputeSummaries::
 	pop bc
 	inc b
 	dec c
-	jr nz, .loop_2ee0
+	jr nz, .next_file
 	ret
 
 

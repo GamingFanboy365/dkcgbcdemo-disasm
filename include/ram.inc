@@ -447,7 +447,7 @@ DEF sSaveFile1             EQU $b040 ; (64 bytes) save file 2
 DEF sSaveFile2             EQU $b080 ; (64 bytes) save file 3
 DEF sLanguage              EQU $b0c0 ; language; the text bank is $10 + sLanguage. First byte of the fourth record (retail keeps the language in WRAM)
 DEF sOptions               EQU $b0c1 ; read by Save_MarkLevelCleared only (bit 2 DK Barrels, bit 3 Star Barrels mode); nothing writes it
-DEF sTitlePicture          EQU $b0c2 ; title screen picture, advanced at every power-on
+DEF sTitlePicture          EQU $b0c2 ; title screen picture (0-3), advanced after the language select at every power-on; 2 and 3 are the same picture
 DEF sObjPaletteSlots       EQU $b700 ; (128 bytes) OBJ palette slot of each preloaded palette (retail: wObjPaletteSlots)
 DEF sObjPalettes           EQU $b800 ; (512 bytes) copy of the 64 object palettes, made by PreloadObjPalettes (retail reads them from ROM)
 

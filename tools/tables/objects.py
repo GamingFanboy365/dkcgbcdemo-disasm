@@ -428,28 +428,28 @@ def claim(t, rom):
     def dbs(a, n, com):
         return [("db", ["%d" % v for v in rom[off(B, a):off(B, a) + n]], com)]
 
-    # Very Gnawty and Really Gnawty, by hits taken (OBJ_VAR_2E). $4248 in the
+    # Very Gnawty and Really Gnawty, by hits taken (BOSS_HITS). $4248 in the
     # retail game, where both halves carry one label.
     t._claim(B, 0x429F, 20, "rows", dws(0x429F, 10, "y speed of a hop by hits taken", 5), "=ObjYVelTable_VeryGnawty_Hop")
     t._claim(B, 0x42B3, 20, "rows", dws(0x42B3, 10, "x speed of a hop by hits taken (negated when facing left)", 5),
              "=ObjXVelTable_VeryGnawty_Hop")
     t._claim(B, 0x4306, 10, "rows", dbs(0x4306, 10, "frames to wait before the next hop, by hits taken"),
              "=Timers_VeryGnawty_Land")                                           # retail $42af
-    t._claim(B, 0x4689, 10, "rows", dws(0x4689, 5, "speed by hits taken (OBJ_VAR_2E)"), "=Accel_QueenB")      # retail $46a4
+    t._claim(B, 0x4689, 10, "rows", dws(0x4689, 5, "speed by hits taken (BOSS_HITS)"), "=Accel_QueenB")      # retail $46a4
     t._claim(B, 0x4802, 16, "rows", [("dw", ["$%04x" % v for v in words(0x4802 + 4 * k, 2)],
                                       "target x, target y" if k == 0 else None) for k in range(4)],
              "=ObjXVelTable_QueenB_SetSpeed")                                     # retail $481d
     t._claim(B, 0x4854, 16, "rows", dws(0x4854, 8, "colour by wFrameCounter & $0e"), "=Cycle_QueenB_CycleColour")  # retail $4871
-    t._claim(B, 0x48E1, 6, "rows", dbs(0x48E1, 6, "frames to wait above the player, by round (OBJ_VAR_2E)"),
+    t._claim(B, 0x48E1, 6, "rows", dbs(0x48E1, 6, "frames to wait above the player, by round"),
              "=Timers_DumbDrum_Hover")                                            # retail $4911
     # King K. Rool, by hits taken unless said otherwise
-    t._claim(B, 0x4C81, 20, "rows", dws(0x4C81, 10, "x speed of the crown by hits taken (OBJ_VAR_2E)"),
+    t._claim(B, 0x4C81, 20, "rows", dws(0x4C81, 10, "x speed of the crown by hits taken (BOSS_HITS)"),
              "=ObjWordTable_KingKRool_Throw")                                     # retail $4cb1
     t._claim(B, 0x4DD4, 6, "rows", dws(0x4DD4, 3, None), "=WordTable_KingKRool_Run")            # retail $4e04
     t._claim(B, 0x4E26, 6, "rows", dws(0x4E26, 3, "y speeds"), "=YSpeeds_KingKRool_Hop")        # retail $4e56
     t._claim(B, 0x4FD5, 6, "rows", dws(0x4FD5, 3, None), "=WordTable_KingKRool_ThrowPause")     # retail $5005
     t._claim(B, 0x55F9, 8, "rows", [("dw", [("ref", 4, v, 2) for v in words(0x55F9, 4)],
-                                     "wLevelEntrance by animal (OBJ_VAR_2F)")], "=AnimalBonusEntrances")       # retail $58c0
+                                     "wLevelEntrance by animal")], "=AnimalBonusEntrances")       # retail $58c0
     # by wLevelTimer / 128 (FuelPlatform_Move); $6894 in the retail game
     t._claim(B, 0x648B, 20, "rows", dws(0x648B, 10, "a colour of the object's palette by time left, red to green"),
              "=FadeColours_FuelPlatform_Move")

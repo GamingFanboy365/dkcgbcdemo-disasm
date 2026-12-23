@@ -122,6 +122,9 @@ TYPES = {
     "FLYING": ("coins and stickers on their way to the counters", (), {
         0x2F: ("FLY_TIMER", 1, "frames until it arrives (or until the next thing happens)"),
     }),
+    "BONUS_COIN": ("a bonus coin (demo: six numbered coins)", ("FLYING",), {
+        0x2E: ("BONUS_COIN_NUMBER", 2, "number of the coin, 0-5: which byte of the save file it is marked in"),
+    }),
     "STICKER": ("a sticker", ("FLYING",), {
         0x2E: ("STICKER_NUMBER", 1, "sticker 1-3 of the world"),
     }),
@@ -415,7 +418,7 @@ ROUTINES = {
     "BonusPrize": "SHUFFLE", "Bonus_ShowPrize": "SHUFFLE",
     "TileAnimator": "ANIMAL_BONUS", "AnimalBonus": "ANIMAL_BONUS", "SpawnAnimalMask": "ANIMAL_BONUS",
     "MiniAnimalToken": "MINI_TOKEN", "BigAnimalToken": "BIG_TOKEN",
-    "BonusCoin": "FLYING", "Sticker_": "STICKER", "StickerPad": "STICKER",
+    "BonusCoin": "BONUS_COIN", "Sticker_": "STICKER", "StickerPad": "STICKER",
     "StickerBananaBunch": "STICKER_BUNCH", "KongLetter": "KONG_LETTER", "AnimalToken": "TOKEN",
     "BananaBunch": "BUNCH", "CollectedBanana": "EFFECT", "SpawnCollectedBanana": "EFFECT",
     "ExtraLifeBalloon": "BALLOON", "FuelBarrel": "FUEL_BARREL", "HUD_": "HUD",
@@ -431,7 +434,7 @@ ROUTINES = {
     "MineCart": "MINE_CART", "SpawnMineCart": "MINE_CART",
     "StopGoBarrel": "SWITCH_BARREL", "OnOffBarrel": "SWITCH_BARREL", "SwitchBarrel": "SWITCH_BARREL",
     "StopGoTimer": "LEVEL_TIMER", "LightsTimer": "LEVEL_TIMER",
-    "SetBrightness": "BRIGHTNESS", "LevelFadeIn": "BRIGHTNESS",
+    "SetBrightness": "BRIGHTNESS", "LevelFadeIn": "BRIGHTNESS", "LevelFadeStep": "BRIGHTNESS",
     "AnimalCrate": "CRATE", "Shop_": "SHOP", "FunkysPlane": "PLANE",
     "Kritter": "KRITTER", "RunKritterScript": "KRITTER", "Kritter_Jump": "KRITTER_JUMP",
     "Kritter_JumpStart": "KRITTER",

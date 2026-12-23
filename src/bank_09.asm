@@ -52,18 +52,18 @@ LevelExit_Touch::
 	ld a, [wPlayer + OBJ_ANIM_FLAGS]
 	and $7f
 	cp $1a
-	jr z, .skip
+	jr z, .leave
 	ld a, [wPlayer + PLAYER_HOLD_KIND]
 	cp $04
-	jr z, .skip
+	jr z, .leave
 	ld a, [wLevelKind]
 	and $0f
 	cp $07
-	jr z, .skip
+	jr z, .leave
 	ldh a, [hJoyHeld]
 	and $10
 	jr z, .jp_next_object
-.skip:
+.leave:
 	ld hl, wObjects + OBJ_COLLISION
 	add hl, bc
 	ld [hl], $00
@@ -307,7 +307,7 @@ Enemy_HandleContact::
 	jr z, .defeated
 	ld e, a
 	ld d, $00
-	ld hl, $41d2
+	ld hl, AnimTableNull_Enemy_HandleContact_1
 	add hl, de
 	ld a, [hli]
 	ld d, [hl]
@@ -323,8 +323,9 @@ Enemy_HandleContact::
 	xor a
 	ret
 
-	db $00, $00
 
+AnimTableNull_Enemy_HandleContact_1::
+	dw $0000 ; empty animation table entry
 
 AnimTable_Enemy_HandleContact_1::
 	dw Anim_Enemy_HandleContact_3, Anim_Enemy_HandleContact_1, Anim_Enemy_HandleContact_7
@@ -446,7 +447,7 @@ Obj_TurnAround::
 	ret z
 	ld e, a
 	ld d, $00
-	ld hl, $429f
+	ld hl, AnimTableNull_Obj_TurnAround
 	add hl, de
 	ld a, [hli]
 	ld d, [hl]
@@ -456,8 +457,9 @@ Obj_TurnAround::
 	ld [hl], d
 	ret
 
-	db $00, $00
 
+AnimTableNull_Obj_TurnAround::
+	dw $0000 ; empty animation table entry
 
 AnimTable_Obj_TurnAround::
 	dw Anim_Obj_TurnAround_2, Anim_Obj_TurnAround_1, Anim_Obj_TurnAround_4, Anim_Obj_TurnAround_3
@@ -1294,11 +1296,11 @@ KingKRool_Touch::
 	add hl, bc
 	ld a, [hl]
 	rrca
-	jr nc, .else
+	jr nc, .check_attack
 	call HurtPlayer
 	jr .jp_next_object
 
-.else:
+.check_attack:
 	call CheckPlayerAttack
 	jr nc, .jp_next_object
 	ld hl, wObjects + BOSS_HITS
@@ -1372,13 +1374,13 @@ Player_FreeFlight::
 	ldh a, [hJoyHeld]
 	ld de, $0000
 	bit 5, a
-	jr z, .skip_4911
+	jr z, .check_right
 	ld de, $f900
-.skip_4911:
+.check_right:
 	bit 4, a
-	jr z, .skip_4918
+	jr z, .set_xvel
 	ld de, $0700
-.skip_4918:
+.set_xvel:
 	ld hl, wPlayer + OBJ_XVEL
 	ld a, e
 	ld [hli], a
@@ -1386,25 +1388,25 @@ Player_FreeFlight::
 	ldh a, [hJoyHeld]
 	ld de, $0000
 	bit 6, a
-	jr z, .skip_492a
+	jr z, .check_down
 	ld de, $f900
-.skip_492a:
+.check_down:
 	bit 7, a
-	jr z, .skip_4931
+	jr z, .set_yvel
 	ld de, $0700
-.skip_4931:
+.set_yvel:
 	ld hl, wPlayer + OBJ_YVEL
 	ld a, e
 	ld [hli], a
 	ld [hl], d
 	ldh a, [hJoyPressed]
 	bit 0, a
-	jr z, .skip_4946
+	jr z, .move
 	xor a
 	ld [wFreeFlight], a
 	ld hl, wPlayer + PLAYER_STATE
 	res 0, [hl]
-.skip_4946:
+.move:
 	call ApplyVelocity
 	jp HurtKong_RunAway.common_update
 
@@ -1988,7 +1990,7 @@ Player_Crouch::
 Player_HandSlap::
 	ld a, [wPlayer + OBJ_ANIM_FLAGS]
 	rlca
-	jr c, .continue
+	jr c, .update
 	ld hl, wPlayer + OBJ_ANIM_FLAGS
 	set 7, [hl]
 	ld hl, wPlayer + OBJ_HANDLER
@@ -2024,7 +2026,7 @@ Player_HandSlap::
 	ld a, [wPlayer + OBJ_Y + 1]
 	ld [hli], a
 	pop bc
-.continue:
+.update:
 	call Player_Move
 	ld a, $5e
 	call CheckPlayerContact
@@ -5496,12 +5498,12 @@ ObjInit_Player_ExitAfterJingle_4::
 Player_ExitToEntrance::
 	ld a, [wEntranceKind]
 	and $20
-	jr nz, .else
+	jr nz, .restart_console
 	ld hl, wLevelFlags
 	set 3, [hl]
 	jr Player_BeginExit
 
-.else:
+.restart_console:
 	jp Init.restart
 
 
@@ -6370,8 +6372,9 @@ SpawnCollectedBanana::
 
 AnimTable_SpawnCollectedBanana_1::
 	dw Anim_SpawnCollectedBanana_13, Anim_SpawnCollectedBanana_15, Anim_SpawnCollectedBanana_17
-	db $00, $00
 
+AnimTableNull_Barrel_Thrown::
+	dw $0000 ; empty animation table entry
 
 AnimTable_SpawnCollectedBanana_2::
 	dw Anim_SpawnCollectedBanana_8, Anim_SpawnCollectedBanana_10, Anim_SpawnCollectedBanana_12, Anim_Mincer_2
@@ -6556,7 +6559,7 @@ Barrel_Thrown::
 	add a, a
 	ld e, a
 	ld d, $00
-	ld hl, $6b45
+	ld hl, AnimTableNull_Barrel_Thrown
 	add hl, de
 	ld a, [hli]
 	ld d, [hl]
@@ -6723,9 +6726,9 @@ FuelBarrel_Touch::
 	ld d, a
 	ld hl, $fb00
 	add hl, de
-	jr nc, .skip
+	jr nc, .set_fuel
 	ld de, $0500
-.skip:
+.set_fuel:
 	ld a, e
 	ld [wLevelTimer], a
 	ld a, d
@@ -7240,17 +7243,17 @@ Tire::
 	ld hl, wObjects + OBJ_CONTACT
 	add hl, bc
 	bit 1, [hl]
-	jr z, .skip
+	jr z, .check_bounce
 	xor a
 	ld hl, wObjects + OBJ_XVEL
 	add hl, bc
 	ld [hli], a
 	ld [hl], a
-.skip:
+.check_bounce:
 	ld hl, wObjects + OBJ_ANIM_FLAGS
 	add hl, bc
 	bit 7, [hl]
-	jr nz, .else
+	jr nz, .animate
 	ld hl, wObjects + OBJ_XVEL
 	add hl, bc
 	ld a, [hli]
@@ -7275,13 +7278,13 @@ Tire::
 	add hl, bc
 	ld [hli], a
 	ld [hl], d
-.loop:
+.update:
 	call DespawnIfOutOfRange
 	jp NextObject
 
-.else:
+.animate:
 	call AnimateObject
-	jr .loop
+	jr .update
 
 
 FrameTable_Tire::
@@ -7446,17 +7449,17 @@ BarrelCannon_Loaded::
 	add hl, bc
 	dec [hl]
 	jp nz, NextObject
-	ld de, $727d
+	ld de, BarrelCannon_TurnToAim
 	ld hl, wObjects + CANNON_OPTIONS
 	add hl, bc
 	bit 5, [hl]
-	jr z, .skip_726c
-	ld de, $74b5
-.skip_726c:
+	jr z, .check_swing
+	ld de, BarrelCannon_AutoRotate
+.check_swing:
 	bit 6, [hl]
-	jr z, .skip_7273
-	ld de, $750d
-.skip_7273:
+	jr z, .set_handler
+	ld de, BarrelCannon_SwingForward
+.set_handler:
 	ld hl, wObjects + OBJ_HANDLER
 	add hl, bc
 	ld a, e
@@ -7509,13 +7512,13 @@ BarrelCannon_TurnToAim::
 	ld hl, wObjects + OBJ_ANIM_WORD + 1
 	add hl, bc
 	ld [hl], $05
-	ld de, $72dc
+	ld de, BarrelCannon_Fire
 	ld hl, wObjects + CANNON_OPTIONS
 	add hl, bc
 	bit 3, [hl]
-	jr nz, .skip
-	ld de, $74b5
-.skip:
+	jr nz, .set_handler
+	ld de, BarrelCannon_AutoRotate
+.set_handler:
 	ld hl, wObjects + OBJ_HANDLER
 	add hl, bc
 	ld a, e
@@ -7577,7 +7580,7 @@ BarrelCannon_Fire::
 	add hl, de
 	ld de, $0000
 	bit 7, [hl]
-	jr z, .skip_7365
+	jr z, .set_xvel
 	push hl
 	ld hl, wObjects + CANNON_LAUNCH_SPEED
 	add hl, bc
@@ -7586,19 +7589,19 @@ BarrelCannon_Fire::
 	ld e, a
 	pop hl
 	bit 6, [hl]
-	jr z, .skip_735d
+	jr z, .check_half_xvel
 	xor a
 	sub e
 	ld e, a
 	ld a, $00
 	sbc a, d
 	ld d, a
-.skip_735d:
+.check_half_xvel:
 	bit 5, [hl]
-	jr z, .skip_7365
+	jr z, .set_xvel
 	sra d
 	rl e
-.skip_7365:
+.set_xvel:
 	push hl
 	ld hl, wPlayer + OBJ_XVEL
 	ld a, e
@@ -7607,7 +7610,7 @@ BarrelCannon_Fire::
 	pop hl
 	ld de, $0000
 	bit 3, [hl]
-	jr z, .skip_7390
+	jr z, .set_yvel
 	push hl
 	ld hl, wObjects + CANNON_LAUNCH_SPEED
 	add hl, bc
@@ -7616,19 +7619,19 @@ BarrelCannon_Fire::
 	ld e, a
 	pop hl
 	bit 2, [hl]
-	jr z, .skip_7388
+	jr z, .check_half_yvel
 	xor a
 	sub e
 	ld e, a
 	ld a, $00
 	sbc a, d
 	ld d, a
-.skip_7388:
+.check_half_yvel:
 	bit 1, [hl]
-	jr z, .skip_7390
+	jr z, .set_yvel
 	sra d
 	rl e
-.skip_7390:
+.set_yvel:
 	ld hl, wPlayer + OBJ_YVEL
 	ld a, e
 	ld [hli], a
@@ -7658,36 +7661,36 @@ BarrelCannon_Fire::
 	res 5, [hl]
 	ld a, [wPlayer + OBJ_XVEL + 1]
 	rlca
-	jr nc, .skip_73cd
+	jr nc, .launch
 	set 5, [hl]
-.skip_73cd:
+.launch:
 	ld hl, wPlayer + OBJ_HANDLER
 	ld [hl], LOW(Player_Launched)
 	inc l
 	ld [hl], HIGH(Player_Launched)
 	ld a, [wPlayer + PLAYER_ANIMAL]
 	or a
-	jr nz, .else
+	jr nz, .on_animal
 	rst_farcall Player_ResetAnim
-	jr .continue
+	jr .start_cooldown
 
-.else:
+.on_animal:
 	cp $08
 	ld de, $46f1
-	jr z, .skip_73f9
+	jr z, .set_anim
 	cp $18
 	ld de, $478f
-	jr z, .skip_73f9
+	jr z, .set_anim
 	cp $28
 	ld de, $46a5
-	jr z, .skip_73f9
+	jr z, .set_anim
 	ld de, $4827
-.skip_73f9:
+.set_anim:
 	ld hl, wPlayer + OBJ_ANIM
 	ld a, e
 	ld [hli], a
 	ld [hl], d
-.continue:
+.start_cooldown:
 	ld hl, wObjects + OBJ_ANIM_WORD + 1
 	add hl, bc
 	ld [hl], $14
@@ -7766,22 +7769,22 @@ BarrelCannon_TurnBack::
 	ld d, a
 	and $f0
 	sub e
-	jr z, .else
+	jr z, .at_rest
 	bit 7, a
 	ld hl, wObjects + CANNON_TURN_SPEED
 	add hl, bc
 	ld a, [hl]
-	jr nz, .skip
+	jr nz, .turn
 	cpl
 	inc a
-.skip:
+.turn:
 	add a, d
 	ld hl, wObjects + OBJ_ANIM_WORD
 	add hl, bc
 	ld [hl], a
 	jp NextObject
 
-.else:
+.at_rest:
 	ld hl, wObjects + OBJ_HANDLER
 	add hl, bc
 	ld [hl], LOW(BarrelCannon_Idle)
@@ -7798,7 +7801,7 @@ BarrelCannon_AutoRotate::
 	ld hl, wObjects + CANNON_OPTIONS
 	add hl, bc
 	bit 5, [hl]
-	jr z, .continue
+	jr z, .carry_player
 	ld hl, wObjects + CANNON_TURN_SPEED
 	add hl, bc
 	ld a, [hl]
@@ -7807,7 +7810,7 @@ BarrelCannon_AutoRotate::
 	add a, [hl]
 	ld [hl], a
 	call BarrelCannon_SetFrame
-.continue:
+.carry_player:
 	ld de, wPlayer + OBJ_X
 	ld hl, wObjects + OBJ_X
 	add hl, bc
@@ -7870,18 +7873,18 @@ BarrelCannon_SwingForward::
 	and $e0
 	ld e, a
 	cp d
-	jr z, .else
-.loop:
+	jr z, .swing_back
+.set_frame:
 	call BarrelCannon_SetFrame
 	jp NextObject
 
-.else:
+.swing_back:
 	ld hl, wObjects + OBJ_HANDLER
 	add hl, bc
 	ld [hl], LOW(BarrelCannon_SwingBack)
 	inc l
 	ld [hl], HIGH(BarrelCannon_SwingBack)
-	jr .loop
+	jr .set_frame
 
 
 BarrelCannon_SwingBack::
@@ -7912,7 +7915,7 @@ BarrelCannon_SwingBack::
 	ld e, a
 	cp d
 	jr z, .else
-.loop:
+.set_frame:
 	call BarrelCannon_SetFrame
 	jp NextObject
 
@@ -7922,7 +7925,7 @@ BarrelCannon_SwingBack::
 	ld [hl], LOW(BarrelCannon_SwingForward)
 	inc l
 	ld [hl], HIGH(BarrelCannon_SwingForward)
-	jr .loop
+	jr .set_frame
 
 .swing_back:
 	ld hl, wObjects + OBJ_ANIM_WORD + 1
@@ -7958,9 +7961,9 @@ BarrelCannon_SetFrame::
 	ld hl, wObjects + CANNON_OPTIONS
 	add hl, bc
 	bit 3, [hl]
-	jr z, .skip
+	jr z, .got_frame
 	add a, $20
-.skip:
+.got_frame:
 	ld e, a
 	ld d, $00
 	ld hl, FrameTable_BarrelCannon_SetFrame
@@ -8176,7 +8179,7 @@ BuriedItem_Touch::
 	ld [hl], d
 	and $7f
 	cp $04
-	jr nc, .skip_7779
+	jr nc, .appear
 	push af
 	ld a, $04
 	ldh [rSVBK], a
@@ -8187,35 +8190,35 @@ BuriedItem_Touch::
 	ld h, HIGH(wBonusesFound)
 	pop af
 	or a
-	jr nz, .else_7759
+	jr nz, .check_kind_1
 	bit 0, [hl]
-	jr nz, .else_7777
-	jr .skip_7779
+	jr nz, .already_found
+	jr .appear
 
-.else_7759:
+.check_kind_1:
 	cp $01
-	jr nz, .else_7763
+	jr nz, .check_kind_2
 	bit 1, [hl]
-	jr nz, .else_7777
-	jr .skip_7779
+	jr nz, .already_found
+	jr .appear
 
-.else_7763:
+.check_kind_2:
 	cp $02
-	jr nz, .else_776d
+	jr nz, .check_kind_3
 	bit 2, [hl]
-	jr nz, .else_7777
-	jr .skip_7779
+	jr nz, .already_found
+	jr .appear
 
-.else_776d:
+.check_kind_3:
 	cp $03
-	jr nz, .skip_7779
+	jr nz, .appear
 	bit 3, [hl]
-	jr nz, .else_7777
-	jr .skip_7779
+	jr nz, .already_found
+	jr .appear
 
-.else_7777:
+.already_found:
 	ld a, $04
-.skip_7779:
+.appear:
 	add a, a
 	ld e, a
 	ld d, $00
@@ -9038,14 +9041,14 @@ AnimalCrate::
 	ld l, [hl]
 	ld h, HIGH(sLevelObjState)
 	bit 2, [hl]
-	jr z, .continue
+	jr z, .set_idle
 	ld a, [wPlayer + PLAYER_ANIMAL]
 	or a
-	jr nz, .else
+	jr nz, .already_opened
 	res 2, [hl]
-	jr .continue
+	jr .set_idle
 
-.else:
+.already_opened:
 	ld hl, wObjects + OBJ_FLAGS
 	add hl, bc
 	ld a, [hl]
@@ -9054,7 +9057,7 @@ AnimalCrate::
 	ld hl, wObjects + OBJ_COLLISION
 	add hl, bc
 	ld [hl], $00
-.continue:
+.set_idle:
 	rst_farcall Obj_SetIdle
 	jp NextObject
 
@@ -9173,13 +9176,13 @@ SwitchBarrel_Touch::
 	ld [wLevelTimer + 1], a
 	ld a, d
 	or a
-	jr nz, .else
+	jr nz, .switch
 	ld a, e
 	cp $0a
-	jr nc, .else
+	jr nc, .switch
 	jr .jp_next_object
 
-.else:
+.switch:
 	ld a, $24
 	ld [wSFXQueue + 1], a
 	push bc

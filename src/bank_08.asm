@@ -137,7 +137,7 @@ Player_ExitFade::
 
 
 LevelFadeStep::
-	ld hl, wObjects + OBJ_VAR_2E
+	ld hl, wObjects + FADE_BRIGHTNESS
 	add hl, bc
 	ld a, [hl]
 	push bc
@@ -1996,7 +1996,7 @@ BonusCoin_Count::
 	jr nz, .jp_NextObject
 	ld hl, wItemsInFlight
 	dec [hl]
-	ld hl, wObjects + OBJ_VAR_2E
+	ld hl, wObjects + BONUS_COIN_NUMBER
 	add hl, bc
 	ld l, [hl]
 	ld a, [wSaveFile]
@@ -2258,37 +2258,37 @@ ObjInit_BonusCoin_1::
 ObjInit_BonusCoin_Number0::
 	obj_include ObjInit_BonusCoin_1
 	obj_word OBJ_ANIM, Anim_BonusCoin
-	obj_word OBJ_VAR_2E, $0000
+	obj_word BONUS_COIN_NUMBER, $0000
 	obj_end
 
 ObjInit_BonusCoin_Number1::
 	obj_include ObjInit_BonusCoin_1
 	obj_word OBJ_ANIM, Anim_BonusCoin
-	obj_word OBJ_VAR_2E, $0001
+	obj_word BONUS_COIN_NUMBER, $0001
 	obj_end
 
 ObjInit_BonusCoin_Number2::
 	obj_include ObjInit_BonusCoin_1
 	obj_word OBJ_ANIM, Anim_BonusCoin
-	obj_word OBJ_VAR_2E, $0002
+	obj_word BONUS_COIN_NUMBER, $0002
 	obj_end
 
 ObjInit_BonusCoin_Number3::
 	obj_include ObjInit_BonusCoin_1
 	obj_word OBJ_ANIM, Anim_BonusCoin
-	obj_word OBJ_VAR_2E, $0003
+	obj_word BONUS_COIN_NUMBER, $0003
 	obj_end
 
 ObjInit_BonusCoin_Number4::
 	obj_include ObjInit_BonusCoin_1
 	obj_word OBJ_ANIM, Anim_BonusCoin
-	obj_word OBJ_VAR_2E, $0004
+	obj_word BONUS_COIN_NUMBER, $0004
 	obj_end
 
 ObjInit_BonusCoin_Number5::
 	obj_include ObjInit_BonusCoin_1
 	obj_word OBJ_ANIM, Anim_HUD_Items_Hidden_3
-	obj_word OBJ_VAR_2E, $0005
+	obj_word BONUS_COIN_NUMBER, $0005
 	obj_end
 
 SpellWord_Donkey::

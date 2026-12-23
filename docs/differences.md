@@ -37,9 +37,11 @@ The same bit is set on the entrances of Candy's challenges. Five of the bosses (
 ## What a player can reach
 
 - **Only Kongo Jungle.** The marker list of the DK Isle map (`WorldMapMarkers_0`, `$05:437E`) has one entry, location `$2A`, Kongo Jungle. Retail's has 19: the six worlds, the ship and the steps between them. With nowhere to walk to, the marker stays put, even with a save that has every world open. The other five worlds are on the cartridge with their maps complete, and all their levels run when they are started by force (seen in PyBoy).
-- **Candy's shack is locked.** In `WorldMapLocations` (`$05:4656`) a shop has type 4. Candy's in Kongo Jungle, location `$3F`, has `$84`, which the code for the A button does not know. Her shacks in the closed worlds have the plain 4.
+- **Candy's shack is locked.** In `WorldMapLocations` (`$05:4656`) a shop has type 4. Candy's in Kongo Jungle, location `$3F`, has `$84`, which the code for the A button does not know. Her shacks in the closed worlds have the plain 4, but the six of them share two challenges: `CandysChallengeEntrances` (`$0F:44FB`) leads to number 5 when the second challenge is the first one not won yet, and to number 4 in every other case. The entrance to number 6 is on the cartridge (`$04:5A19`), but the table does not use it. Retail has six different entrances here. (Read in the table.)
 - **Three menu items do nothing.** The main menu is `Ring_00` (`$F1:64C5`), three bytes per item: icon, action, label. Print, Link-Up and Bonus have the action `$FF`, none; in retail they open their menus. Link-Up is on show from the start, where retail hides it until it is unlocked.
 - **No attract mode or time limit.** Left alone, the demo waits at the language select, the title, the map and in a level (5 to 10 minutes each, seen in PyBoy). It saves like the retail game, and nothing wipes the save.
+- **The language is saved, but not used.** The number of the language chosen at the start goes into save RAM (`sLanguage`, `$B0C0`); retail keeps it in WRAM only. The language select opens on English all the same, because `FE_LanguageSelect` sets the choice to 0 first. (Seen in PyBoy: after choosing Spanish the byte was 4, and after switching off and on the screen was back on English.)
+- **The title picture changes at every power-on.** The demo moves on to the next picture right after the language select, and counts to four. The fourth is the jungle again, so the jungle comes twice as often as the other two. Retail counts to three and moves on when the main menu opens (`Save_ComputeSummaries`), so a visit that ends at the title does not change the picture. (Seen in PyBoy over several power-ons of each game.)
 
 The first three were read in the ROM and then seen in PyBoy.
 
@@ -60,7 +62,9 @@ Two routines look like the developers' own tools. Nothing in the demo reaches th
 
 ## The options do nothing
 
-The Options screen has a Sound Test and four choices, SFX, Star Barrels, DK Barrels and TITLE. The choices can be switched on and off, but they only change four bytes of the menu's own RAM (`$C976`–`$C979`). Retail then stores the first three in `sOptions` (`$B0C6`), and the game reads that byte before it starts a sound effect and when it chooses barrels and stickers. The demo has no code that uses `$B0C6`, and nothing that copies the four bytes anywhere. So sound effects can't be turned off, and the harder modes don't exist. The switching was seen in PyBoy; the rest was read in the ROM.
+The Options screen has a Sound Test and four choices, SFX, Star Barrels, DK Barrels and TITLE. The choices can be switched on and off, but they only change four bytes of the menu's own RAM (`$C976`–`$C979`). Retail then stores the first three in `sOptions` (`$B0C6`), and the game reads that byte before it starts a sound effect and when it chooses barrels and stickers. The demo has no code that uses `$B0C6`, and nothing that copies the four bytes anywhere. So sound effects can't be turned off, and the harder modes can't be played.
+
+They had been started, though. `Save_MarkLevelCleared` (`$0F:4598`) looks at a byte of its own, `$B0C1`, when a level is finished: bit 2 marks it as cleared in the DK Barrels mode and bit 3 in the Star Barrels mode. Nothing in the demo ever sets those bits, and no other routine reads them. The switching was seen in PyBoy; the rest was read in the ROM.
 
 ## What was changed later
 
@@ -141,7 +145,8 @@ Found by comparing the routines. Rows marked "yes" were then played in PyBoy in 
 | Matching games (`MatchBonus_Item_Touch`) | any picture can be the first, if the order is free | picture `$10` loses at once | yes, with the picture put in by hand |
 | Stickers (`Sticker_Touch`) | marked in the save when touched, once per world | fly to the counter first, about half a second | yes, with the routine put on another object |
 | Lights going out | the background goes dark, the Kongs, enemies and barrels stay bright | everything goes dark | yes, Loopy Lights |
-| `LightsTimer` | swaps two palettes every 64 frames; it did not run in Loopy Lights | flickers as a countdown runs out | in part |
+| How long the lights stay on in Loopy Lights (`State_LoadLevel`) | counted by Stop & Go Station's timer (`StopGoTimer`) | by a timer of its own (`LightsTimer`) | read in the code |
+| Flickering lights of Blackout Basement (`LightsFlicker`) | swaps two sets of background palettes every 64 frames | changes the brightness of everything every 64 frames | read in the code |
 | Throwing a barrel at a boss (`StompBoss_Touch`, `KingKRool_Touch`) | the Kong is hurt, even from across the screen, and the boss is not | the barrel breaks and nobody is hurt | yes, Very Gnawty and King K. Rool, with a barrel put in the arena |
 | Slapping the ground beside Very Gnawty | the Kong is thrown back | nothing happens | yes |
 | Barrels thrown by Diddy (`Player_ThrowCarried`) | get the tall hitbox 8 (16 by 60), like Donkey Kong's | keep the ordinary one (24 by 24) | yes |
@@ -194,7 +199,7 @@ In this menu the action `$FE` means "do nothing" and `$FF` "start", so with only
 
 **Hi-Score** has no game of its own here. After a choice the menu only looks at which ring it was made in, not at the item, and everything in the first ring leads to `Fishing_Start`. The same scene comes up, on both sides. With the action that Hi-Score has in the Bonus menu instead (`$8C`), player 1 alone gets the early Galleon Gunner, nothing is sent over the cable, and player 2 stays at "Awaiting remote link."
 
-**Crosshair Cranky** agrees on the game over the cable, about a dozen bytes, and then never uses it again: `$F5` and `$FE` have no link code at all. The two play side by side, each alone, and with different Kremlings. Each decides by itself who won. If you lose, your screen says that the other player has won, so when both lost at "Wanted", one screen read "Player 1 Loses, Player 2 Wins" and the other "Player 1 Wins, Player 2 Loses". The first to lose goes back to the menu while the other plays on.
+**Crosshair Cranky** agrees on the game over the cable, about a dozen bytes, and then never uses it again: `$F4` and `$FE` have no link code at all. The two play side by side, each alone, and with different Kremlings. Each decides by itself who won. If you lose, your screen says that the other player has won, so when both lost at "Wanted", one screen read "Player 1 Loses, Player 2 Wins" and the other "Player 1 Wins, Player 2 Loses". The first to lose goes back to the menu while the other plays on.
 
 **The names on the menu are wrong.** Three of the five items have a name, and none starts the game it names:
 
@@ -212,6 +217,7 @@ In this menu the action `$FE` means "do nothing" and `$FF` "start", so with only
 - **A clock for Funky Fishing.** `Fishing_CountDownClock` (`$50:4C85`) counts down minutes and seconds and ends the game when they run out. Its switch, `wFishing_ClockOn` (`$DDB8`), is only ever cleared, so the clock never runs. Retail has no such routine. (Read in the code; in a linked game of four minutes the time never moved.)
 - **Bonus menu.** With its action put back in a scratch copy of the ROM, the menu offers Funky Fishing, Hi-Score and Crosshair Cranky. Funky Fishing is only the link half of the retail game. Hi-Score has no score table: its action, `$8C`, starts an early Galleon Gunner that cannot be won. Crosshair Cranky has five games, chosen from a plain menu instead of a map.
 - **Funky Bomber.** The Link-Up menu calls the fishing game by this name, but it was a game of its own. Sprites 11 to 18 of `SpriteAnimTable` (`$F0:5A07`) show Funky's barrel plane, falling barrels, parachutes, splashes, smoke and what look like ships of several lengths, and five more pictures go with them. Nothing draws any of it, here or in retail. The retail project's [notes on unused content](https://github.com/GamingFanboy365/dkcgbc-disasm/blob/main/docs/unused.md#what-funky-bomber-was) have the details.
+- **The Sticker Book shows every sticker.** `FE_StickerBook` (`$F1:6D6A`) begins by marking all 32 stickers as found, whatever has been collected, which looks like a shortcut for testing. Retail opens the book with the stickers of the save. A player can't see it, since Print does nothing. (Seen in PyBoy with the book put on the main menu's first item in scratch copies of both games, and no stickers collected: the demo's pages were full, retail's empty.)
 - **Two teams.** Text group 12 (in each language's text bank) holds results for a race between a Red Team and a Yellow Team, "Great job, Red Team!" and so on. Nothing loads the group: `LoadTextString` is called from seven places, never with group 12.
 - **Kredits.** Twelve captions for King K. Rool's false ending are there, scrawled by hand (`KreditsCaptionFrames`, `$0A:518D`), with "Kolouring" spelt the British way. The scene is not: nothing reads the table, and none of retail's routines for the false ending are in the ROM. Every frame is set to 10 tiles, too few for nine of the twelve words. Retail has 16 captions in a small font.
 - **Spelling.** The Crosshair Cranky game that retail calls Buddies Beware is "Buddy's Beware" here.
@@ -336,7 +342,7 @@ Most WRAM variables are where the retail game has them, but a few runs moved. Sh
 | `$C321`–`$C339` | `$C31D`–`$C335` | music state, interrupt trampolines, frame counter, play time |
 | `$C450`–`$C479` | `$C44F`–`$C478` | camera |
 | `$FFBB`–`$FFBF` | `$FFBD`–`$FFC1` | terrain scratch, free palette count |
-| `$FFC2`–`$FFC7` | `$FFC6`–`$FFCB` | text box split, raster position |
+| `$FFC0`–`$FFC7` | `$FFC4`–`$FFCB` | text box split, raster position |
 
 The front end's RAM (`wFE_…`, `wCranky_…`) moved in several places too, and so did Funky's Fishing's. `include/ram.inc` lists what is known.
 

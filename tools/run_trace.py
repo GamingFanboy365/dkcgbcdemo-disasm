@@ -927,6 +927,12 @@ def parse_banks(t, rom):
     for a in (0x41B7, 0x4284, 0x6979, 0x6CB2, 0x6CCA):
         t.lclaim(9, a, 2, "rows", [("dw", ["$0000"], "empty animation table entry")], "=AnimTableNull_09_%04x" % a)
     t.lclaim(9, 0x41BF, 8, "rows", [("dw", ["$0000"] * 4, "empty animation table entries")], "=AnimTableNull_09_41bf")
+    for a in (0x41D2, 0x429F, 0x6B45):  # retail $41b7, $4284, $6cb2
+        t._claim(9, a, 2, "rows", [("dw", ["$0000"], "empty animation table entry")], "=AnimTableNull_09_%04x" % a)
+    t._claim(0x0F, 0x44D1, 7, "rows", [("db", ["%d" % v for v in bytes_(0x0F, 0x44D1, 7)], "by wWorld")], "=ByteTable_Shop_Update")  # retail $4568
+    t._claim(0x0F, 0x44FB, 12, "rows", [("dw", [ref(4, v) for v in words(0x0F, 0x44FB, 6)],
+                                         "by the first challenge not won yet; retail has six different ones")],
+             "=CandysChallengeEntrances")  # retail $4595
     t.lclaim(9, 0x4DFD, 2, "rows", [("db", ["$95", "$39"], "with the list's end byte $c3: jp NextObject, never reached")],
              "=Unused_09_4dfd")
     hb = bytes_(9, 0x429E, 332)

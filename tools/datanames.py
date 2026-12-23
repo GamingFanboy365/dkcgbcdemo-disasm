@@ -2282,6 +2282,7 @@ NAMES = {
     (0x09, 0x41DA): "AnimTableNull_Enemy_HandleContact_2",
     (0x09, 0x421F): "ObjInit_Obj_MoveAndAnimate_1",
     (0x09, 0x429F): "AnimTableNull_Obj_TurnAround",
+    (0x09, 0x6B45): "AnimTableNull_Barrel_Thrown",
     (0x09, 0x46B5): "ObjInit_StompBonus_Klaptrap_Stomped",
     (0x09, 0x47AB): "ObjInit_VeryGnawty_Hit",
     (0x09, 0x47B9): "ObjInit_MasterNecky_Withdraw_1",
