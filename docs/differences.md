@@ -2,6 +2,8 @@
 
 The demo is the in-store display build of Donkey Kong Country for the Game Boy Color (title `DKC DISPLAY`, game code `CGB-BDYE`). These notes compare it with the retail release (USA/Europe, En/Fr/De/Es/It, SHA-1 `32522dfce902d564e69348541348afc054307f65`). Each item says how it was found. Addresses are demo addresses unless marked "retail".
 
+The retail project compares the two builds as well, mostly by playing them side by side in an emulator. Its [notes on other versions](https://github.com/GamingFanboy365/dkcgbc-disasm/blob/main/docs/versions.md) have the details and the tests behind the sections marked "seen in PyBoy" below.
+
 ## The cartridge
 
 | | Demo | Retail |
@@ -29,6 +31,32 @@ Player_ExitToEntrance:                    Player_ExitToEntrance:
 The retail game leaves a boss level like any other. The demo instead jumps into `Init` just after its Game Boy Color check, which resets the stack and the hardware and starts the game from the Rare logo. Very Gnawty's Lair is the first boss, so a player at a kiosk sees the game start over after it.
 
 One flow script (`Flow_0d_5fa9`, started by `Func_0f_44d8` in bank `$0f`) ends with `FLOW_LOAD_LEVEL` followed by a jump to `$0000`. The retail scripts continue after loading a level.
+
+The same bit is set on the entrances of Candy's challenges. Five of the bosses (Very Gnawty, Necky, Queen B., Really Gnawty and the second Necky) were beaten in PyBoy, brought to one hit from defeat by hand, and the game restarted after each. The boss is still marked in the save afterwards.
+
+## What a player can reach
+
+- **Only Kongo Jungle.** The marker list of the DK Isle map (`WorldMapMarkers_0`, `$05:437E`) has one entry, location `$2A`, Kongo Jungle. Retail's has 19: the six worlds, the ship and the steps between them. With nowhere to walk to, the marker stays put, even with a save that has every world open. The other five worlds are on the cartridge with their maps complete, and all their levels run when they are started by force (seen in PyBoy).
+- **Candy's shack is locked.** In `WorldMapLocations` (`$05:4656`) a shop has type 4. Candy's in Kongo Jungle, location `$3F`, has `$84`, which the code for the A button does not know. Her shacks in the closed worlds have the plain 4.
+- **Three menu items do nothing.** The main menu is `Ring_00` (`$F1:64C5`), three bytes per item: icon, action, label. Print, Link-Up and Bonus have the action `$FF`, none; in retail they open their menus. Link-Up is on show from the start, where retail hides it until it is unlocked.
+- **No attract mode or time limit.** Left alone, the demo waits at the language select, the title, the map and in a level (5 to 10 minutes each, seen in PyBoy). It saves like the retail game, and nothing wipes the save.
+
+The first three were read in the ROM and then seen in PyBoy.
+
+## In the levels
+
+- **The exit needs Right.** `LevelExit_Touch` (`$09:4049`) lets a Kong leave only while Right is held, unless it is riding a barrel or a mine cart, or swimming. Retail leaves at a touch.
+- **KONG letters count.** A level is marked as fully explored when everything in its mask has been found. The demo's masks (`LevelBonusMasks`, `$0F:462D`) include the four KONG letters (bits 0–3) in every level, retail's (`$0F:46F0`) only the bonus rooms. Stop & Go Station and Vulture Culture also have one bonus bit more than in retail.
+- **Light and mist.** Torchlight Trouble is fully lit and has no Squawks. Misty Mine has no mist. In Blackout Basement and Loopy Lights only the background goes dark, not the Kongs and enemies. (Seen in PyBoy.)
+- **Level maps.** 84 of the 112 maps are identical and the other 28 differ very little. The places easy to see are a deeper pit in Orang-utan Gang and a ceiling over the first shaft of Bouncy Bonanza.
+
+## Unfinished parts
+
+- **Bonus menu.** With its action put back in a scratch copy of the ROM, the menu offers Funky Fishing, Hi-Score and Crosshair Cranky. Funky Fishing is only the link half of the retail game. Hi-Score has no score table: its action, `$8C`, starts an early Galleon Gunner that cannot be won. Crosshair Cranky has five games, chosen from a plain menu instead of a map.
+- **Funky Bomber.** The Link-Up menu calls the fishing game by this name. No other trace of a bomber game was found, so it may be an older title or a dropped game.
+- **Two teams.** Text group 12 (in each language's text bank) holds results for a race between a Red Team and a Yellow Team, "Great job, Red Team!" and so on. Nothing loads the group: `LoadTextString` is called from seven places, never with group 12.
+- **Kredits.** The captions of King K. Rool's false ending are scrawled by hand (`$37:5A20`), with "Kolouring" spelt the British way. Retail prints them in a small font.
+- **Spelling.** The Crosshair Cranky game that retail calls Buddies Beware is "Buddy's Beware" here.
 
 ## Content that was removed
 
@@ -81,6 +109,8 @@ The flow script in bank `$0d` is a list of these state numbers, so its bytes dif
 | BG palette sets (bank `$80`) | 112 at `$4000` | 55 at `$4257` |
 | Front-end sprite animations (bank `$F0`) | 45 | 47 |
 | Front-end text, tables 1 and 3 (per language) | 5 and 20 entries | 6 and 21 |
+
+The table that says which paths of a map are open (`WorldMapArrows`, `$05:4B07`; retail `$05:4DD3`) has two bytes per location in the demo and four in retail. Retail reads the third one while Funky's plane is flying (bit 7 of `wMapFlags`), so the plane has paths of its own there. In the demo his flight leaves the plane stuck over the sea when it is taken from a closed world (seen in PyBoy).
 
 The world maps' tile maps and palettes are in bank `$05` (`WORLD_MAP_DATA_BANK`), where the retail game keeps them in bank `$0F`. Code moved between banks in other places too: most of the retail bank `$0F` data sits in demo bank `$05`, and Crosshair Cranky's code from retail bank `$F5` is in demo banks `$F4` and `$FE`.
 

@@ -4885,7 +4885,120 @@ FE_Printer_ShowError::
 	ld [wFE_PrinterErrorText + 1], a
 	ret
 
-	INCBIN "baserom.gbc", $3c61b1, $0481 ; $61b1
+	INCBIN "baserom.gbc", $3c61b1, $02f4 ; $61b1
+
+
+RingTable::
+	dw Ring_00, Ring_01, Ring_02, Ring_03
+	dw Ring_04, Ring_05, Ring_06, Ring_07
+	dw 0, 0, Ring_08, Ring_09
+	dw Ring_10, 0, Ring_11, Ring_15
+
+Ring_00::
+	db 5 ; items
+	db $04, $01, $00
+	db $1d, $ff, $01
+	db $01, $ff, $02
+	db $19, $ff, $03
+	db $22, $05, $04
+	db $ff, $5a
+
+Ring_01::
+	db 5 ; items
+	db $31, $40, $05
+	db $31, $41, $06
+	db $31, $42, $07
+	db $0a, $0b, $08
+	db $17, $0a, $09
+	db $00, $5a
+
+Ring_02::
+	db 3 ; items
+	db $45, $89, $29
+	db $10, $0e, $0c
+	db $13, $8c, $28
+	db $10, $5a
+
+Ring_03::
+	db 3 ; items
+	db $45, $ff, $0b
+	db $10, $0f, $0c
+	db $13, $fe, $28
+	db $fe, $5a
+
+Ring_04::
+	db 3 ; items
+	db $08, $80, $0e
+	db $02, $86, $0f
+	db $0f, $83, $10
+	db $30, $5a
+
+Ring_05::
+	db 5 ; items
+	db $12, $10, $11
+	db $03, $8b, $12
+	db $20, $11, $13
+	db $24, $12, $14
+	db $11, $13, $15
+	db $40, $5a
+
+Ring_06::
+	db 5 ; items
+	db $36, $20, $16
+	db $32, $21, $17
+	db $35, $22, $18
+	db $34, $23, $19
+	db $33, $24, $1a
+	db $05, $5a
+
+Ring_07::
+	db 5 ; items
+	db $1e, $00, $00
+	db $04, $00, $00
+	db $16, $00, $00
+	db $18, $00, $00
+	db $31, $00, $00
+	db $00, $5a
+
+Ring_08::
+	db 3 ; items
+	db $28, $85, $ff
+	db $29, $85, $ff
+	db $39, $85, $ff
+	db $01, $5a
+
+Ring_09::
+	db 3 ; items
+	db $28, $87, $25
+	db $29, $87, $25
+	db $39, $87, $25
+	db $01, $5a
+
+Ring_10::
+	db 3 ; items
+	db $28, $88, $26
+	db $29, $88, $26
+	db $39, $88, $26
+	db $01, $5a
+
+Ring_11::
+	db 5 ; items
+	db $40, $8a, $2a
+	db $41, $8a, $2b
+	db $42, $8a, $20
+	db $43, $8a, $21
+	db $44, $8a, $22
+	db $12, $5a
+
+Ring_15::
+	db 5 ; items
+	db $40, $fe, $22
+	db $41, $fe, $20
+	db $42, $fe, $21
+	db $43, $fe, $ff
+	db $44, $fe, $ff
+	db $13, $5a
+	INCBIN "baserom.gbc", $3c658b, $00a7 ; $658b
 
 
 ThumbnailTable::

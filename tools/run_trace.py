@@ -662,37 +662,39 @@ def parse_banks(t, rom):
     t.lclaim(5, 0x429A, 12, "rows", [("dw", ["$%04x" % (rom[off(5, 0x429A + 2 * k)] | rom[off(5, 0x429A + 2 * k) + 1] << 8)], None)
                                      for k in range(6)], "=WorldMapTileSources")  # indexed by [$c607] (1-6) from $4298
     # per world map: the list copied to $c500 ($ff ends) and the level markers (4 bytes: location, ...; $ff entry ends)
-    for wm in bg.world_maps(rom):
+    for wi, wm in enumerate(bg.world_maps(rom)):
         a = wm["list"]
         q = a
         while rom[off(5, q)] != 0xFF:
             q += 1
-        t.lclaim(5, a, q + 1 - a, "rows", hexrow("db", rom[off(5, a):off(5, q + 1)]), "WorldMapList")
+        t._claim(5, a, q + 1 - a, "rows", hexrow("db", rom[off(5, a):off(5, q + 1)]), "=WorldMapList_%d" % wi)
         m = wm["raw"][2] | wm["raw"][3] << 8
         q, rows = m, []
         while True:
             bs = rom[off(5, q):off(5, q) + 4]
-            rows.append(("db", ["$%02x" % v for v in bs], "x (word), y, location (0: path point)" if q == m else ("end" if bs[0] == 0xFF else None)))
+            rows.append(("db", ["$%02x" % v for v in bs], "x (word), y, location (0: path point)" if q == m else ("end" if bs[3] == 0xFF else None)))
             q += 4
-            if bs[0] == 0xFF:
+            if bs[3] == 0xFF:  # WorldMap_SetUpMarkers stops at a location byte of $ff
                 break
-        t.lclaim(5, m, q - m, "rows", rows, "WorldMapMarkers")
-    t.lclaim(5, 0x491E, 392, "rows", [("db", ["$%02x" % v for v in rom[off(5, 0x491E + 4 * k):off(5, 0x491E + 4 * k) + 4]],
+        t._claim(5, m, q - m, "rows", rows, "=WorldMapMarkers_%d" % wi)
+    # retail $491E; ends where WorldMapTable begins, as in retail
+    t._claim(5, 0x4656, 392, "rows", [("db", ["$%02x" % v for v in rom[off(5, 0x4656 + 4 * k):off(5, 0x4656 + 4 * k) + 4]],
                                        "location %d" % k) for k in range(98)], "=WorldMapLocations")  # type in bits 0-6 of byte 2
-    t.lclaim(5, 0x4AA6, 3, "rows", hexrow("db", rom[off(5, 0x4AA6):off(5, 0x4AA9)]), "=WorldMapLocationsTail")
+    t._claim(5, 0x47DE, 3, "rows", hexrow("db", rom[off(5, 0x47DE):off(5, 0x47E1)]), "=WorldMapLocationsTail")
     # world map movement (WorldMap_ReadNode at $1dc5 area): per location 4 path pointers, picked by the
     # pressed direction (down, up, left, right); a path lists marker numbers, $ff ends
-    mv = [rom[off(5, 0x4AB9 + 2 * k)] | rom[off(5, 0x4AB9 + 2 * k) + 1] << 8 for k in range(4 * 98)]
-    t.lclaim(5, 0x4AB9, 784, "rows", [("dw", [ref(5, x) if x else "0" for x in mv[4 * k:4 * k + 4]],
+    mv = [rom[off(5, 0x47EF + 2 * k)] | rom[off(5, 0x47EF + 2 * k) + 1] << 8 for k in range(4 * 98)]
+    t._claim(5, 0x47EF, 784, "rows", [("dw", [ref(5, x) if x else "0" for x in mv[4 * k:4 * k + 4]],
                                        "location %d: down, up, left, right" % k if k == 0 else "location %d" % k) for k in range(98)],
              "=WorldMapMoves")
-    t.lclaim(5, 0x4DC9, 10, "rows", hexrow("db", rom[off(5, 0x4DC9):off(5, 0x4DD3)]), "=WorldMapMovesTail")
-    t.lclaim(5, 0x4DD3, 78 * 4, "rows", [("db", ["$%02x" % v for v in rom[off(5, 0x4DD3 + 4 * k):off(5, 0x4DD3 + 4 * k) + 4]],
+    t._claim(5, 0x4AFF, 8, "rows", hexrow("db", rom[off(5, 0x4AFF):off(5, 0x4B07)]), "=WorldMapMovesTail")
+    # two bytes per location here, four in retail ($4DD3)
+    t._claim(5, 0x4B07, 78 * 2, "rows", [("db", ["$%02x" % v for v in rom[off(5, 0x4B07 + 2 * k):off(5, 0x4B07 + 2 * k) + 2]],
                                           "location %d" % (k + 1)) for k in range(78)], "=WorldMapArrows")  # WorldMap_GetPathBits
     pstarts = sorted(set(x for x in mv if x))
     for i, x in enumerate(pstarts):
         y = pstarts[i + 1] if i + 1 < len(pstarts) else rom.index(0xFF, off(5, x)) - 5 * 0x4000 + 0x4000 + 1
-        t.lclaim(5, x, y - x, "rows", hexrow("db", rom[off(5, x):off(5, y)]), "WorldMapPath")
+        t._claim(5, x, y - x, "rows", hexrow("db", rom[off(5, x):off(5, y)]), "WorldMapPath")
     for a, n in ((0x45D6, 11), (0x48CA, 2)):  # well-formed marker lists no world map record points to
         t.lclaim(5, a, 4 * n, "rows", [("db", ["$%02x" % v for v in rom[off(5, a + 4 * k):off(5, a + 4 * k) + 4]],
                                         "x (word), y, location" if k == 0 else None) for k in range(n)], "WorldMapMarkersUnused")
@@ -789,14 +791,14 @@ def parse_banks(t, rom):
         t.lclaim(0xF1, a, e - a, "rows", hexrow("db", rom[off(0xF1, a):off(0xF1, e)]), "RingAngles")
     t.lclaim(0xF1, 0x6642, 0x678A - 0x6642, "rows", [("db", ["%d" % (v - 256 if v > 127 else v) for v in rom[off(0xF1, a):off(0xF1, a) + 2]],
                                                        "x, y" if a == 0x6642 else None) for a in range(0x6642, 0x678A, 2)], "=RingCircle")
-    rings = [rom[off(0xF1, 0x67BF + 2 * k)] | rom[off(0xF1, 0x67BF + 2 * k) + 1] << 8 for k in range(16)]
-    t.lclaim(0xF1, 0x67BF, 32, "rows", [("dw", [ref(0xF1, x) if x else "0" for x in rings[k:k + 4]], None) for k in range(0, 16, 4)],
-             "=RingTable")  # FE_LoadRing, by [$c96e]
-    starts = sorted(set(x for x in rings if x))
-    for i, x in enumerate(starts):
-        y = starts[i + 1] if i + 1 < len(starts) else 0x6893
-        t.lclaim(0xF1, x, y - x, "rows", [("db", ["%d" % rom[off(0xF1, x)]], "items")] +
-                 hexrow("db", rom[off(0xF1, x + 1):off(0xF1, y)], 3), "Ring")
+    # retail's ring table is at $67BF; a ring is its item count, 3 bytes per item (icon, action, label) and 2 more
+    rings = [rom[off(0xF1, 0x64A5 + 2 * k)] | rom[off(0xF1, 0x64A5 + 2 * k) + 1] << 8 for k in range(16)]
+    t._claim(0xF1, 0x64A5, 32, "rows", [("dw", [ref(0xF1, x) if x else "0" for x in rings[k:k + 4]], None) for k in range(0, 16, 4)],
+             "=RingTable")  # FE_LoadRing
+    for x in sorted(set(x for x in rings if x)):
+        n = rom[off(0xF1, x)]
+        t._claim(0xF1, x, 3 * n + 3, "rows", [("db", ["%d" % n], "items")] +
+                 hexrow("db", rom[off(0xF1, x + 1):off(0xF1, x + 3 * n + 3)], 3), "=Ring_%02d" % rings.index(x))
     # bank number bytes at the start of the main game's code banks
     for b in (4, 5, 7, 8, 9, 0x0A, 0x0F):
         if rom[off(b, 0x4000)] == b:
@@ -1026,8 +1028,8 @@ def parse_banks(t, rom):
     t.lclaim(0x0B, 0x6C1F, 1, "rows", [("db", ["$00"], "padding")], "=Padding_0b_6c1f")
     t.lclaim(0x0F, 0x4568, 7, "rows", [("db", ["%d" % v for v in bytes_(0x0F, 0x4568, 7)], "by [$c30a]")], "=ByteTable_0f_4568")
     t.lclaim(0x0F, 0x4595, 12, "rows", [("dw", [ref(4, v) for v in words(0x0F, 0x4595, 6)], "wLevelEntrance")], "=Entrances_0f_4595")
-    t.lclaim(0x0F, 0x46F0, 84, "rows", [("dw", ["%" + format(v, "016b") for v in words(0x0F, 0x46F0 + 8 * k, min(4, 42 - 4 * k))], None)
-                                        for k in range(11)], "=Masks_0f_46f0")  # by [$c30c]
+    t._claim(0x0F, 0x462D, 84, "rows", [("dw", ["%" + format(v, "016b") for v in words(0x0F, 0x462D + 8 * k, min(4, 42 - 4 * k))], None)
+                                        for k in range(11)], "=LevelBonusMasks")  # by wLevel (retail $46F0); bits 0-3 are the KONG letters
     t.lclaim(0x0F, 0x48B0, 25, "rows", [("db", ["%d" % v for v in bytes_(0x0F, 0x48B0, 25)], "save flag bit by level (Save_ComputeSummaries at $4830 area)")],
              "=LevelFlagBits")
     # --- samples

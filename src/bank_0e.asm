@@ -5616,7 +5616,7 @@ ObjInit_OnOffBarrel_9::
 	obj_end
 
 ObjInit_LevelExit_1::
-	obj_word OBJ_TOUCH_HANDLER, Func_09_4049
+	obj_word OBJ_TOUCH_HANDLER, LevelExit_Touch
 	obj_byte OBJ_BANK, BANK(Obj_Idle)
 	obj_word OBJ_HANDLER, Obj_Idle
 	obj_byte OBJ_FLAGS, $01
@@ -5635,7 +5635,7 @@ ObjInit_ReturnExit::
 	obj_end
 
 ObjInit_LevelExit_2::
-	obj_word OBJ_TOUCH_HANDLER, Func_09_4049
+	obj_word OBJ_TOUCH_HANDLER, LevelExit_Touch
 	obj_byte OBJ_BANK, BANK(Obj_Idle)
 	obj_word OBJ_HANDLER, Obj_Idle
 	obj_byte OBJ_FLAGS, $01

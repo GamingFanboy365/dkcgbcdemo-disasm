@@ -48,7 +48,7 @@ Gnawty::
 	jp RunObjects.else
 
 
-Func_09_4049::
+LevelExit_Touch::
 	ld a, [wPlayer + OBJ_ANIM_FLAGS]
 	and $7f
 	cp $1a

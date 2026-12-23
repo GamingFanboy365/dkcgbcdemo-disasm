@@ -358,6 +358,7 @@ NAMES = {
     (0x09, 0x58D2): "Player_PickUp",
     (0x09, 0x6511): "Player_WinAndExit",
     (0x09, 0x6560): "Player_LoseAndExit",
+    (0x09, 0x4049): "LevelExit_Touch",  # retail's, with a test for Right held added
     (0x09, 0x65AF): "Player_ExitToEntrance",
     (0x09, 0x65C0): "Player_BeginExit",
     (0x09, 0x685F): "KongLetter_Touch",
