@@ -36,7 +36,7 @@ FEText_Printing::
 	db " Printing...", $86
 	db $87
 
-FEText_ff_40d2::
+FEText_NoConnection::
 	db $08, $02, $04, $12 ; header: position and box, tentative
 	db " No connection", $3b, $86
 	db "please try again.", $87
@@ -46,7 +46,7 @@ FEText_PressTheAButton::
 	db "Press the A Button", $86
 	db "to connect.", $87
 
-FEText_ff_411b::
+FEText_PictureReceived::
 	db $08, $02, $03, $12 ; header: position and box, tentative
 	db "Picture received.", $87
 
@@ -149,8 +149,10 @@ FEText_YouLose::
 FEText_YouDraw::
 	db $08, $00, $00, $00 ; header: position and box, tentative
 	db "      You Draw", $87
-	INCBIN "baserom.gbc", $3fc2ea, $0014 ; $42ea
 
+FETextUnused_GameOver_English::
+	db $08, $00, $00, $00 ; header: position and box, tentative
+	db "      Game Over", $87
 
 FEText_KremlingKrackdownStopThe::
 	db $06, $00, $00, $00 ; header: position and box, tentative
@@ -176,7 +178,7 @@ FEText_WantedHitTheWanted::
 	db "  Kremling.  Misses", $86
 	db "   will cost you.", $87
 
-FEText_BuddiesBewarePlugThe::
+FEText_BuddysBeware::
 	db $06, $00, $00, $00 ; header: position and box, tentative
 	db "   Buddy's Beware", $86
 	db $86
@@ -210,10 +212,18 @@ FEText_FunkysFishingUseThe::
 	db "  Activate a combo", $86
 	db "   attack with the", $86
 	db "      B button.", $87
-	INCBIN "baserom.gbc", $3fc5a6, $0074 ; $45a6
 
+FETextUnused_BarrelOKremlings::
+	db $06, $00, $00, $00 ; header: position and box, tentative
+	db " Barrel O'Kremlings", $86
+	db $86
+	db " Hit the kremlings,", $86
+	db "  but miss too many", $86
+	db "    and your out.", $86
+	db "   Win 123 points", $86
+	db "      to pass.", $86
 
-FEText_ff_461a::
+FEText_BarrelOKremlings_English::
 	db $06, $00, $00, $00 ; header: position and box, tentative
 	db " Barrel O'Kremlings", $86
 	db $86
@@ -222,8 +232,65 @@ FEText_ff_461a::
 	db "    and your out.", $86
 	db "   Win 123 points", $86
 	db "      to pass.", $87
-	INCBIN "baserom.gbc", $3fc68e, $0277 ; $468e
 
+FEWordsUnused_English::
+	db "  Winner!", $86
+	db "   Loser.", $86
+	db "PAUSED"
+	db "CONTINUE"
+	db "QUIT?"
+	db "QUIT"
+	db "YES"
+	db "NO"
+
+FELabelNames_French::
+	db "Aventure", $87
+	db "Bonus", $87
+	db "Relier", $87
+	db "Imprimer", $87
+	db "Options", $87
+	db "Sauvegarde 1", $87
+	db "Sauvegarde 2", $87
+	db "Sauvegarde 3", $87
+	db "Copier", $87
+	db "Effacer", $87
+	db "Candy Clash", $87
+	db "Bombes Funky", $87
+	db "Cible de Cranky", $87
+	db "Voir objets", $87
+	db "Album d'images", $87
+	db "Alphabet", $87
+	db "Faire drapeau", $87
+	db "Test son", $87
+	db "Effets sonores Oui/Non", $87
+	db "Barrils ", $e9, "toiles Oui/Non", $87
+	db "Barrils DK Oui/Non", $87
+	db "Language", $87
+	db "Pneus", $87
+	db "normaux", $87
+	db "Neckys", $87
+	db "ON/OFF Tonneau", $87
+	db "G", $e9, "n", $e9, "rateur M", $e9, "chants", $87
+	db "Tonneau de Kremlings", $87
+	db "Recherch", $e9, "!", $87
+	db "Attention m", $e9, "chants", $87
+	db "Galion flingu", $e9, $87
+	db "Clash Candy", $87
+	db "Cranky Cibl", $e9, $87
+	db "Langue", $87
+	db "Copier vers", $87
+	db "Copier depuis", $87
+	db "Etes-vous certain ?", $87
+	db "Titre", $87
+	db "Recommencer partie ?", $87
+	db "Standard", $87
+	db "Temps 1"
+	db "Temps 2"
+	db "Temps 3"
+	db "Temps infini"
+	db "Funky P", $ea, "che", $87
+	db "Kasse Kremling", $86
+	db "Kremlings et Kongs", $86
 
 FEText_PileUsEPrinter::
 	db $07, $02, $05, $12 ; header: position and box, tentative
@@ -254,7 +321,7 @@ FEText_Impression::
 	db "  Impression...", $86
 	db $87
 
-FEText_ff_49a8::
+FEText_PasDeConnexion::
 	db $08, $02, $03, $12 ; header: position and box, tentative
 	db " PAS DE CONNEXION", $87
 
@@ -376,7 +443,7 @@ FEText_KasseKremlingEmpChez::
 	db " Kremlings de voler", $86
 	db "    les bananes.", $87
 
-FEText_BarrilsKremlingsVisezLes::
+FEText_KremlingsEtKongs::
 	db $06, $00, $00, $00 ; header: position and box, tentative
 	db " Kremlings et Kongs", $86
 	db $86
@@ -384,7 +451,7 @@ FEText_BarrilsKremlingsVisezLes::
 	db "   Kremlings, mais", $86
 	db " gaffe ", $e0, " vos potes.", $87
 
-FEText_ff_4c6c::
+FEText_TonneauxEtKremlings::
 	db $06, $00, $00, $00 ; header: position and box, tentative
 	db "Tonneaux et Kremlings", $86
 	db $86
@@ -392,7 +459,7 @@ FEText_ff_4c6c::
 	db "mais trop de rat", $e9, "s", $86
 	db "et vous perdez.", $87
 
-FEText_ff_4cbf::
+FEText_Recherche::
 	db $06, $00, $00, $00 ; header: position and box, tentative
 	db "      Recherch", $e9, $86
 	db $86
@@ -400,7 +467,7 @@ FEText_ff_4cbf::
 	db " recherch", $e9, ". Les ", $e9, "checs", $86
 	db " sont d", $e9, "conseill", $e9, "s.", $87
 
-FEText_GaffeTesPotesMettez::
+FEText_ConseilDAmi::
 	db $06, $00, $00, $00 ; header: position and box, tentative
 	db "    Conseil d'ami", $86
 	db $86
@@ -431,8 +498,82 @@ FEText_FunkyPCheUtilisez::
 	db "Bouton A. Faites des", $86
 	db " combos ou attaquez", $86
 	db "  avec le Bouton B.", $87
-	INCBIN "baserom.gbc", $3fceb0, $0303 ; $4eb0
 
+FETextUnused_TonneauxEtKremlings::
+	db $05, $00, $00, $00 ; header: position and box, tentative
+	db "     Tonneaux et", $86
+	db "      Kremlings", $86
+	db $86
+	db "Visez les Kremlings,", $86
+	db " mais trop de rat", $e9, "s", $86
+	db "   et "
+
+FETextUnused_MeilleurScore::
+	db "vous perdez.", $87
+
+FEWordsUnused_French::
+	db "Meilleur score  Winn"
+	db "er!", $86
+	db "  "
+	db " Loser.", $86
+	db "PAUSE"
+	db "DCON"
+	db "TIN"
+	db "UE"
+
+FETextUnused_GameOver_French::
+	db $51, $55, $49, $54 ; header: position and box, tentative
+	db "?QUITYESNO", $08, $00, $00, $00, "  "
+
+FELabelNames_German::
+	db "    Game Over", $87
+	db "Abenteuer", $87
+	db "Bonus", $87
+	db "Link-Spiele", $87
+	db "Drucken", $87
+	db "Optionen", $87
+	db "Speicherstand 1", $87
+	db "Speicherstand 2", $87
+	db "Speicherstand 3", $87
+	db "Kopieren", $87
+	db "L", $f6, "schen", $87
+	db "Candy-Clash", $87
+	db "Funkys Bomber", $87
+	db "Cranky-Crash", $87
+	db "Items anschauen", $87
+	db "Sticker-Sammlung", $87
+	db "Alphabet", $87
+	db "Banner drucken", $87
+	db "Sound-Test", $87
+	db "SFX An/Aus", $87
+	db "Speicher-F", $e4, "sser An/Aus", $87
+	db "DK-F", $e4, "sser An/Aus", $87
+	db "Sprache", $87
+	db "Einfach", $87
+	db "Reifen", $87
+	db "Neckys", $87
+	db "Fass AN/AUS", $87
+	db "Schurken-Generator", $87
+	db "Kremling-Kontainer", $87
+	db "Gesucht!", $87
+	db "Gef", $e4, "hrte in Gefahr", $87
+	db "Korsaren-Kanonier", $87
+	db "Candy-Clash", $87
+	db "Cranky-Crash", $87
+	db "Sprache", $87
+	db "Kopiere nach", $87
+	db "Kopiere von", $87
+	db "Bist du sicher?", $87
+	db "Titel", $87
+	db "Neustart?", $87
+	db "Standard", $87
+	db "Zeitlimit 1"
+	db "Zeitlimit 2"
+	db "Zeitlimit 3"
+	db "Kein Zeitlimit"
+	db "Funky Fischer", $87
+	db "Kremling-Kong-Stop", $86
+	db "Kremlings & Kongs", $86
 
 FEText_BatterienZuSchwach::
 	db $07, $02, $04, $12 ; header: position and box, tentative
@@ -502,7 +643,7 @@ FEText_DrCkeStartZur_2::
 	db " START zur", $86
 	db "Verbindung!", $87
 
-FEText_ff_5335::
+FEText_WarteAufAufbau::
 	db $0a, $14, $00, $20 ; header: position and box, tentative
 	db "Warte auf", $86
 	db "Aufbau der", $86
@@ -566,7 +707,7 @@ FEText_ComputerGewinnt::
 	db " Computer", $86
 	db " gewinnt!" ; no $87 here: the text runs on into the next record
 
-FEText_ff_549e::
+FEText_SpielerVerliert::
 	db $04, $06, $00, $00 ; header: position and box, tentative
 	db " Spieler", $86
 	db " verliert!", $87
@@ -588,7 +729,7 @@ FEText_Gleichstand::
 	db $08, $00, $00, $00 ; header: position and box, tentative
 	db " ", $09, $09, "Gleichstand!", $87
 
-FEText_KremlingKontrolleMachDen::
+FEText_KremlingKongStop::
 	db $06, $00, $00, $00 ; header: position and box, tentative
 	db " Kremling-Kong-Stop", $86
 	db $86
@@ -604,7 +745,7 @@ FEText_KremlingsKongsStoppDie::
 	db "  lings, aber achte", $86
 	db " auf deine Freunde!", $87
 
-FEText_ff_55ac::
+FEText_Gesucht::
 	db $05, $00, $00, $00 ; header: position and box, tentative
 	db "      GESUCHT!", $86
 	db $86
@@ -612,7 +753,7 @@ FEText_ff_55ac::
 	db "  suchten Kremling", $86
 	db "  ohne Fehlschuss!", $87
 
-FEText_ff_55f9::
+FEText_GefaehrteInGefahr::
 	db $06, $00, $00, $00 ; header: position and box, tentative
 	db " Gef", $e4, "hrte in Gefahr", $86
 	db $86
@@ -620,7 +761,7 @@ FEText_ff_55f9::
 	db "  den, indem du die", $86
 	db "   L", $f6, "cher stopfst!", $87
 
-FEText_ff_564d::
+FEText_CrankyCrash::
 	db $05, $00, $00, $00 ; header: position and box, tentative
 	db "    Cranky-Crash", $86
 	db $86
@@ -631,7 +772,7 @@ FEText_ff_564d::
 	db "   feuerst du die", $86
 	db "    Kokosn", $fc, "sse ab.", $87
 
-FEText_ff_56d3::
+FEText_FunkyFischer::
 	db $02, $00, $00, $00 ; header: position and box, tentative
 	db "    Funky Fischer", $86
 	db $86
@@ -646,10 +787,19 @@ FEText_ff_56d3::
 	db "   Mit dem A-Knopf", $86
 	db "   f", $fc, "hrst du eine", $86
 	db " Kombi-Attacke aus!", $87
-	INCBIN "baserom.gbc", $3fd7bc, $005a ; $57bc
 
+FETextUnused_KremlingKontainer::
+	db $06, $00, $00, $00 ; header: position and box, tentative
+	db " Kremling-Kontainer", $86
+	db $86
+	db "  Triff genug Krem-", $86
+	db "  lings, sonst bist", $86
+	db "     du drau", $df, "en!", $87
 
-FEText_ff_5816::
+FETextUnused_HiScore_German::
+	db "Hi-Score"
+
+FEText_BarrelOKremlings_German::
 	db $06, $00, $00, $00 ; header: position and box, tentative
 	db " Barrel O'Kremlings", $86
 	db $86
@@ -658,8 +808,69 @@ FEText_ff_5816::
 	db "    and your out.", $86
 	db "   Win 123 points", $86
 	db "      to pass.", $87
-	INCBIN "baserom.gbc", $3fd88a, $026b ; $588a
 
+FEWordsUnused_German::
+	db "  Winner!", $86
+	db "   Loser.", $86
+	db "PAUSED"
+	db "CONTINUE"
+	db "QUIT?"
+	db "QUIT"
+	db "YES"
+	db "NO"
+
+FETextUnused_GameOver_German::
+	db $08, $00, $00, $00 ; header: position and box, tentative
+	db "      Game Over", $87
+
+FELabelNames_Spanish::
+	db "Aventura", $87
+	db "Bonus", $87
+	db "Conexi", $f3, "n", $87
+	db "Imprimir", $87
+	db "Opciones", $87
+	db "Partida 1", $87
+	db "Partida 2", $87
+	db "Partida 3", $87
+	db "Copiar", $87
+	db "Borrar", $87
+	db "Candy Clash", $87
+	db "Funky Bomber", $87
+	db "Mirilla Cranky", $87
+	db "Ver Objetos", $87
+	db "Libro Etiquetas", $87
+	db "Alfabeto", $87
+	db "Crear Pancarta", $87
+	db "Test de Sonido", $87
+	db "SFX S", $ed, "/No", $87
+	db "B. Estrella S", $ed, "/No", $87
+	db "Barril DK S", $ed, "/No", $87
+	db "Idioma", $87
+	db "Llanura", $87
+	db "Ruedas", $87
+	db "Necky", $87
+	db "Barril S", $ed, "/No", $87
+	db "Generador de Malos", $87
+	db "Barril de Kremlings", $87
+	db $a1, "Perseguido!", $87
+	db "Aviso de Buddy", $87
+	db "Ca", $f1, "onero de Gale", $f3, "n", $87
+	db "Candy Clash", $87
+	db "Mirilla Cranky", $87
+	db "Idioma", $87
+	db "Copiar a", $87
+	db "Copiar desde", $87
+	db $bf, "Seguro?", $87
+	db "T", $ed, "tulo", $87
+	db $bf, "Reiniciar juego?", $87
+	db "Est", $e1, "ndar", $87
+	db "Tiempo 1"
+	db "Tiempo 2"
+	db "Tiempo 3"
+	db "Tiempo Infinito"
+	db "Pesca de Funky", $87
+	db "Ataque Kremling", $86
+	db "Kremlings y Kongs", $86
 
 FEText_PilasBajasLaImpresora::
 	db $07, $02, $05, $12 ; header: position and box, tentative
@@ -765,51 +976,58 @@ FEText_Jugador2Empata::
 	db $0b, $03, $00, $00 ; header: position and box, tentative
 	db "Jugador 2", $86
 	db "  Empata", $87
-	db $46, $69, $6e, $20, $64, $65, $6c, $20, $6a, $75, $65, $67, $6f, $87
 
+FETextUnused_FinDelJuego::
+	db "Fin del juego", $87
 
-FEText_ff_5d4c::
+FEText_EnglishDraws_1::
 	db $20, $20, $44, $72 ; header: position and box, tentative
 	db "aws", $87
-	INCBIN "baserom.gbc", $3fdd54, $0011 ; $5d54
 
+FETextUnused_JugadorEmpata::
+	db " Jugador", $86
+	db " Empata", $87
 
-FEText_ff_5d65::
+FEText_EnglishDraws_2::
 	db $20, $20, $44, $72 ; header: position and box, tentative
 	db "aws", $87
-	db $20, $20, $20, $43, $50, $55, $86, $20, $45, $6d, $70, $61, $74, $61, $87
 
+FETextUnused_CpuEmpata::
+	db "   CPU", $86
+	db " Empata", $87
 
-FEText_ff_5d7c::
+FEText_JugadorGana::
 	db $04, $06, $00, $00 ; header: position and box, tentative
 	db " Jugador", $86
 	db "   Gana", $87
 
-FEText_ff_5d91::
+FEText_CpuGana::
 	db $0b, $03, $00, $00 ; header: position and box, tentative
 	db "   CPU", $86
 	db "   Gana", $87
 
-FEText_ff_5da4::
+FEText_EnglishLoses::
 	db $20, $20, $4c, $6f ; header: position and box, tentative
 	db "ses", $87
-	INCBIN "baserom.gbc", $3fddac, $0011 ; $5dac
 
+FETextUnused_JugadorPierde::
+	db " Jugador", $86
+	db " Pierde", $87
 
-FEText_ff_5dbd::
+FEText_CpuPierde::
 	db $0b, $03, $00, $00 ; header: position and box, tentative
 	db "   CPU", $86
 	db "  Pierde", $87
 
-FEText_ff_5dd1::
+FEText_TuGanas::
 	db $08, $00, $00, $00 ; header: position and box, tentative
 	db "       T", $fa, " ganas" ; no $87 here: the text runs on into the next record
 
-FEText_ff_5de4::
+FEText_TuPierdes::
 	db $08, $00, $00, $00 ; header: position and box, tentative
 	db "     T", $fa, " pierdes" ; no $87 here: the text runs on into the next record
 
-FEText_ff_5df7::
+FEText_Empate::
 	db $08, $00, $00, $00 ; header: position and box, tentative
 	db "      Empate", $87
 
@@ -829,7 +1047,7 @@ FEText_KremlingsYKongsDet::
 	db " Kremlings, pero no", $86
 	db "  des a tus monos.", $87
 
-FEText_BarrilKremlingsDaA::
+FEText_SeBusca::
 	db $06, $00, $00, $00 ; header: position and box, tentative
 	db "      Se busca", $86
 	db $86
@@ -837,7 +1055,7 @@ FEText_BarrilKremlingsDaA::
 	db "     buscado. Si", $86
 	db " fallas lo pagar", $e1, "s.", $87
 
-FEText_AvisoDeBuddyTapa::
+FEText_CuidadoAmigos::
 	db $06, $00, $00, $00 ; header: position and box, tentative
 	db "  ", $a1, "Cuidado, amigos!", $86
 	db $86
@@ -869,10 +1087,19 @@ FEText_PescaDeFunkyUsa::
 	db "  Activa un ataque", $86
 	db "    combo con el", $86
 	db "      bot", $f3, "n B.", $87
-	INCBIN "baserom.gbc", $3fe08a, $0057 ; $608a
 
+FETextUnused_BarrilKremlings::
+	db $06, $00, $00, $00 ; header: position and box, tentative
+	db "  Barril Kremlings", $86
+	db $86
+	db " Da a los Kremlings", $86
+	db "    e intenta no", $86
+	db " fallar o perder", $e1, "s.", $87
 
-FEText_ff_60e1::
+FETextUnused_Record_Spanish::
+	db "R", $82, "cord"
+
+FEText_BarrelOKremlings_Spanish::
 	db $06, $00, $00, $00 ; header: position and box, tentative
 	db " Barrel O'Kremlings", $86
 	db $86
@@ -881,8 +1108,68 @@ FEText_ff_60e1::
 	db "    and your out.", $86
 	db "   Win 123 points", $86
 	db "      to pass.", $87
-	INCBIN "baserom.gbc", $3fe155, $0273 ; $6155
 
+FEWordsUnused_Spanish::
+	db "  Winner!", $86
+	db "   Loser.", $86
+	db "PAUSED"
+	db "CONTINUE"
+	db "QUIT?"
+	db "QUIT"
+	db "YES"
+	db "NO"
+
+FETextUnused_GameOver_Spanish::
+	db $08, $00, $00, $00 ; header: position and box, tentative
+	db "    Game Over", $87
+
+FELabelNames_Italian::
+	db "Avventura", $87
+	db "Bonus", $87
+	db "Collegati", $87
+	db "Stampa", $87
+	db "Opzioni", $87
+	db "Salva 1", $87
+	db "Salva 2", $87
+	db "Salva 3", $87
+	db "Copia", $87
+	db "Cancella", $87
+	db "Scontro Candy", $87
+	db "Bombardiere Funky", $87
+	db "Mirino Cranky", $87
+	db "Vedi strumenti", $87
+	db "Album adesivi", $87
+	db "Alfabeto", $87
+	db "Crea Banner", $87
+	db "Test suono", $87
+	db "Eff. sonori S", $8d, "/No", $87
+	db "Barili Stella S", $8d, "/No", $87
+	db "Barili-DK S", $8d, "/No", $87
+	db "Lingua", $87
+	db "Semplice", $87
+	db "Ruote", $87
+	db "Necky", $87
+	db "Barile S", $8d, "/No", $87
+	db "Generatore Amico", $87
+	db "Barile di Kremling", $87
+	db "Ricercato!", $87
+	db "Aiuta gli amici", $87
+	db "Cannoniere Galeone", $87
+	db "Scontro di Candy", $87
+	db "Mirino di Cranky", $87
+	db "Lingua", $87
+	db "Copia in", $87
+	db "Copia da", $87
+	db "Sei sicuro?", $87
+	db "Titolo", $87
+	db "Riavvia il gioco?", $87
+	db "Standard", $87
+	db "Tempo 1"
+	db "Tempo 2"
+	db "Tempo 3"
+	db "Tempo illimitatoFracasso di Kremling"
+	db "Kremling e Scimmie"
+	db "La Pesca di Funky"
 
 FEText_PilaScaricaStampanteFuori::
 	db $07, $02, $05, $12 ; header: position and box, tentative
@@ -952,7 +1239,7 @@ FEText_PremiStartECollegati_2::
 	db "Premi START", $86
 	db "e collegati", $87
 
-FEText_ff_654f::
+FEText_InAttesaDiCollegamento::
 	db $0a, $04, $00, $00 ; header: position and box, tentative
 	db "In attesa", $86
 	db "di collega-", $86
@@ -1022,7 +1309,7 @@ FEText_HaiVinto::
 	db $08, $00, $00, $00 ; header: position and box, tentative
 	db "Hai vinto", $87
 
-FEText_ff_6694::
+FEText_HaiPerso::
 	db $08, $00, $00, $00 ; header: position and box, tentative
 	db "Hai perso", $87
 
@@ -1046,7 +1333,7 @@ FEText_KremlingEScimmieBlocca::
 	db "  ma non colpire le", $86
 	db "    altre scimmie.", $87
 
-FEText_BariliDiKremlingMira::
+FEText_Ricercato::
 	db $06, $00, $00, $00 ; header: position and box, tentative
 	db "      Ricercato", $86
 	db $86
@@ -1088,10 +1375,19 @@ FEText_LaPescaDiFunky::
 	db "   Per un attacco", $86
 	db "   bomba premi il", $86
 	db "     pulsante B.", $87
-	INCBIN "baserom.gbc", $3fe96c, $0058 ; $696c
 
+FETextUnused_BarileDiKremling::
+	db $06, $00, $00, $00 ; header: position and box, tentative
+	db " Barile di Kremling", $86
+	db $86
+	db "  Ecco i Kremling!", $86
+	db "   Pestali tutti o", $86
+	db "    sarai fuori!", $87
 
-FEText_ff_69c4::
+FETextUnused_HiScore_Italian::
+	db "Hi-Score"
+
+FEText_BarrelOKremlings_Italian::
 	db $06, $00, $00, $00 ; header: position and box, tentative
 	db " Barrel O'Kremlings", $86
 	db $86
@@ -1100,7 +1396,21 @@ FEText_ff_69c4::
 	db "    and your out.", $86
 	db "   Win 123 points", $86
 	db "      to pass.", $87
-	INCBIN "baserom.gbc", $3fea38, $0058 ; $6a38
+
+FEWordsUnused_Italian::
+	db "  Winner!", $86
+	db "   Loser.", $86
+	db "PAUSED"
+	db "CONTINUE"
+	db "QUIT?"
+	db "QUIT"
+	db "YES"
+	db "NO"
+
+FETextUnused_GameOver_Italian::
+	db $08, $00, $00, $00 ; header: position and box, tentative
+	db "   Game Over", $87
+	ds 23, $00 ; $6a79
 
 
 BGTiles_FrontEndFonts::

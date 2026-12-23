@@ -41,7 +41,7 @@ Fishing_Start::
 	ldh [rSVBK], a
 	ld bc, $0022
 	ld de, wFishing_OAMBuffer
-	ld hl, $418b
+	ld hl, Fishing_InstallRuntime
 .loop_403c:
 	ld a, [hli]
 	ld [de], a
@@ -85,16 +85,16 @@ Fishing_Start::
 	ldh [hFishing_FarHL + 1], a
 	ld a, l
 	ldh [hFishing_FarHL], a
-	ld hl, $4091
+	ld hl, Fishing_LinkGame
 	push hl
 	ldh a, [hFishing_ROMBank]
 	push af
-	ld hl, $cba8
+	ld hl, Fishing_FarReturn
 	push hl
-	ld hl, $4000
+	ld hl, Fishing_LoadScreen
 	push hl
-	ld a, $51
-	jp $cb9a
+	ld a, BANK(Fishing_LoadScreen)
+	jp Fishing_FarJump
 
 
 Fishing_LinkGame::
@@ -132,7 +132,7 @@ Fishing_LinkGame::
 	dec a
 	jr nz, .loop_40c2
 	pop bc
-	call $cc00
+	call Fishing_LinkSendNext
 	jr .loop_40e3
 
 .else_40ce:
@@ -270,8 +270,8 @@ Fishing_InstallRuntime::
 	ldh [hFishing_ROMBank], a
 	ld [rROMB0], a
 	ld bc, $016d
-	ld de, $cb00
-	ld hl, $42c2
+	ld de, Fishing_SerialHandler
+	ld hl, FishingRuntime
 .loop:
 	ld a, [hli]
 	ld [de], a
@@ -308,8 +308,8 @@ Fishing_LinkFrame::
 	call Fishing_ReelHook
 	call Fishing_MoveRod
 	call Fishing_MoveHook
-	ld a, [hFishing_Scroll + 2]
-	ld [hFishing_Scroll + 3], a
+	ld a, [wFishing_Scroll + 2]
+	ld [wFishing_Scroll + 3], a
 	call Fishing_AnimateAll
 	jp .far_jump
 
@@ -329,8 +329,8 @@ Fishing_LinkFrame::
 	call Fishing_ReelHook
 	call Fishing_MoveRod
 	call Fishing_MoveHook
-	ld a, [hFishing_Scroll + 2]
-	ld [hFishing_Scroll + 3], a
+	ld a, [wFishing_Scroll + 2]
+	ld [wFishing_Scroll + 3], a
 	call Fishing_AnimateAll
 .far_jump:
 	ldh [hFishing_FarA], a
@@ -338,16 +338,16 @@ Fishing_LinkFrame::
 	ldh [hFishing_FarHL + 1], a
 	ld a, l
 	ldh [hFishing_FarHL], a
-	ld hl, $4240
+	ld hl, Fishing_DrawCharacters
 	push hl
 	ldh a, [hFishing_ROMBank]
 	push af
-	ld hl, $cba8
+	ld hl, Fishing_FarReturn
 	push hl
-	ld hl, $4158
+	ld hl, Fishing_BeginFrame
 	push hl
-	ld a, $52
-	jp $cb9a
+	ld a, BANK(Fishing_BeginFrame)
+	jp Fishing_FarJump
 
 
 Fishing_DrawCharacters::
@@ -369,7 +369,7 @@ Fishing_SetSTATHandler::
 	ld a, [$004a]
 	ld h, a
 	inc hl
-	ld bc, $cc4f
+	ld bc, Fishing_STATScroll
 	ld a, c
 	ld [hli], a
 	ld [hl], b
@@ -379,42 +379,42 @@ Fishing_SetSTATHandler::
 
 Fishing_InitScroll::
 	xor a
-	ld [hFishing_Scroll + 1], a
-	ld [hFishing_Scroll], a
-	ld [hFishing_Scroll + 4], a
-	ld [hFishing_Scroll + 5], a
-	ld [hFishing_Scroll + 2], a
-	ld [hFishing_Scroll + 3], a
+	ld [wFishing_Scroll + 1], a
+	ld [wFishing_Scroll], a
+	ld [wFishing_Scroll + 4], a
+	ld [wFishing_Scroll + 5], a
+	ld [wFishing_Scroll + 2], a
+	ld [wFishing_Scroll + 3], a
 	ld bc, $0007
 	ld a, c
-	ld [hFishing_Scroll + 6], a
+	ld [wFishing_Scroll + 6], a
 	ld a, b
-	ld [hFishing_Scroll + 7], a
+	ld [wFishing_Scroll + 7], a
 	ld bc, $00ff
 	call Fishing_RandomRange
 	ld a, b
 	and $01
-	ld [hFishing_Scroll + 8], a
+	ld [wFishing_Scroll + 8], a
 	ret
 
 
 Fishing_InitCharacters::
 	ld b, $0d
-	ld hl, wFishing_FunkyAnim
+	ld hl, wFishing_KongAnim
 	call Fishing_SetAnim
 	ld b, $09
-	ld hl, wFishing_RodAnim
+	ld hl, wFishing_EnguardeAnim
 	call Fishing_SetAnim
 	ld b, $0e
 	ld hl, wFishing_HookAnim
 	call Fishing_SetAnim
 	ld a, $5c
-	ld [wFishing_FunkyAnim + 8], a
-	ld [wFishing_RodAnim + 8], a
+	ld [wFishing_KongAnim + 8], a
+	ld [wFishing_EnguardeAnim + 8], a
 	ld [wFishing_RodX], a
 	ld a, $4b
-	ld [wFishing_FunkyAnim + $0a], a
-	ld [wFishing_RodAnim + $0a], a
+	ld [wFishing_KongAnim + $0a], a
+	ld [wFishing_EnguardeAnim + $0a], a
 	ld [wFishing_RodY], a
 	ld a, $66
 	ld [wFishing_HookAnim + 8], a
@@ -424,17 +424,17 @@ Fishing_InitCharacters::
 	ld [wFishing_HookAnim + $0a], a
 	ld [wFishing_HookY], a
 	xor a
-	ld [wFishing_FunkyAnim + 7], a
-	ld [wFishing_RodAnim + 7], a
+	ld [wFishing_KongAnim + 7], a
+	ld [wFishing_EnguardeAnim + 7], a
 	ld [wFishing_HookAnim + 7], a
-	ld [wFishing_FunkyAnim + 9], a
-	ld [wFishing_RodAnim + 9], a
+	ld [wFishing_KongAnim + 9], a
+	ld [wFishing_EnguardeAnim + 9], a
 	ld [wFishing_HookAnim + 9], a
-	ld [wFishing_FunkyAnim + 4], a
-	ld [wFishing_RodAnim + 4], a
+	ld [wFishing_KongAnim + 4], a
+	ld [wFishing_EnguardeAnim + 4], a
 	ld [wFishing_RodMove], a
 	ld [wFishing_RodMove + 1], a
-	ld [wFishing_RodRaised], a
+	ld [wFishing_FacingLeft], a
 	ld [wFishing_HookState], a
 	ret
 
@@ -447,7 +447,7 @@ Fishing_Init::
 	ld a, [wFishing_SeedPointer + 1]
 	ldh [hFishing_Scratch + 1], a
 	ld bc, $0400
-	ld de, $5cb1
+	ld de, FishingRandomSeed
 	ld hl, wFishing_RandomState + 2
 	call Fishing_InitRandom
 	ld bc, wFishing_OAMBuffer
@@ -491,7 +491,7 @@ Fishing_Init::
 	ld b, $00
 	ld d, $ff
 	ld hl, wFishing_LinkBuffer
-	call $cbe4
+	call Fishing_FillBytesShort
 	ld a, $10
 	ld [wFishing_ClockSteps], a
 	ret
@@ -688,8 +688,8 @@ Fishing_LinkReceiveState::
 	ret nz
 	ret
 
-	db $ff, $c3, $22, $cc
-
+.unreached_448d:
+	db $ff, $c3, $22, $cc ; rst $38 / jp Fishing_Quit, never reached: the partner has been silent for half a second
 .else_4491:
 	ld b, a
 	ld a, $1e
@@ -711,8 +711,8 @@ Fishing_LinkReceiveState::
 .return:
 	ret
 
-	db $fa, $c4, $dd, $b7, $c8, $ff, $c9
-
+.unreached_44b1:
+	db $fa, $c4, $dd, $b7, $c8, $ff, $c9 ; ld a, [wFishing_PartnerState] / or a / ret z / rst $38 / ret, never reached
 .else_44b8:
 	ld a, $01
 	ld [wFishing_PartnerState], a
@@ -1365,9 +1365,9 @@ Fishing_CopyOAM::
 
 
 Fishing_AnimateAll::
-	ld hl, wFishing_FunkyAnim
+	ld hl, wFishing_KongAnim
 	call Fishing_Animate
-	ld hl, wFishing_RodAnim
+	ld hl, wFishing_EnguardeAnim
 	call Fishing_Animate
 	ld hl, wFishing_HookAnim
 	call Fishing_Animate
@@ -1382,21 +1382,21 @@ Fishing_MoveRod::
 	ld c, a
 	or b
 	ret z
-	ld a, [wFishing_RodRaised]
+	ld a, [wFishing_FacingLeft]
 	or a
 	jr z, .else
 	ld a, [wFishing_RodX]
 	cp $18
 	jr c, .done
 	jr z, .done
-	ld hl, wFishing_FunkyAnim + 7
+	ld hl, wFishing_KongAnim + 7
 	ld a, [hl]
 	sub c
 	ld [hli], a
 	ld a, [hl]
 	sbc a, b
 	ld [hl], a
-	ld [wFishing_RodAnim + 8], a
+	ld [wFishing_EnguardeAnim + 8], a
 	ld [wFishing_RodX], a
 	sub $0a
 	ld [wFishing_HookTargetX], a
@@ -1409,14 +1409,14 @@ Fishing_MoveRod::
 	cp d
 	jr c, .done
 	jr z, .done
-	ld hl, wFishing_FunkyAnim + 7
+	ld hl, wFishing_KongAnim + 7
 	ld a, [hl]
 	add a, c
 	ld [hli], a
 	ld a, [hl]
 	adc a, b
 	ld [hl], a
-	ld [wFishing_RodAnim + 8], a
+	ld [wFishing_EnguardeAnim + 8], a
 	ld [wFishing_RodX], a
 	add a, $0a
 	ld [wFishing_HookTargetX], a
@@ -1430,9 +1430,9 @@ Fishing_MoveRod::
 
 
 Fishing_RodFollowScroll::
-	ld a, [hFishing_Scroll + 3]
+	ld a, [wFishing_Scroll + 3]
 	ld b, a
-	ld a, [hFishing_Scroll + 2]
+	ld a, [wFishing_Scroll + 2]
 	cp b
 	ret z
 	bit 7, a
@@ -1443,10 +1443,10 @@ Fishing_RodFollowScroll::
 	ld a, [wFishing_RodY]
 	ld c, a
 	add a, b
-	ld [wFishing_FunkyAnim + $0a], a
+	ld [wFishing_KongAnim + $0a], a
 	ld a, c
 	add a, b
-	ld [wFishing_RodAnim + $0a], a
+	ld [wFishing_EnguardeAnim + $0a], a
 	ret
 
 
@@ -1540,9 +1540,9 @@ Fishing_HookFollowScroll::
 	ld a, [wFishing_HookState]
 	or a
 	ret nz
-	ld a, [hFishing_Scroll + 3]
+	ld a, [wFishing_Scroll + 3]
 	ld b, a
-	ld a, [hFishing_Scroll + 2]
+	ld a, [wFishing_Scroll + 2]
 	cp b
 	ret z
 	ld b, a
@@ -1553,14 +1553,14 @@ Fishing_HookFollowScroll::
 
 
 Fishing_ScrollWater::
-	ld a, [hFishing_Scroll + 8]
+	ld a, [wFishing_Scroll + 8]
 	or a
 	jr z, .else_48cb
-	ld hl, hFishing_Scroll + 6
+	ld hl, wFishing_Scroll + 6
 	ld a, [hli]
 	ld b, [hl]
 	ld c, a
-	ld hl, hFishing_Scroll
+	ld hl, wFishing_Scroll
 	ld a, [hl]
 	add a, c
 	ld [hli], a
@@ -1576,11 +1576,11 @@ Fishing_ScrollWater::
 	jr .skip
 
 .else_48cb:
-	ld hl, hFishing_Scroll + 6
+	ld hl, wFishing_Scroll + 6
 	ld a, [hli]
 	ld b, [hl]
 	ld c, a
-	ld hl, hFishing_Scroll
+	ld hl, wFishing_Scroll
 	ld a, [hl]
 	sub c
 	ld [hli], a
@@ -1594,26 +1594,26 @@ Fishing_ScrollWater::
 	jr .skip
 
 .else_48e4:
-	ld a, [hFishing_Scroll + 8]
+	ld a, [wFishing_Scroll + 8]
 	xor $01
-	ld [hFishing_Scroll + 8], a
+	ld [wFishing_Scroll + 8], a
 .skip:
-	ld hl, hFishing_Scroll + 4
+	ld hl, wFishing_Scroll + 4
 	ld a, [hli]
 	ld b, [hl]
 	ld c, a
 	push bc
-	call $cc33
+	call Fishing_ReadSine
 	ld de, $0220
 	call Fishing_MultiplySigned
 	ld a, [wFishing_Product + 2]
-	ld [hFishing_Scroll + 2], a
+	ld [wFishing_Scroll + 2], a
 	pop hl
 	ld bc, $0003
 	add hl, bc
 	ld b, h
 	ld c, l
-	ld hl, hFishing_Scroll + 4
+	ld hl, wFishing_Scroll + 4
 	ld a, c
 	ld [hli], a
 	ld a, b
@@ -1623,15 +1623,15 @@ Fishing_ScrollWater::
 
 
 Fishing_DrawFunky::
-	ld hl, wFishing_FunkyAnim + 1
+	ld hl, wFishing_KongAnim + 1
 	ld c, [hl]
-	ld a, [wFishing_FunkyAnim + 8]
+	ld a, [wFishing_KongAnim + 8]
 	ldh [hFishing_Scratch], a
-	ld a, [wFishing_FunkyAnim + $0a]
+	ld a, [wFishing_KongAnim + $0a]
 	ldh [hFishing_Scratch + 1], a
-	ld a, [wFishing_FunkyAnim + $0b]
+	ld a, [wFishing_KongAnim + $0b]
 	ldh [hFishing_Scratch + 2], a
-	ld hl, wFishing_FunkyAnim + 5
+	ld hl, wFishing_KongAnim + 5
 	ld a, [hli]
 	ld h, [hl]
 	ld l, a
@@ -1640,28 +1640,28 @@ Fishing_DrawFunky::
 	ldh [hFishing_FarHL + 1], a
 	ld a, l
 	ldh [hFishing_FarHL], a
-	ld hl, $4948
+	ld hl, Fishing_DrawRod
 	push hl
 	ldh a, [hFishing_ROMBank]
 	push af
-	ld hl, $cba8
+	ld hl, Fishing_FarReturn
 	push hl
-	ld hl, $404b
+	ld hl, Fishing_DrawAnimFrame
 	push hl
-	ld a, $52
-	jp $cb9a
+	ld a, BANK(Fishing_DrawAnimFrame)
+	jp Fishing_FarJump
 
 
 Fishing_DrawRod::
-	ld hl, wFishing_RodAnim + 1
+	ld hl, wFishing_EnguardeAnim + 1
 	ld c, [hl]
-	ld a, [wFishing_RodAnim + 8]
+	ld a, [wFishing_EnguardeAnim + 8]
 	ldh [hFishing_Scratch], a
-	ld a, [wFishing_RodAnim + $0a]
+	ld a, [wFishing_EnguardeAnim + $0a]
 	ldh [hFishing_Scratch + 1], a
-	ld a, [wFishing_RodAnim + $0b]
+	ld a, [wFishing_EnguardeAnim + $0b]
 	ldh [hFishing_Scratch + 2], a
-	ld hl, wFishing_RodAnim + 5
+	ld hl, wFishing_EnguardeAnim + 5
 	ld a, [hli]
 	ld h, [hl]
 	ld l, a
@@ -1670,18 +1670,20 @@ Fishing_DrawRod::
 	ldh [hFishing_FarHL + 1], a
 	ld a, l
 	ldh [hFishing_FarHL], a
-	ld hl, $497d
+	ld hl, Fishing_Return51C1
 	push hl
 	ldh a, [hFishing_ROMBank]
 	push af
-	ld hl, $cba8
+	ld hl, Fishing_FarReturn
 	push hl
-	ld hl, $404b
+	ld hl, Fishing_DrawAnimFrame
 	push hl
-	ld a, $52
-	jp $cb9a
+	ld a, BANK(Fishing_DrawAnimFrame)
+	jp Fishing_FarJump
 
-	db $c9
+
+Fishing_Return51C1::
+	ret
 
 
 Fishing_DrawHook::
@@ -1702,23 +1704,27 @@ Fishing_DrawHook::
 	ldh [hFishing_FarHL + 1], a
 	ld a, l
 	ldh [hFishing_FarHL], a
-	ld hl, $49b3
+	ld hl, Fishing_Return51F7
 	push hl
 	ldh a, [hFishing_ROMBank]
 	push af
-	ld hl, $cba8
+	ld hl, Fishing_FarReturn
 	push hl
-	ld hl, $404b
+	ld hl, Fishing_DrawAnimFrame
 	push hl
-	ld a, $52
-	jp $cb9a
+	ld a, BANK(Fishing_DrawAnimFrame)
+	jp Fishing_FarJump
 
 
 Fishing_Return51F7::
 	ret
 
-	INCBIN "baserom.gbc", $1409b4, $003a ; $49b4
 
+FishingHookYSpeeds::
+	dw $0005, $000f, $0019, $0023, $0030, $003d, $0047, $005e ; 1/256 pixels a frame by hook y - $10 while it is cast ($0219 from there on)
+	dw $0073, $008a, $009e, $00b3, $00ca, $00de, $00f5, $010a
+	dw $011e, $0135, $014a, $0161, $0175, $018a, $01a1, $01b5
+	dw $01cc, $01e1, $01f5, $020a, $0219
 
 Fishing_HookPhysics::
 	ld a, [wFishing_HookInWater]
@@ -1749,7 +1755,7 @@ Fishing_HookPhysics::
 	add a, a
 	ld c, a
 	ld b, $00
-	ld hl, $49b4
+	ld hl, FishingHookYSpeeds
 	add hl, bc
 	ld a, [hli]
 	ld [wFishing_HookYSpeed], a
@@ -1771,7 +1777,7 @@ Fishing_HookPhysics::
 	add a, a
 	ld c, a
 	ld b, $00
-	ld hl, $49b4
+	ld hl, FishingHookYSpeeds
 	add hl, bc
 	ld a, [hli]
 	ld [wFishing_HookYSpeed], a
@@ -1807,8 +1813,13 @@ Fishing_HookPhysics::
 	ld [hli], a
 	ret
 
-	INCBIN "baserom.gbc", $140a74, $0050 ; $4a74
 
+FishingHookXSpeeds::
+	dw $0000, $0005, $000a, $000c, $0011, $0017, $001c, $001e ; 1/256 pixels a frame by the distance to wFishing_HookTargetX ($00b3 from there on)
+	dw $0023, $0028, $002e, $0030, $0035, $003a, $0040, $0042
+	dw $0047, $004c, $0051, $0054, $0059, $005e, $0063, $0066
+	dw $006b, $0070, $0075, $0078, $007d, $0082, $0087, $008a
+	dw $008f, $0094, $0099, $009e, $00a3, $00a8, $00ae, $00b3
 
 Fishing_ReelHook::
 	ld a, [wFishing_HookTargetX]
@@ -1832,7 +1843,7 @@ Fishing_ReelHook::
 	add a, a
 	ld c, a
 	ld b, $00
-	ld hl, $4a74
+	ld hl, FishingHookXSpeeds
 	add hl, bc
 	ld a, [hli]
 	ld [wFishing_HookXSpeed], a
@@ -1856,7 +1867,7 @@ Fishing_ReelHook::
 	add a, a
 	ld c, a
 	ld b, $00
-	ld hl, $4a74
+	ld hl, FishingHookXSpeeds
 	add hl, bc
 	ld a, [hli]
 	ld [wFishing_HookXSpeed], a
@@ -1987,17 +1998,17 @@ Fishing_Input::
 	ld a, [wFishing_JoyHeld]
 	bit 5, a
 	jr z, .else_4bf1
-	ld a, [wFishing_RodRaised]
+	ld a, [wFishing_FacingLeft]
 	or a
 	jr nz, .else_4c35
 	ld b, $0c
-	ld hl, wFishing_FunkyAnim
+	ld hl, wFishing_KongAnim
 	call Fishing_SetAnim
 	ld b, $08
-	ld hl, wFishing_RodAnim
+	ld hl, wFishing_EnguardeAnim
 	call Fishing_SetAnim
 	ld a, $01
-	ld [wFishing_RodRaised], a
+	ld [wFishing_FacingLeft], a
 	xor a
 	ld [wFishing_RodMove], a
 	ld [wFishing_RodMove + 1], a
@@ -2007,17 +2018,17 @@ Fishing_Input::
 	ld a, [wFishing_JoyHeld]
 	bit 4, a
 	jr z, .else_4c19
-	ld a, [wFishing_RodRaised]
+	ld a, [wFishing_FacingLeft]
 	or a
 	jr z, .else_4c35
 	ld b, $0d
-	ld hl, wFishing_FunkyAnim
+	ld hl, wFishing_KongAnim
 	call Fishing_SetAnim
 	ld b, $09
-	ld hl, wFishing_RodAnim
+	ld hl, wFishing_EnguardeAnim
 	call Fishing_SetAnim
 	xor a
-	ld [wFishing_RodRaised], a
+	ld [wFishing_FacingLeft], a
 	ld [wFishing_RodMove], a
 	ld [wFishing_RodMove + 1], a
 	ret
@@ -2248,16 +2259,16 @@ Fishing_SetAnim::
 	ldh [hFishing_FarHL + 1], a
 	ld a, l
 	ldh [hFishing_FarHL], a
-	ld hl, $4d50
+	ld hl, Fishing_Return60F2
 	push hl
 	ldh a, [hFishing_ROMBank]
 	push af
-	ld hl, $cba8
+	ld hl, Fishing_FarReturn
 	push hl
-	ld hl, $4000
+	ld hl, Fishing_SetAnimRecord
 	push hl
-	ld a, $52
-	jp $cb9a
+	ld a, BANK(Fishing_SetAnimRecord)
+	jp Fishing_FarJump
 
 
 Fishing_Return60F2::
@@ -2278,16 +2289,16 @@ Fishing_ScaleWord::
 	ldh [hFishing_FarHL + 1], a
 	ld a, l
 	ldh [hFishing_FarHL], a
-	ld hl, $4d79
+	ld hl, Fishing_ScaleWord2
 	push hl
 	ldh a, [hFishing_ROMBank]
 	push af
-	ld hl, $cba8
+	ld hl, Fishing_FarReturn
 	push hl
-	ld hl, $50fa
+	ld hl, Fishing_Multiply16
 	push hl
-	ld a, $50
-	jp $cb9a
+	ld a, BANK(Fishing_Multiply16)
+	jp Fishing_FarJump
 
 
 Fishing_ScaleWord2::
@@ -2306,16 +2317,16 @@ Fishing_ScaleWord2::
 	ldh [hFishing_FarHL + 1], a
 	ld a, l
 	ldh [hFishing_FarHL], a
-	ld hl, $4da9
+	ld hl, Fishing_ScaleWord3
 	push hl
 	ldh a, [hFishing_ROMBank]
 	push af
-	ld hl, $cba8
+	ld hl, Fishing_FarReturn
 	push hl
-	ld hl, $50fa
+	ld hl, Fishing_Multiply16
 	push hl
-	ld a, $50
-	jp $cb9a
+	ld a, BANK(Fishing_Multiply16)
+	jp Fishing_FarJump
 
 
 Fishing_ScaleWord3::
@@ -2340,16 +2351,16 @@ Fishing_ScaleWord3::
 	ldh [hFishing_FarHL + 1], a
 	ld a, l
 	ldh [hFishing_FarHL], a
-	ld hl, $4ddc
+	ld hl, Fishing_ScaleWordRead
 	push hl
 	ldh a, [hFishing_ROMBank]
 	push af
-	ld hl, $cba8
+	ld hl, Fishing_FarReturn
 	push hl
-	ld hl, $50fa
+	ld hl, Fishing_Multiply16
 	push hl
-	ld a, $50
-	jp $cb9a
+	ld a, BANK(Fishing_Multiply16)
+	jp Fishing_FarJump
 
 
 Fishing_ScaleWordRead::
@@ -2358,7 +2369,7 @@ Fishing_ScaleWordRead::
 	ld a, [wFishing_Product + 3]
 	ld b, a
 .read:
-	call $cc33
+	call Fishing_ReadSine
 	ret
 
 
@@ -2482,7 +2493,7 @@ Fishing_InitLCD::
 	ld [rRAMG], a
 	ld c, $80
 	ld b, $0a
-	ld hl, $4ece
+	ld hl, Fishing_OAMDMA_Code
 .loop:
 	ld a, [hli]
 	ldh [c], a
@@ -2699,7 +2710,7 @@ Fishing_InitRandom::
 
 
 Fishing_InitRandomIndices::
-	call $cbcc
+	call Fishing_CopyBytes
 	ld a, $00
 	ld [wFishing_RandomState], a
 	ld a, $85
@@ -4200,18 +4211,20 @@ Fishing_UpdateAnim::
 	ldh [hFishing_FarHL + 1], a
 	ld a, l
 	ldh [hFishing_FarHL], a
-	ld hl, $5685
+	ld hl, Fishing_Return6A23
 	push hl
 	ldh a, [hFishing_ROMBank]
 	push af
-	ld hl, $cba8
+	ld hl, Fishing_FarReturn
 	push hl
-	ld hl, $404b
+	ld hl, Fishing_DrawAnimFrame
 	push hl
-	ld a, $52
-	jp $cb9a
+	ld a, BANK(Fishing_DrawAnimFrame)
+	jp Fishing_FarJump
 
-	db $c9
+
+Fishing_Return6A23::
+	ret
 
 
 Fishing_Animate::
@@ -4256,8 +4269,24 @@ Fishing_Animate::
 	call Fishing_AnimTimer
 	ret
 
-	INCBIN "baserom.gbc", $1416ba, $0100 ; $56ba
 
+CharTileTable_50::
+	db $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00 ; characters $00-$0f -> BGTiles_Fishing_1; no reader found
+	db $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00 ; characters $10-$1f
+	db $00, $48, $00, $00, $00, $6c, $00, $00, $00, $00, $00, $00, $4e, $00, $4c, $52 ; characters $20-$2f
+	db $34, $36, $38, $3a, $3c, $3e, $40, $42, $44, $46, $50, $00, $00, $00, $00, $4a ; characters $30-$3f
+	db $00, $00, $02, $04, $06, $08, $0a, $0c, $0e, $10, $12, $14, $16, $18, $1a, $1c ; characters $40-$4f
+	db $1e, $20, $22, $24, $26, $28, $2a, $2c, $2e, $30, $32, $00, $00, $00, $00, $00 ; characters $50-$5f
+	db $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00 ; characters $60-$6f
+	db $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00 ; characters $70-$7f
+	db $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00 ; characters $80-$8f
+	db $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00 ; characters $90-$9f
+	db $00, $6a, $00, $00, $00, $00, $00, $00, $00, $00, $7a, $00, $00, $00, $00, $00 ; characters $a0-$af
+	db $78, $00, $00, $00, $00, $00, $00, $00, $00, $00, $78, $00, $00, $00, $00, $68 ; characters $b0-$bf
+	db $6e, $56, $00, $00, $54, $00, $00, $00, $70, $58, $00, $00, $72, $5a, $00, $00 ; characters $c0-$cf
+	db $00, $64, $74, $5c, $00, $00, $5e, $00, $00, $76, $60, $00, $62, $00, $00, $66 ; characters $d0-$df
+	db $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00 ; characters $e0-$ef
+	db $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00 ; characters $f0-$ff
 
 Fishing_DrawPauseWindow::
 	ld hl, $fe00
@@ -4723,16 +4752,16 @@ Fishing_LinkPauseSync::
 	ldh [hFishing_FarHL + 1], a
 	ld a, l
 	ldh [hFishing_FarHL], a
-	ld hl, $59eb
+	ld hl, Fishing_LinkPauseSync_Begin
 	push hl
 	ldh a, [hFishing_ROMBank]
 	push af
-	ld hl, $cba8
+	ld hl, Fishing_FarReturn
 	push hl
-	ld hl, $4df6
+	ld hl, Fishing_ReadJoypad
 	push hl
-	ld a, $50
-	jp $cb9a
+	ld a, BANK(Fishing_ReadJoypad)
+	jp Fishing_FarJump
 
 
 Fishing_LinkPauseSync_Begin::
@@ -4769,16 +4798,16 @@ Fishing_LinkPauseSync_Begin::
 	ldh [hFishing_FarHL + 1], a
 	ld a, l
 	ldh [hFishing_FarHL], a
-	ld hl, $5a3e
+	ld hl, Fishing_LinkPauseSync_End
 	push hl
 	ldh a, [hFishing_ROMBank]
 	push af
-	ld hl, $cba8
+	ld hl, Fishing_FarReturn
 	push hl
-	ld hl, $4df6
+	ld hl, Fishing_ReadJoypad
 	push hl
-	ld a, $50
-	jp $cb9a
+	ld a, BANK(Fishing_ReadJoypad)
+	jp Fishing_FarJump
 
 
 Fishing_LinkPauseSync_End::
@@ -4831,16 +4860,16 @@ Fishing_CheckPause::
 	ldh [hFishing_FarHL + 1], a
 	ld a, l
 	ldh [hFishing_FarHL], a
-	ld hl, $5aa3
+	ld hl, Fishing_LinkPause
 	push hl
 	ldh a, [hFishing_ROMBank]
 	push af
-	ld hl, $cba8
+	ld hl, Fishing_FarReturn
 	push hl
-	ld hl, $5254
+	ld hl, Fishing_ReadBGPalettes
 	push hl
-	ld a, $50
-	jp $cb9a
+	ld a, BANK(Fishing_ReadBGPalettes)
+	jp Fishing_FarJump
 
 
 Fishing_LinkPause::
@@ -4890,16 +4919,16 @@ Fishing_LinkPause::
 	ldh [hFishing_FarHL + 1], a
 	ld a, l
 	ldh [hFishing_FarHL], a
-	ld hl, $5b08
+	ld hl, Fishing_LinkPause_Input
 	push hl
 	ldh a, [hFishing_ROMBank]
 	push af
-	ld hl, $cba8
+	ld hl, Fishing_FarReturn
 	push hl
-	ld hl, $4df6
+	ld hl, Fishing_ReadJoypad
 	push hl
-	ld a, $50
-	jp $cb9a
+	ld a, BANK(Fishing_ReadJoypad)
+	jp Fishing_FarJump
 
 
 Fishing_LinkPause_Input::
@@ -4940,7 +4969,7 @@ Fishing_PauseInput::
 	ld a, [wFishing_PauseConfirm]
 	or a
 	jr nz, .else_5b4f
-	jp $cc22
+	jp Fishing_Quit
 
 .else_5b4f:
 	ld a, [wFishing_PauseCursor]
@@ -5007,16 +5036,16 @@ Fishing_PartnerPaused::
 	ldh [hFishing_FarHL + 1], a
 	ld a, l
 	ldh [hFishing_FarHL], a
-	ld hl, $5bbf
+	ld hl, Fishing_PartnerPaused_Wait
 	push hl
 	ldh a, [hFishing_ROMBank]
 	push af
-	ld hl, $cba8
+	ld hl, Fishing_FarReturn
 	push hl
-	ld hl, $5254
+	ld hl, Fishing_ReadBGPalettes
 	push hl
-	ld a, $50
-	jp $cb9a
+	ld a, BANK(Fishing_ReadBGPalettes)
+	jp Fishing_FarJump
 
 
 Fishing_PartnerPaused_Wait::
@@ -5058,16 +5087,16 @@ Fishing_PartnerPaused_Wait::
 	ldh [hFishing_FarHL + 1], a
 	ld a, l
 	ldh [hFishing_FarHL], a
-	ld hl, $5c13
+	ld hl, Fishing_PartnerPaused_Check
 	push hl
 	ldh a, [hFishing_ROMBank]
 	push af
-	ld hl, $cba8
+	ld hl, Fishing_FarReturn
 	push hl
-	ld hl, $4df6
+	ld hl, Fishing_ReadJoypad
 	push hl
-	ld a, $50
-	jp $cb9a
+	ld a, BANK(Fishing_ReadJoypad)
+	jp Fishing_FarJump
 
 
 Fishing_PartnerPaused_Check::
@@ -5177,5 +5206,201 @@ Fishing_InitPause::
 	ld [wFishing_Unused_ded3 + 1], a
 	ret
 
-	INCBIN "baserom.gbc", $141cb1, $234f ; $5cb1
+
+FishingRandomSeed::
+	dw $4a05, $085e, $6d5c, $1db5, $705c, $0841, $2035, $4be2 ; mixed with the bytes at wFishing_SeedPointer by Fishing_InitRandom
+	dw $76ed, $1189, $3cac, $1fce, $0874, $194f, $4387, $36f9
+	dw $2d05, $25a9, $0793, $29c8, $28fe, $00ce, $243b, $77cd
+	dw $4839, $277a, $4258, $0949, $6986, $7694, $1f4b, $69ef
+	dw $5e58, $5c0f, $0a4a, $20eb, $72be, $0f0e, $4bf7, $4a23
+	dw $3195, $134b, $2c37, $54bd, $38fd, $0bb9, $0a41, $0ae1
+	dw $3309, $2068, $3af5, $46c0, $46bb, $7ba9, $2170, $78d5
+	dw $152f, $2274, $35dd, $636a, $1716, $2c06, $6e8d, $2f5f
+	dw $6e66, $1cce, $3f4b, $3e27, $0050, $688a, $22e9, $5d13
+	dw $6b73, $5fae, $631f, $3dd3, $2e4f, $0c05, $1296, $583a
+	dw $11fc, $409a, $6d3f, $1941, $2d1b, $60d9, $12e9, $034f
+	dw $130e, $22f2, $5013, $23b7, $0364, $517e, $68fe, $0182
+	dw $2d97, $5065, $1b07, $6970, $5cfa, $68ff, $4834, $3b39
+	dw $20ed, $2179, $010d, $1c18, $4553, $237b, $60ad, $328a
+	dw $2f46, $7607, $6f18, $4f54, $7209, $0ea5, $7dcf, $27c3
+	dw $303d, $7dbd, $32a2, $0537, $1d58, $3a44, $34c6, $0de3
+	dw $3354, $509a, $3027, $0ace, $70a4, $78b3, $22ff, $4f1d
+	dw $326c, $5776, $29a8, $2495, $7ef1, $6f62, $3caf, $615c
+	dw $544f, $0477, $1529, $0aff, $4f6a, $7754, $2b4a, $2ab9
+	dw $3f26, $5b9d, $0333, $36f3, $77db, $4d9f, $3c0c, $3607
+	dw $7b03, $4b37, $1553, $7e49, $4736, $13ef, $5e73, $3748
+	dw $6459, $546b, $0499, $0051, $0012, $2104, $32c3, $6035
+	dw $2e7e, $03b2, $381a, $624c, $2327, $212f, $2881, $04ba
+	dw $7630, $3959, $6b6e, $5bf1, $49d3, $06d9, $2cf8, $0f78
+	dw $640e, $4202, $6532, $13ea, $1098, $4afb, $69b8, $4641
+	dw $5f1a, $3f21, $3d87, $4c54, $119c, $7da7, $1312, $5e9f
+	dw $4f3d, $5f7f, $3492, $5f43, $6f28, $267e, $469d, $624d
+	dw $6fc3, $67bb, $18fa, $0b3b, $6e2a, $7538, $79b4, $63bd
+	dw $31db, $0ac4, $3e6d, $0fb8, $20b3, $421f, $77f5, $0290
+	dw $2f19, $1260, $041b, $19a7, $2079, $5e94, $71c3, $4021
+	dw $2bf4, $57a8, $6b39, $7feb, $5955, $3589, $1ac5, $23fb
+	dw $2a47, $0b89, $3d80, $4fd9, $63c6, $3c05, $5865, $305e
+	dw $0bd4, $4f44, $43ab, $29bb, $6f6d, $31a3, $0053, $26be
+	dw $44bc, $1cef, $0bfd, $6d51, $3d8f, $3113, $26ff, $1c44
+	dw $1e09, $7ff3, $40b8, $364c, $2b96, $1097, $7e22, $5e4b
+	dw $0824, $1d8c, $0ea7, $28d1, $4d91, $1287, $4336, $26e3
+	dw $7d5f, $0d4c, $1b95, $0dfc, $18af, $65ce, $3df9, $2152
+	dw $746d, $0198, $0cd4, $405a, $1dc8, $766b, $4eee, $3e8e
+	dw $62e5, $4029, $1db7, $686e, $53d4, $0df1, $0ddc, $59c5
+	dw $4fc3, $6a8c, $4618, $092d, $7271, $4408, $784d, $2cd5
+	dw $75e6, $16a2, $70d3, $5c82, $5c62, $3eea, $300f, $14d4
+	dw $7693, $3721, $4248, $7fcb, $1a0a, $43e6, $49b7, $2689
+	dw $1bf0, $5412, $6edd, $705a, $63f5, $17e0, $2b1a, $12f1
+	dw $2b8a, $1351, $217a, $57f5, $3d50, $2fce, $79d2, $5bbc
+	dw $48d0, $110f, $720c, $2956, $1e6c, $313d, $19bf, $57cd
+	dw $6795, $0853, $6c03, $0cab, $2f3f, $42ca, $3b83, $07bd
+	dw $4e92, $4b75, $24d3, $1c17, $11e3, $2caa, $7b04, $3a58
+	dw $29e2, $0ca2, $6276, $702f, $3d15, $4922, $0dee, $011e
+	dw $2d85, $765b, $51e8, $7c7e, $66b7, $4510, $022f, $74c4
+	dw $47dd, $13f6, $4daa, $3c02, $7e4e, $3060, $0c79, $49b1
+	dw $6434, $0a1b, $3441, $2dad, $3784, $5e97, $66c3, $3481
+	dw $3d34, $1f48, $4eb4, $20e5, $24a8, $174c, $3ec8, $1e85
+	dw $3f6d, $144e, $4711, $5204, $6129, $16aa, $3487, $2a41
+	dw $7bd2, $4cd2, $2ee8, $56d9, $4c1f, $5df0, $68c2, $07ed
+	dw $2a3c, $47cd, $15cd, $5b25, $52c2, $53f1, $1b7f, $19f4
+	dw $3be6, $680c, $2fdb, $2d1e, $4af1, $3594, $5a8a, $6978
+	dw $7df0, $0cb0, $0c2c, $19ef, $5dac, $5655, $3ff0, $6acc
+	dw $4bdc, $79ae, $5b62, $1a37, $019a, $30c2, $4085, $11f9
+	dw $5214, $1051, $4622, $4e86, $0584, $46fe, $0a5f, $373a
+	dw $6062, $57b4, $5393, $4be3, $2ad7, $5342, $7359, $4b80
+	dw $4c76, $5548, $5fe4, $3848, $5027, $4857, $7792, $5cee
+	dw $6463, $3554, $22c3, $3724, $2ba7, $221d, $47eb, $6b5e
+	dw $7122, $436f, $45e6, $25d8, $15b1, $0608, $688c, $0cda
+	dw $490e, $3308, $0b86, $283b, $6345, $339d, $5f60, $6224
+
+FishingSineTable::
+	dw $0000, $0001, $0003, $0004, $0006, $0007, $0009, $000a ; 256 * sin(2 pi k / 1024), read by Fishing_ReadSine
+	dw $000c, $000e, $000f, $0011, $0012, $0014, $0015, $0017
+	dw $0019, $001a, $001c, $001d, $001f, $0020, $0022, $0024
+	dw $0025, $0027, $0028, $002a, $002b, $002d, $002e, $0030
+	dw $0031, $0033, $0035, $0036, $0038, $0039, $003b, $003c
+	dw $003e, $003f, $0041, $0042, $0044, $0045, $0047, $0048
+	dw $004a, $004b, $004d, $004e, $0050, $0051, $0053, $0054
+	dw $0056, $0057, $0059, $005a, $005c, $005d, $005f, $0060
+	dw $0061, $0063, $0064, $0066, $0067, $0069, $006a, $006c
+	dw $006d, $006e, $0070, $0071, $0073, $0074, $0075, $0077
+	dw $0078, $007a, $007b, $007c, $007e, $007f, $0080, $0082
+	dw $0083, $0084, $0086, $0087, $0088, $008a, $008b, $008c
+	dw $008e, $008f, $0090, $0092, $0093, $0094, $0095, $0097
+	dw $0098, $0099, $009b, $009c, $009d, $009e, $009f, $00a1
+	dw $00a2, $00a3, $00a4, $00a6, $00a7, $00a8, $00a9, $00aa
+	dw $00ab, $00ad, $00ae, $00af, $00b0, $00b1, $00b2, $00b3
+	dw $00b5, $00b6, $00b7, $00b8, $00b9, $00ba, $00bb, $00bc
+	dw $00bd, $00be, $00bf, $00c0, $00c1, $00c2, $00c3, $00c4
+	dw $00c5, $00c6, $00c7, $00c8, $00c9, $00ca, $00cb, $00cc
+	dw $00cd, $00ce, $00cf, $00d0, $00d1, $00d2, $00d3, $00d3
+	dw $00d4, $00d5, $00d6, $00d7, $00d8, $00d9, $00d9, $00da
+	dw $00db, $00dc, $00dd, $00dd, $00de, $00df, $00e0, $00e1
+	dw $00e1, $00e2, $00e3, $00e3, $00e4, $00e5, $00e6, $00e6
+	dw $00e7, $00e8, $00e8, $00e9, $00ea, $00ea, $00eb, $00eb
+	dw $00ec, $00ed, $00ed, $00ee, $00ee, $00ef, $00ef, $00f0
+	dw $00f1, $00f1, $00f2, $00f2, $00f3, $00f3, $00f4, $00f4
+	dw $00f4, $00f5, $00f5, $00f6, $00f6, $00f7, $00f7, $00f7
+	dw $00f8, $00f8, $00f9, $00f9, $00f9, $00fa, $00fa, $00fa
+	dw $00fb, $00fb, $00fb, $00fb, $00fc, $00fc, $00fc, $00fc
+	dw $00fd, $00fd, $00fd, $00fd, $00fe, $00fe, $00fe, $00fe
+	dw $00fe, $00fe, $00ff, $00ff, $00ff, $00ff, $00ff, $00ff
+	dw $00ff, $00ff, $00ff, $00ff, $00ff, $00ff, $00ff, $00ff
+	dw $0100, $00ff, $00ff, $00ff, $00ff, $00ff, $00ff, $00ff
+	dw $00ff, $00ff, $00ff, $00ff, $00ff, $00ff, $00ff, $00fe
+	dw $00fe, $00fe, $00fe, $00fe, $00fe, $00fd, $00fd, $00fd
+	dw $00fd, $00fc, $00fc, $00fc, $00fc, $00fb, $00fb, $00fb
+	dw $00fb, $00fa, $00fa, $00fa, $00f9, $00f9, $00f9, $00f8
+	dw $00f8, $00f7, $00f7, $00f7, $00f6, $00f6, $00f5, $00f5
+	dw $00f4, $00f4, $00f4, $00f3, $00f3, $00f2, $00f2, $00f1
+	dw $00f1, $00f0, $00ef, $00ef, $00ee, $00ee, $00ed, $00ed
+	dw $00ec, $00eb, $00eb, $00ea, $00ea, $00e9, $00e8, $00e8
+	dw $00e7, $00e6, $00e6, $00e5, $00e4, $00e3, $00e3, $00e2
+	dw $00e1, $00e1, $00e0, $00df, $00de, $00dd, $00dd, $00dc
+	dw $00db, $00da, $00d9, $00d9, $00d8, $00d7, $00d6, $00d5
+	dw $00d4, $00d3, $00d3, $00d2, $00d1, $00d0, $00cf, $00ce
+	dw $00cd, $00cc, $00cb, $00ca, $00c9, $00c8, $00c7, $00c6
+	dw $00c5, $00c4, $00c3, $00c2, $00c1, $00c0, $00bf, $00be
+	dw $00bd, $00bc, $00bb, $00ba, $00b9, $00b8, $00b7, $00b6
+	dw $00b5, $00b3, $00b2, $00b1, $00b0, $00af, $00ae, $00ad
+	dw $00ab, $00aa, $00a9, $00a8, $00a7, $00a6, $00a4, $00a3
+	dw $00a2, $00a1, $009f, $009e, $009d, $009c, $009b, $0099
+	dw $0098, $0097, $0095, $0094, $0093, $0092, $0090, $008f
+	dw $008e, $008c, $008b, $008a, $0088, $0087, $0086, $0084
+	dw $0083, $0082, $0080, $007f, $007e, $007c, $007b, $007a
+	dw $0078, $0077, $0075, $0074, $0073, $0071, $0070, $006e
+	dw $006d, $006c, $006a, $0069, $0067, $0066, $0064, $0063
+	dw $0061, $0060, $005f, $005d, $005c, $005a, $0059, $0057
+	dw $0056, $0054, $0053, $0051, $0050, $004e, $004d, $004b
+	dw $004a, $0048, $0047, $0045, $0044, $0042, $0041, $003f
+	dw $003e, $003c, $003b, $0039, $0038, $0036, $0035, $0033
+	dw $0031, $0030, $002e, $002d, $002b, $002a, $0028, $0027
+	dw $0025, $0024, $0022, $0020, $001f, $001d, $001c, $001a
+	dw $0019, $0017, $0015, $0014, $0012, $0011, $000f, $000e
+	dw $000c, $000a, $0009, $0007, $0006, $0004, $0003, $0001
+	dw $0000, $ffff, $fffd, $fffc, $fffa, $fff9, $fff7, $fff6
+	dw $fff4, $fff2, $fff1, $ffef, $ffee, $ffec, $ffeb, $ffe9
+	dw $ffe7, $ffe6, $ffe4, $ffe3, $ffe1, $ffe0, $ffde, $ffdc
+	dw $ffdb, $ffd9, $ffd8, $ffd6, $ffd5, $ffd3, $ffd2, $ffd0
+	dw $ffcf, $ffcd, $ffcb, $ffca, $ffc8, $ffc7, $ffc5, $ffc4
+	dw $ffc2, $ffc1, $ffbf, $ffbe, $ffbc, $ffbb, $ffb9, $ffb8
+	dw $ffb6, $ffb5, $ffb3, $ffb2, $ffb0, $ffaf, $ffad, $ffac
+	dw $ffaa, $ffa9, $ffa7, $ffa6, $ffa4, $ffa3, $ffa1, $ffa0
+	dw $ff9f, $ff9d, $ff9c, $ff9a, $ff99, $ff97, $ff96, $ff94
+	dw $ff93, $ff92, $ff90, $ff8f, $ff8d, $ff8c, $ff8b, $ff89
+	dw $ff88, $ff86, $ff85, $ff84, $ff82, $ff81, $ff80, $ff7e
+	dw $ff7d, $ff7c, $ff7a, $ff79, $ff78, $ff76, $ff75, $ff74
+	dw $ff72, $ff71, $ff70, $ff6e, $ff6d, $ff6c, $ff6b, $ff69
+	dw $ff68, $ff67, $ff65, $ff64, $ff63, $ff62, $ff61, $ff5f
+	dw $ff5e, $ff5d, $ff5c, $ff5a, $ff59, $ff58, $ff57, $ff56
+	dw $ff55, $ff53, $ff52, $ff51, $ff50, $ff4f, $ff4e, $ff4d
+	dw $ff4b, $ff4a, $ff49, $ff48, $ff47, $ff46, $ff45, $ff44
+	dw $ff43, $ff42, $ff41, $ff40, $ff3f, $ff3e, $ff3d, $ff3c
+	dw $ff3b, $ff3a, $ff39, $ff38, $ff37, $ff36, $ff35, $ff34
+	dw $ff33, $ff32, $ff31, $ff30, $ff2f, $ff2e, $ff2d, $ff2d
+	dw $ff2c, $ff2b, $ff2a, $ff29, $ff28, $ff27, $ff27, $ff26
+	dw $ff25, $ff24, $ff23, $ff23, $ff22, $ff21, $ff20, $ff1f
+	dw $ff1f, $ff1e, $ff1d, $ff1d, $ff1c, $ff1b, $ff1a, $ff1a
+	dw $ff19, $ff18, $ff18, $ff17, $ff16, $ff16, $ff15, $ff15
+	dw $ff14, $ff13, $ff13, $ff12, $ff12, $ff11, $ff11, $ff10
+	dw $ff0f, $ff0f, $ff0e, $ff0e, $ff0d, $ff0d, $ff0c, $ff0c
+	dw $ff0c, $ff0b, $ff0b, $ff0a, $ff0a, $ff09, $ff09, $ff09
+	dw $ff08, $ff08, $ff07, $ff07, $ff07, $ff06, $ff06, $ff06
+	dw $ff05, $ff05, $ff05, $ff05, $ff04, $ff04, $ff04, $ff04
+	dw $ff03, $ff03, $ff03, $ff03, $ff02, $ff02, $ff02, $ff02
+	dw $ff02, $ff02, $ff01, $ff01, $ff01, $ff01, $ff01, $ff01
+	dw $ff01, $ff01, $ff01, $ff01, $ff01, $ff01, $ff01, $ff01
+	dw $ff00, $ff01, $ff01, $ff01, $ff01, $ff01, $ff01, $ff01
+	dw $ff01, $ff01, $ff01, $ff01, $ff01, $ff01, $ff01, $ff02
+	dw $ff02, $ff02, $ff02, $ff02, $ff02, $ff03, $ff03, $ff03
+	dw $ff03, $ff04, $ff04, $ff04, $ff04, $ff05, $ff05, $ff05
+	dw $ff05, $ff06, $ff06, $ff06, $ff07, $ff07, $ff07, $ff08
+	dw $ff08, $ff09, $ff09, $ff09, $ff0a, $ff0a, $ff0b, $ff0b
+	dw $ff0c, $ff0c, $ff0c, $ff0d, $ff0d, $ff0e, $ff0e, $ff0f
+	dw $ff0f, $ff10, $ff11, $ff11, $ff12, $ff12, $ff13, $ff13
+	dw $ff14, $ff15, $ff15, $ff16, $ff16, $ff17, $ff18, $ff18
+	dw $ff19, $ff1a, $ff1a, $ff1b, $ff1c, $ff1d, $ff1d, $ff1e
+	dw $ff1f, $ff1f, $ff20, $ff21, $ff22, $ff23, $ff23, $ff24
+	dw $ff25, $ff26, $ff27, $ff27, $ff28, $ff29, $ff2a, $ff2b
+	dw $ff2c, $ff2d, $ff2d, $ff2e, $ff2f, $ff30, $ff31, $ff32
+	dw $ff33, $ff34, $ff35, $ff36, $ff37, $ff38, $ff39, $ff3a
+	dw $ff3b, $ff3c, $ff3d, $ff3e, $ff3f, $ff40, $ff41, $ff42
+	dw $ff43, $ff44, $ff45, $ff46, $ff47, $ff48, $ff49, $ff4a
+	dw $ff4b, $ff4d, $ff4e, $ff4f, $ff50, $ff51, $ff52, $ff53
+	dw $ff55, $ff56, $ff57, $ff58, $ff59, $ff5a, $ff5c, $ff5d
+	dw $ff5e, $ff5f, $ff61, $ff62, $ff63, $ff64, $ff65, $ff67
+	dw $ff68, $ff69, $ff6b, $ff6c, $ff6d, $ff6e, $ff70, $ff71
+	dw $ff72, $ff74, $ff75, $ff76, $ff78, $ff79, $ff7a, $ff7c
+	dw $ff7d, $ff7e, $ff80, $ff81, $ff82, $ff84, $ff85, $ff86
+	dw $ff88, $ff89, $ff8b, $ff8c, $ff8d, $ff8f, $ff90, $ff92
+	dw $ff93, $ff94, $ff96, $ff97, $ff99, $ff9a, $ff9c, $ff9d
+	dw $ff9f, $ffa0, $ffa1, $ffa3, $ffa4, $ffa6, $ffa7, $ffa9
+	dw $ffaa, $ffac, $ffad, $ffaf, $ffb0, $ffb2, $ffb3, $ffb5
+	dw $ffb6, $ffb8, $ffb9, $ffbb, $ffbc, $ffbe, $ffbf, $ffc1
+	dw $ffc2, $ffc4, $ffc5, $ffc7, $ffc8, $ffca, $ffcb, $ffcd
+	dw $ffcf, $ffd0, $ffd2, $ffd3, $ffd5, $ffd6, $ffd8, $ffd9
+	dw $ffdb, $ffdc, $ffde, $ffe0, $ffe1, $ffe3, $ffe4, $ffe6
+	dw $ffe7, $ffe9, $ffeb, $ffec, $ffee, $ffef, $fff1, $fff2
+	dw $fff4, $fff6, $fff7, $fff9, $fffa, $fffc, $fffd, $ffff
+	ds 5967, $00 ; $68b1
 

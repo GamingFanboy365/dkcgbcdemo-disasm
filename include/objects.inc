@@ -72,5 +72,18 @@ DEF FE_PlaySong       EQU $c94b
 DEF FE_OAMDMA         EQU $ff87
 
 ; Funky's Fishing's runtime in RAM (FISHING_RAM_NAMES in tools/hints.py)
+DEF Fishing_SerialHandler      EQU $cb00
+DEF Fishing_FarJump            EQU $cb9a
+DEF Fishing_FarReturn          EQU $cba8
+DEF Fishing_FarReturnKeepFlags EQU $cbb3
+DEF Fishing_CopyBytes          EQU $cbcc
+DEF Fishing_CopyBytesShort     EQU $cbd5
+DEF Fishing_FillBytes          EQU $cbdc
+DEF Fishing_FillBytesShort     EQU $cbe4
+DEF Fishing_LinkStoreReceived  EQU $cbea
+DEF Fishing_LinkSendNext       EQU $cc00
+DEF Fishing_Quit               EQU $cc22
+DEF Fishing_ReadSine           EQU $cc33
+DEF Fishing_STATScroll         EQU $cc4f
 
 ENDC

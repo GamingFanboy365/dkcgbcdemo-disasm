@@ -1386,19 +1386,19 @@ Anim_Enemy_HandleContact_4::
 	anim_frame Frame_Enemy_HandleContact_5
 	anim_jump Anim_Enemy_HandleContact_4
 
-Anim_Krusha_1::
+Anim_Klump_1::
 	anim_speed 3
 
-Anim_Krusha_2::
-	anim_frame Frame_Krusha_2
-	anim_frame Frame_Krusha_3
-	anim_frame Frame_Krusha_4
-	anim_frame Frame_Krusha_5
-	anim_frame Frame_Krusha_6
-	anim_frame Frame_Krusha_7
-	anim_frame Frame_Krusha_8
-	anim_frame Frame_Krusha_9
-	anim_jump Anim_Krusha_2
+Anim_Klump_2::
+	anim_frame Frame_Klump_2
+	anim_frame Frame_Klump_3
+	anim_frame Frame_Klump_4
+	anim_frame Frame_Klump_5
+	anim_frame Frame_Klump_6
+	anim_frame Frame_Klump_7
+	anim_frame Frame_Klump_8
+	anim_frame Frame_Klump_9
+	anim_jump Anim_Klump_2
 
 Anim_Obj_TurnAround_3::
 	anim_speed 2
@@ -1406,29 +1406,29 @@ Anim_Obj_TurnAround_3::
 	anim_xor_attr $20
 	anim_frame Frame_Obj_TurnAround_3
 	anim_clear_flag
-	anim_jump Anim_Krusha_1
+	anim_jump Anim_Klump_1
 
-Anim_Gnawty_Touch_1::
+Anim_Klump_Touch_1::
 	anim_speed 2
-	anim_frame Frame_Gnawty_Touch_1
-	anim_frame Frame_Gnawty_Touch_2
-	anim_frame Frame_Gnawty_Touch_3
-	anim_frame Frame_Gnawty_Touch_4
-	anim_frame Frame_Gnawty_Touch_5
-	anim_frame Frame_Gnawty_Touch_6
+	anim_frame Frame_Klump_Touch_1
+	anim_frame Frame_Klump_Touch_2
+	anim_frame Frame_Klump_Touch_3
+	anim_frame Frame_Klump_Touch_4
+	anim_frame Frame_Klump_Touch_5
+	anim_frame Frame_Klump_Touch_6
 
-Anim_Gnawty_Touch_2::
-	anim_frame Frame_Gnawty_Touch_7
-	anim_jump Anim_Gnawty_Touch_2
+Anim_Klump_Touch_2::
+	anim_frame Frame_Klump_Touch_7
+	anim_jump Anim_Klump_Touch_2
 
-Anim_Krusha_3::
+Anim_Klump_3::
 	anim_sfx 2, $4e
 	anim_speed 2
 	anim_clear_flag
 
-Anim_Krusha_4::
-	anim_frame Frame_Krusha_1
-	anim_jump Anim_Krusha_4
+Anim_Klump_4::
+	anim_frame Frame_Klump_1
+	anim_jump Anim_Klump_4
 
 Anim_RunNeckyScript_1::
 	anim_speed 10
@@ -1679,21 +1679,21 @@ Anim_Enemy_HandleContact_10::
 	anim_frame Frame_Enemy_HandleContact_22
 	anim_jump Anim_Enemy_HandleContact_10
 
-Anim_Klump2_1::
+Anim_Krusha2_1::
 	anim_speed 5
 
-Anim_Klump2_2::
-	anim_frame Frame_Klump2_1
-	anim_frame Frame_Klump2_2
-	anim_frame Frame_Klump2_3
-	anim_frame Frame_Klump2_4
-	anim_frame Frame_Klump2_5
-	anim_frame Frame_Klump2_6
-	anim_frame Frame_Klump2_7
-	anim_frame Frame_Klump2_8
-	anim_frame Frame_Klump2_9
-	anim_frame Frame_Klump2_10
-	anim_jump Anim_Klump2_2
+Anim_Krusha2_2::
+	anim_frame Frame_Krusha2_1
+	anim_frame Frame_Krusha2_2
+	anim_frame Frame_Krusha2_3
+	anim_frame Frame_Krusha2_4
+	anim_frame Frame_Krusha2_5
+	anim_frame Frame_Krusha2_6
+	anim_frame Frame_Krusha2_7
+	anim_frame Frame_Krusha2_8
+	anim_frame Frame_Krusha2_9
+	anim_frame Frame_Krusha2_10
+	anim_jump Anim_Krusha2_2
 
 Anim_Obj_TurnAround_6::
 	anim_speed 5
@@ -1703,34 +1703,34 @@ Anim_Obj_TurnAround_6::
 	anim_frame Frame_Obj_TurnAround_13
 	anim_frame Frame_Obj_TurnAround_12
 	anim_clear_flag
-	anim_jump Anim_Klump2_1
+	anim_jump Anim_Krusha2_1
 
-Anim_Klump_Touch_1::
+Anim_Krusha_Touch_1::
 	anim_speed 5
-	anim_frame Frame_Klump_Touch_1
-	anim_frame Frame_Klump_Touch_2
-	anim_frame Frame_Klump_Touch_3
-	anim_frame Frame_Klump_Touch_4
-	anim_frame Frame_Klump_Touch_5
+	anim_frame Frame_Krusha_Touch_1
+	anim_frame Frame_Krusha_Touch_2
+	anim_frame Frame_Krusha_Touch_3
+	anim_frame Frame_Krusha_Touch_4
+	anim_frame Frame_Krusha_Touch_5
 
-Anim_Klump_Touch_2::
-	anim_frame Frame_Klump_Touch_6
-	anim_jump Anim_Klump_Touch_2
+Anim_Krusha_Touch_2::
+	anim_frame Frame_Krusha_Touch_6
+	anim_jump Anim_Krusha_Touch_2
 
-Anim_Klump2_3::
+Anim_Krusha2_3::
 	anim_clear_flag
 	anim_sfx 2, $46
 	anim_speed 5
-	anim_frame Frame_Klump2_11
-	anim_frame Frame_Klump2_12
-	anim_frame Frame_Klump2_13
+	anim_frame Frame_Krusha2_11
+	anim_frame Frame_Krusha2_12
+	anim_frame Frame_Krusha2_13
 	anim_sfx 2, $46
 	anim_speed 10
 
-Anim_Klump2_4::
-	anim_frame Frame_Klump2_14
-	anim_frame Frame_Klump2_15
-	anim_jump Anim_Klump2_4
+Anim_Krusha2_4::
+	anim_frame Frame_Krusha2_14
+	anim_frame Frame_Krusha2_15
+	anim_jump Anim_Krusha2_4
 
 Anim_Touch_Enemy_1::
 	anim_speed 5
@@ -4765,8 +4765,8 @@ LevelDesc_OilDrumAlley::
 	db $00
 	dw BGPaletteSet_48 ; BG palettes
 	dw ObjPalPreload_80_5c38 ; OBJ palettes to preload
-	dw MapHeader_04_669a, LevelObjects_0b_7037 ; map header (LoadMap), level objects (LoadLevelObjects)
-	db BANK(LevelObjects_0b_7037) ; bank of the level objects
+	dw MapHeader_04_669a, LevelObjects_OilDrumAlley ; map header (LoadMap), level objects (LoadLevelObjects)
+	db BANK(LevelObjects_OilDrumAlley) ; bank of the level objects
 	db $12, $00
 
 LevelDesc_BlackoutBasement::
@@ -6360,5 +6360,437 @@ MapHeader_04_6b6e::
 	dw BGTiles_LevelTable_2 ; tileset
 	db BANK(LevelMap_LevelTable_14)
 	dw LevelMap_LevelTable_14, LevelMap_LevelTable_15, LevelMap_LevelTable_13 ; block numbers, block attributes, terrain
-	INCBIN "baserom.gbc", $012b7d, $1483 ; $6b7d
+
+MapPatch_BuriedItem_14::
+	db $03, $05, 1, 1 ; block x, y, width, height
+	db $9c, $02, $01
+
+MapPatch_BlackDrum_34::
+	db $0d, $05, 1, 2 ; block x, y, width, height
+	db $08, $05, $00
+	db $f8, $00, $00
+
+MapPatch_BreakableWall_24::
+	db $2d, $03, 1, 3 ; block x, y, width, height
+	db $a2, $05, $18
+	db $b2, $05, $0f
+	db $c2, $05, $5f
+
+MapPatch_BuriedItem_15::
+	db $2f, $04, 1, 2 ; block x, y, width, height
+	db $18, $00, $0a
+	db $28, $00, $5f
+
+MapPatch_BuriedItem_17::
+	db $45, $0a, 1, 1 ; block x, y, width, height
+	db $9c, $02, $01
+
+MapPatch_BuriedItem_18::
+	db $4e, $06, 1, 1 ; block x, y, width, height
+	db $9c, $02, $01
+
+MapPatch_BuriedItem_19::
+	db $77, $06, 1, 2 ; block x, y, width, height
+	db $18, $00, $0a
+	db $28, $00, $5f
+
+MapPatch_BreakableWall_25::
+	db $9f, $08, 1, 3 ; block x, y, width, height
+	db $6e, $02, $05
+	db $7e, $02, $05
+	db $7c, $02, $b4
+
+MapPatch_BuriedItem_20::
+	db $ac, $07, 1, 2 ; block x, y, width, height
+	db $18, $00, $0a
+	db $28, $00, $5f
+
+MapPatch_BuriedItem_16::
+	db $f4, $0b, 1, 1 ; block x, y, width, height
+	db $9c, $02, $01
+
+MapPatch_BlackDrum_35::
+	db $16, $06, 1, 2 ; block x, y, width, height
+	db $ca, $00, $00
+	db $d6, $00, $01
+
+MapPatch_BlackDrum_36::
+	db $20, $06, 1, 2 ; block x, y, width, height
+	db $94, $00, $13
+	db $a4, $00, $17
+
+MapPatch_BlackDrum_37::
+	db $32, $02, 1, 2 ; block x, y, width, height
+	db $6a, $02, $00
+	db $7a, $02, $1a
+
+MapPatch_BlackDrum_38::
+	db $35, $01, 1, 2 ; block x, y, width, height
+	db $6e, $01, $00
+	db $7e, $01, $1f
+
+MapPatch_BlackDrum_39::
+	db $3d, $02, 1, 2 ; block x, y, width, height
+	db $24, $01, $0b
+	db $34, $01, $0c
+
+MapPatch_BlackDrum_40::
+	db $40, $05, 1, 2 ; block x, y, width, height
+	db $24, $01, $0b
+	db $34, $01, $0c
+
+MapPatch_BlackDrum_41::
+	db $43, $08, 1, 2 ; block x, y, width, height
+	db $24, $01, $0b
+	db $34, $01, $0c
+
+MapPatch_BuriedItem_23::
+	db $09, $08, 1, 1 ; block x, y, width, height
+	db $e2, $00, $08
+
+MapPatch_BreakableWall_2::
+	db $55, $08, 1, 2 ; block x, y, width, height
+	db $ae, $03, $41
+	db $be, $03, $40
+
+MapPatch_OpenedWall_2::
+	db $61, $05, 1, 2 ; block x, y, width, height
+	db $8e, $03, $4a
+	db $9e, $03, $4b
+
+MapPatch_BreakableWall_3::
+	db $66, $09, 1, 2 ; block x, y, width, height
+	db $ae, $03, $41
+	db $be, $03, $40
+
+MapPatch_BuriedItem_24::
+	db $67, $08, 1, 2 ; block x, y, width, height
+	db $2c, $02, $4f
+	db $0e, $02, $f9
+
+MapPatch_BuriedItem_10::
+	db $a5, $02, 1, 1 ; block x, y, width, height
+	db $2c, $02, $4f
+
+MapPatch_BuriedItem_11::
+	db $ad, $02, 1, 1 ; block x, y, width, height
+	db $2c, $02, $4f
+
+MapPatch_BreakableWall_14::
+	db $b6, $0a, 1, 2 ; block x, y, width, height
+	db $0c, $07, $81
+	db $1c, $07, $06
+
+MapPatch_BreakableWall_13::
+	db $9e, $09, 1, 2 ; block x, y, width, height
+	db $26, $07, $a8
+	db $36, $07, $a7
+
+MapPatch_BreakableWall_16::
+	db $c6, $06, 1, 2 ; block x, y, width, height
+	db $4c, $07, $9a
+	db $5c, $07, $42
+
+MapPatch_BreakableWall_15::
+	db $bb, $08, 1, 2 ; block x, y, width, height
+	db $2c, $07, $a1
+	db $3c, $07, $be
+
+MapPatch_Entrance_5::
+	db $45, $07, 2, 2 ; block x, y, width, height
+	db $74, $03, $00, $40, $06, $d1
+	db $30, $06, $a8, $50, $06, $f9
+
+MapPatch_Unused_1::
+	db $67, $05, 2, 2 ; block x, y, width, height
+	db $a8, $06, $f2, $b8, $06, $00
+	db $36, $03, $f9, $c8, $06, $00
+
+MapPatch_BuriedItem_25::
+	db $85, $06, 1, 1 ; block x, y, width, height
+	db $3a, $06, $d9
+
+MapPatch_BuriedItem_26::
+	db $8e, $05, 1, 1 ; block x, y, width, height
+	db $2c, $02, $e9
+
+MapPatch_BuriedItem_27::
+	db $0d, $07, 1, 1 ; block x, y, width, height
+	db $e2, $00, $08
+
+MapPatch_Entrance_7::
+	db $6b, $08, 2, 2 ; block x, y, width, height
+	db $74, $03, $00, $92, $06, $aa
+	db $30, $06, $a8, $50, $06, $a9
+
+MapPatch_Unused_2::
+	db $7c, $05, 1, 2 ; block x, y, width, height
+	db $ae, $03, $c1
+	db $be, $03, $40
+
+MapPatch_BreakableWall_4::
+	db $8d, $06, 1, 2 ; block x, y, width, height
+	db $ae, $03, $c1
+	db $be, $03, $40
+
+MapPatch_Unused_3::
+	db $91, $06, 1, 2 ; block x, y, width, height
+	db $d4, $06, $a1
+	db $e4, $06, $a0
+
+MapPatch_BuriedItem_28::
+	db $aa, $09, 1, 1 ; block x, y, width, height
+	db $e2, $00, $08
+
+MapPatch_BreakableWall_5::
+	db $1c, $07, 1, 2 ; block x, y, width, height
+	db $ba, $06, $43
+	db $ca, $06, $17
+
+MapPatch_BreakableWall_6::
+	db $67, $08, 1, 2 ; block x, y, width, height
+	db $ec, $07, $38
+	db $ac, $06, $47
+
+MapPatch_BreakableWall_7::
+	db $3b, $07, 1, 2 ; block x, y, width, height
+	db $de, $06, $32
+	db $ac, $06, $47
+
+MapPatch_BreakableWall_18::
+	db $40, $06, 1, 2 ; block x, y, width, height
+	db $cc, $06, $48
+	db $ee, $06, $30
+
+MapPatch_BreakableWall_19::
+	db $7a, $07, 1, 2 ; block x, y, width, height
+	db $86, $06, $94
+	db $96, $06, $44
+
+MapPatch_BreakableWall_20::
+	db $8a, $0a, 1, 2 ; block x, y, width, height
+	db $de, $06, $48
+	db $ee, $06, $da
+
+MapPatch_BreakableWall_21::
+	db $fe, $0c, 1, 2 ; block x, y, width, height
+	db $86, $06, $50
+	db $ca, $06, $21
+
+MapPatch_BreakableWall_22::
+	db $01, $36, 1, 1 ; block x, y, width, height
+	db $42, $00, $0b
+
+MapPatch_BreakableWall_23::
+	db $22, $41, 1, 1 ; block x, y, width, height
+	db $42, $00, $00
+
+MapPatch_BuriedItem_13::
+	db $08, $1e, 1, 1 ; block x, y, width, height
+	db $c0, $07, $05
+
+MapPatch_BuriedItem_21::
+	db $6f, $08, 1, 1 ; block x, y, width, height
+	db $9c, $02, $01
+
+MapPatch_BuriedItem_22::
+	db $e5, $07, 1, 1 ; block x, y, width, height
+	db $9c, $02, $01
+
+MapPatch_BreakableWall_26::
+	db $11, $86, 1, 3 ; block x, y (second layer), width, height
+	db $8e, $05, $46
+	db $9e, $05, $0c
+	db $ae, $05, $0d
+
+MapPatch_BuriedItem_5::
+	db $22, $05, 1, 1 ; block x, y, width, height
+	db $46, $02, $14
+
+MapPatch_BuriedItem_6::
+	db $59, $07, 1, 1 ; block x, y, width, height
+	db $14, $00, $14
+
+MapPatch_BuriedItem_7::
+	db $c9, $06, 1, 1 ; block x, y, width, height
+	db $02, $02, $01
+
+MapPatch_BreakableWall_10::
+	db $58, $06, 1, 2 ; block x, y, width, height
+	db $02, $00, $23
+	db $12, $00, $3f
+
+MapPatch_BreakableWall_11::
+	db $cd, $03, 2, 2 ; block x, y, width, height
+	db $3a, $04, $49, $3c, $04, $4a
+	db $4a, $04, $42, $4c, $04, $4c
+
+MapPatch_BuriedItem_8::
+	db $33, $07, 1, 1 ; block x, y, width, height
+	db $02, $02, $2f
+
+MapPatch_BreakableWall_12::
+	db $f6, $06, 1, 2 ; block x, y, width, height
+	db $1e, $04, $3d
+	db $2e, $04, $3c
+
+MapPatch_BuriedItem_9::
+	db $e4, $07, 1, 1 ; block x, y, width, height
+	db $46, $02, $14
+
+MapPatch_BreakableWall_8::
+	db $7b, $06, 1, 2 ; block x, y, width, height
+	db $e8, $06, $6d
+	db $f8, $06, $38
+
+MapPatch_BlackDrum_22::
+	db $0e, $07, 2, 2 ; block x, y, width, height
+	db $ea, $03, $1c, $3a, $04, $2d
+	db $fa, $03, $2a, $4a, $04, $2c
+
+MapPatch_BlackDrum_14::
+	db $19, $05, 2, 2 ; block x, y, width, height
+	db $06, $03, $00, $e0, $03, $0a
+	db $16, $03, $21, $f0, $03, $22
+
+MapPatch_BlackDrum_7::
+	db $22, $07, 2, 2 ; block x, y, width, height
+	db $58, $00, $00, $be, $03, $0c
+	db $18, $00, $01, $ce, $03, $0b
+
+MapPatch_BlackDrum_15::
+	db $27, $05, 2, 2 ; block x, y, width, height
+	db $ea, $03, $02, $3a, $04, $2d
+	db $fa, $03, $2a, $4a, $04, $2c
+
+MapPatch_BlackDrum_16::
+	db $2f, $06, 2, 1 ; block x, y, width, height
+	db $50, $03, $0d, $40, $02, $0e
+
+MapPatch_BlackDrum_17::
+	db $38, $03, 1, 2 ; block x, y, width, height
+	db $4a, $00, $00
+	db $c2, $00, $26
+
+MapPatch_BlackDrum_23::
+	db $3d, $06, 2, 2 ; block x, y, width, height
+	db $ea, $03, $02, $3a, $04, $2d
+	db $fa, $03, $2a, $4a, $04, $2c
+
+MapPatch_BlackDrum_20::
+	db $47, $03, 1, 2 ; block x, y, width, height
+	db $be, $01, $00
+	db $ce, $01, $23
+
+MapPatch_BlackDrum_18::
+	db $53, $04, 1, 2 ; block x, y, width, height
+	db $5a, $00, $00
+	db $c8, $01, $01
+
+MapPatch_BlackDrum_21::
+	db $77, $06, 1, 2 ; block x, y, width, height
+	db $b6, $01, $00
+	db $c6, $01, $17
+
+MapPatch_BlackDrum_19::
+	db $8c, $06, 1, 2 ; block x, y, width, height
+	db $b2, $01, $00
+	db $c2, $01, $16
+
+MapPatch_BlackDrum_13::
+	db $98, $06, 1, 2 ; block x, y, width, height
+	db $b6, $01, $00
+	db $c6, $01, $17
+
+MapPatch_BlackDrum_12::
+	db $b1, $07, 1, 2 ; block x, y, width, height
+	db $b2, $01, $00
+	db $c2, $01, $16
+
+MapPatch_Unused_4::
+	db $14, $86, 2, 2 ; block x, y (second layer), width, height
+	db $ea, $03, $1c, $3a, $04, $2d
+	db $fa, $03, $2a, $4a, $04, $2c
+
+MapPatch_Unused_5::
+	db $16, $86, 2, 2 ; block x, y (second layer), width, height
+	db $ea, $03, $1c, $3a, $04, $2d
+	db $fa, $03, $2a, $4a, $04, $2c
+
+MapPatch_Unused_6::
+	db $18, $86, 2, 2 ; block x, y (second layer), width, height
+	db $ea, $03, $1c, $3a, $04, $2d
+	db $fa, $03, $2a, $4a, $04, $2c
+
+MapPatch_Unused_7::
+	db $1a, $86, 2, 2 ; block x, y (second layer), width, height
+	db $ea, $03, $1c, $3a, $04, $2d
+	db $fa, $03, $2a, $4a, $04, $2c
+
+MapPatch_BreakableWall_27::
+	db $d4, $09, 1, 2 ; block x, y, width, height
+	db $34, $07, $0c
+	db $44, $07, $22
+
+MapPatch_BreakableWall_28::
+	db $bb, $0c, 1, 1 ; block x, y, width, height
+	db $ea, $06, $0c
+
+MapPatch_BreakableWall_9::
+	db $57, $08, 2, 2 ; block x, y, width, height
+	db $80, $01, $36, $82, $01, $37
+	db $90, $01, $35, $92, $01, $6a
+
+MapPatch_BuriedItem_3::
+	db $23, $07, 1, 1 ; block x, y, width, height
+	db $cc, $01, $06
+
+MapPatch_BuriedItem_4::
+	db $87, $08, 1, 1 ; block x, y, width, height
+	db $12, $03, $3c
+
+MapPatch_Unused_8::
+	db $2e, $06, 2, 2 ; block x, y, width, height
+	db $f0, $01, $00, $f2, $01, $13
+	db $f4, $01, $12, $f6, $01, $ff
+
+MapPatch_BuriedItem_12::
+	db $b6, $05, 1, 1 ; block x, y, width, height
+	db $8a, $02, $5d
+
+MapPatch_BreakableWall_17::
+	db $2e, $06, 2, 2 ; block x, y, width, height
+	db $f0, $01, $00, $f2, $01, $13
+	db $f4, $01, $12, $f6, $01, $ff
+
+MapPatch_BreakableWall_29::
+	db $05, $01, 1, 3 ; block x, y, width, height
+	db $ca, $00, $00
+	db $c8, $00, $00
+	db $c6, $00, $03
+
+MapPatch_BuriedItem_29::
+	db $04, $04, 1, 1 ; block x, y, width, height
+	db $c0, $01, $03
+
+MapPatch_BuriedItem_36::
+	db $03, $04, 1, 1 ; block x, y, width, height
+	db $c0, $01, $03
+
+MapPatch_BuriedItem_37::
+	db $04, $04, 1, 1 ; block x, y, width, height
+	db $c0, $01, $03
+
+MapPatch_BuriedItem_30::
+	db $02, $04, 1, 1 ; block x, y, width, height
+	db $c0, $01, $03
+
+MapPatch_BuriedItem_31::
+	db $03, $04, 1, 1 ; block x, y, width, height
+	db $c0, $01, $03
+
+MapPatch_BuriedItem_32::
+	db $04, $04, 1, 1 ; block x, y, width, height
+	db $c0, $01, $03
+	ds 4316, $00 ; $6f24
 

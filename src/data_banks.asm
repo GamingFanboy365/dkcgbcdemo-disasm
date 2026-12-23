@@ -218,12 +218,6 @@ SECTION "Bank $ee", ROMX[$4000], BANK[$ee]
 SECTION "Bank $ef", ROMX[$4000], BANK[$ef]
 	ds $4000, $00
 
-SECTION "Bank $f7", ROMX[$4000], BANK[$f7]
-	INCBIN "baserom.gbc", $f7 * $4000, $4000
-
-SECTION "Bank $f8", ROMX[$4000], BANK[$f8]
-	INCBIN "baserom.gbc", $f8 * $4000, $4000
-
 SECTION "Bank $f9", ROMX[$4000], BANK[$f9]
 	ds $4000, $00
 

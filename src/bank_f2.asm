@@ -292,7 +292,7 @@ FE_MakeFlag_MoveRight::
 
 
 FE_MakeFlag_LoadKey::
-	ld hl, $4a41
+	ld hl, MenuItemRecords
 	ld a, [wFE_FlagKey]
 	add a, a
 	ld c, a
@@ -319,7 +319,7 @@ FE_MakeFlag_TypeKey::
 	ld a, [wFE_FlagKey]
 	ld c, a
 	ld b, $00
-	ld hl, $4ba9
+	ld hl, MenuItemBytes
 	add hl, bc
 	ld a, [hl]
 	push af
@@ -832,7 +832,7 @@ FE_MakeFlag_DarknessMenu::
 	call FE_SlideSpritesRight
 	call FE_MakeFlag_OpenDarkness
 	call FE_MakeFlag_DarknessInput
-	call FE_SlideSpritesDownScroll
+	call FE_SlideSpritesRightScroll
 	ld a, BANK(FE_ClearOAM)
 	ld hl, FE_ClearOAM
 	call FarCall_A_HL
@@ -901,12 +901,12 @@ FE_MakeFlag_DarknessInput::
 	call FE_MakeFlag_OpenDarkness
 	jr FE_MakeFlag_DarknessInput
 
-	db $c9
-
+.unreached_466d:
+	db $c9 ; ret, never reached
 
 FE_MakeFlag_PrintMenu::
 	call FE_PrintMenuInput
-	call FE_SlideSpritesDownScroll
+	call FE_SlideSpritesRightScroll
 	ldh a, [hFE_JoyInput]
 	bit 1, a
 	ret nz
@@ -917,8 +917,8 @@ FE_MakeFlag_PrintMenu::
 	pop hl
 	ret
 
-	db $c6, $18
-
+.unreached_4682:
+	db $c6, $18 ; add a, $18, never reached
 .check_text:
 	ld a, [wFE_FlagText1]
 	cp $87
@@ -1019,7 +1019,7 @@ FE_MakeFlag_PrintMenu::
 	jp FE_MakeFlag_Menu
 
 
-FE_SlideSpritesUpScroll::
+FE_SlideSpritesLeftScroll::
 	ld a, $20
 .loop_476e:
 	push af
@@ -1050,7 +1050,7 @@ FE_SlideSpritesUpScroll::
 	ret
 
 
-FE_SlideSpritesDownScroll::
+FE_SlideSpritesRightScroll::
 	ld a, $20
 .loop_479b:
 	push af
@@ -1114,14 +1114,14 @@ FE_MakeFlag_OpenDarkness::
 	ld a, BANK(FE_MenuCursorHighlight)
 	ld hl, FE_MenuCursorHighlight
 	call FarCall_A_HL
-	call FE_SlideSpritesUpScroll
+	call FE_SlideSpritesLeftScroll
 	ret
 
 
 FE_MakeFlag_OpenPrintChoice::
 	xor a
 	ld [wFE_MenuCursor], a
-	call FE_SlideSpritesDownScroll
+	call FE_SlideSpritesRightScroll
 	ld a, $03
 	ld [wFE_MenuChoice], a
 	ld a, BANK(FE_ClearOAM)
@@ -1152,7 +1152,7 @@ FE_MakeFlag_OpenPrintChoice::
 	ld a, BANK(FE_MenuCursorHighlight)
 	ld hl, FE_MenuCursorHighlight
 	call FarCall_A_HL
-	call FE_SlideSpritesUpScroll
+	call FE_SlideSpritesLeftScroll
 	ret
 
 
@@ -1416,8 +1416,75 @@ FE_TurnChoiceLeft::
 	ld [wFE_Choice], a
 	ret
 
-	INCBIN "baserom.gbc", $3c8a41, $01a4 ; $4a41
 
+MenuItemRecords::
+	db $08, $10, 50, 10, $ff, 1 ; 0: A; x, y, key to go to on up, down, left, right
+	db $18, $10, 51, 11, 0, 2 ; 1: B
+	db $28, $10, 52, 12, 1, 3 ; 2: C
+	db $38, $10, 53, 13, 2, 4 ; 3: D
+	db $48, $10, 54, 14, 3, 5 ; 4: E
+	db $58, $10, 45, 15, 4, 6 ; 5: F
+	db $68, $10, 56, 16, 5, 7 ; 6: G
+	db $78, $10, 47, 17, 6, 8 ; 7: H
+	db $88, $10, 48, 18, 7, 9 ; 8: I
+	db $98, $10, 49, 19, 8, 10 ; 9: J
+	db $08, $20, 0, 30, 9, 11 ; 10: K
+	db $18, $20, 1, 21, 10, 12 ; 11: L
+	db $28, $20, 2, 22, 11, 13 ; 12: M
+	db $38, $20, 3, 23, 12, 14 ; 13: N
+	db $48, $20, 4, 24, 13, 15 ; 14: O
+	db $58, $20, 5, 25, 14, 16 ; 15: P
+	db $68, $20, 6, 26, 15, 17 ; 16: Q
+	db $78, $20, 7, 37, 16, 18 ; 17: R
+	db $88, $20, 8, 28, 17, 19 ; 18: S
+	db $98, $20, 9, 39, 18, 21 ; 19: T
+	db $08, $30, 10, 30, 19, 21 ; 20: $20
+	db $18, $30, 11, 31, 19, 22 ; 21: U
+	db $28, $30, 12, 32, 21, 23 ; 22: V
+	db $38, $30, 13, 33, 22, 24 ; 23: W
+	db $48, $30, 14, 34, 23, 25 ; 24: X
+	db $58, $30, 15, 35, 24, 26 ; 25: Y
+	db $68, $30, 16, 36, 25, 28 ; 26: Z
+	db $78, $30, 17, 37, 25, 30 ; 27: $20
+	db $88, $30, 8, 38, 26, 30 ; 28: $20; up skips a row (18 in the retail game)
+	db $98, $30, 9, $ff, 18, 20 ; 29: $20
+	db $08, $40, 10, 40, 28, 31 ; 30: 1
+	db $18, $40, 21, 41, 30, 32 ; 31: 2
+	db $28, $40, 22, 42, 31, 33 ; 32: 3
+	db $38, $40, 23, 43, 32, 34 ; 33: 4
+	db $48, $40, 24, 44, 33, 35 ; 34: 5
+	db $58, $40, 25, 45, 34, 36 ; 35: 6
+	db $68, $40, 26, 46, 35, 37 ; 36: 7
+	db $78, $40, 17, 47, 36, 38 ; 37: 8
+	db $88, $40, 28, 48, 37, 39 ; 38: 9
+	db $98, $40, 19, 49, 38, 40 ; 39: 0
+	db $08, $50, 30, 50, 39, 41 ; 40: $c4
+	db $18, $50, 31, 51, 40, 42 ; 41: $c1
+	db $28, $50, 32, 52, 41, 43 ; 42: $c0
+	db $38, $50, 33, 53, 42, 44 ; 43: $c9
+	db $48, $50, 34, 54, 43, 45 ; 44: $c8
+	db $58, $50, 35, 5, 44, 46 ; 45: $cd
+	db $68, $50, 36, 56, 45, 47 ; 46: $cc
+	db $78, $50, 37, 7, 46, 48 ; 47: $d6
+	db $88, $50, 38, 8, 47, 49 ; 48: $d3
+	db $98, $50, 39, 9, 48, 50 ; 49: $d2
+	db $08, $60, 40, 0, 49, 51 ; 50: $dc
+	db $18, $60, 41, 1, 50, 52 ; 51: $da
+	db $28, $60, 42, 2, 51, 53 ; 52: $d9
+	db $38, $60, 43, 3, 52, 54 ; 53: $d1
+	db $48, $60, 44, 4, 53, 56 ; 54: $c7
+	db $58, $60, 45, 5, 54, 56 ; 55: $20
+	db $68, $60, 46, 6, 54, $ff ; 56: $df
+	db $78, $60, 47, 7, 56, 58 ; 57: $20
+	db $88, $60, 48, 8, 57, 59 ; 58: $20
+	db $98, $60, 49, 9, 58, $ff ; 59: $20
+
+MenuItemBytes::
+	db $41, $42, $43, $44, $45, $46, $47, $48, $49, $4a, $4b, $4c
+	db $4d, $4e, $4f, $50, $51, $52, $53, $54, $20, $55, $56, $57
+	db $58, $59, $5a, $20, $20, $20, $31, $32, $33, $34, $35, $36
+	db $37, $38, $39, $30, $c4, $c1, $c0, $c9, $c8, $cd, $cc, $d6
+	db $d3, $d2, $dc, $da, $d9, $d1, $c7, $20, $df, $20, $20, $20
 
 FE_MakeFlag_PrintBanner::
 	call FE_MakeFlag_SetUpLines
@@ -1895,7 +1962,7 @@ FE_DrawBigLetter::
 	add hl, hl
 	add hl, hl
 	add hl, hl
-	ld bc, $51a9
+	ld bc, LetterPieces
 	add hl, bc
 	ld a, [hli]
 	ldh [hFE_Scratch], a
@@ -2768,8 +2835,20 @@ FE_IR_Delay::
 .return:
 	ret
 
-	INCBIN "baserom.gbc", $3ca662, $0030 ; $6662
 
+PictureScreens::
+	db $90, 0, 0, 0 ; one-player Crosshair Cranky; compare; picture, kind of result, 2 not read
+	db $90, 0, 0, 0 ; one-player Crosshair Cranky; compare
+	db $90, 0, 1, 3 ; one-player Crosshair Cranky; compare
+	db $90, 0, 0, 0 ; one-player Crosshair Cranky; compare
+	db $90, 0, 0, 0 ; one-player Crosshair Cranky; compare
+	db $90, 1, 1, 8 ; Funky's Fishing, Hi-Score; game over
+	db $60, 2, 2, 0 ; link Crosshair Cranky; two scores
+	db $60, 2, 2, 0 ; link Crosshair Cranky; two scores
+	db $60, 2, 2, 0 ; link Crosshair Cranky; two scores
+	db $60, 2, 2, 0 ; link Crosshair Cranky; two scores
+	db $60, 3, 0, 0 ; link Crosshair Cranky; zero
+	db $60, 2, 2, 8 ; link Fishing; two scores
 
 FE_LinkGameResults::
 	ld a, $00
@@ -2779,7 +2858,7 @@ FE_LinkGameResults::
 	ld a, e
 	add a, a
 	add a, a
-	ld hl, $6662
+	ld hl, PictureScreens
 	add a, l
 	ld l, a
 	jr nc, .skip_66a2
@@ -3150,8 +3229,8 @@ FE_DrawText_YouLose::
 	call FarCall_A_HL
 	ret
 
-	db $c9
-
+.unreached_6944:
+	db $c9 ; ret, never reached
 
 FE_DrawText_GameOver::
 	ld a, $0f
@@ -3208,8 +3287,8 @@ FE_DrawText_Player1Draws::
 	call FarCall_A_HL
 	ret
 
-	db $c9
-
+.unreached_69a5:
+	db $c9 ; ret, never reached
 
 FE_DrawText_Player2Wins::
 	ld a, $0f
@@ -3252,8 +3331,8 @@ FE_DrawText_Player2Draws::
 	call FarCall_A_HL
 	ret
 
-	db $c9
-
+.unreached_69ee:
+	db $c9 ; ret, never reached
 
 FE_ReturnToBonusMenu::
 	ld a, $0e

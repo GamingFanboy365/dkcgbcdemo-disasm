@@ -5,7 +5,7 @@ SECTION "Bank $52", ROMX[$4000], BANK[$52]
 
 Fishing_SetAnimRecord::
 	push hl
-	ld hl, $4179
+	ld hl, FishingAnimTable
 	ld c, b
 	sla c
 	ld b, $00
@@ -59,5 +59,1177 @@ Fishing_SetAnimRecord::
 	pop hl
 	ret
 
-	INCBIN "baserom.gbc", $14804b, $3fb5 ; $404b
+
+Fishing_DrawAnimFrame::
+	inc hl
+	ld a, c
+	sla c
+	add a, a
+	add a, a
+	add a, c
+	ld c, a
+	ld b, $00
+	add hl, bc
+	ld a, [hli]
+	ld b, a
+	inc hl
+	ld a, [hli]
+	ld e, a
+	ld a, [hli]
+	ld d, a
+	ld a, [hli]
+	ld h, [hl]
+	ld l, a
+	push de
+	call Fishing_AllocOAM
+	push bc
+	call Fishing_WriteSprites
+	pop bc
+	call Fishing_AllocTileBuffer
+	pop de
+	call Fishing_CopyFrameTiles
+	ret
+
+
+Fishing_AllocOAM::
+	push bc
+	push hl
+	ld hl, hFishing_OAMPos
+	ld a, [hli]
+	ld h, [hl]
+	ld l, a
+	ld e, l
+	ld d, h
+	sla b
+	sla b
+	ld c, b
+	ld b, $00
+	add hl, bc
+	ld a, l
+	cp $a0
+	jr c, .skip_4089
+	rst $38
+.skip_4089:
+	ldh [hFishing_OAMPos], a
+	ld a, h
+	cp $ca
+	jr c, .skip_4091
+	rst $38
+.skip_4091:
+	ldh [hFishing_OAMPos + 1], a
+	pop hl
+	pop bc
+	ldh a, [hFishing_TileCount]
+	ld c, a
+	ld a, b
+	sla a
+	add a, c
+	ldh [hFishing_TileCount], a
+	ret
+
+
+Fishing_AllocTileBuffer::
+	push bc
+	ld hl, hFishing_TileBufferPos
+	ld a, [hli]
+	ld d, [hl]
+	ld e, a
+	ld h, $00
+	ld l, b
+	add hl, hl
+	add hl, hl
+	add hl, hl
+	add hl, hl
+	add hl, hl
+	add hl, de
+	ld a, l
+	ldh [hFishing_TileBufferPos], a
+	ld a, h
+	cp $d8
+	jr c, .done
+	rst $38
+.done:
+	ldh [hFishing_TileBufferPos + 1], a
+	ld l, e
+	ld h, d
+	pop bc
+	ret
+
+
+Fishing_WriteSprites::
+	ld a, [wFishing_TileBufferHalf]
+	xor $04
+	add a, a
+	add a, a
+	add a, a
+	add a, a
+	add a, c
+	ldh [hFishing_Scratch + 3], a
+	ld a, b
+	ldh [hFishing_Scratch + 4], a
+	ldh a, [hFishing_Scratch]
+	ld c, a
+	ldh a, [hFishing_Scratch + 1]
+	ld b, a
+.loop:
+	ld a, [hli]
+	add a, c
+	ld c, a
+	ld a, [hli]
+	add a, b
+	ld b, a
+	ld [de], a
+	inc e
+	ld a, c
+	ld [de], a
+	inc e
+	ldh a, [hFishing_Scratch + 3]
+	ld [de], a
+	inc e
+	add a, $02
+	ldh [hFishing_Scratch + 3], a
+	ldh a, [hFishing_Scratch + 2]
+	or $08
+	ld [de], a
+	inc e
+	ldh a, [hFishing_Scratch + 4]
+	dec a
+	ldh [hFishing_Scratch + 4], a
+	jr nz, .loop
+	ret
+
+
+Fishing_CopyFrameTiles::
+	ld a, [de]
+	inc de
+	ld [hli], a
+	ld a, [de]
+	inc de
+	ld [hli], a
+	ld a, [de]
+	inc de
+	ld [hli], a
+	ld a, [de]
+	inc de
+	ld [hli], a
+	ld a, [de]
+	inc de
+	ld [hli], a
+	ld a, [de]
+	inc de
+	ld [hli], a
+	ld a, [de]
+	inc de
+	ld [hli], a
+	ld a, [de]
+	inc de
+	ld [hli], a
+	ld a, [de]
+	inc de
+	ld [hli], a
+	ld a, [de]
+	inc de
+	ld [hli], a
+	ld a, [de]
+	inc de
+	ld [hli], a
+	ld a, [de]
+	inc de
+	ld [hli], a
+	ld a, [de]
+	inc de
+	ld [hli], a
+	ld a, [de]
+	inc de
+	ld [hli], a
+	ld a, [de]
+	inc de
+	ld [hli], a
+	ld a, [de]
+	inc de
+	ld [hli], a
+	ld a, [de]
+	inc de
+	ld [hli], a
+	ld a, [de]
+	inc de
+	ld [hli], a
+	ld a, [de]
+	inc de
+	ld [hli], a
+	ld a, [de]
+	inc de
+	ld [hli], a
+	ld a, [de]
+	inc de
+	ld [hli], a
+	ld a, [de]
+	inc de
+	ld [hli], a
+	ld a, [de]
+	inc de
+	ld [hli], a
+	ld a, [de]
+	inc de
+	ld [hli], a
+	ld a, [de]
+	inc de
+	ld [hli], a
+	ld a, [de]
+	inc de
+	ld [hli], a
+	ld a, [de]
+	inc de
+	ld [hli], a
+	ld a, [de]
+	inc de
+	ld [hli], a
+	ld a, [de]
+	inc de
+	ld [hli], a
+	ld a, [de]
+	inc de
+	ld [hli], a
+	ld a, [de]
+	inc de
+	ld [hli], a
+	ld a, [de]
+	inc de
+	ld [hli], a
+	dec b
+	jr nz, Fishing_CopyFrameTiles
+	ret
+
+
+Fishing_BeginFrame::
+	ld a, [wFishing_TileBufferHalf]
+	xor $04
+	ld d, a
+	srl a
+	srl a
+	ld bc, wFishing_OAMBuffer
+	add a, b
+	ld hl, hFishing_OAMPos + 1
+	ld [hld], a
+	ld [hl], c
+	xor a
+	ldh [hFishing_TileCount], a
+	ld hl, hFishing_TileBufferPos
+	ld [hli], a
+	ld a, d
+	and $0f
+	or $d0
+	ld [hl], a
+	ret
+
+
+FishingAnimTable::
+	dw FishingAnim_00 ; 0: brown fish, left
+	dw FishingAnim_01 ; 1: the same, right
+	dw FishingAnim_02 ; 2: purple fish, left
+	dw FishingAnim_03 ; 3: the same, right
+	dw FishingAnim_04 ; 4: red fish, left
+	dw FishingAnim_05 ; 5: the same, right
+	dw FishingAnim_06 ; 6: eel, left
+	dw FishingAnim_07 ; 7: the same, right
+	dw FishingAnim_08 ; 8: Enguarde, left
+	dw FishingAnim_09 ; 9: the same, right
+	dw FishingAnim_10 ; 10: Donkey Kong casts, left
+	dw FishingAnim_11 ; 11: the same, right
+	dw FishingAnim_12 ; 12: Donkey Kong, left
+	dw FishingAnim_13 ; 13: the same, right
+	dw FishingAnim_14 ; 14: hook
+	dw FishingAnim_15 ; 15: boot
+	dw FishingAnim_16 ; 16: round dark object with a red band (a bottle in the retail game)
+
+FishingAnim_00::
+	db 0, 8, 6, $52 ; object palette, frames each is shown, last frame, bank
+	db 2, 0 ; sprites, 0
+	dw FishingTiles_00_0, FishingLayout_00_0 ; tiles, layout
+	db 2, 0 ; sprites, 0
+	dw FishingTiles_00_1, FishingLayout_00_1 ; tiles, layout
+	db 2, 0 ; sprites, 0
+	dw FishingTiles_00_2, FishingLayout_00_2 ; tiles, layout
+	db 2, 0 ; sprites, 0
+	dw FishingTiles_00_3, FishingLayout_00_3 ; tiles, layout
+	db 2, 0 ; sprites, 0
+	dw FishingTiles_00_4, FishingLayout_00_4 ; tiles, layout
+	db 2, 0 ; sprites, 0
+	dw FishingTiles_00_5, FishingLayout_00_5 ; tiles, layout
+	db 2, 0 ; sprites, 0
+	dw FishingTiles_00_6, FishingLayout_00_6 ; tiles, layout
+
+FishingAnim_01::
+	db 0, 8, 6, $52 ; object palette, frames each is shown, last frame, bank
+	db 2, 0 ; sprites, 0
+	dw FishingTiles_01_0, FishingLayout_01_0 ; tiles, layout
+	db 2, 0 ; sprites, 0
+	dw FishingTiles_01_1, FishingLayout_01_1 ; tiles, layout
+	db 2, 0 ; sprites, 0
+	dw FishingTiles_01_2, FishingLayout_01_2 ; tiles, layout
+	db 2, 0 ; sprites, 0
+	dw FishingTiles_01_3, FishingLayout_01_3 ; tiles, layout
+	db 2, 0 ; sprites, 0
+	dw FishingTiles_01_4, FishingLayout_01_4 ; tiles, layout
+	db 2, 0 ; sprites, 0
+	dw FishingTiles_01_5, FishingLayout_01_5 ; tiles, layout
+	db 2, 0 ; sprites, 0
+	dw FishingTiles_01_6, FishingLayout_01_6 ; tiles, layout
+
+FishingAnim_02::
+	db 1, 8, 6, $52 ; object palette, frames each is shown, last frame, bank
+	db 2, 0 ; sprites, 0
+	dw FishingTiles_00_0, FishingLayout_00_0 ; tiles, layout
+	db 2, 0 ; sprites, 0
+	dw FishingTiles_00_1, FishingLayout_00_1 ; tiles, layout
+	db 2, 0 ; sprites, 0
+	dw FishingTiles_00_2, FishingLayout_00_2 ; tiles, layout
+	db 2, 0 ; sprites, 0
+	dw FishingTiles_00_3, FishingLayout_00_3 ; tiles, layout
+	db 2, 0 ; sprites, 0
+	dw FishingTiles_00_4, FishingLayout_00_4 ; tiles, layout
+	db 2, 0 ; sprites, 0
+	dw FishingTiles_00_5, FishingLayout_00_5 ; tiles, layout
+	db 2, 0 ; sprites, 0
+	dw FishingTiles_00_6, FishingLayout_00_6 ; tiles, layout
+
+FishingAnim_03::
+	db 1, 8, 6, $52 ; object palette, frames each is shown, last frame, bank
+	db 2, 0 ; sprites, 0
+	dw FishingTiles_01_0, FishingLayout_01_0 ; tiles, layout
+	db 2, 0 ; sprites, 0
+	dw FishingTiles_01_1, FishingLayout_01_1 ; tiles, layout
+	db 2, 0 ; sprites, 0
+	dw FishingTiles_01_2, FishingLayout_01_2 ; tiles, layout
+	db 2, 0 ; sprites, 0
+	dw FishingTiles_01_3, FishingLayout_01_3 ; tiles, layout
+	db 2, 0 ; sprites, 0
+	dw FishingTiles_01_4, FishingLayout_01_4 ; tiles, layout
+	db 2, 0 ; sprites, 0
+	dw FishingTiles_01_5, FishingLayout_01_5 ; tiles, layout
+	db 2, 0 ; sprites, 0
+	dw FishingTiles_01_6, FishingLayout_01_6 ; tiles, layout
+
+FishingAnim_04::
+	db 2, 8, 6, $52 ; object palette, frames each is shown, last frame, bank
+	db 2, 0 ; sprites, 0
+	dw FishingTiles_00_0, FishingLayout_00_0 ; tiles, layout
+	db 2, 0 ; sprites, 0
+	dw FishingTiles_00_1, FishingLayout_00_1 ; tiles, layout
+	db 2, 0 ; sprites, 0
+	dw FishingTiles_00_2, FishingLayout_00_2 ; tiles, layout
+	db 2, 0 ; sprites, 0
+	dw FishingTiles_00_3, FishingLayout_00_3 ; tiles, layout
+	db 2, 0 ; sprites, 0
+	dw FishingTiles_00_4, FishingLayout_00_4 ; tiles, layout
+	db 2, 0 ; sprites, 0
+	dw FishingTiles_00_5, FishingLayout_00_5 ; tiles, layout
+	db 2, 0 ; sprites, 0
+	dw FishingTiles_00_6, FishingLayout_00_6 ; tiles, layout
+
+FishingAnim_05::
+	db 2, 8, 6, $52 ; object palette, frames each is shown, last frame, bank
+	db 2, 0 ; sprites, 0
+	dw FishingTiles_01_0, FishingLayout_01_0 ; tiles, layout
+	db 2, 0 ; sprites, 0
+	dw FishingTiles_01_1, FishingLayout_01_1 ; tiles, layout
+	db 2, 0 ; sprites, 0
+	dw FishingTiles_01_2, FishingLayout_01_2 ; tiles, layout
+	db 2, 0 ; sprites, 0
+	dw FishingTiles_01_3, FishingLayout_01_3 ; tiles, layout
+	db 2, 0 ; sprites, 0
+	dw FishingTiles_01_4, FishingLayout_01_4 ; tiles, layout
+	db 2, 0 ; sprites, 0
+	dw FishingTiles_01_5, FishingLayout_01_5 ; tiles, layout
+	db 2, 0 ; sprites, 0
+	dw FishingTiles_01_6, FishingLayout_01_6 ; tiles, layout
+
+FishingAnim_06::
+	db 3, 8, 7, $52 ; object palette, frames each is shown, last frame, bank
+	db 3, 0 ; sprites, 0
+	dw FishingTiles_06_0, FishingLayout_06_0 ; tiles, layout
+	db 3, 0 ; sprites, 0
+	dw FishingTiles_06_1, FishingLayout_06_1 ; tiles, layout
+	db 3, 0 ; sprites, 0
+	dw FishingTiles_06_2, FishingLayout_06_2 ; tiles, layout
+	db 2, 0 ; sprites, 0
+	dw FishingTiles_06_3, FishingLayout_06_3 ; tiles, layout
+	db 2, 0 ; sprites, 0
+	dw FishingTiles_06_4, FishingLayout_06_4 ; tiles, layout
+	db 3, 0 ; sprites, 0
+	dw FishingTiles_06_5, FishingLayout_06_5 ; tiles, layout
+	db 3, 0 ; sprites, 0
+	dw FishingTiles_06_6, FishingLayout_06_6 ; tiles, layout
+	db 3, 0 ; sprites, 0
+	dw FishingTiles_06_7, FishingLayout_06_7 ; tiles, layout
+
+FishingAnim_07::
+	db 3, 8, 7, $52 ; object palette, frames each is shown, last frame, bank
+	db 3, 0 ; sprites, 0
+	dw FishingTiles_07_0, FishingLayout_07_0 ; tiles, layout
+	db 3, 0 ; sprites, 0
+	dw FishingTiles_07_1, FishingLayout_07_1 ; tiles, layout
+	db 3, 0 ; sprites, 0
+	dw FishingTiles_07_2, FishingLayout_07_2 ; tiles, layout
+	db 2, 0 ; sprites, 0
+	dw FishingTiles_07_3, FishingLayout_07_3 ; tiles, layout
+	db 2, 0 ; sprites, 0
+	dw FishingTiles_07_4, FishingLayout_07_4 ; tiles, layout
+	db 3, 0 ; sprites, 0
+	dw FishingTiles_07_5, FishingLayout_07_5 ; tiles, layout
+	db 3, 0 ; sprites, 0
+	dw FishingTiles_07_6, FishingLayout_07_6 ; tiles, layout
+	db 3, 0 ; sprites, 0
+	dw FishingTiles_07_7, FishingLayout_07_7 ; tiles, layout
+
+FishingAnim_08::
+	db 4, 8, 7, $52 ; object palette, frames each is shown, last frame, bank
+	db 3, 0 ; sprites, 0
+	dw FishingTiles_08_0, FishingLayout_08_0 ; tiles, layout
+	db 3, 0 ; sprites, 0
+	dw FishingTiles_08_1, FishingLayout_08_1 ; tiles, layout
+	db 3, 0 ; sprites, 0
+	dw FishingTiles_08_2, FishingLayout_08_2 ; tiles, layout
+	db 3, 0 ; sprites, 0
+	dw FishingTiles_08_3, FishingLayout_08_3 ; tiles, layout
+	db 3, 0 ; sprites, 0
+	dw FishingTiles_08_4, FishingLayout_08_4 ; tiles, layout
+	db 3, 0 ; sprites, 0
+	dw FishingTiles_08_5, FishingLayout_08_5 ; tiles, layout
+	db 3, 0 ; sprites, 0
+	dw FishingTiles_08_6, FishingLayout_08_6 ; tiles, layout
+	db 3, 0 ; sprites, 0
+	dw FishingTiles_08_7, FishingLayout_08_7 ; tiles, layout
+
+FishingAnim_09::
+	db 4, 8, 7, $52 ; object palette, frames each is shown, last frame, bank
+	db 3, 0 ; sprites, 0
+	dw FishingTiles_09_0, FishingLayout_09_0 ; tiles, layout
+	db 3, 0 ; sprites, 0
+	dw FishingTiles_09_1, FishingLayout_09_1 ; tiles, layout
+	db 3, 0 ; sprites, 0
+	dw FishingTiles_09_2, FishingLayout_09_2 ; tiles, layout
+	db 3, 0 ; sprites, 0
+	dw FishingTiles_09_3, FishingLayout_09_3 ; tiles, layout
+	db 3, 0 ; sprites, 0
+	dw FishingTiles_09_4, FishingLayout_09_4 ; tiles, layout
+	db 3, 0 ; sprites, 0
+	dw FishingTiles_09_5, FishingLayout_09_5 ; tiles, layout
+	db 3, 0 ; sprites, 0
+	dw FishingTiles_09_6, FishingLayout_09_6 ; tiles, layout
+	db 3, 0 ; sprites, 0
+	dw FishingTiles_09_7, FishingLayout_09_7 ; tiles, layout
+
+FishingAnim_10::
+	db 5, 8, 8, $52 ; object palette, frames each is shown, last frame, bank
+	db 3, 0 ; sprites, 0
+	dw FishingTiles_10_0, FishingLayout_10_0 ; tiles, layout
+	db 3, 0 ; sprites, 0
+	dw FishingTiles_10_1, FishingLayout_10_1 ; tiles, layout
+	db 3, 0 ; sprites, 0
+	dw FishingTiles_10_2, FishingLayout_10_2 ; tiles, layout
+	db 3, 0 ; sprites, 0
+	dw FishingTiles_10_3, FishingLayout_10_3 ; tiles, layout
+	db 3, 0 ; sprites, 0
+	dw FishingTiles_10_4, FishingLayout_10_4 ; tiles, layout
+	db 4, 0 ; sprites, 0
+	dw FishingTiles_10_5, FishingLayout_10_5 ; tiles, layout
+	db 3, 0 ; sprites, 0
+	dw FishingTiles_10_6, FishingLayout_10_6 ; tiles, layout
+	db 3, 0 ; sprites, 0
+	dw FishingTiles_10_7, FishingLayout_10_7 ; tiles, layout
+	db 3, 0 ; sprites, 0
+	dw FishingTiles_10_8, FishingLayout_10_8 ; tiles, layout
+
+FishingAnim_11::
+	db 5, 8, 8, $52 ; object palette, frames each is shown, last frame, bank
+	db 3, 0 ; sprites, 0
+	dw FishingTiles_11_0, FishingLayout_11_0 ; tiles, layout
+	db 3, 0 ; sprites, 0
+	dw FishingTiles_11_1, FishingLayout_11_1 ; tiles, layout
+	db 3, 0 ; sprites, 0
+	dw FishingTiles_11_2, FishingLayout_11_2 ; tiles, layout
+	db 3, 0 ; sprites, 0
+	dw FishingTiles_11_3, FishingLayout_11_3 ; tiles, layout
+	db 3, 0 ; sprites, 0
+	dw FishingTiles_11_4, FishingLayout_11_4 ; tiles, layout
+	db 4, 0 ; sprites, 0
+	dw FishingTiles_11_5, FishingLayout_11_5 ; tiles, layout
+	db 3, 0 ; sprites, 0
+	dw FishingTiles_11_6, FishingLayout_11_6 ; tiles, layout
+	db 3, 0 ; sprites, 0
+	dw FishingTiles_11_7, FishingLayout_11_7 ; tiles, layout
+	db 3, 0 ; sprites, 0
+	dw FishingTiles_11_8, FishingLayout_11_8 ; tiles, layout
+
+FishingAnim_12::
+	db 5, 12, 3, $52 ; object palette, frames each is shown, last frame, bank
+	db 3, 0 ; sprites, 0
+	dw FishingTiles_12_0, FishingLayout_12_0 ; tiles, layout
+	db 3, 0 ; sprites, 0
+	dw FishingTiles_12_1, FishingLayout_12_1 ; tiles, layout
+	db 3, 0 ; sprites, 0
+	dw FishingTiles_12_2, FishingLayout_12_2 ; tiles, layout
+	db 3, 0 ; sprites, 0
+	dw FishingTiles_12_3, FishingLayout_12_3 ; tiles, layout
+
+FishingAnim_13::
+	db 5, 12, 3, $52 ; object palette, frames each is shown, last frame, bank
+	db 4, 0 ; sprites, 0
+	dw FishingTiles_13_0, FishingLayout_13_0 ; tiles, layout
+	db 3, 0 ; sprites, 0
+	dw FishingTiles_13_1, FishingLayout_13_1 ; tiles, layout
+	db 3, 0 ; sprites, 0
+	dw FishingTiles_13_2, FishingLayout_13_2 ; tiles, layout
+	db 3, 0 ; sprites, 0
+	dw FishingTiles_13_3, FishingLayout_13_3 ; tiles, layout
+
+FishingAnim_14::
+	db 6, 8, 2, $52 ; object palette, frames each is shown, last frame, bank
+	db 1, 0 ; sprites, 0
+	dw FishingTiles_14_0, FishingLayout_14_0 ; tiles, layout
+	db 1, 0 ; sprites, 0
+	dw FishingTiles_14_1, FishingLayout_14_1 ; tiles, layout
+	db 1, 0 ; sprites, 0
+	dw FishingTiles_14_2, FishingLayout_14_2 ; tiles, layout
+
+FishingAnim_15::
+	db 6, 8, 2, $52 ; object palette, frames each is shown, last frame, bank
+	db 2, 0 ; sprites, 0
+	dw FishingTiles_15_0, FishingLayout_15_0 ; tiles, layout
+	db 2, 0 ; sprites, 0
+	dw FishingTiles_15_1, FishingLayout_15_1 ; tiles, layout
+	db 2, 0 ; sprites, 0
+	dw FishingTiles_15_2, FishingLayout_15_2 ; tiles, layout
+
+FishingAnim_16::
+	db 7, 8, 2, $52 ; object palette, frames each is shown, last frame, bank
+	db 2, 0 ; sprites, 0
+	dw FishingTiles_16_0, FishingLayout_16_0 ; tiles, layout
+	db 2, 0 ; sprites, 0
+	dw FishingTiles_16_1, FishingLayout_16_1 ; tiles, layout
+	db 2, 0 ; sprites, 0
+	dw FishingTiles_16_2, FishingLayout_16_2 ; tiles, layout
+
+FishingLayout_01_0::
+	db -8, -8
+	db 8, 1
+
+FishingLayout_01_1::
+	db -6, -8
+	db 8, 2
+
+FishingLayout_01_2::
+	db -3, -8
+	db 8, 3
+
+FishingLayout_01_3::
+	db -4, -8
+	db 8, 3
+
+FishingLayout_01_4::
+	db -7, -8
+	db 8, 2
+
+FishingLayout_01_5::
+	db -9, -8
+	db 8, 0
+
+FishingLayout_01_6::
+	db -8, -8
+	db 8, 1
+
+FishingTiles_01_0::
+	INCBIN "gfx/frames/52/4489.2bpp"
+
+FishingTiles_01_1::
+	INCBIN "gfx/frames/52/44c9.2bpp"
+
+FishingTiles_01_2::
+	INCBIN "gfx/frames/52/4509.2bpp"
+
+FishingTiles_01_3::
+	INCBIN "gfx/frames/52/4549.2bpp"
+
+FishingTiles_01_4::
+	INCBIN "gfx/frames/52/4589.2bpp"
+
+FishingTiles_01_5::
+	INCBIN "gfx/frames/52/45c9.2bpp"
+
+FishingTiles_01_6::
+	INCBIN "gfx/frames/52/4609.2bpp"
+
+FishingLayout_00_0::
+	db -6, -8
+	db 8, 0
+
+FishingLayout_00_1::
+	db -7, -8
+	db 8, 0
+
+FishingLayout_00_2::
+	db -7, -8
+	db 8, 0
+
+FishingLayout_00_3::
+	db -7, -7
+	db 8, -1
+
+FishingLayout_00_4::
+	db -6, -8
+	db 8, 0
+
+FishingLayout_00_5::
+	db -6, -8
+	db 8, 0
+
+FishingLayout_00_6::
+	db -6, -8
+	db 8, 0
+
+FishingTiles_00_0::
+	INCBIN "gfx/frames/52/4665.2bpp"
+
+FishingTiles_00_1::
+	INCBIN "gfx/frames/52/46a5.2bpp"
+
+FishingTiles_00_2::
+	INCBIN "gfx/frames/52/46e5.2bpp"
+
+FishingTiles_00_3::
+	INCBIN "gfx/frames/52/4725.2bpp"
+
+FishingTiles_00_4::
+	INCBIN "gfx/frames/52/4765.2bpp"
+
+FishingTiles_00_5::
+	INCBIN "gfx/frames/52/47a5.2bpp"
+
+FishingTiles_00_6::
+	INCBIN "gfx/frames/52/47e5.2bpp"
+
+FishingLayout_07_0::
+	db -12, -1
+	db 8, -4
+	db 8, 0
+
+FishingLayout_07_1::
+	db -10, -4
+	db 8, -1
+	db 8, 0
+
+FishingLayout_07_2::
+	db -8, -7
+	db 8, 2
+	db 8, 0
+
+FishingLayout_07_3::
+	db -5, -9
+	db 8, 4
+
+FishingLayout_07_4::
+	db -2, -11
+	db 6, 5
+
+FishingLayout_07_5::
+	db -4, -10
+	db 0, 15
+	db 8, -11
+
+FishingLayout_07_6::
+	db -7, -8
+	db 1, 6
+	db 8, -3
+
+FishingLayout_07_7::
+	db -11, -4
+	db 8, -1
+	db 8, 0
+
+FishingTiles_07_0::
+	INCBIN "gfx/frames/52/4851.2bpp"
+
+FishingTiles_07_1::
+	INCBIN "gfx/frames/52/48b1.2bpp"
+
+FishingTiles_07_2::
+	INCBIN "gfx/frames/52/4911.2bpp"
+
+FishingTiles_07_3::
+	INCBIN "gfx/frames/52/4971.2bpp"
+
+FishingTiles_07_4::
+	INCBIN "gfx/frames/52/49b1.2bpp"
+
+FishingTiles_07_5::
+	INCBIN "gfx/frames/52/49f1.2bpp"
+
+FishingTiles_07_6::
+	INCBIN "gfx/frames/52/4a51.2bpp"
+
+FishingTiles_07_7::
+	INCBIN "gfx/frames/52/4ab1.2bpp"
+
+FishingLayout_06_0::
+	db -7, -4
+	db 8, 1
+	db 8, 3
+
+FishingLayout_06_1::
+	db -7, -4
+	db 8, 1
+	db 8, 1
+
+FishingLayout_06_2::
+	db -8, -4
+	db 8, -1
+	db 4, -1
+
+FishingLayout_06_3::
+	db -8, -4
+	db 8, -4
+
+FishingLayout_06_4::
+	db -9, -5
+	db 8, -5
+
+FishingLayout_06_5::
+	db -8, -5
+	db 8, -4
+	db 0, 16
+
+FishingLayout_06_6::
+	db -7, -4
+	db 8, -2
+	db 8, 0
+
+FishingLayout_06_7::
+	db -6, -4
+	db 8, 2
+	db 8, -1
+
+FishingTiles_06_0::
+	INCBIN "gfx/frames/52/4b3d.2bpp"
+
+FishingTiles_06_1::
+	INCBIN "gfx/frames/52/4b9d.2bpp"
+
+FishingTiles_06_2::
+	INCBIN "gfx/frames/52/4bfd.2bpp"
+
+FishingTiles_06_3::
+	INCBIN "gfx/frames/52/4c5d.2bpp"
+
+FishingTiles_06_4::
+	INCBIN "gfx/frames/52/4c9d.2bpp"
+
+FishingTiles_06_5::
+	INCBIN "gfx/frames/52/4cdd.2bpp"
+
+FishingTiles_06_6::
+	INCBIN "gfx/frames/52/4d3d.2bpp"
+
+FishingTiles_06_7::
+	INCBIN "gfx/frames/52/4d9d.2bpp"
+
+FishingLayout_08_0::
+	db -10, -15
+	db 8, 3
+	db 6, 1
+
+FishingLayout_08_1::
+	db -11, -15
+	db 8, 3
+	db 7, -1
+
+FishingLayout_08_2::
+	db -12, -15
+	db 8, 2
+	db 8, 1
+
+FishingLayout_08_3::
+	db -13, -17
+	db 8, 4
+	db 8, 1
+
+FishingLayout_08_4::
+	db -13, -17
+	db 8, 4
+	db 8, 1
+
+FishingLayout_08_5::
+	db -13, -17
+	db 8, 4
+	db 8, 1
+
+FishingLayout_08_6::
+	db -11, -15
+	db 8, 3
+	db 8, -1
+
+FishingLayout_08_7::
+	db -11, -15
+	db 8, 3
+	db 8, 0
+
+FishingTiles_08_0::
+	INCBIN "gfx/frames/52/4e2d.2bpp"
+
+FishingTiles_08_1::
+	INCBIN "gfx/frames/52/4e8d.2bpp"
+
+FishingTiles_08_2::
+	INCBIN "gfx/frames/52/4eed.2bpp"
+
+FishingTiles_08_3::
+	INCBIN "gfx/frames/52/4f4d.2bpp"
+
+FishingTiles_08_4::
+	INCBIN "gfx/frames/52/4fad.2bpp"
+
+FishingTiles_08_5::
+	INCBIN "gfx/frames/52/500d.2bpp"
+
+FishingTiles_08_6::
+	INCBIN "gfx/frames/52/506d.2bpp"
+
+FishingTiles_08_7::
+	INCBIN "gfx/frames/52/50cd.2bpp"
+
+FishingLayout_09_0::
+	db -10, -11
+	db 8, -1
+	db 8, -3
+
+FishingLayout_09_1::
+	db -9, -12
+	db 8, -1
+	db 8, -4
+
+FishingLayout_09_2::
+	db -8, -12
+	db 8, -1
+	db 8, -4
+
+FishingLayout_09_3::
+	db -7, -12
+	db 6, -1
+	db 8, -4
+
+FishingLayout_09_4::
+	db -7, -12
+	db 8, -2
+	db 8, -3
+
+FishingLayout_09_5::
+	db -9, -12
+	db 8, -1
+	db 8, -4
+
+FishingLayout_09_6::
+	db -11, -13
+	db 8, 1
+	db 8, -3
+
+FishingLayout_09_7::
+	db -11, -12
+	db 8, 0
+	db 8, -3
+
+FishingTiles_09_0::
+	INCBIN "gfx/frames/52/515d.2bpp"
+
+FishingTiles_09_1::
+	INCBIN "gfx/frames/52/51bd.2bpp"
+
+FishingTiles_09_2::
+	INCBIN "gfx/frames/52/521d.2bpp"
+
+FishingTiles_09_3::
+	INCBIN "gfx/frames/52/527d.2bpp"
+
+FishingTiles_09_4::
+	INCBIN "gfx/frames/52/52dd.2bpp"
+
+FishingTiles_09_5::
+	INCBIN "gfx/frames/52/533d.2bpp"
+
+FishingTiles_09_6::
+	INCBIN "gfx/frames/52/539d.2bpp"
+
+FishingTiles_09_7::
+	INCBIN "gfx/frames/52/53fd.2bpp"
+
+FishingLayout_10_0::
+	db -9, -16
+	db 8, -2
+	db 2, 4
+
+FishingLayout_10_1::
+	db -7, -17
+	db 6, -1
+	db 2, 4
+
+FishingLayout_10_2::
+	db -9, -17
+	db 8, -1
+	db 2, 4
+
+FishingLayout_10_3::
+	db -3, -25
+	db 8, 9
+	db -6, 7
+
+FishingLayout_10_4::
+	db 0, -23
+	db 2, 8
+	db 6, -16
+
+FishingLayout_10_5::
+	db 0, -23
+	db 1, 14
+	db 7, -16
+	db 8, -1
+
+FishingLayout_10_6::
+	db 0, -23
+	db 1, 12
+	db 7, -16
+
+FishingLayout_10_7::
+	db -2, -28
+	db 0, 16
+	db 8, -4
+
+FishingLayout_10_8::
+	db -9, -19
+	db 8, 1
+	db 2, 4
+
+FishingTiles_10_0::
+	INCBIN "gfx/frames/52/5495.2bpp"
+
+FishingTiles_10_1::
+	INCBIN "gfx/frames/52/54f5.2bpp"
+
+FishingTiles_10_2::
+	INCBIN "gfx/frames/52/5555.2bpp"
+
+FishingTiles_10_3::
+	INCBIN "gfx/frames/52/55b5.2bpp"
+
+FishingTiles_10_4::
+	INCBIN "gfx/frames/52/5615.2bpp"
+
+FishingTiles_10_5::
+	INCBIN "gfx/frames/52/5675.2bpp"
+
+FishingTiles_10_6::
+	INCBIN "gfx/frames/52/56f5.2bpp"
+
+FishingTiles_10_7::
+	INCBIN "gfx/frames/52/5755.2bpp"
+
+FishingTiles_10_8::
+	INCBIN "gfx/frames/52/57b5.2bpp"
+
+FishingLayout_11_0::
+	db -5, -18
+	db -2, 4
+	db 10, -4
+
+FishingLayout_11_1::
+	db -5, -18
+	db -2, 4
+	db 8, -3
+
+FishingLayout_11_2::
+	db -5, -18
+	db -2, 4
+	db 10, -4
+
+FishingLayout_11_3::
+	db -7, -23
+	db 0, 16
+	db 8, -18
+
+FishingLayout_11_4::
+	db -12, -31
+	db 4, 16
+	db 4, -8
+
+FishingLayout_11_5::
+	db -17, -26
+	db 8, 2
+	db 2, 16
+	db 6, -16
+
+FishingLayout_11_6::
+	db -14, -27
+	db 8, 4
+	db -1, 12
+
+FishingLayout_11_7::
+	db -8, -21
+	db 3, 9
+	db 5, -16
+
+FishingLayout_11_8::
+	db -7, -14
+	db 2, -4
+	db 8, -1
+
+FishingTiles_11_0::
+	INCBIN "gfx/frames/52/584d.2bpp"
+
+FishingTiles_11_1::
+	INCBIN "gfx/frames/52/58ad.2bpp"
+
+FishingTiles_11_2::
+	INCBIN "gfx/frames/52/590d.2bpp"
+
+FishingTiles_11_3::
+	INCBIN "gfx/frames/52/596d.2bpp"
+
+FishingTiles_11_4::
+	INCBIN "gfx/frames/52/59cd.2bpp"
+
+FishingTiles_11_5::
+	INCBIN "gfx/frames/52/5a2d.2bpp"
+
+FishingTiles_11_6::
+	INCBIN "gfx/frames/52/5aad.2bpp"
+
+FishingTiles_11_7::
+	INCBIN "gfx/frames/52/5b0d.2bpp"
+
+FishingTiles_11_8::
+	INCBIN "gfx/frames/52/5b6d.2bpp"
+
+FishingLayout_12_0::
+	db -9, -16
+	db 8, -2
+	db 2, 4
+
+FishingLayout_12_1::
+	db -9, -18
+	db 8, 0
+	db 2, 4
+
+FishingLayout_12_2::
+	db -9, -17
+	db 8, -1
+	db 2, 4
+
+FishingLayout_12_3::
+	db -9, -18
+	db 8, 0
+	db 2, 4
+
+FishingTiles_12_0::
+	INCBIN "gfx/frames/52/5be5.2bpp"
+
+FishingTiles_12_1::
+	INCBIN "gfx/frames/52/5c45.2bpp"
+
+FishingTiles_12_2::
+	INCBIN "gfx/frames/52/5ca5.2bpp"
+
+FishingTiles_12_3::
+	INCBIN "gfx/frames/52/5d05.2bpp"
+
+FishingLayout_13_0::
+	db -7, -17
+	db 0, 16
+	db 8, -17
+	db 8, 2
+
+FishingLayout_13_1::
+	db -5, -18
+	db -2, 4
+	db 10, -4
+
+FishingLayout_13_2::
+	db -5, -18
+	db -2, 4
+	db 10, -4
+
+FishingLayout_13_3::
+	db -5, -18
+	db -2, 4
+	db 10, -4
+
+FishingTiles_13_0::
+	INCBIN "gfx/frames/52/5d7f.2bpp"
+
+FishingTiles_13_1::
+	INCBIN "gfx/frames/52/5dff.2bpp"
+
+FishingTiles_13_2::
+	INCBIN "gfx/frames/52/5e5f.2bpp"
+
+FishingTiles_13_3::
+	INCBIN "gfx/frames/52/5ebf.2bpp"
+
+FishingLayout_14_0::
+	db -3, -10
+
+FishingLayout_14_1::
+	db -3, -10
+
+FishingLayout_14_2::
+	db -3, -10
+
+FishingTiles_14_0::
+	INCBIN "gfx/frames/52/5f25.2bpp"
+
+FishingTiles_14_1::
+	INCBIN "gfx/frames/52/5f45.2bpp"
+
+FishingTiles_14_2::
+	INCBIN "gfx/frames/52/5f65.2bpp"
+
+FishingLayout_15_0::
+	db -3, -10
+	db 8, 0
+
+FishingLayout_15_1::
+	db -4, -7
+	db 8, -1
+
+FishingLayout_15_2::
+	db -4, -3
+	db 8, -2
+
+FishingTiles_15_0::
+	INCBIN "gfx/frames/52/5f91.2bpp"
+
+FishingTiles_15_1::
+	INCBIN "gfx/frames/52/5fd1.2bpp"
+
+FishingTiles_15_2::
+	INCBIN "gfx/frames/52/6011.2bpp"
+
+FishingLayout_16_0::
+	db -5, -10
+	db 8, 5
+
+FishingLayout_16_1::
+	db -7, -9
+	db 8, 3
+
+FishingLayout_16_2::
+	db -10, -7
+	db 8, 1
+
+FishingTiles_16_0::
+	INCBIN "gfx/frames/52/605d.2bpp"
+
+FishingTiles_16_1::
+	INCBIN "gfx/frames/52/609d.2bpp"
+
+FishingTiles_16_2::
+	INCBIN "gfx/frames/52/60dd.2bpp"
+	ds 7907, $00 ; $611d
 

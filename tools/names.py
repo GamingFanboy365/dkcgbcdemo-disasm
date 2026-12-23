@@ -169,10 +169,10 @@ NAMES = {
     (0x0A, 0x5166): "GiantBanana",
     (0x09, 0x47F9): "QueenB_Touch",              # counts barrel hits
     # identified with a set of labelled DKC GBC sprites
-    (0x09, 0x400D): "Gnawty_Red",
-    (0x09, 0x4026): "Gnawty",
-    (0x0A, 0x5A75): "Krusha",
-    (0x0A, 0x6566): "Klump2",
+    (0x09, 0x400D): "GroundEnemy",
+    (0x09, 0x4026): "DroppedEnemy",
+    (0x0A, 0x5A75): "Klump_Recoil",
+    (0x0A, 0x6566): "Krusha2",
     (0x0A, 0x60B2): "Squidge",
     (0x0A, 0x65F8): "MiniNecky",
     (0x0A, 0x67A9): "Mincer",
@@ -181,7 +181,7 @@ NAMES = {
     # object states
     (0x0A, 0x6C75): "RunBlackDrumScript",
     (0x0A, 0x6CFC): "BlackDrum_Wait",            # runs the spawn script once enemies are gone and the player is near
-    (0x09, 0x401A): "Gnawty_Red_Walk",
+    (0x09, 0x401A): "GroundEnemy_Walk",
     (0x0A, 0x4B9C): "KingKRool_Wait",
     (0x0A, 0x4BC4): "KingKRool_Throw",
     (0x0A, 0x4C95): "KingKRool_WaitForCrown",
@@ -250,7 +250,7 @@ NAMES = {
     (0x0A, 0x58E6): "Kritter_Jumping",
     (0x0A, 0x5F2B): "Army_Idle",
     (0x0A, 0x5F81): "Army_Roll",
-    (0x0A, 0x6559): "Klump_Walk",
+    (0x0A, 0x6559): "Krusha_Walk",
     (0x0A, 0x660D): "MiniNecky_Hover",
     (0x0A, 0x668C): "MiniNecky_Swoop",
     (0x0A, 0x662D): "MiniNecky_Spit",
@@ -373,7 +373,7 @@ NAMES = {
     (0x09, 0x6D27): "DKBarrel_Touch",
     (0x09, 0x6DB3): "BreakBarrel",
     (0x09, 0x6E7C): "SpawnBarrelDebris",
-    (0x09, 0x6F8C): "Gnawty_Touch",
+    (0x09, 0x6F8C): "Klump_Touch",
     (0x09, 0x6FE7): "BouncingCoconut_Touch",
     (0x09, 0x7028): "TireHalf_Touch",
     (0x09, 0x705F): "Tire_PushDown_Touch",
@@ -616,7 +616,7 @@ NAMES = {
     (0xF1, 0x4AB5): "FE_Action_SoundTest",
     (0xF1, 0x4AB8): "FE_Action_HiScore",
     (0xF1, 0x4D7B): "FE_CrosshairCranky_Start",  # leaves the front end (main game stack) with the game number in d and e
-    (0xF1, 0x4AED): "FE_SoundTest_DrawNumber",
+    (0xF1, 0x4AED): "FE_SoundTest_Play",
     (0xF1, 0x4B0E): "FE_SoundTest_Previous",
     (0xF1, 0x4B1F): "FE_SoundTest_Next",
     (0xF1, 0x4B2F): "FE_FunkysFishing_Start",
@@ -669,8 +669,8 @@ NAMES = {
     (0xF1, 0x57DE): "FE_CopyTileRows",
     (0xF1, 0x59FC): "FE_Printer_InitPackets",  # packet templates and the serial routine (copied to $ce87)
     (0xF1, 0x5A44): "FE_Printer_InitInitPacket",
-    (0xF1, 0x5A51): "FE_Printer_InitStatusPacket",
-    (0xF1, 0x5A5E): "FE_Printer_InitEmptyDataPacket",
+    (0xF1, 0x5A51): "FE_Printer_InitEmptyDataPacket",
+    (0xF1, 0x5A5E): "FE_Printer_InitStatusPacket",
     (0xF1, 0x5A6B): "FE_Printer_BuildPrintPacket",  # $88 $33, command 2: sheets, margins, palette, exposure
     (0xF1, 0x5A95): "FE_Printer_SendInit",  # command 1
     (0xF1, 0x5AB2): "FE_Printer_SendPrint",
@@ -731,8 +731,8 @@ NAMES = {
     (0xF1, 0x7208): "FE_MenuCursorHighlight",
     (0xF1, 0x7228): "FE_MenuCursorUnhighlight",
     (0xF1, 0x7248): "FE_DrawSubMenu",  # from SpriteLists_f1_691a by state
-    (0xF1, 0x72BA): "FE_SlideSpritesUp",
-    (0xF1, 0x72DB): "FE_SlideSpritesDown",
+    (0xF1, 0x72BA): "FE_SlideMenuSpritesLeft",
+    (0xF1, 0x72DB): "FE_SlideMenuSpritesRight",
     (0xF1, 0x72FC): "FE_StickerBook_DrawCursor",
     (0xF1, 0x735E): "FE_StickerBook_MoveUp",
     (0xF1, 0x7373): "FE_StickerBook_MoveDown",
@@ -768,7 +768,8 @@ NAMES = {
     (0xF1, 0x78DC): "FE_CopyPictureRowTiles_C",
     (0xF1, 0x791A): "FE_CopyPictureRowTiles_D",
     (0xF1, 0x7944): "FE_CopyPictureRowTiles_E",
-    (0xF1, 0x797B): "FE_LanguageSelect",  # the first screen: ring 6, the five languages
+    (0xF1, 0x797B): "FE_LanguageSelect_Stub",  # a bare ret; the screen itself is at $7C96
+    (0xF1, 0x7C96): "FE_LanguageSelect",  # the language ring at start-up (ring 6)
     (0xF1, 0x7CDB): "FE_LanguageSelect_Input",
     (0xF1, 0x7D13): "FE_LanguageSelect_Done",  # back to the main game, l = language, d = 1
     (0xF1, 0x7D32): "FE_LanguageSelect_Draw",
@@ -830,8 +831,8 @@ NAMES = {
     (0xF2, 0x45D9): "FE_MakeFlag_DarknessMenu",
     (0xF2, 0x464A): "FE_MakeFlag_DarknessInput",
     (0xF2, 0x466E): "FE_MakeFlag_PrintMenu",
-    (0xF2, 0x476C): "FE_SlideSpritesUpScroll",
-    (0xF2, 0x4799): "FE_SlideSpritesDownScroll",
+    (0xF2, 0x476C): "FE_SlideSpritesLeftScroll",
+    (0xF2, 0x4799): "FE_SlideSpritesRightScroll",
     (0xF2, 0x47C6): "FE_MakeFlag_OpenDarkness",
     (0xF2, 0x4810): "FE_MakeFlag_OpenPrintChoice",
     (0xF2, 0x485C): "FE_MakeFlag_BorderMenu",  # left/right pick the banner's border
@@ -1113,11 +1114,11 @@ NAMES = {
     #     16 bytes at $dda8 ([$de28] in use); 8 slots of 12 bytes at $de2c for hooked fish ([$de8c]);
     #     score BCD $de9b-$de9e, points to add $de9f; line meter [$deb1] (0-$4f)
     (0x50, 0x4000): "Fishing_Start",  # far-jumped to from the front end: saves the stack, installs the runtime, loads the screen
-    (0x50, 0x418B): "Fishing_InstallRuntime",  # FishingRuntime ($51:42f4) -> $cb00
+    (0x50, 0x418B): "Fishing_InstallRuntime",  # FishingRuntime ($51:42c2) -> $cb00
     (0x50, 0x41AD): "Fishing_LinkFrame",
     (0x50, 0x4246): "Fishing_LinkFinishOAM",
     (0x50, 0x4251): "Fishing_SetSTATHandler",
-    (0x50, 0x428E): "Fishing_InitCharacters",  # Funky (anim $0d), the rod (9), the hook ($0e)
+    (0x50, 0x428E): "Fishing_InitCharacters",  # Donkey Kong (anim $0d), Enguarde (9), the hook ($0e)
     (0x50, 0x437B): "Fishing_LinkSendState",  # score and meter to the other Game Boy
     (0x50, 0x447D): "Fishing_LinkReceiveState",
     (0x50, 0x4560): "Fishing_LinkCheckPacket",  # checksum of the 14 bytes received
@@ -1131,7 +1132,7 @@ NAMES = {
     (0x50, 0x497E): "Fishing_DrawHook",
     (0x50, 0x49B3): "Fishing_Return51F7",
     (0x50, 0x49EE): "Fishing_HookPhysics",
-    (0x50, 0x4AC4): "Fishing_ReelHook",  # the hook moves towards its target depth
+    (0x50, 0x4AC4): "Fishing_ReelHook",  # the hook follows the rod's tip; up and down move it
     (0x50, 0x4C75): "Fishing_StartHDMA",
     (0x50, 0x4D01): "Fishing_FadeIn",
     (0x50, 0x4D17): "Fishing_FadeOut",
@@ -1154,7 +1155,7 @@ NAMES = {
     (0x50, 0x4ED8): "Fishing_HighestBitMask",
     (0x50, 0x4F13): "Fishing_RangeMask16",
     (0x50, 0x4F25): "Fishing_InitRandomFromDIV",
-    (0x50, 0x4F4A): "Fishing_InitRandom",  # the generator's 1 KB state from $7885
+    (0x50, 0x4F4A): "Fishing_InitRandom",  # the generator's 1 KB state from FishingRandomSeed
     (0x50, 0x4F70): "Fishing_InitRandomIndices",
     (0x50, 0x4F7E): "Fishing_RandomSeedFromDIV",
     (0x50, 0x4FBD): "Fishing_RandomStep",  # lagged Fibonacci over $d96f, indices $d96d/$d96e
@@ -1239,7 +1240,7 @@ NAMES = {
     (0x09, 0x684E): "Player_ApplySlope_Entry",
     (0x09, 0x6BB1): "Barrel_RideTouch",  # landing on a thrown barrel rides it
     (0x09, 0x6EF8): "BarrelBreak_Effect",  # spawned by BreakBarrel
-    (0x09, 0x76F2): "HiddenKongLetter_Touch",  # landing on the spot at full fall speed releases a KONG letter and patches the map
+    (0x09, 0x76F2): "BuriedItem_Touch",  # landing on the spot at full fall speed releases a KONG letter and patches the map
     (0x0D, 0x4130): "RareLogo_Init",
     (0x0D, 0x4216): "RareLogo_LoadAttributes",
     (0x0D, 0x4266): "RareLogo_DecodeFrame",  # run-length frames into $c800
@@ -1409,7 +1410,7 @@ NAMES = {
     (0x09, 0x787B): "Sticker_Touch",
     (0x09, 0x7903): "Rockkroc",
     (0x09, 0x79A7): "Platform_Touch",
-    (0x09, 0x7AF8): "Klump_Touch",
+    (0x09, 0x7AF8): "Krusha_Touch",
     (0x09, 0x7C0C): "MineCart_Touch",
     (0x0A, 0x40AD): "Obj_MoveToTarget",
     (0x0A, 0x4812): "QueenB_PaletteColour",
@@ -1417,7 +1418,7 @@ NAMES = {
     (0x0A, 0x4832): "QueenB_SetYellow",
     (0x0A, 0x483E): "QueenB_CycleColour",
     (0x0A, 0x4F64): "KingKRool_StartThrowPause",
-    (0x0A, 0x5060): "KingKRool_RecoverThenRun",  # when his animation ends: sound $4e and back to running; no user found
+    (0x0A, 0x5060): "KingKRool_RecoverThenRun",  # when his animation ends: sound $4e and back to running; set by the list at $09:48E6
     (0x0A, 0x5121): "BossDefeated_Banana",
     (0x0A, 0x5181): "KingKRool_AfterKredits",  # only sets wMapFlags bit 3; retail scrolls back and goes on with the fight
     (0x0A, 0x52BA): "HUD_PartnerIcon",
@@ -1427,8 +1428,8 @@ NAMES = {
     (0x0A, 0x5939): "Kritter_Jump",
     (0x0A, 0x59AE): "Zinger_Move",
     (0x0A, 0x59EA): "Zinger_Move2",
-    (0x0A, 0x5A58): "Krusha_Start",
-    (0x0A, 0x5A68): "Krusha_Walk",
+    (0x0A, 0x5A58): "Klump_Start",
+    (0x0A, 0x5A68): "Klump_Walk",
     (0x0A, 0x5FA0): "Army_StopRolling",
     (0x0A, 0x5FD2): "Bitesize",
     (0x0A, 0x5FE0): "Bitesize_Wave",
@@ -1444,7 +1445,7 @@ NAMES = {
     (0x0A, 0x63E7): "FuelPlatform_Wait",
     (0x0A, 0x6411): "FuelPlatform_Move",
     (0x0A, 0x64FF): "Platform_Register",
-    (0x0A, 0x6543): "Klump_Start",
+    (0x0A, 0x6543): "Krusha",
     (0x0A, 0x6A02): "LightsTimer",
     (0x0A, 0x6A1E): "StopGoTimer",
     (0x0A, 0x6A7B): "Millstone",
@@ -1456,7 +1457,7 @@ NAMES = {
     (0x0F, 0x469D): "Save_WriteFile",  # only the checksum: no backup copies, unlike retail
     (0x0F, 0x46D4): "NewGame_EverythingOpen",  # test routine: 66 lives and every level of the file cleared; no caller
     (0x50, 0x4091): "Fishing_LinkGame",
-    (0x50, 0x415F): "Fishing_QuitGame",  # fades out and returns d = $ff; no caller found
+    (0x50, 0x415F): "Fishing_QuitGame",  # clears the sprites, fades and returns d = $ff; Fishing_Quit in RAM ($cc22) jumps here
     (0x50, 0x4240): "Fishing_DrawCharacters",
     (0x50, 0x4263): "Fishing_InitScroll",
     (0x50, 0x42F5): "Fishing_Init",

@@ -175,6 +175,8 @@ OBJS := \
 	src/bank_f4.o \
 	src/bank_f5.o \
 	src/bank_f6.o \
+	src/bank_f7.o \
+	src/bank_f8.o \
 	src/bank_fe.o \
 	src/bank_ff.o \
 	src/data_banks.o \
@@ -643,6 +645,16 @@ GFX := \
 	gfx/bgtiles/1b/6000_end.2bpp \
 	gfx/bgtiles/31/5ca0.2bpp \
 	gfx/bgtiles/31/5ca0_end.2bpp \
+	gfx/bgtiles/37/5ac0.2bpp \
+	gfx/bgtiles/37/5b80.2bpp \
+	gfx/bgtiles/37/5c80.2bpp \
+	gfx/bgtiles/37/5d40.2bpp \
+	gfx/bgtiles/37/5e20.2bpp \
+	gfx/bgtiles/37/5f60.2bpp \
+	gfx/bgtiles/37/6060.2bpp \
+	gfx/bgtiles/37/6120.2bpp \
+	gfx/bgtiles/37/61e0.2bpp \
+	gfx/bgtiles/37/6440.2bpp \
 	gfx/bgtiles/40/4000.2bpp \
 	gfx/bgtiles/40/4800.2bpp \
 	gfx/bgtiles/40/4a28.2bpp \
@@ -951,6 +963,7 @@ GFX := \
 	gfx/bgtiles/f5/5900.2bpp \
 	gfx/bgtiles/f5/6d00.2bpp \
 	gfx/bgtiles/f5/6d00_end.2bpp \
+	gfx/bgtiles/f7/7f60.2bpp \
 	gfx/bgtiles/ff/6a90.2bpp \
 	gfx/bgtiles/ff/6a90_end.2bpp \
 	gfx/frames/21/4000.2bpp \
@@ -2346,6 +2359,87 @@ GFX := \
 	gfx/frames/39/7120.2bpp \
 	gfx/frames/39/7140.2bpp \
 	gfx/frames/39/7180.2bpp \
+	gfx/frames/52/4489.2bpp \
+	gfx/frames/52/44c9.2bpp \
+	gfx/frames/52/4509.2bpp \
+	gfx/frames/52/4549.2bpp \
+	gfx/frames/52/4589.2bpp \
+	gfx/frames/52/45c9.2bpp \
+	gfx/frames/52/4609.2bpp \
+	gfx/frames/52/4665.2bpp \
+	gfx/frames/52/46a5.2bpp \
+	gfx/frames/52/46e5.2bpp \
+	gfx/frames/52/4725.2bpp \
+	gfx/frames/52/4765.2bpp \
+	gfx/frames/52/47a5.2bpp \
+	gfx/frames/52/47e5.2bpp \
+	gfx/frames/52/4851.2bpp \
+	gfx/frames/52/48b1.2bpp \
+	gfx/frames/52/4911.2bpp \
+	gfx/frames/52/4971.2bpp \
+	gfx/frames/52/49b1.2bpp \
+	gfx/frames/52/49f1.2bpp \
+	gfx/frames/52/4a51.2bpp \
+	gfx/frames/52/4ab1.2bpp \
+	gfx/frames/52/4b3d.2bpp \
+	gfx/frames/52/4b9d.2bpp \
+	gfx/frames/52/4bfd.2bpp \
+	gfx/frames/52/4c5d.2bpp \
+	gfx/frames/52/4c9d.2bpp \
+	gfx/frames/52/4cdd.2bpp \
+	gfx/frames/52/4d3d.2bpp \
+	gfx/frames/52/4d9d.2bpp \
+	gfx/frames/52/4e2d.2bpp \
+	gfx/frames/52/4e8d.2bpp \
+	gfx/frames/52/4eed.2bpp \
+	gfx/frames/52/4f4d.2bpp \
+	gfx/frames/52/4fad.2bpp \
+	gfx/frames/52/500d.2bpp \
+	gfx/frames/52/506d.2bpp \
+	gfx/frames/52/50cd.2bpp \
+	gfx/frames/52/515d.2bpp \
+	gfx/frames/52/51bd.2bpp \
+	gfx/frames/52/521d.2bpp \
+	gfx/frames/52/527d.2bpp \
+	gfx/frames/52/52dd.2bpp \
+	gfx/frames/52/533d.2bpp \
+	gfx/frames/52/539d.2bpp \
+	gfx/frames/52/53fd.2bpp \
+	gfx/frames/52/5495.2bpp \
+	gfx/frames/52/54f5.2bpp \
+	gfx/frames/52/5555.2bpp \
+	gfx/frames/52/55b5.2bpp \
+	gfx/frames/52/5615.2bpp \
+	gfx/frames/52/5675.2bpp \
+	gfx/frames/52/56f5.2bpp \
+	gfx/frames/52/5755.2bpp \
+	gfx/frames/52/57b5.2bpp \
+	gfx/frames/52/584d.2bpp \
+	gfx/frames/52/58ad.2bpp \
+	gfx/frames/52/590d.2bpp \
+	gfx/frames/52/596d.2bpp \
+	gfx/frames/52/59cd.2bpp \
+	gfx/frames/52/5a2d.2bpp \
+	gfx/frames/52/5aad.2bpp \
+	gfx/frames/52/5b0d.2bpp \
+	gfx/frames/52/5b6d.2bpp \
+	gfx/frames/52/5be5.2bpp \
+	gfx/frames/52/5c45.2bpp \
+	gfx/frames/52/5ca5.2bpp \
+	gfx/frames/52/5d05.2bpp \
+	gfx/frames/52/5d7f.2bpp \
+	gfx/frames/52/5dff.2bpp \
+	gfx/frames/52/5e5f.2bpp \
+	gfx/frames/52/5ebf.2bpp \
+	gfx/frames/52/5f25.2bpp \
+	gfx/frames/52/5f45.2bpp \
+	gfx/frames/52/5f65.2bpp \
+	gfx/frames/52/5f91.2bpp \
+	gfx/frames/52/5fd1.2bpp \
+	gfx/frames/52/6011.2bpp \
+	gfx/frames/52/605d.2bpp \
+	gfx/frames/52/609d.2bpp \
+	gfx/frames/52/60dd.2bpp \
 	gfx/frames/f6/4000.2bpp \
 	gfx/frames/f6/4220.2bpp \
 	gfx/frames/f6/4260.2bpp \
@@ -2473,6 +2567,188 @@ GFX := \
 	gfx/frames/f6/7f20.2bpp \
 	gfx/frames/f6/7f60.2bpp \
 	gfx/frames/f6/7fa0.2bpp \
+	gfx/frames/f7/4000.2bpp \
+	gfx/frames/f7/4040.2bpp \
+	gfx/frames/f7/4080.2bpp \
+	gfx/frames/f7/40c0.2bpp \
+	gfx/frames/f7/4100.2bpp \
+	gfx/frames/f7/4140.2bpp \
+	gfx/frames/f7/41a0.2bpp \
+	gfx/frames/f7/4200.2bpp \
+	gfx/frames/f7/4240.2bpp \
+	gfx/frames/f7/42a0.2bpp \
+	gfx/frames/f7/4300.2bpp \
+	gfx/frames/f7/4320.2bpp \
+	gfx/frames/f7/4360.2bpp \
+	gfx/frames/f7/43e0.2bpp \
+	gfx/frames/f7/4480.2bpp \
+	gfx/frames/f7/4500.2bpp \
+	gfx/frames/f7/45a0.2bpp \
+	gfx/frames/f7/4620.2bpp \
+	gfx/frames/f7/46a0.2bpp \
+	gfx/frames/f7/4720.2bpp \
+	gfx/frames/f7/47a0.2bpp \
+	gfx/frames/f7/47e0.2bpp \
+	gfx/frames/f7/4860.2bpp \
+	gfx/frames/f7/48e0.2bpp \
+	gfx/frames/f7/4960.2bpp \
+	gfx/frames/f7/49c0.2bpp \
+	gfx/frames/f7/4a40.2bpp \
+	gfx/frames/f7/4aa0.2bpp \
+	gfx/frames/f7/4b20.2bpp \
+	gfx/frames/f7/4ba0.2bpp \
+	gfx/frames/f7/4be0.2bpp \
+	gfx/frames/f7/4c60.2bpp \
+	gfx/frames/f7/4ce0.2bpp \
+	gfx/frames/f7/4d60.2bpp \
+	gfx/frames/f7/4de0.2bpp \
+	gfx/frames/f7/4e60.2bpp \
+	gfx/frames/f7/4ee0.2bpp \
+	gfx/frames/f7/4f60.2bpp \
+	gfx/frames/f7/4fe0.2bpp \
+	gfx/frames/f7/5080.2bpp \
+	gfx/frames/f7/5180.2bpp \
+	gfx/frames/f7/5280.2bpp \
+	gfx/frames/f7/5380.2bpp \
+	gfx/frames/f7/5480.2bpp \
+	gfx/frames/f7/5580.2bpp \
+	gfx/frames/f7/5680.2bpp \
+	gfx/frames/f7/5760.2bpp \
+	gfx/frames/f7/5860.2bpp \
+	gfx/frames/f7/58a0.2bpp \
+	gfx/frames/f7/58e0.2bpp \
+	gfx/frames/f7/5920.2bpp \
+	gfx/frames/f7/5960.2bpp \
+	gfx/frames/f7/59a0.2bpp \
+	gfx/frames/f7/59e0.2bpp \
+	gfx/frames/f7/5a20.2bpp \
+	gfx/frames/f7/5a60.2bpp \
+	gfx/frames/f7/5ae0.2bpp \
+	gfx/frames/f7/5b60.2bpp \
+	gfx/frames/f7/5be0.2bpp \
+	gfx/frames/f7/5c60.2bpp \
+	gfx/frames/f7/5cc0.2bpp \
+	gfx/frames/f7/5d00.2bpp \
+	gfx/frames/f7/5d40.2bpp \
+	gfx/frames/f7/5da0.2bpp \
+	gfx/frames/f7/5e00.2bpp \
+	gfx/frames/f7/5e60.2bpp \
+	gfx/frames/f7/5ec0.2bpp \
+	gfx/frames/f7/5f00.2bpp \
+	gfx/frames/f7/5f40.2bpp \
+	gfx/frames/f7/5f60.2bpp \
+	gfx/frames/f7/5fe0.2bpp \
+	gfx/frames/f7/6060.2bpp \
+	gfx/frames/f7/60e0.2bpp \
+	gfx/frames/f7/6160.2bpp \
+	gfx/frames/f7/61c0.2bpp \
+	gfx/frames/f7/6200.2bpp \
+	gfx/frames/f7/6220.2bpp \
+	gfx/frames/f7/6300.2bpp \
+	gfx/frames/f7/63a0.2bpp \
+	gfx/frames/f7/6440.2bpp \
+	gfx/frames/f7/6520.2bpp \
+	gfx/frames/f7/6600.2bpp \
+	gfx/frames/f7/66e0.2bpp \
+	gfx/frames/f7/67c0.2bpp \
+	gfx/frames/f7/6800.2bpp \
+	gfx/frames/f7/6820.2bpp \
+	gfx/frames/f7/6840.2bpp \
+	gfx/frames/f7/6860.2bpp \
+	gfx/frames/f7/6880.2bpp \
+	gfx/frames/f7/68a0.2bpp \
+	gfx/frames/f7/68c0.2bpp \
+	gfx/frames/f7/68e0.2bpp \
+	gfx/frames/f7/6900.2bpp \
+	gfx/frames/f7/6920.2bpp \
+	gfx/frames/f7/6940.2bpp \
+	gfx/frames/f7/6960.2bpp \
+	gfx/frames/f7/6980.2bpp \
+	gfx/frames/f7/69a0.2bpp \
+	gfx/frames/f7/69c0.2bpp \
+	gfx/frames/f7/69e0.2bpp \
+	gfx/frames/f7/6a00.2bpp \
+	gfx/frames/f7/6a20.2bpp \
+	gfx/frames/f7/6a40.2bpp \
+	gfx/frames/f7/6a60.2bpp \
+	gfx/frames/f7/6a80.2bpp \
+	gfx/frames/f7/6aa0.2bpp \
+	gfx/frames/f7/6ac0.2bpp \
+	gfx/frames/f7/6ae0.2bpp \
+	gfx/frames/f7/6b00.2bpp \
+	gfx/frames/f7/6b20.2bpp \
+	gfx/frames/f7/6b40.2bpp \
+	gfx/frames/f7/6b60.2bpp \
+	gfx/frames/f7/6b80.2bpp \
+	gfx/frames/f7/6ba0.2bpp \
+	gfx/frames/f7/6bc0.2bpp \
+	gfx/frames/f7/6be0.2bpp \
+	gfx/frames/f7/6c00.2bpp \
+	gfx/frames/f7/6c20.2bpp \
+	gfx/frames/f7/6c40.2bpp \
+	gfx/frames/f7/6c60.2bpp \
+	gfx/frames/f7/6c80.2bpp \
+	gfx/frames/f7/6ca0.2bpp \
+	gfx/frames/f7/6cc0.2bpp \
+	gfx/frames/f7/6ce0.2bpp \
+	gfx/frames/f7/6d00.2bpp \
+	gfx/frames/f7/6d40.2bpp \
+	gfx/frames/f7/6d80.2bpp \
+	gfx/frames/f7/6dc0.2bpp \
+	gfx/frames/f7/6e00.2bpp \
+	gfx/frames/f7/6e40.2bpp \
+	gfx/frames/f7/6e80.2bpp \
+	gfx/frames/f7/6ec0.2bpp \
+	gfx/frames/f7/6f00.2bpp \
+	gfx/frames/f7/6f60.2bpp \
+	gfx/frames/f7/6fc0.2bpp \
+	gfx/frames/f7/7040.2bpp \
+	gfx/frames/f7/70c0.2bpp \
+	gfx/frames/f7/7140.2bpp \
+	gfx/frames/f7/71c0.2bpp \
+	gfx/frames/f7/72a0.2bpp \
+	gfx/frames/f7/7380.2bpp \
+	gfx/frames/f7/7460.2bpp \
+	gfx/frames/f7/7540.2bpp \
+	gfx/frames/f7/7620.2bpp \
+	gfx/frames/f7/7700.2bpp \
+	gfx/frames/f7/77c0.2bpp \
+	gfx/frames/f7/78e0.2bpp \
+	gfx/frames/f7/7980.2bpp \
+	gfx/frames/f7/7a20.2bpp \
+	gfx/frames/f7/7ac0.2bpp \
+	gfx/frames/f7/7b60.2bpp \
+	gfx/frames/f7/7c00.2bpp \
+	gfx/frames/f7/7ca0.2bpp \
+	gfx/frames/f7/7d40.2bpp \
+	gfx/frames/f7/7de0.2bpp \
+	gfx/frames/f7/7ec0.2bpp \
+	gfx/frames/f8/4000.2bpp \
+	gfx/frames/f8/4040.2bpp \
+	gfx/frames/f8/40c0.2bpp \
+	gfx/frames/f8/4160.2bpp \
+	gfx/frames/f8/4220.2bpp \
+	gfx/frames/f8/42c0.2bpp \
+	gfx/frames/f8/4360.2bpp \
+	gfx/frames/f8/4400.2bpp \
+	gfx/frames/f8/44a0.2bpp \
+	gfx/frames/f8/4500.2bpp \
+	gfx/frames/f8/4620.2bpp \
+	gfx/frames/f8/4740.2bpp \
+	gfx/frames/f8/4840.2bpp \
+	gfx/frames/f8/4940.2bpp \
+	gfx/frames/f8/4a40.2bpp \
+	gfx/frames/f8/4b40.2bpp \
+	gfx/frames/f8/4c00.2bpp \
+	gfx/frames/f8/4d00.2bpp \
+	gfx/frames/f8/4e00.2bpp \
+	gfx/frames/f8/4ee0.2bpp \
+	gfx/frames/f8/4fe0.2bpp \
+	gfx/frames/f8/50e0.2bpp \
+	gfx/frames/f8/51e0.2bpp \
+	gfx/frames/f8/5300.2bpp \
+	gfx/frames/f8/5420.2bpp \
+	gfx/frames/f8/5520.2bpp \
 
 src/bank_07.o: gfx/bgtiles/07/6000.2bpp
 src/bank_08.o: gfx/bgtiles/08/7800.2bpp
@@ -2503,7 +2779,7 @@ src/bank_33.o: gfx/frames/33/4000.2bpp gfx/frames/33/4140.2bpp gfx/frames/33/426
 src/bank_34.o: gfx/frames/34/4000.2bpp gfx/frames/34/41a0.2bpp gfx/frames/34/4340.2bpp gfx/frames/34/44e0.2bpp gfx/frames/34/4680.2bpp gfx/frames/34/4700.2bpp gfx/frames/34/4780.2bpp gfx/frames/34/4800.2bpp gfx/frames/34/4860.2bpp gfx/frames/34/48c0.2bpp gfx/frames/34/4940.2bpp gfx/frames/34/49c0.2bpp gfx/frames/34/4a40.2bpp gfx/frames/34/4aa0.2bpp gfx/frames/34/4b20.2bpp gfx/frames/34/4ba0.2bpp gfx/frames/34/4c20.2bpp gfx/frames/34/4ca0.2bpp gfx/frames/34/4d60.2bpp gfx/frames/34/4e40.2bpp gfx/frames/34/4f20.2bpp gfx/frames/34/5000.2bpp gfx/frames/34/50c0.2bpp gfx/frames/34/5180.2bpp gfx/frames/34/5280.2bpp gfx/frames/34/53a0.2bpp gfx/frames/34/54e0.2bpp gfx/frames/34/5600.2bpp gfx/frames/34/5740.2bpp gfx/frames/34/5880.2bpp gfx/frames/34/5980.2bpp gfx/frames/34/5a60.2bpp gfx/frames/34/5b60.2bpp gfx/frames/34/5c40.2bpp gfx/frames/34/5ca0.2bpp gfx/frames/34/5d00.2bpp gfx/frames/34/5d60.2bpp gfx/frames/34/5da0.2bpp gfx/frames/34/5de0.2bpp gfx/frames/34/5e00.2bpp gfx/frames/34/5e20.2bpp gfx/frames/34/5e80.2bpp gfx/frames/34/5ee0.2bpp gfx/frames/34/5f40.2bpp gfx/frames/34/5fa0.2bpp gfx/frames/34/6000.2bpp gfx/frames/34/6060.2bpp gfx/frames/34/60c0.2bpp gfx/frames/34/61a0.2bpp gfx/frames/34/62c0.2bpp gfx/frames/34/63c0.2bpp gfx/frames/34/64a0.2bpp gfx/frames/34/6580.2bpp gfx/frames/34/6660.2bpp gfx/frames/34/6740.2bpp gfx/frames/34/6840.2bpp gfx/frames/34/6940.2bpp gfx/frames/34/6a20.2bpp gfx/frames/34/6b20.2bpp gfx/frames/34/6c00.2bpp gfx/frames/34/6cc0.2bpp gfx/frames/34/6d80.2bpp gfx/frames/34/6e40.2bpp gfx/frames/34/6f00.2bpp gfx/frames/34/6fc0.2bpp gfx/frames/34/7080.2bpp gfx/frames/34/7160.2bpp gfx/frames/34/7220.2bpp gfx/frames/34/72e0.2bpp gfx/frames/34/73a0.2bpp gfx/frames/34/7460.2bpp gfx/frames/34/7500.2bpp gfx/frames/34/75a0.2bpp gfx/frames/34/7640.2bpp gfx/frames/34/7700.2bpp gfx/frames/34/77c0.2bpp gfx/frames/34/7880.2bpp gfx/frames/34/7900.2bpp gfx/frames/34/79c0.2bpp gfx/frames/34/7a00.2bpp
 src/bank_35.o: gfx/frames/35/4000.2bpp gfx/frames/35/4280.2bpp gfx/frames/35/44e0.2bpp gfx/frames/35/4720.2bpp gfx/frames/35/4940.2bpp gfx/frames/35/4c40.2bpp gfx/frames/35/4e60.2bpp gfx/frames/35/50a0.2bpp gfx/frames/35/5300.2bpp gfx/frames/35/5480.2bpp gfx/frames/35/54a0.2bpp gfx/frames/35/54e0.2bpp gfx/frames/35/5540.2bpp gfx/frames/35/55a0.2bpp gfx/frames/35/56c0.2bpp gfx/frames/35/57e0.2bpp gfx/frames/35/5900.2bpp gfx/frames/35/5a20.2bpp gfx/frames/35/5b40.2bpp gfx/frames/35/5c00.2bpp gfx/frames/35/5ce0.2bpp gfx/frames/35/5dc0.2bpp gfx/frames/35/5ec0.2bpp gfx/frames/35/5fc0.2bpp gfx/frames/35/6080.2bpp gfx/frames/35/6160.2bpp gfx/frames/35/6280.2bpp gfx/frames/35/63c0.2bpp gfx/frames/35/64c0.2bpp gfx/frames/35/65e0.2bpp gfx/frames/35/6700.2bpp gfx/frames/35/6820.2bpp gfx/frames/35/6900.2bpp gfx/frames/35/6a00.2bpp gfx/frames/35/6b00.2bpp gfx/frames/35/6c00.2bpp gfx/frames/35/6ce0.2bpp
 src/bank_36.o: gfx/frames/36/4000.2bpp gfx/frames/36/4160.2bpp gfx/frames/36/42c0.2bpp gfx/frames/36/4400.2bpp gfx/frames/36/4540.2bpp gfx/frames/36/4660.2bpp gfx/frames/36/4780.2bpp gfx/frames/36/48a0.2bpp gfx/frames/36/4a00.2bpp gfx/frames/36/4b80.2bpp gfx/frames/36/4d20.2bpp gfx/frames/36/4e80.2bpp gfx/frames/36/5020.2bpp gfx/frames/36/51c0.2bpp gfx/frames/36/5380.2bpp gfx/frames/36/5540.2bpp gfx/frames/36/56c0.2bpp gfx/frames/36/5800.2bpp gfx/frames/36/5940.2bpp gfx/frames/36/5a80.2bpp gfx/frames/36/5bc0.2bpp gfx/frames/36/5d20.2bpp gfx/frames/36/5ea0.2bpp gfx/frames/36/6000.2bpp gfx/frames/36/6180.2bpp gfx/frames/36/6340.2bpp gfx/frames/36/64e0.2bpp gfx/frames/36/6680.2bpp gfx/frames/36/6820.2bpp gfx/frames/36/6a00.2bpp gfx/frames/36/6bc0.2bpp gfx/frames/36/6d60.2bpp gfx/frames/36/6f00.2bpp gfx/frames/36/70e0.2bpp
-src/bank_37.o: gfx/frames/37/4000.2bpp gfx/frames/37/41a0.2bpp gfx/frames/37/4300.2bpp gfx/frames/37/4460.2bpp gfx/frames/37/45e0.2bpp gfx/frames/37/47a0.2bpp gfx/frames/37/4900.2bpp gfx/frames/37/4a40.2bpp gfx/frames/37/4b80.2bpp gfx/frames/37/4d20.2bpp gfx/frames/37/4e80.2bpp gfx/frames/37/5020.2bpp gfx/frames/37/51a0.2bpp gfx/frames/37/5300.2bpp gfx/frames/37/5420.2bpp gfx/frames/37/5620.2bpp gfx/frames/37/5820.2bpp gfx/frames/37/5a20.2bpp gfx/frames/37/5ae0.2bpp gfx/frames/37/5be0.2bpp gfx/frames/37/5ca0.2bpp gfx/frames/37/5d80.2bpp gfx/frames/37/5ec0.2bpp gfx/frames/37/5fc0.2bpp gfx/frames/37/6080.2bpp gfx/frames/37/6140.2bpp gfx/frames/37/6260.2bpp gfx/frames/37/6300.2bpp gfx/frames/37/63a0.2bpp gfx/frames/37/64c0.2bpp
+src/bank_37.o: gfx/bgtiles/37/5ac0.2bpp gfx/bgtiles/37/5b80.2bpp gfx/bgtiles/37/5c80.2bpp gfx/bgtiles/37/5d40.2bpp gfx/bgtiles/37/5e20.2bpp gfx/bgtiles/37/5f60.2bpp gfx/bgtiles/37/6060.2bpp gfx/bgtiles/37/6120.2bpp gfx/bgtiles/37/61e0.2bpp gfx/bgtiles/37/6440.2bpp gfx/frames/37/4000.2bpp gfx/frames/37/41a0.2bpp gfx/frames/37/4300.2bpp gfx/frames/37/4460.2bpp gfx/frames/37/45e0.2bpp gfx/frames/37/47a0.2bpp gfx/frames/37/4900.2bpp gfx/frames/37/4a40.2bpp gfx/frames/37/4b80.2bpp gfx/frames/37/4d20.2bpp gfx/frames/37/4e80.2bpp gfx/frames/37/5020.2bpp gfx/frames/37/51a0.2bpp gfx/frames/37/5300.2bpp gfx/frames/37/5420.2bpp gfx/frames/37/5620.2bpp gfx/frames/37/5820.2bpp gfx/frames/37/5a20.2bpp gfx/frames/37/5ae0.2bpp gfx/frames/37/5be0.2bpp gfx/frames/37/5ca0.2bpp gfx/frames/37/5d80.2bpp gfx/frames/37/5ec0.2bpp gfx/frames/37/5fc0.2bpp gfx/frames/37/6080.2bpp gfx/frames/37/6140.2bpp gfx/frames/37/6260.2bpp gfx/frames/37/6300.2bpp gfx/frames/37/63a0.2bpp gfx/frames/37/64c0.2bpp
 src/bank_38.o: gfx/frames/38/4000.2bpp gfx/frames/38/4160.2bpp gfx/frames/38/42e0.2bpp gfx/frames/38/4460.2bpp gfx/frames/38/45c0.2bpp gfx/frames/38/4760.2bpp gfx/frames/38/48c0.2bpp gfx/frames/38/4a00.2bpp gfx/frames/38/4b60.2bpp gfx/frames/38/4cc0.2bpp gfx/frames/38/4e40.2bpp gfx/frames/38/4fc0.2bpp gfx/frames/38/5140.2bpp gfx/frames/38/52c0.2bpp gfx/frames/38/5440.2bpp gfx/frames/38/55c0.2bpp gfx/frames/38/5760.2bpp gfx/frames/38/5900.2bpp gfx/frames/38/5a80.2bpp gfx/frames/38/5c00.2bpp gfx/frames/38/5d80.2bpp gfx/frames/38/5f20.2bpp gfx/frames/38/60c0.2bpp gfx/frames/38/6260.2bpp gfx/frames/38/64a0.2bpp gfx/frames/38/6520.2bpp gfx/frames/38/65a0.2bpp gfx/frames/38/6640.2bpp gfx/frames/38/66c0.2bpp gfx/frames/38/6760.2bpp gfx/frames/38/67e0.2bpp gfx/frames/38/6880.2bpp gfx/frames/38/6900.2bpp gfx/frames/38/69e0.2bpp gfx/frames/38/6aa0.2bpp gfx/frames/38/6b60.2bpp gfx/frames/38/6c20.2bpp gfx/frames/38/6ce0.2bpp gfx/frames/38/6da0.2bpp gfx/frames/38/6e60.2bpp gfx/frames/38/6f20.2bpp gfx/frames/38/6fe0.2bpp gfx/frames/38/70a0.2bpp gfx/frames/38/7160.2bpp gfx/frames/38/7220.2bpp
 src/bank_39.o: gfx/frames/39/4000.2bpp gfx/frames/39/40e0.2bpp gfx/frames/39/41c0.2bpp gfx/frames/39/42a0.2bpp gfx/frames/39/4360.2bpp gfx/frames/39/4420.2bpp gfx/frames/39/44e0.2bpp gfx/frames/39/45e0.2bpp gfx/frames/39/4700.2bpp gfx/frames/39/4800.2bpp gfx/frames/39/48c0.2bpp gfx/frames/39/4980.2bpp gfx/frames/39/4aa0.2bpp gfx/frames/39/4bc0.2bpp gfx/frames/39/4ce0.2bpp gfx/frames/39/4e00.2bpp gfx/frames/39/4ee0.2bpp gfx/frames/39/4fc0.2bpp gfx/frames/39/50a0.2bpp gfx/frames/39/5180.2bpp gfx/frames/39/5280.2bpp gfx/frames/39/5360.2bpp gfx/frames/39/5460.2bpp gfx/frames/39/5500.2bpp gfx/frames/39/55a0.2bpp gfx/frames/39/5660.2bpp gfx/frames/39/5720.2bpp gfx/frames/39/57e0.2bpp gfx/frames/39/58a0.2bpp gfx/frames/39/5980.2bpp gfx/frames/39/5a60.2bpp gfx/frames/39/5b20.2bpp gfx/frames/39/5bc0.2bpp gfx/frames/39/5c80.2bpp gfx/frames/39/5d60.2bpp gfx/frames/39/5e80.2bpp gfx/frames/39/5f80.2bpp gfx/frames/39/60a0.2bpp gfx/frames/39/6140.2bpp gfx/frames/39/61e0.2bpp gfx/frames/39/6280.2bpp gfx/frames/39/6320.2bpp gfx/frames/39/63c0.2bpp gfx/frames/39/64a0.2bpp gfx/frames/39/64e0.2bpp gfx/frames/39/6520.2bpp gfx/frames/39/6560.2bpp gfx/frames/39/65a0.2bpp gfx/frames/39/65e0.2bpp gfx/frames/39/6620.2bpp gfx/frames/39/6660.2bpp gfx/frames/39/66a0.2bpp gfx/frames/39/66e0.2bpp gfx/frames/39/6720.2bpp gfx/frames/39/6760.2bpp gfx/frames/39/6780.2bpp gfx/frames/39/67c0.2bpp gfx/frames/39/67e0.2bpp gfx/frames/39/6800.2bpp gfx/frames/39/6820.2bpp gfx/frames/39/6840.2bpp gfx/frames/39/6860.2bpp gfx/frames/39/6880.2bpp gfx/frames/39/68a0.2bpp gfx/frames/39/68c0.2bpp gfx/frames/39/68e0.2bpp gfx/frames/39/6900.2bpp gfx/frames/39/6920.2bpp gfx/frames/39/6940.2bpp gfx/frames/39/6960.2bpp gfx/frames/39/6980.2bpp gfx/frames/39/69a0.2bpp gfx/frames/39/69c0.2bpp gfx/frames/39/69e0.2bpp gfx/frames/39/6a00.2bpp gfx/frames/39/6a20.2bpp gfx/frames/39/6a40.2bpp gfx/frames/39/6a60.2bpp gfx/frames/39/6a80.2bpp gfx/frames/39/6aa0.2bpp gfx/frames/39/6ac0.2bpp gfx/frames/39/6ae0.2bpp gfx/frames/39/6b00.2bpp gfx/frames/39/6b20.2bpp gfx/frames/39/6b40.2bpp gfx/frames/39/6b80.2bpp gfx/frames/39/6bc0.2bpp gfx/frames/39/6c00.2bpp gfx/frames/39/6c40.2bpp gfx/frames/39/6c80.2bpp gfx/frames/39/6cc0.2bpp gfx/frames/39/6d00.2bpp gfx/frames/39/6d20.2bpp gfx/frames/39/6d60.2bpp gfx/frames/39/6da0.2bpp gfx/frames/39/6de0.2bpp gfx/frames/39/6e20.2bpp gfx/frames/39/6e60.2bpp gfx/frames/39/6e80.2bpp gfx/frames/39/6ec0.2bpp gfx/frames/39/6f00.2bpp gfx/frames/39/6f40.2bpp gfx/frames/39/6f80.2bpp gfx/frames/39/6fc0.2bpp gfx/frames/39/6fe0.2bpp gfx/frames/39/7020.2bpp gfx/frames/39/7060.2bpp gfx/frames/39/70a0.2bpp gfx/frames/39/70e0.2bpp gfx/frames/39/7120.2bpp gfx/frames/39/7140.2bpp gfx/frames/39/7180.2bpp
 src/bank_40.o: gfx/bgtiles/40/4000.2bpp gfx/bgtiles/40/4800.2bpp gfx/bgtiles/40/4a28.2bpp
@@ -2513,6 +2789,7 @@ src/bank_43.o: gfx/bgtiles/43/4000.2bpp gfx/bgtiles/43/4000_end.2bpp gfx/bgtiles
 src/bank_44.o: gfx/bgtiles/44/4000.2bpp gfx/bgtiles/44/4000_end.2bpp gfx/bgtiles/44/4c30.2bpp gfx/bgtiles/44/4c30_end.2bpp
 src/bank_45.o: gfx/bgtiles/45/4000.2bpp gfx/bgtiles/45/4000_end.2bpp gfx/bgtiles/45/5f50.2bpp
 src/bank_51.o: gfx/bgtiles/51/4430.2bpp gfx/bgtiles/51/4430_end.2bpp gfx/bgtiles/51/4bf0.2bpp gfx/bgtiles/51/53f0.2bpp gfx/bgtiles/51/5bf0.2bpp gfx/bgtiles/51/5c20.2bpp gfx/bgtiles/51/5c20_end.2bpp
+src/bank_52.o: gfx/frames/52/4489.2bpp gfx/frames/52/44c9.2bpp gfx/frames/52/4509.2bpp gfx/frames/52/4549.2bpp gfx/frames/52/4589.2bpp gfx/frames/52/45c9.2bpp gfx/frames/52/4609.2bpp gfx/frames/52/4665.2bpp gfx/frames/52/46a5.2bpp gfx/frames/52/46e5.2bpp gfx/frames/52/4725.2bpp gfx/frames/52/4765.2bpp gfx/frames/52/47a5.2bpp gfx/frames/52/47e5.2bpp gfx/frames/52/4851.2bpp gfx/frames/52/48b1.2bpp gfx/frames/52/4911.2bpp gfx/frames/52/4971.2bpp gfx/frames/52/49b1.2bpp gfx/frames/52/49f1.2bpp gfx/frames/52/4a51.2bpp gfx/frames/52/4ab1.2bpp gfx/frames/52/4b3d.2bpp gfx/frames/52/4b9d.2bpp gfx/frames/52/4bfd.2bpp gfx/frames/52/4c5d.2bpp gfx/frames/52/4c9d.2bpp gfx/frames/52/4cdd.2bpp gfx/frames/52/4d3d.2bpp gfx/frames/52/4d9d.2bpp gfx/frames/52/4e2d.2bpp gfx/frames/52/4e8d.2bpp gfx/frames/52/4eed.2bpp gfx/frames/52/4f4d.2bpp gfx/frames/52/4fad.2bpp gfx/frames/52/500d.2bpp gfx/frames/52/506d.2bpp gfx/frames/52/50cd.2bpp gfx/frames/52/515d.2bpp gfx/frames/52/51bd.2bpp gfx/frames/52/521d.2bpp gfx/frames/52/527d.2bpp gfx/frames/52/52dd.2bpp gfx/frames/52/533d.2bpp gfx/frames/52/539d.2bpp gfx/frames/52/53fd.2bpp gfx/frames/52/5495.2bpp gfx/frames/52/54f5.2bpp gfx/frames/52/5555.2bpp gfx/frames/52/55b5.2bpp gfx/frames/52/5615.2bpp gfx/frames/52/5675.2bpp gfx/frames/52/56f5.2bpp gfx/frames/52/5755.2bpp gfx/frames/52/57b5.2bpp gfx/frames/52/584d.2bpp gfx/frames/52/58ad.2bpp gfx/frames/52/590d.2bpp gfx/frames/52/596d.2bpp gfx/frames/52/59cd.2bpp gfx/frames/52/5a2d.2bpp gfx/frames/52/5aad.2bpp gfx/frames/52/5b0d.2bpp gfx/frames/52/5b6d.2bpp gfx/frames/52/5be5.2bpp gfx/frames/52/5c45.2bpp gfx/frames/52/5ca5.2bpp gfx/frames/52/5d05.2bpp gfx/frames/52/5d7f.2bpp gfx/frames/52/5dff.2bpp gfx/frames/52/5e5f.2bpp gfx/frames/52/5ebf.2bpp gfx/frames/52/5f25.2bpp gfx/frames/52/5f45.2bpp gfx/frames/52/5f65.2bpp gfx/frames/52/5f91.2bpp gfx/frames/52/5fd1.2bpp gfx/frames/52/6011.2bpp gfx/frames/52/605d.2bpp gfx/frames/52/609d.2bpp gfx/frames/52/60dd.2bpp
 src/bank_5b.o: gfx/bgtiles/5b/7800.2bpp
 src/bank_5c.o: gfx/bgtiles/5c/4000.2bpp gfx/bgtiles/5c/4000_end.2bpp gfx/bgtiles/5c/4aa0.2bpp gfx/bgtiles/5c/4aa0_end.2bpp gfx/bgtiles/5c/5880.2bpp gfx/bgtiles/5c/5880_end.2bpp gfx/bgtiles/5c/6700.2bpp gfx/bgtiles/5c/6700_end.2bpp gfx/bgtiles/5c/74a0.2bpp gfx/bgtiles/5c/74a0_end.2bpp
 src/bank_5d.o: gfx/bgtiles/5d/4000.2bpp gfx/bgtiles/5d/4000_end.2bpp gfx/bgtiles/5d/43c0.2bpp gfx/bgtiles/5d/43c0_end.2bpp gfx/bgtiles/5d/5220.2bpp gfx/bgtiles/5d/5220_end.2bpp gfx/bgtiles/5d/6800.2bpp gfx/bgtiles/5d/6800_end.2bpp gfx/bgtiles/5d/7e80.2bpp gfx/bgtiles/5d/7e80_end.2bpp
@@ -2622,4 +2899,6 @@ src/bank_f2.o: gfx/bgtiles/f2/53a0.2bpp
 src/bank_f3.o: gfx/bgtiles/f3/4000.2bpp gfx/bgtiles/f3/41e0.2bpp gfx/bgtiles/f3/43c0.2bpp gfx/bgtiles/f3/45a0.2bpp gfx/bgtiles/f3/4780.2bpp gfx/bgtiles/f3/4960.2bpp gfx/bgtiles/f3/4b40.2bpp gfx/bgtiles/f3/4d20.2bpp gfx/bgtiles/f3/4f00.2bpp gfx/bgtiles/f3/50e0.2bpp gfx/bgtiles/f3/52c0.2bpp gfx/bgtiles/f3/54a0.2bpp gfx/bgtiles/f3/5680.2bpp gfx/bgtiles/f3/5860.2bpp gfx/bgtiles/f3/5a40.2bpp gfx/bgtiles/f3/5c20.2bpp gfx/bgtiles/f3/5e00.2bpp
 src/bank_f5.o: gfx/bgtiles/f5/4000.2bpp gfx/bgtiles/f5/4300.2bpp gfx/bgtiles/f5/4500.2bpp gfx/bgtiles/f5/5900.2bpp gfx/bgtiles/f5/6d00.2bpp gfx/bgtiles/f5/6d00_end.2bpp
 src/bank_f6.o: gfx/frames/f6/4000.2bpp gfx/frames/f6/4220.2bpp gfx/frames/f6/4260.2bpp gfx/frames/f6/42a0.2bpp gfx/frames/f6/42e0.2bpp gfx/frames/f6/4320.2bpp gfx/frames/f6/4360.2bpp gfx/frames/f6/43a0.2bpp gfx/frames/f6/43e0.2bpp gfx/frames/f6/4420.2bpp gfx/frames/f6/4460.2bpp gfx/frames/f6/44a0.2bpp gfx/frames/f6/44e0.2bpp gfx/frames/f6/4520.2bpp gfx/frames/f6/4560.2bpp gfx/frames/f6/45a0.2bpp gfx/frames/f6/45e0.2bpp gfx/frames/f6/4620.2bpp gfx/frames/f6/4660.2bpp gfx/frames/f6/46a0.2bpp gfx/frames/f6/46e0.2bpp gfx/frames/f6/4720.2bpp gfx/frames/f6/4760.2bpp gfx/frames/f6/47a0.2bpp gfx/frames/f6/47e0.2bpp gfx/frames/f6/4820.2bpp gfx/frames/f6/4860.2bpp gfx/frames/f6/48a0.2bpp gfx/frames/f6/48e0.2bpp gfx/frames/f6/4920.2bpp gfx/frames/f6/4960.2bpp gfx/frames/f6/49a0.2bpp gfx/frames/f6/49e0.2bpp gfx/frames/f6/4a20.2bpp gfx/frames/f6/4a60.2bpp gfx/frames/f6/4aa0.2bpp gfx/frames/f6/4ae0.2bpp gfx/frames/f6/4b20.2bpp gfx/frames/f6/4b60.2bpp gfx/frames/f6/4ba0.2bpp gfx/frames/f6/4be0.2bpp gfx/frames/f6/4c20.2bpp gfx/frames/f6/4c60.2bpp gfx/frames/f6/4ca0.2bpp gfx/frames/f6/4ce0.2bpp gfx/frames/f6/4d20.2bpp gfx/frames/f6/4d60.2bpp gfx/frames/f6/4da0.2bpp gfx/frames/f6/4de0.2bpp gfx/frames/f6/4e20.2bpp gfx/frames/f6/4e60.2bpp gfx/frames/f6/4ea0.2bpp gfx/frames/f6/4ee0.2bpp gfx/frames/f6/4f20.2bpp gfx/frames/f6/4f60.2bpp gfx/frames/f6/4fa0.2bpp gfx/frames/f6/4fe0.2bpp gfx/frames/f6/5020.2bpp gfx/frames/f6/5060.2bpp gfx/frames/f6/50a0.2bpp gfx/frames/f6/50e0.2bpp gfx/frames/f6/5120.2bpp gfx/frames/f6/5160.2bpp gfx/frames/f6/51a0.2bpp gfx/frames/f6/51e0.2bpp gfx/frames/f6/5220.2bpp gfx/frames/f6/5260.2bpp gfx/frames/f6/52a0.2bpp gfx/frames/f6/52e0.2bpp gfx/frames/f6/5320.2bpp gfx/frames/f6/5360.2bpp gfx/frames/f6/5380.2bpp gfx/frames/f6/53a0.2bpp gfx/frames/f6/53c0.2bpp gfx/frames/f6/53e0.2bpp gfx/frames/f6/5400.2bpp gfx/frames/f6/5420.2bpp gfx/frames/f6/5440.2bpp gfx/frames/f6/5460.2bpp gfx/frames/f6/5480.2bpp gfx/frames/f6/54a0.2bpp gfx/frames/f6/54c0.2bpp gfx/frames/f6/54e0.2bpp gfx/frames/f6/5620.2bpp gfx/frames/f6/5760.2bpp gfx/frames/f6/58a0.2bpp gfx/frames/f6/59e0.2bpp gfx/frames/f6/5b20.2bpp gfx/frames/f6/5d00.2bpp gfx/frames/f6/6200.2bpp gfx/frames/f6/6300.2bpp gfx/frames/f6/6400.2bpp gfx/frames/f6/6500.2bpp gfx/frames/f6/6600.2bpp gfx/frames/f6/66c0.2bpp gfx/frames/f6/67c0.2bpp gfx/frames/f6/68c0.2bpp gfx/frames/f6/69c0.2bpp gfx/frames/f6/6ac0.2bpp gfx/frames/f6/6bc0.2bpp gfx/frames/f6/6cc0.2bpp gfx/frames/f6/6d00.2bpp gfx/frames/f6/6d80.2bpp gfx/frames/f6/6e00.2bpp gfx/frames/f6/6e80.2bpp gfx/frames/f6/6f00.2bpp gfx/frames/f6/7040.2bpp gfx/frames/f6/7100.2bpp gfx/frames/f6/7180.2bpp gfx/frames/f6/71c0.2bpp gfx/frames/f6/7200.2bpp gfx/frames/f6/7280.2bpp gfx/frames/f6/7340.2bpp gfx/frames/f6/7480.2bpp gfx/frames/f6/75a0.2bpp gfx/frames/f6/76c0.2bpp gfx/frames/f6/77e0.2bpp gfx/frames/f6/7980.2bpp gfx/frames/f6/7b20.2bpp gfx/frames/f6/7c60.2bpp gfx/frames/f6/7dc0.2bpp gfx/frames/f6/7e00.2bpp gfx/frames/f6/7e60.2bpp gfx/frames/f6/7ec0.2bpp gfx/frames/f6/7f20.2bpp gfx/frames/f6/7f60.2bpp gfx/frames/f6/7fa0.2bpp
+src/bank_f7.o: gfx/bgtiles/f7/7f60.2bpp gfx/frames/f7/4000.2bpp gfx/frames/f7/4040.2bpp gfx/frames/f7/4080.2bpp gfx/frames/f7/40c0.2bpp gfx/frames/f7/4100.2bpp gfx/frames/f7/4140.2bpp gfx/frames/f7/41a0.2bpp gfx/frames/f7/4200.2bpp gfx/frames/f7/4240.2bpp gfx/frames/f7/42a0.2bpp gfx/frames/f7/4300.2bpp gfx/frames/f7/4320.2bpp gfx/frames/f7/4360.2bpp gfx/frames/f7/43e0.2bpp gfx/frames/f7/4480.2bpp gfx/frames/f7/4500.2bpp gfx/frames/f7/45a0.2bpp gfx/frames/f7/4620.2bpp gfx/frames/f7/46a0.2bpp gfx/frames/f7/4720.2bpp gfx/frames/f7/47a0.2bpp gfx/frames/f7/47e0.2bpp gfx/frames/f7/4860.2bpp gfx/frames/f7/48e0.2bpp gfx/frames/f7/4960.2bpp gfx/frames/f7/49c0.2bpp gfx/frames/f7/4a40.2bpp gfx/frames/f7/4aa0.2bpp gfx/frames/f7/4b20.2bpp gfx/frames/f7/4ba0.2bpp gfx/frames/f7/4be0.2bpp gfx/frames/f7/4c60.2bpp gfx/frames/f7/4ce0.2bpp gfx/frames/f7/4d60.2bpp gfx/frames/f7/4de0.2bpp gfx/frames/f7/4e60.2bpp gfx/frames/f7/4ee0.2bpp gfx/frames/f7/4f60.2bpp gfx/frames/f7/4fe0.2bpp gfx/frames/f7/5080.2bpp gfx/frames/f7/5180.2bpp gfx/frames/f7/5280.2bpp gfx/frames/f7/5380.2bpp gfx/frames/f7/5480.2bpp gfx/frames/f7/5580.2bpp gfx/frames/f7/5680.2bpp gfx/frames/f7/5760.2bpp gfx/frames/f7/5860.2bpp gfx/frames/f7/58a0.2bpp gfx/frames/f7/58e0.2bpp gfx/frames/f7/5920.2bpp gfx/frames/f7/5960.2bpp gfx/frames/f7/59a0.2bpp gfx/frames/f7/59e0.2bpp gfx/frames/f7/5a20.2bpp gfx/frames/f7/5a60.2bpp gfx/frames/f7/5ae0.2bpp gfx/frames/f7/5b60.2bpp gfx/frames/f7/5be0.2bpp gfx/frames/f7/5c60.2bpp gfx/frames/f7/5cc0.2bpp gfx/frames/f7/5d00.2bpp gfx/frames/f7/5d40.2bpp gfx/frames/f7/5da0.2bpp gfx/frames/f7/5e00.2bpp gfx/frames/f7/5e60.2bpp gfx/frames/f7/5ec0.2bpp gfx/frames/f7/5f00.2bpp gfx/frames/f7/5f40.2bpp gfx/frames/f7/5f60.2bpp gfx/frames/f7/5fe0.2bpp gfx/frames/f7/6060.2bpp gfx/frames/f7/60e0.2bpp gfx/frames/f7/6160.2bpp gfx/frames/f7/61c0.2bpp gfx/frames/f7/6200.2bpp gfx/frames/f7/6220.2bpp gfx/frames/f7/6300.2bpp gfx/frames/f7/63a0.2bpp gfx/frames/f7/6440.2bpp gfx/frames/f7/6520.2bpp gfx/frames/f7/6600.2bpp gfx/frames/f7/66e0.2bpp gfx/frames/f7/67c0.2bpp gfx/frames/f7/6800.2bpp gfx/frames/f7/6820.2bpp gfx/frames/f7/6840.2bpp gfx/frames/f7/6860.2bpp gfx/frames/f7/6880.2bpp gfx/frames/f7/68a0.2bpp gfx/frames/f7/68c0.2bpp gfx/frames/f7/68e0.2bpp gfx/frames/f7/6900.2bpp gfx/frames/f7/6920.2bpp gfx/frames/f7/6940.2bpp gfx/frames/f7/6960.2bpp gfx/frames/f7/6980.2bpp gfx/frames/f7/69a0.2bpp gfx/frames/f7/69c0.2bpp gfx/frames/f7/69e0.2bpp gfx/frames/f7/6a00.2bpp gfx/frames/f7/6a20.2bpp gfx/frames/f7/6a40.2bpp gfx/frames/f7/6a60.2bpp gfx/frames/f7/6a80.2bpp gfx/frames/f7/6aa0.2bpp gfx/frames/f7/6ac0.2bpp gfx/frames/f7/6ae0.2bpp gfx/frames/f7/6b00.2bpp gfx/frames/f7/6b20.2bpp gfx/frames/f7/6b40.2bpp gfx/frames/f7/6b60.2bpp gfx/frames/f7/6b80.2bpp gfx/frames/f7/6ba0.2bpp gfx/frames/f7/6bc0.2bpp gfx/frames/f7/6be0.2bpp gfx/frames/f7/6c00.2bpp gfx/frames/f7/6c20.2bpp gfx/frames/f7/6c40.2bpp gfx/frames/f7/6c60.2bpp gfx/frames/f7/6c80.2bpp gfx/frames/f7/6ca0.2bpp gfx/frames/f7/6cc0.2bpp gfx/frames/f7/6ce0.2bpp gfx/frames/f7/6d00.2bpp gfx/frames/f7/6d40.2bpp gfx/frames/f7/6d80.2bpp gfx/frames/f7/6dc0.2bpp gfx/frames/f7/6e00.2bpp gfx/frames/f7/6e40.2bpp gfx/frames/f7/6e80.2bpp gfx/frames/f7/6ec0.2bpp gfx/frames/f7/6f00.2bpp gfx/frames/f7/6f60.2bpp gfx/frames/f7/6fc0.2bpp gfx/frames/f7/7040.2bpp gfx/frames/f7/70c0.2bpp gfx/frames/f7/7140.2bpp gfx/frames/f7/71c0.2bpp gfx/frames/f7/72a0.2bpp gfx/frames/f7/7380.2bpp gfx/frames/f7/7460.2bpp gfx/frames/f7/7540.2bpp gfx/frames/f7/7620.2bpp gfx/frames/f7/7700.2bpp gfx/frames/f7/77c0.2bpp gfx/frames/f7/78e0.2bpp gfx/frames/f7/7980.2bpp gfx/frames/f7/7a20.2bpp gfx/frames/f7/7ac0.2bpp gfx/frames/f7/7b60.2bpp gfx/frames/f7/7c00.2bpp gfx/frames/f7/7ca0.2bpp gfx/frames/f7/7d40.2bpp gfx/frames/f7/7de0.2bpp gfx/frames/f7/7ec0.2bpp
+src/bank_f8.o: gfx/frames/f8/4000.2bpp gfx/frames/f8/4040.2bpp gfx/frames/f8/40c0.2bpp gfx/frames/f8/4160.2bpp gfx/frames/f8/4220.2bpp gfx/frames/f8/42c0.2bpp gfx/frames/f8/4360.2bpp gfx/frames/f8/4400.2bpp gfx/frames/f8/44a0.2bpp gfx/frames/f8/4500.2bpp gfx/frames/f8/4620.2bpp gfx/frames/f8/4740.2bpp gfx/frames/f8/4840.2bpp gfx/frames/f8/4940.2bpp gfx/frames/f8/4a40.2bpp gfx/frames/f8/4b40.2bpp gfx/frames/f8/4c00.2bpp gfx/frames/f8/4d00.2bpp gfx/frames/f8/4e00.2bpp gfx/frames/f8/4ee0.2bpp gfx/frames/f8/4fe0.2bpp gfx/frames/f8/50e0.2bpp gfx/frames/f8/51e0.2bpp gfx/frames/f8/5300.2bpp gfx/frames/f8/5420.2bpp gfx/frames/f8/5520.2bpp
 src/bank_ff.o: gfx/bgtiles/ff/6a90.2bpp gfx/bgtiles/ff/6a90_end.2bpp

@@ -119,6 +119,9 @@ class Emitter:
         overrides.update({off(4, a): n for a, n in ents.items()})
         import datanames
         overrides.update({off(b, a): n for (b, a), n in datanames.NAMES.items()})
+        import tables
+        for m in tables.MODULES:
+            overrides.update({off(b, a): n for (b, a), n in m.NAMES.items()})
         overrides.update({off(b, a): n for (b, a), n in name_table.NAMES.items()})
         overrides.update({off(b, a): n for (b, a), n in hints.NAMES.items()})
         ends = {o + i.length: o for o, i in t.insns.items()}  # end offset -> instruction
@@ -488,6 +491,8 @@ class Emitter:
                     return HW_REGS.get(v) or (self.ram_name_at(v, bank, 0) if fe or fish else None)
                 if (tmpl.startswith("jp") or tmpl.startswith("call")) and v < 0x4000:
                     return self.qref(0, v)
+                if fish and 0x4000 <= v < 0x8000:  # Funky's Fishing's runtime switches to bank $50 first
+                    return self.qref(0x50, v)
                 if (fe or fish) and 0xA000 <= v < 0xFF00 and not tmpl.startswith("ld bc,"):
                     return self.ram_name_at(v, bank, 0)
                 return None

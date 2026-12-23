@@ -342,13 +342,13 @@ FESprites_SpriteAnim14_5::
 FESprites_SpriteAnim14_4::
 	INCBIN "gfx/frames/f6/7340.2bpp"
 
-FESprites_SpriteAnim15_1::
+FESprites_SpriteAnim15_0::
 	INCBIN "gfx/frames/f6/7480.2bpp"
 
-FESprites_SpriteAnim15_2::
+FESprites_SpriteAnim15_1::
 	INCBIN "gfx/frames/f6/75a0.2bpp"
 
-FESprites_SpriteAnim15_3::
+FESprites_SpriteAnim15_2::
 	INCBIN "gfx/frames/f6/76c0.2bpp"
 
 FESprites_SpriteAnim16_0::

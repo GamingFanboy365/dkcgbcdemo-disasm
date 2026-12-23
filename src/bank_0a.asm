@@ -418,7 +418,7 @@ VeryGnawty_Hop::
 	add a, a
 	ld e, a
 	ld d, $00
-	ld hl, $429f
+	ld hl, ObjYVelTable_VeryGnawty_Hop
 	add hl, de
 	ld a, [hli]
 	ld d, [hl]
@@ -432,7 +432,7 @@ VeryGnawty_Hop::
 	add a, a
 	ld e, a
 	ld d, $00
-	ld hl, $42b3
+	ld hl, ObjXVelTable_VeryGnawty_Hop
 	add hl, de
 	ld a, [hli]
 	ld d, [hl]
@@ -477,8 +477,14 @@ VeryGnawty_Hop::
 	call KingKRool_AimCamera
 	jp RunObjects.else
 
-	INCBIN "baserom.gbc", $02829f, $0028 ; $429f
 
+ObjYVelTable_VeryGnawty_Hop::
+	dw $fd00, $fd00, $fd00, $fd00, $fd00 ; y speed of a hop by hits taken
+	dw $fce0, $fce0, $fce0, $fce0, $fce0
+
+ObjXVelTable_VeryGnawty_Hop::
+	dw $0200, $0210, $0220, $0230, $0240 ; x speed of a hop by hits taken (negated when facing left)
+	dw $0200, $0300, $0400, $0500, $0600
 
 VeryGnawty_Land::
 	call VeryGnawty_TurnAtEdge
@@ -496,7 +502,7 @@ VeryGnawty_Land::
 	add hl, bc
 	ld e, [hl]
 	ld d, $00
-	ld hl, $4306
+	ld hl, Timers_VeryGnawty_Land
 	add hl, de
 	ld a, [hl]
 	ld hl, wObjects + OBJ_VAR_30
@@ -515,8 +521,9 @@ VeryGnawty_Land::
 	call KingKRool_AimCamera
 	jp RunObjects.else
 
-	db $14, $12, $10, $0e, $0c, $0a, $08, $06, $04, $02
 
+Timers_VeryGnawty_Land::
+	db 20, 18, 16, 14, 12, 10, 8, 6, 4, 2 ; frames to wait before the next hop, by hits taken
 
 VeryGnawty_Recoil::
 	ld hl, wObjects + OBJ_ANIM_FLAGS
@@ -548,12 +555,12 @@ VeryGnawty_Hit::
 	add hl, bc
 	ld a, [hl]
 	sub $05
-	ld de, $41e9
+	ld de, VeryGnawty
 	jr c, .skip
 	ld hl, wObjects + OBJ_VAR_31
 	add hl, bc
 	ld [hl], a
-	ld de, $4370
+	ld de, VeryGnawty_AngryHop
 .skip:
 	ld hl, wObjects + OBJ_HANDLER
 	add hl, bc
@@ -653,9 +660,9 @@ VeryGnawty_AngryLand::
 	ld hl, wObjects + OBJ_VAR_31
 	add hl, bc
 	dec [hl]
-	ld de, $4370
+	ld de, VeryGnawty_AngryHop
 	jr nz, .skip
-	ld de, $41e9
+	ld de, VeryGnawty
 .skip:
 	ld hl, wObjects + OBJ_HANDLER
 	add hl, bc
@@ -728,7 +735,7 @@ MasterNecky::
 	add a, a
 	ld e, a
 	ld d, $00
-	ld hl, ObjInitTable_0a_4493
+	ld hl, ObjInitTable_MasterNecky
 	add hl, de
 	ld a, [hli]
 	ld h, [hl]
@@ -746,13 +753,13 @@ MasterNecky::
 	jr MasterNecky_Enter
 
 
-ObjInitTable_0a_4493::
-	dw ObjInit_0a_44bb
-	dw ObjInit_0a_44c1
-	dw ObjInit_0a_44c7
-	dw ObjInit_0a_44cd
+ObjInitTable_MasterNecky::
+	dw ObjInit_MasterNecky_Enter_4
+	dw ObjInit_MasterNecky_Enter_5
+	dw ObjInit_MasterNecky_Enter_6
+	dw ObjInit_MasterNecky_Enter_7
 
-ObjInit_0a_449b::
+ObjInit_MasterNecky_Enter_2::
 	obj_byte OBJ_BANK, BANK(MasterNecky_Enter)
 	obj_word OBJ_HANDLER, MasterNecky_Enter
 	obj_byte OBJ_XSUB, $00
@@ -761,7 +768,7 @@ ObjInit_0a_449b::
 	obj_byte OBJ_VAR_32, $00
 	obj_end
 
-ObjInit_0a_44ab::
+ObjInit_MasterNecky_Enter_3::
 	obj_byte OBJ_BANK, BANK(MasterNecky_Enter)
 	obj_word OBJ_HANDLER, MasterNecky_Enter
 	obj_byte OBJ_XSUB, $00
@@ -770,23 +777,23 @@ ObjInit_0a_44ab::
 	obj_byte OBJ_VAR_32, $00
 	obj_end
 
-ObjInit_0a_44bb::
-	obj_include ObjInit_0a_449b
+ObjInit_MasterNecky_Enter_4::
+	obj_include ObjInit_MasterNecky_Enter_2
 	obj_byte OBJ_VAR_31, $38
 	obj_end
 
-ObjInit_0a_44c1::
-	obj_include ObjInit_0a_449b
+ObjInit_MasterNecky_Enter_5::
+	obj_include ObjInit_MasterNecky_Enter_2
 	obj_byte OBJ_VAR_31, $60
 	obj_end
 
-ObjInit_0a_44c7::
-	obj_include ObjInit_0a_44ab
+ObjInit_MasterNecky_Enter_6::
+	obj_include ObjInit_MasterNecky_Enter_3
 	obj_byte OBJ_VAR_31, $38
 	obj_end
 
-ObjInit_0a_44cd::
-	obj_include ObjInit_0a_44ab
+ObjInit_MasterNecky_Enter_7::
+	obj_include ObjInit_MasterNecky_Enter_3
 	obj_byte OBJ_VAR_31, $60
 	obj_end
 
@@ -798,6 +805,8 @@ MasterNecky_Enter::
 	ld a, [hl]
 	cp $70
 	jp nz, MasterNecky_Bob
+
+MasterNecky_BeginSpit::
 	ld hl, wObjects + OBJ_HANDLER
 	add hl, bc
 	ld [hl], LOW(MasterNecky_Spit)
@@ -837,7 +846,7 @@ MasterNecky_Spit::
 	push bc
 	push de
 	call AllocObject
-	ld hl, ObjInit_0a_456d
+	ld hl, ObjInit_MasterNecky_Nut
 	call InitObject
 	pop de
 	ld hl, wObjects + OBJ_XSUB
@@ -883,7 +892,7 @@ MasterNecky_Spit::
 	jr MasterNecky_Bob
 
 
-ObjInit_0a_456d::
+ObjInit_MasterNecky_Nut::
 	obj_byte OBJ_FLAGS, $11
 	obj_byte OBJ_BANK, BANK(MasterNecky_Nut)
 	obj_word OBJ_HANDLER, MasterNecky_Nut
@@ -905,7 +914,7 @@ MasterNecky_AfterSpit::
 	ld hl, wObjects + OBJ_VAR_33
 	add hl, bc
 	dec [hl]
-	ld de, $44e1
+	ld de, MasterNecky_BeginSpit
 	jr nz, .continue
 	ld hl, wObjects + OBJ_VAR_2F
 	add hl, bc
@@ -913,7 +922,7 @@ MasterNecky_AfterSpit::
 	ld hl, wObjects + OBJ_VAR_34
 	add hl, bc
 	ld [hl], $50
-	ld de, $45d5
+	ld de, MasterNecky_Pause
 .continue:
 	ld hl, wObjects + OBJ_HANDLER
 	add hl, bc
@@ -1033,7 +1042,7 @@ QueenB::
 	add a, a
 	ld e, a
 	ld d, $00
-	ld hl, $4689
+	ld hl, Accel_QueenB
 	add hl, de
 	ld a, [hli]
 	ld d, [hl]
@@ -1057,8 +1066,9 @@ QueenB::
 	ld [hl], HIGH(QueenB_Fly)
 	jr QueenB_Fly
 
-	db $00, $01, $80, $01, $00, $02, $80, $02, $00, $03
 
+Accel_QueenB::
+	dw $0100, $0180, $0200, $0280, $0300 ; speed by hits taken (OBJ_VAR_2E)
 
 QueenB_Fly::
 	call Obj_MoveToTarget
@@ -1270,7 +1280,7 @@ QueenB_SetSpeed::
 	add a, a
 	ld e, a
 	ld d, $00
-	ld hl, $4802
+	ld hl, ObjXVelTable_QueenB_SetSpeed
 	add hl, de
 	ld d, h
 	ld e, l
@@ -1291,8 +1301,12 @@ QueenB_SetSpeed::
 	ld [hli], a
 	ret
 
-	db $40, $00, $20, $00, $40, $00, $80, $00, $40, $01, $80, $00, $40, $01, $20, $00
 
+ObjXVelTable_QueenB_SetSpeed::
+	dw $0040, $0020 ; target x, target y
+	dw $0040, $0080
+	dw $0140, $0080
+	dw $0140, $0020
 
 QueenB_PaletteColour::
 	ldh a, [rSTAT]
@@ -1334,7 +1348,7 @@ QueenB_CycleColour::
 	and $0e
 	ld e, a
 	ld d, $00
-	ld hl, $4854
+	ld hl, Cycle_QueenB_CycleColour
 	add hl, de
 	ld a, [hli]
 	ldh [rOCPD], a
@@ -1342,8 +1356,9 @@ QueenB_CycleColour::
 	ldh [rOCPD], a
 	ret
 
-	db $ff, $03, $ff, $02, $fe, $01, $fe, $00, $1d, $00, $fe, $00, $fe, $01, $ff, $02
 
+Cycle_QueenB_CycleColour::
+	dw $03ff, $02ff, $01fe, $00fe, $001d, $00fe, $01fe, $02ff ; colour by wFrameCounter & $0e
 
 DumbDrum_BeginRound::
 	ld hl, wObjects + OBJ_VAR_2E
@@ -1353,13 +1368,13 @@ DumbDrum_BeginRound::
 	ld hl, wObjects + OBJ_VAR_30
 	add hl, bc
 	ld [hl], a
-	ld hl, ObjInit_0a_487b
+	ld hl, ObjInit_DumbDrum_AimAtPlayer
 	call ApplyObjInit
 	call AnimateObject
 	jp RunObjects.else
 
 
-ObjInit_0a_487b::
+ObjInit_DumbDrum_AimAtPlayer::
 	obj_byte OBJ_BANK, BANK(DumbDrum_AimAtPlayer)
 	obj_word OBJ_HANDLER, DumbDrum_AimAtPlayer
 	obj_word OBJ_ANIM, Anim_DumbDrum_Init_1
@@ -1380,13 +1395,13 @@ DumbDrum_AimAtPlayer::
 	ld [hli], a
 	ld a, [wPlayer + OBJ_X + 1]
 	ld [hli], a
-	ld hl, ObjInit_0a_48a7
+	ld hl, ObjInit_DumbDrum_Hover
 	call ApplyObjInit
 	call AnimateObject
 	jp RunObjects.else
 
 
-ObjInit_0a_48a7::
+ObjInit_DumbDrum_Hover::
 	obj_byte OBJ_BANK, BANK(DumbDrum_Hover)
 	obj_word OBJ_HANDLER, DumbDrum_Hover
 	obj_byte OBJ_VAR_2F, $0f
@@ -1404,7 +1419,7 @@ DumbDrum_Hover::
 	add hl, bc
 	ld e, [hl]
 	ld d, $00
-	ld hl, $48e1
+	ld hl, Timers_DumbDrum_Hover
 	add hl, de
 	ld a, [hl]
 	ld hl, wObjects + OBJ_VAR_2F
@@ -1420,8 +1435,9 @@ DumbDrum_Hover::
 	call AnimateObject
 	jp RunObjects.else
 
-	db $1e, $19, $14, $0f, $0a, $05
 
+Timers_DumbDrum_Hover::
+	db 30, 25, 20, 15, 10, 5 ; frames to wait above the player, by round (OBJ_VAR_2E)
 
 DumbDrum_Pause::
 	ld hl, wObjects + OBJ_VAR_2F
@@ -1471,9 +1487,9 @@ DumbDrum_Rise::
 	ld hl, wObjects + OBJ_VAR_30
 	add hl, bc
 	dec [hl]
-	ld de, $488b
+	ld de, DumbDrum_AimAtPlayer
 	jr nz, .skip
-	ld de, $494c
+	ld de, DumbDrum_BeginSpawn
 .skip:
 	ld hl, wObjects + OBJ_HANDLER
 	add hl, bc
@@ -1486,12 +1502,12 @@ DumbDrum_Rise::
 
 
 DumbDrum_BeginSpawn::
-	ld hl, ObjInit_0a_4955
+	ld hl, ObjInit_DumbDrum_Descend
 	call ApplyObjInit
 	jp RunObjects.else
 
 
-ObjInit_0a_4955::
+ObjInit_DumbDrum_Descend::
 	obj_byte OBJ_BANK, BANK(DumbDrum_Descend)
 	obj_word OBJ_HANDLER, DumbDrum_Descend
 	obj_byte OBJ_VAR_30, $14
@@ -1556,7 +1572,7 @@ DumbDrum_SpawnEnemies::
 	ld l, a
 	ld h, $af
 	inc [hl]
-	ld hl, ObjInitTable_0a_4a17
+	ld hl, ObjInitTable_DumbDrum_SpawnEnemies
 	add hl, de
 	ld a, [hli]
 	ld h, [hl]
@@ -1598,78 +1614,78 @@ DumbDrum_SpawnEnemies::
 	jp RunObjects.else
 
 .else:
-	ld hl, ObjInit_0a_4a0c
+	ld hl, ObjInit_DumbDrum_Leave
 	call ApplyObjInit
 	jp RunObjects.else
 
 
-ObjInit_0a_4a0c::
+ObjInit_DumbDrum_Leave::
 	obj_byte OBJ_BANK, BANK(DumbDrum_Leave)
 	obj_word OBJ_HANDLER, DumbDrum_Leave
 	obj_word OBJ_YVEL, $fe00
 	obj_byte OBJ_VAR_30, $14
 	obj_end
 
-ObjInitTable_0a_4a17::
-	dw ObjInit_0a_4a2b
-	dw ObjInit_0a_4a34
-	dw ObjInit_0a_4a3b
-	dw ObjInit_Gnawty_2
-	dw ObjInit_Gnawty_3
-	dw ObjInit_Gnawty_4
-	dw ObjInit_Gnawty_5
-	dw ObjInit_Gnawty_6
+ObjInitTable_DumbDrum_SpawnEnemies::
+	dw ObjInit_DroppedEnemy_1
+	dw ObjInit_DroppedEnemy_2
+	dw ObjInit_DroppedEnemy_3
+	dw ObjInit_DroppedEnemy_4
+	dw ObjInit_DroppedEnemy_5
+	dw ObjInit_DroppedEnemy_6
+	dw ObjInit_DroppedEnemy_7
+	dw ObjInit_DroppedEnemy_8
 	dw ObjInit_Army_1
 	dw ObjInit_Army_1
 
-ObjInit_0a_4a2b::
-	obj_include ObjInit_0a_4a6b
+ObjInit_DroppedEnemy_1::
+	obj_include ObjInit_DroppedEnemy_9
 	obj_word OBJ_TARGET_XVEL, $ff00
 	obj_byte OBJ_OAM_ATTR, $20
 	obj_end
 
-ObjInit_0a_4a34::
-	obj_include ObjInit_0a_4a6b
+ObjInit_DroppedEnemy_2::
+	obj_include ObjInit_DroppedEnemy_9
 	obj_word OBJ_TARGET_XVEL, $0100
 	obj_end
 
-ObjInit_0a_4a3b::
-	obj_include ObjInit_Gnawty_10
+ObjInit_DroppedEnemy_3::
+	obj_include ObjInit_DroppedEnemy_10
 	obj_word OBJ_TARGET_XVEL, $ff00
 	obj_byte OBJ_OAM_ATTR, $20
 	obj_end
 
-ObjInit_Gnawty_2::
-	obj_include ObjInit_Gnawty_10
+ObjInit_DroppedEnemy_4::
+	obj_include ObjInit_DroppedEnemy_10
 	obj_word OBJ_TARGET_XVEL, $0100
 	obj_end
 
-ObjInit_Gnawty_3::
-	obj_include ObjInit_Gnawty_12
+ObjInit_DroppedEnemy_5::
+	obj_include ObjInit_DroppedEnemy_12
 	obj_word OBJ_TARGET_XVEL, $ff00
 	obj_byte OBJ_OAM_ATTR, $20
 	obj_end
 
-ObjInit_Gnawty_4::
-	obj_include ObjInit_Gnawty_12
+ObjInit_DroppedEnemy_6::
+	obj_include ObjInit_DroppedEnemy_12
 	obj_word OBJ_TARGET_XVEL, $0100
 	obj_end
 
-ObjInit_Gnawty_5::
-	obj_include ObjInit_Gnawty_11
+ObjInit_DroppedEnemy_7::
+	obj_include ObjInit_DroppedEnemy_11
 	obj_word OBJ_TARGET_XVEL, $ff00
 	obj_byte OBJ_OAM_ATTR, $20
 	obj_end
 
-ObjInit_Gnawty_6::
-	obj_include ObjInit_Gnawty_11
+ObjInit_DroppedEnemy_8::
+	obj_include ObjInit_DroppedEnemy_11
 	obj_word OBJ_TARGET_XVEL, $0100
 	obj_end
 
-ObjInit_0a_4a6b::
+ObjInit_DroppedEnemy_9::
 	obj_include ObjInit_Gnawty_Common_1
-	obj_byte OBJ_BANK, BANK(Gnawty)
-	obj_word OBJ_HANDLER, Gnawty
+	obj_byte OBJ_BANK, BANK(DroppedEnemy)
+	obj_word OBJ_HANDLER, DroppedEnemy
 	obj_word OBJ_TOUCH_HANDLER, Touch_Enemy
 	obj_byte OBJ_VAR_2C, $02
 	obj_word OBJ_ANIM, Anim_04_48bf
@@ -1677,10 +1693,10 @@ ObjInit_0a_4a6b::
 	obj_word OBJ_PALETTE, $000e
 	obj_end
 
-ObjInit_Gnawty_10::
+ObjInit_DroppedEnemy_10::
 	obj_include ObjInit_Gnawty_Common_1
-	obj_byte OBJ_BANK, BANK(Gnawty)
-	obj_word OBJ_HANDLER, Gnawty
+	obj_byte OBJ_BANK, BANK(DroppedEnemy)
+	obj_word OBJ_HANDLER, DroppedEnemy
 	obj_word OBJ_TOUCH_HANDLER, Touch_Enemy
 	obj_byte OBJ_VAR_2C, $03
 	obj_byte OBJ_HITBOX, $38
@@ -1689,22 +1705,22 @@ ObjInit_Gnawty_10::
 	obj_word OBJ_XACCEL, $0040
 	obj_end
 
-ObjInit_Gnawty_11::
+ObjInit_DroppedEnemy_11::
 	obj_include ObjInit_Gnawty_Common_1
-	obj_byte OBJ_BANK, BANK(Gnawty)
-	obj_word OBJ_HANDLER, Gnawty
-	obj_word OBJ_TOUCH_HANDLER, Gnawty_Touch
+	obj_byte OBJ_BANK, BANK(DroppedEnemy)
+	obj_word OBJ_HANDLER, DroppedEnemy
+	obj_word OBJ_TOUCH_HANDLER, Klump_Touch
 	obj_byte OBJ_VAR_2C, $04
 	obj_byte OBJ_HITBOX, $42
 	obj_byte OBJ_PALETTE, $09
-	obj_word OBJ_ANIM, Anim_Krusha_1
+	obj_word OBJ_ANIM, Anim_Klump_1
 	obj_word OBJ_XACCEL, $0020
 	obj_end
 
-ObjInit_Gnawty_12::
+ObjInit_DroppedEnemy_12::
 	obj_include ObjInit_Gnawty_Common_1
-	obj_byte OBJ_BANK, BANK(Gnawty)
-	obj_word OBJ_HANDLER, Gnawty
+	obj_byte OBJ_BANK, BANK(DroppedEnemy)
+	obj_word OBJ_HANDLER, DroppedEnemy
 	obj_word OBJ_TOUCH_HANDLER, Klaptrap_Touch
 	obj_byte OBJ_VAR_2C, $05
 	obj_byte OBJ_HITBOX, $38
@@ -1774,12 +1790,12 @@ DumbDrum_WaitForEnemies::
 	jp RunObjects.else
 
 .else:
-	ld hl, ObjInit_0a_4b36
+	ld hl, ObjInit_BossDefeated_5
 	call ApplyObjInit
 	jr .loop
 
 
-ObjInit_0a_4b36::
+ObjInit_BossDefeated_5::
 	obj_byte OBJ_BANK, BANK(BossDefeated)
 	obj_word OBJ_HANDLER, BossDefeated
 	obj_word OBJ_ANIM, Anim_BossDefeated_5
@@ -1889,7 +1905,7 @@ KingKRool_Throw::
 	add a, a
 	ld e, a
 	ld d, $00
-	ld hl, $4c81
+	ld hl, ObjWordTable_KingKRool_Throw
 	add hl, de
 	ld a, [hli]
 	ld d, [hl]
@@ -1973,8 +1989,9 @@ ObjInit_Crownerang::
 	obj_byte OBJ_COLLISION, $40
 	obj_byte OBJ_VAR_2E, $96
 	obj_end
-	INCBIN "baserom.gbc", $028c81, $0014 ; $4c81
 
+ObjWordTable_KingKRool_Throw::
+	dw $0200, $0220, $0240, $0280, $02a0, $02c0, $0300, $0320, $0340, $0400 ; x speed of the crown by hits taken (OBJ_VAR_2E)
 
 KingKRool_WaitForCrown::
 	ld hl, wObjects + OBJ_SPAWN_INDEX
@@ -1984,7 +2001,7 @@ KingKRool_WaitForCrown::
 	ld a, [hl]
 	or a
 	jr nz, .skip
-	ld hl, ObjInit_0a_4caf
+	ld hl, ObjInit_KingKRool_Animate
 	call ApplyObjInit
 .skip:
 	call AnimateObject
@@ -1992,7 +2009,7 @@ KingKRool_WaitForCrown::
 	jp RunObjects.else
 
 
-ObjInit_0a_4caf::
+ObjInit_KingKRool_Animate::
 	obj_byte OBJ_BANK, BANK(KingKRool_Animate)
 	obj_word OBJ_HANDLER, KingKRool_Animate
 	obj_word OBJ_ANIM, Anim_KingKRool_Animate
@@ -2056,7 +2073,7 @@ KingKRool_BeginRuns::
 	add hl, bc
 	ld [hli], a
 	ld [hl], a
-	jp KingKRool_Run.continue_4dda
+	jp KingKRool_Hop
 
 .else_4d18:
 	sub $06
@@ -2106,7 +2123,7 @@ KingKRool_Run::
 	add a, a
 	ld e, a
 	ld d, $00
-	ld hl, $4dd4
+	ld hl, WordTable_KingKRool_Run
 	add hl, de
 	ld a, [hli]
 	ld d, [hl]
@@ -2114,14 +2131,14 @@ KingKRool_Run::
 	ld hl, wObjects + OBJ_OAM_ATTR
 	add hl, bc
 	bit 5, [hl]
-	jr z, .skip_4d77
+	jr z, .skip
 	xor a
 	sub e
 	ld e, a
 	ld a, $00
 	sbc a, d
 	ld d, a
-.skip_4d77:
+.skip:
 	ld hl, wObjects + OBJ_XVEL
 	add hl, bc
 	ld a, e
@@ -2178,9 +2195,11 @@ KingKRool_Run::
 	jp z, KingKRool.else_4b84
 	jp KingKRool_BeginRuns.else_4d1e
 
-	db $00, $02, $00, $03, $00, $04
 
-.continue_4dda:
+WordTable_KingKRool_Run::
+	dw $0200, $0300, $0400
+
+KingKRool_Hop::
 	ld a, $82
 	ld [wSFXQueue + 1], a
 	ld hl, wObjects + OBJ_ANIM
@@ -2195,7 +2214,7 @@ KingKRool_Run::
 	add a, a
 	ld e, a
 	ld d, $00
-	ld hl, $4e26
+	ld hl, YSpeeds_KingKRool_Hop
 	add hl, de
 	ld a, [hli]
 	ld d, [hl]
@@ -2207,20 +2226,20 @@ KingKRool_Run::
 	add hl, bc
 	ld a, [hl]
 	or a
-	jr nz, .continue_4e1b
+	jr nz, .continue
 	ld hl, wObjects + OBJ_OAM_ATTR
 	add hl, bc
 	bit 5, [hl]
 	ld de, $05a0
-	jr z, .skip_4e14
+	jr z, .skip
 	ld de, $fa60
-.skip_4e14:
+.skip:
 	ld hl, wObjects + OBJ_XVEL
 	add hl, bc
 	ld a, e
 	ld [hli], a
 	ld [hl], d
-.continue_4e1b:
+.continue:
 	ld hl, wObjects + OBJ_HANDLER
 	add hl, bc
 	ld [hl], LOW(KingKRool_Hopping)
@@ -2228,8 +2247,9 @@ KingKRool_Run::
 	ld [hl], HIGH(KingKRool_Hopping)
 	jr KingKRool_HopInAir
 
-	db $00, $f8, $80, $f9, $00, $fb
 
+YSpeeds_KingKRool_Hop::
+	dw $f800, $f980, $fb00 ; y speeds
 
 KingKRool_HopInAir::
 	call UpdateVelocity
@@ -2250,7 +2270,7 @@ KingKRool_Hopping::
 	add hl, bc
 	ld a, [hl]
 	or a
-	jp nz, KingKRool_Run.continue_4dda
+	jp nz, KingKRool_Hop
 	jp .else_4e66
 
 .else_4e53:
@@ -2450,7 +2470,7 @@ KingKRool_ThrowPause::
 	add a, a
 	ld e, a
 	ld d, $00
-	ld hl, $4fd5
+	ld hl, WordTable_KingKRool_ThrowPause
 	add hl, de
 	ld a, [hli]
 	ld d, [hl]
@@ -2494,8 +2514,9 @@ KingKRool_ThrowPause::
 	call KingKRool_AimCamera
 	jp RunObjects.else
 
-	db $00, $03, $80, $02, $00, $02
 
+WordTable_KingKRool_ThrowPause::
+	dw $0300, $0280, $0200
 
 KingKRool_TurnAtEdge::
 	ld hl, wObjects + OBJ_X
@@ -2582,14 +2603,14 @@ KingKRool_RecoverThenRun::
 	jr c, .animate
 	ld a, $4e
 	ld [wSFXQueue + 1], a
-	ld hl, ObjInit_0a_5079
+	ld hl, ObjInit_KingKRool_BeginRuns_2
 	call ApplyObjInit
 .animate:
 	call AnimateObject
 	jp RunObjects.else
 
 
-ObjInit_0a_5079::
+ObjInit_KingKRool_BeginRuns_2::
 	obj_byte OBJ_BANK, BANK(KingKRool_BeginRuns)
 	obj_word OBJ_HANDLER, KingKRool_BeginRuns
 	obj_word OBJ_ANIM, Anim_KingKRool_BeginRuns_2
@@ -2757,10 +2778,19 @@ KingKRool_AfterKredits::
 	jp RunObjects.else
 
 
-FrameTable_0a_518d::
-	dw Frame_CreditsCaptions_1, Frame_20_5d4c, Frame_20_5d52, Frame_20_5d58
-	dw Frame_20_5d5e, Frame_20_5d64, Frame_20_5d6a, Frame_20_5d70
-	dw Frame_20_5d76, Frame_20_5d7c, Frame_20_5d82, Frame_20_5d88
+KreditsCaptionFrames::
+	dw Frame_KreditsCaption_Kredits ; Kredits
+	dw Frame_KreditsCaption_Karacters ; Karacters
+	dw Frame_KreditsCaption_Koding ; Koding
+	dw Frame_KreditsCaption_Kolouring ; Kolouring
+	dw Frame_KreditsCaption_Kommander ; Kommander
+	dw Frame_KreditsCaption_Koncept ; Koncept
+	dw Frame_KreditsCaption_KlapTrap ; Klap Trap
+	dw Frame_KreditsCaption_Klump ; Klump
+	dw Frame_KreditsCaption_KingKRool ; King K. Rool
+	dw Frame_KreditsCaption_Kritter ; Kritter
+	dw Frame_KreditsCaption_Krusha ; Krusha
+	dw Frame_KreditsCaption_TheEnd ; The End
 
 HUD_Bananas_Hidden::
 	ld a, [wHUDFlags]
@@ -3458,8 +3488,9 @@ AnimalToken_Count::
 .continue:
 	jp RunObjects.else
 
-	db $19, $5e, $31, $5e, $e9, $58, $d1, $5d
 
+AnimalBonusEntrances::
+	dw LevelEntrance_04_5e19, LevelEntrance_04_5e31, LevelEntrance_04_58e9, LevelEntrance_04_5dd1 ; wLevelEntrance by animal (OBJ_VAR_2F)
 
 Bananas::
 	call UpdateBananas
@@ -4174,24 +4205,24 @@ Zinger_Patrol::
 	jp RunObjects.else
 
 
-Krusha_Start::
+Klump_Start::
 	ld hl, wObjects + OBJ_BANK
 	add hl, bc
 	ld [hl], $0a
 	inc l
-	ld [hl], LOW(Krusha_Walk)
+	ld [hl], LOW(Klump_Walk)
 	inc l
-	ld [hl], HIGH(Krusha_Walk)
+	ld [hl], HIGH(Klump_Walk)
 	rst_farcall Obj_FaceMovement
 
-Krusha_Walk::
+Klump_Walk::
 	rst_farcall Obj_PatrolOnTerrain
 	call AnimateObject
 	call DespawnIfOutOfRange
 	jp RunObjects.else
 
 
-Krusha::
+Klump_Recoil::
 	ld hl, wObjects + OBJ_VAR_32
 	add hl, bc
 	dec [hl]
@@ -4209,14 +4240,14 @@ Krusha::
 	add hl, bc
 	ld [hl], $0a
 	inc l
-	ld [hl], LOW(Krusha_Walk)
+	ld [hl], LOW(Klump_Walk)
 	inc l
-	ld [hl], HIGH(Krusha_Walk)
+	ld [hl], HIGH(Klump_Walk)
 	ld hl, wObjects + OBJ_ANIM
 	add hl, bc
-	ld [hl], LOW(Anim_Krusha_1)
+	ld [hl], LOW(Anim_Klump_1)
 	inc l
-	ld [hl], HIGH(Anim_Krusha_1)
+	ld [hl], HIGH(Anim_Klump_1)
 	jr .loop
 
 
@@ -4351,14 +4382,14 @@ Necky_Throw::
 	ld [hli], a
 	ld [hl], d
 	rst_farcall MoveObjectToSavedPosition
-	ld hl, ObjInit_0a_5b6b
+	ld hl, ObjInit_BouncingCoconut_Bounce
 	call InitObject
 	pop bc
 	call RunNeckyScript
 	jp .loop
 
 
-ObjInit_0a_5b6b::
+ObjInit_BouncingCoconut_Bounce::
 	obj_byte OBJ_FLAGS, $11
 	obj_byte OBJ_BANK, BANK(BouncingCoconut_Bounce)
 	obj_word OBJ_HANDLER, BouncingCoconut_Bounce
@@ -4372,7 +4403,7 @@ ObjInit_0a_5b6b::
 	obj_end
 
 BouncingCoconut_Bounce::
-	ld hl, ObjInit_0a_5b9a
+	ld hl, ObjInit_BouncingCoconut_Fall
 	call ApplyObjInit
 	call UpdateVelocity
 	call ApplyVelocity
@@ -4381,7 +4412,7 @@ BouncingCoconut_Bounce::
 	jp RunObjects.else
 
 
-ObjInit_0a_5b9a::
+ObjInit_BouncingCoconut_Fall::
 	obj_byte OBJ_BANK, BANK(BouncingCoconut_Fall)
 	obj_word OBJ_HANDLER, BouncingCoconut_Fall
 	obj_byte OBJ_VAR_2E, $14
@@ -5353,7 +5384,7 @@ LoopElevator_SpawnChain::
 	ld a, c
 	ld [hli], a
 	ld [hl], b
-	ld hl, ObjInit_0a_628f
+	ld hl, ObjInit_LoopElevator
 	call InitObject
 	ld hl, wObjects + OBJ_YVEL
 	add hl, bc
@@ -5382,7 +5413,7 @@ LoopElevator_SpawnChain::
 	jp RunObjects.else
 
 
-ObjInit_0a_628f::
+ObjInit_LoopElevator::
 	obj_byte OBJ_LAYER, $02
 	obj_byte OBJ_PALETTE, $03
 	obj_word OBJ_FRAME, Frame_LoopElevator
@@ -5702,7 +5733,7 @@ FuelPlatform_Move::
 	ld a, $24
 	ld [wSFXQueue + 1], a
 .skip:
-	ld hl, FrameTable_0a_649f
+	ld hl, FrameTable_FuelPlatform_Move
 	add hl, de
 	ld a, [hli]
 	ld d, [hl]
@@ -5726,7 +5757,7 @@ FuelPlatform_Move::
 	add a, a
 	ld e, a
 	ld d, $00
-	ld hl, $648b
+	ld hl, FadeColours_FuelPlatform_Travel
 	add hl, de
 	ld a, [hli]
 	ldh [rOCPD], a
@@ -5738,18 +5769,18 @@ FuelPlatform_Move::
 	jp RunObjects.else
 
 .else_6483:
-	ld hl, ObjInit_0a_64a9
+	ld hl, ObjInit_ArrowPlatform_Fall_3
 	call ApplyObjInit
 	jr .loop
 
-	INCBIN "baserom.gbc", $02a48b, $0014 ; $648b
 
+FadeColours_FuelPlatform_Travel::
+	dw $001f, $00bf, $015f, $01ff, $0277, $02ef, $0367, $03e0, $03e0, $03e0 ; a colour of the object's palette by time left, red to green
 
-FrameTable_0a_649f::
-	dw Frame_FuelPlatform_Travel_5, Frame_FuelPlatform_Travel_4, Frame_FuelPlatform_Travel_3, Frame_FuelPlatform_Travel_2
-	dw Frame_FuelPlatform_Travel_1
+FrameTable_FuelPlatform_Move::
+	dw Frame_FuelPlatform_Travel_5, Frame_FuelPlatform_Travel_4, Frame_FuelPlatform_Travel_3, Frame_FuelPlatform_Travel_2, Frame_FuelPlatform_Travel_1 ; fuel gauge by wLevelTimer's high byte, 0 to 4
 
-ObjInit_0a_64a9::
+ObjInit_ArrowPlatform_Fall_3::
 	obj_byte OBJ_BANK, BANK(ArrowPlatform_Fall)
 	obj_word OBJ_HANDLER, ArrowPlatform_Fall
 	obj_word OBJ_TARGET_YVEL, $07ff
@@ -5854,26 +5885,26 @@ Platform_Register::
 	ret
 
 
-Klump_Start::
+Krusha::
 	ld hl, wObjects + OBJ_HANDLER
 	add hl, bc
-	ld [hl], LOW(Klump_Walk)
+	ld [hl], LOW(Krusha_Walk)
 	inc hl
-	ld [hl], HIGH(Klump_Walk)
+	ld [hl], HIGH(Krusha_Walk)
 	rst_farcall Obj_FaceMovement
 	call AnimateObject
 	call DespawnIfOutOfRange
 	jp RunObjects.else
 
 
-Klump_Walk::
+Krusha_Walk::
 	rst_farcall Obj_PatrolOnTerrain
 	call AnimateObject
 	call DespawnIfOutOfRange
 	jp RunObjects.else
 
 
-Klump2::
+Krusha2::
 	rst_farcall Obj_MoveOnTerrain
 	ld hl, wObjects + OBJ_VAR_32
 	add hl, bc
@@ -5881,14 +5912,14 @@ Klump2::
 	jr nz, .continue
 	ld hl, wObjects + OBJ_HANDLER
 	add hl, bc
-	ld [hl], LOW(Klump_Walk)
+	ld [hl], LOW(Krusha_Walk)
 	inc hl
-	ld [hl], HIGH(Klump_Walk)
+	ld [hl], HIGH(Krusha_Walk)
 	ld hl, wObjects + OBJ_ANIM
 	add hl, bc
-	ld [hl], LOW(Anim_Klump2_1)
+	ld [hl], LOW(Anim_Krusha2_1)
 	inc hl
-	ld [hl], HIGH(Anim_Klump2_1)
+	ld [hl], HIGH(Anim_Krusha2_1)
 	ld hl, wObjects + OBJ_XACCEL
 	add hl, bc
 	ld [hl], $20
@@ -6042,14 +6073,14 @@ MiniNecky_Spit::
 	ld [hli], a
 	ld [hl], d
 	rst_farcall MoveObjectToSavedPosition
-	ld hl, ObjInit_0a_6678
+	ld hl, ObjInit_Nut
 	call InitObject
 	pop bc
 	call MiniNecky_RunScript
 	jp .loop
 
 
-ObjInit_0a_6678::
+ObjInit_Nut::
 	obj_byte OBJ_FLAGS, $11
 	obj_byte OBJ_BANK, BANK(Nut)
 	obj_word OBJ_HANDLER, Nut
@@ -7310,7 +7341,7 @@ OilDrum_RunScript::
 
 .else_6d75:
 	push hl
-	ld hl, ObjInit_0a_6db3
+	ld hl, ObjInit_OilDrum_Burn_2
 	call ApplyObjInit
 	pop hl
 	jr .done
@@ -7321,7 +7352,7 @@ OilDrum_RunScript::
 	ld hl, wObjects + OBJ_VAR_33
 	add hl, bc
 	ld [hl], a
-	ld hl, ObjInit_0a_6dbe
+	ld hl, ObjInit_OilDrum_Wait_1
 	call ApplyObjInit
 	pop hl
 	jr .done
@@ -7354,14 +7385,14 @@ ObjInit_OilDrum_Burn_1::
 	obj_word OBJ_ANIM, Anim_04_4ea1
 	obj_end
 
-ObjInit_0a_6db3::
+ObjInit_OilDrum_Burn_2::
 	obj_byte OBJ_BANK, BANK(OilDrum_Burn)
 	obj_word OBJ_HANDLER, OilDrum_Burn
 	obj_byte OBJ_ANIM_FLAGS, $80
 	obj_word OBJ_ANIM, Anim_OilDrum_Burn_1
 	obj_end
 
-ObjInit_0a_6dbe::
+ObjInit_OilDrum_Wait_1::
 	obj_byte OBJ_BANK, BANK(OilDrum_Wait)
 	obj_word OBJ_HANDLER, OilDrum_Wait
 	obj_word OBJ_ANIM, Anim_OilDrum_Wait_1
@@ -7451,13 +7482,13 @@ ExtraLifeBalloon_FlyUp::
 	add hl, bc
 	dec [hl]
 	jr nz, .skip
-	ld hl, ObjInit_0a_6e57
+	ld hl, ObjInit_ExtraLifeBalloon_Count
 	call ApplyObjInit
 .skip:
 	jp RunObjects.else
 
 
-ObjInit_0a_6e57::
+ObjInit_ExtraLifeBalloon_Count::
 	obj_byte OBJ_BANK, BANK(ExtraLifeBalloon_Count)
 	obj_word OBJ_HANDLER, ExtraLifeBalloon_Count
 	obj_word OBJ_X, $0081
@@ -7488,5 +7519,1489 @@ ExtraLifeBalloon_Count::
 .skip:
 	jp RunObjects.else
 
-	INCBIN "baserom.gbc", $02ae91, $116f ; $6e91
+
+ObjScript_MiniNecky_2_Sub::
+	db $03 ; finish (MiniNecky_Spit) -- MiniNecky_RunScript
+	db $01, $50 ; wait (MiniNecky_Hover)
+	db $00 ; jump
+	dw ObjScript_MiniNecky_2_Sub
+
+ObjScript_MiniNecky_5_Sub::
+	db $03 ; finish (MiniNecky_Spit) -- MiniNecky_RunScript
+	db $01, $96 ; wait (MiniNecky_Hover)
+	db $00 ; jump
+	dw ObjScript_MiniNecky_5_Sub
+
+ObjScript_MiniNecky_3_Sub::
+	db $03 ; finish (MiniNecky_Spit) -- MiniNecky_RunScript
+	db $02, $32 ; wait (MiniNecky_Swoop)
+	db $03 ; finish (MiniNecky_Spit)
+	db $02, $00 ; wait (MiniNecky_Swoop)
+	db $00 ; jump
+	dw ObjScript_MiniNecky_3_Sub
+
+ObjScript_MiniNecky_4_Sub::
+	db $03 ; finish (MiniNecky_Spit) -- MiniNecky_RunScript
+	db $02, $32 ; wait (MiniNecky_Swoop)
+	db $03 ; finish (MiniNecky_Spit)
+	db $02, $0a ; wait (MiniNecky_Swoop)
+	db $03 ; finish (MiniNecky_Spit)
+	db $02, $00 ; wait (MiniNecky_Swoop)
+	db $00 ; jump
+	dw ObjScript_MiniNecky_4_Sub
+
+ObjScript_Necky_ThrowNuts_2_Sub::
+	db $03 ; throw a nut: x speed (Necky_Throw) -- RunNeckyScript
+	dw $fd00
+	db $01, $14 ; wait
+	db $03 ; throw a nut: x speed (Necky_Throw)
+	dw $0000
+	db $01, $14 ; wait
+	db $03 ; throw a nut: x speed (Necky_Throw)
+	dw $0300
+	db $01, $14 ; wait
+	db $02 ; animation Anim_RunNeckyScript_1
+	db $01, $32 ; wait
+	db $00 ; jump
+	dw ObjScript_Necky_ThrowNuts_2_Sub
+
+ObjScript_Necky_ThrowNuts_3_Sub::
+	db $03 ; throw a nut: x speed (Necky_Throw) -- RunNeckyScript
+	dw $0000
+	db $01, $14 ; wait
+	db $02 ; animation Anim_RunNeckyScript_1
+	db $01, $1e ; wait
+	db $00 ; jump
+	dw ObjScript_Necky_ThrowNuts_3_Sub
+
+ObjScript_Necky_ThrowNuts_4_Sub::
+	db $03 ; throw a nut: x speed (Necky_Throw) -- RunNeckyScript
+	dw $0300
+	db $01, $14 ; wait
+	db $02 ; animation Anim_RunNeckyScript_1
+	db $01, $1e ; wait
+	db $00 ; jump
+	dw ObjScript_Necky_ThrowNuts_4_Sub
+
+ObjScript_Clambo_2_Sub::
+	db $02 ; open (Anim_RunClamboScript_3) -- RunClamboScript
+	db $01, $28 ; wait
+	db $04 ; pearl: x speed, y speed
+	dw $ff00, $ff00
+	db $04 ; pearl: x speed, y speed
+	dw $0100, $ff00
+	db $01, $28 ; wait
+	db $03 ; close (Anim_RunClamboScript_1)
+	db $01, $28 ; wait
+	db $00 ; jump
+	dw ObjScript_Clambo_2_Sub
+
+ObjScript_Clambo_3_Sub::
+	db $02 ; open (Anim_RunClamboScript_3) -- RunClamboScript
+	db $01, $28 ; wait
+	db $04 ; pearl: x speed, y speed
+	dw $ff00, $ff00
+	db $01, $28 ; wait
+	db $03 ; close (Anim_RunClamboScript_1)
+	db $01, $28 ; wait
+	db $00 ; jump
+	dw ObjScript_Clambo_3_Sub
+
+ObjScript_Clambo_4_Sub::
+	db $02 ; open (Anim_RunClamboScript_3) -- RunClamboScript
+	db $01, $28 ; wait
+	db $04 ; pearl: x speed, y speed
+	dw $0100, $ff00
+	db $04 ; pearl: x speed, y speed
+	dw $0100, $0100
+	db $01, $28 ; wait
+	db $03 ; close (Anim_RunClamboScript_1)
+	db $01, $28 ; wait
+	db $00 ; jump
+	dw ObjScript_Clambo_4_Sub
+
+ObjScript_Clambo_5_Sub::
+	db $02 ; open (Anim_RunClamboScript_3) -- RunClamboScript
+	db $01, $28 ; wait
+	db $04 ; pearl: x speed, y speed
+	dw $ff00, $ff00
+	db $04 ; pearl: x speed, y speed
+	dw $ff00, $0100
+	db $01, $28 ; wait
+	db $03 ; close (Anim_RunClamboScript_1)
+	db $01, $28 ; wait
+	db $00 ; jump
+	dw ObjScript_Clambo_5_Sub
+
+ObjScript_Clambo_6_Sub::
+	db $02 ; open (Anim_RunClamboScript_3) -- RunClamboScript
+	db $01, $28 ; wait
+	db $04 ; pearl: x speed, y speed
+	dw $0100, $0000
+	db $04 ; pearl: x speed, y speed
+	dw $0000, $ff00
+	db $04 ; pearl: x speed, y speed
+	dw $ff00, $0000
+	db $01, $28 ; wait
+	db $03 ; close (Anim_RunClamboScript_1)
+	db $01, $28 ; wait
+	db $00 ; jump
+	dw ObjScript_Clambo_6_Sub
+
+ObjScript_Clambo_9_Sub::
+	db $02 ; open (Anim_RunClamboScript_3) -- RunClamboScript
+	db $01, $28 ; wait
+	db $04 ; pearl: x speed, y speed
+	dw $0100, $0000
+	db $01, $28 ; wait
+	db $03 ; close (Anim_RunClamboScript_1)
+	db $01, $28 ; wait
+	db $00 ; jump
+	dw ObjScript_Clambo_9_Sub
+
+ObjScript_Clambo_10_Sub::
+	db $02 ; open (Anim_RunClamboScript_3) -- RunClamboScript
+	db $01, $28 ; wait
+	db $04 ; pearl: x speed, y speed
+	dw $ff00, $0000
+	db $01, $28 ; wait
+	db $03 ; close (Anim_RunClamboScript_1)
+	db $01, $28 ; wait
+	db $00 ; jump
+	dw ObjScript_Clambo_10_Sub
+
+ObjScript_Clambo_7_Sub::
+	db $02 ; open (Anim_RunClamboScript_3) -- RunClamboScript
+	db $01, $28 ; wait
+	db $04 ; pearl: x speed, y speed
+	dw $ff00, $ff00
+	db $04 ; pearl: x speed, y speed
+	dw $ff80, $ff00
+	db $04 ; pearl: x speed, y speed
+	dw $0000, $ff00
+	db $04 ; pearl: x speed, y speed
+	dw $0080, $ff00
+	db $04 ; pearl: x speed, y speed
+	dw $0100, $ff00
+	db $01, $5a ; wait
+	db $03 ; close (Anim_RunClamboScript_1)
+	db $01, $32 ; wait
+	db $00 ; jump
+	dw ObjScript_Clambo_7_Sub
+
+ObjScript_Clambo_8_Sub::
+	db $02 ; open (Anim_RunClamboScript_3) -- RunClamboScript
+	db $01, $28 ; wait
+	db $04 ; pearl: x speed, y speed
+	dw $ff00, $0100
+	db $04 ; pearl: x speed, y speed
+	dw $ff80, $0100
+	db $04 ; pearl: x speed, y speed
+	dw $0000, $0100
+	db $04 ; pearl: x speed, y speed
+	dw $0080, $0100
+	db $04 ; pearl: x speed, y speed
+	dw $0100, $0100
+	db $01, $5a ; wait
+	db $03 ; close (Anim_RunClamboScript_1)
+	db $01, $32 ; wait
+	db $00 ; jump
+	dw ObjScript_Clambo_8_Sub
+
+ObjScript_Kritter_Walk_5_Sub::
+	db $02, $ff ; walk -- RunKritterScript
+	db $00 ; jump
+	dw ObjScript_Kritter_Walk_5_Sub
+
+ObjScript_Kritter_Walk_12_Sub::
+	db $03 ; jump: y speed (Kritter_JumpStart) -- RunKritterScript
+	dw $fbb0
+	db $00 ; jump
+	dw ObjScript_Kritter_Walk_12_Sub
+
+ObjScript_Kritter_Walk_7_Sub::
+	db $03 ; jump: y speed (Kritter_JumpStart) -- RunKritterScript
+	dw $fcb0
+	db $00 ; jump
+	dw ObjScript_Kritter_Walk_7_Sub
+
+ObjScript_Kritter_Walk_30_Sub::
+	db $03 ; jump: y speed (Kritter_JumpStart) -- RunKritterScript
+	dw $fbb0
+	db $03 ; jump: y speed (Kritter_JumpStart)
+	dw $fd00
+	db $03 ; jump: y speed (Kritter_JumpStart)
+	dw $fd00
+	db $03 ; jump: y speed (Kritter_JumpStart)
+	dw $fd00
+	db $00 ; jump
+	dw ObjScript_Kritter_Walk_30_Sub
+
+ObjScript_Kritter_Unused_1::
+	db $03 ; jump: y speed (Kritter_JumpStart) -- RunKritterScript (no object list points here)
+	dw $fcb0
+	db $03 ; jump: y speed (Kritter_JumpStart)
+	dw $fd00
+	db $03 ; jump: y speed (Kritter_JumpStart)
+	dw $fd00
+	db $03 ; jump: y speed (Kritter_JumpStart)
+	dw $fd00
+	db $00 ; jump
+	dw ObjScript_Kritter_Unused_1
+
+ObjScript_Kritter_Walk_11_Sub::
+	db $02, $1e ; walk -- RunKritterScript
+	db $03 ; jump: y speed (Kritter_JumpStart)
+	dw $fbb0
+	db $00 ; jump
+	dw ObjScript_Kritter_Walk_11_Sub
+
+ObjScript_Kritter_Unused_2::
+	db $02, $32 ; walk -- RunKritterScript (no object list points here)
+	db $03 ; jump: y speed (Kritter_JumpStart)
+	dw $fcb0
+	db $00 ; jump
+	dw ObjScript_Kritter_Unused_2
+
+ObjScript_MankyKong_2_Sub::
+	db $02 ; throw a barrel (ObjInit_Mincer) -- RunMankyKongScript
+	dw $0180
+	db $01, $58 ; wait
+	db $02 ; throw a barrel (ObjInit_Mincer)
+	dw $0180
+	db $01, $58 ; wait
+	db $02 ; throw a barrel (ObjInit_Mincer)
+	dw $0180
+	db $01, $a0 ; wait
+	db $00 ; jump
+	dw ObjScript_MankyKong_2_Sub
+
+ObjScript_MankyKong_3_Sub::
+	db $02 ; throw a barrel (ObjInit_Mincer) -- RunMankyKongScript
+	dw $0180
+	db $01, $42 ; wait
+	db $02 ; throw a barrel (ObjInit_Mincer)
+	dw $0180
+	db $01, $42 ; wait
+	db $02 ; throw a barrel (ObjInit_Mincer)
+	dw $0180
+	db $01, $78 ; wait
+	db $00 ; jump
+	dw ObjScript_MankyKong_3_Sub
+
+ObjScript_MankyKong_4_Sub::
+	db $02 ; throw a barrel (ObjInit_Mincer) -- RunMankyKongScript
+	dw $0180
+	db $01, $2c ; wait
+	db $02 ; throw a barrel (ObjInit_Mincer)
+	dw $0180
+	db $01, $2c ; wait
+	db $02 ; throw a barrel (ObjInit_Mincer)
+	dw $0180
+	db $01, $50 ; wait
+	db $00 ; jump
+	dw ObjScript_MankyKong_4_Sub
+
+ObjScript_Croctopus_2_Sub::
+	db $06 ; yield (Croctopus_WaitForPlayer) -- RunCroctopusScript
+	db $03 ; x to go to
+	dw $067c
+
+ObjScript_Croctopus_2_Sub_Part::
+	db $04 ; y to go to -- RunCroctopusScript
+	dw $025c
+	db $02 ; yield (Croctopus_Chase)
+	db $03 ; x to go to
+	dw $05e6
+	db $02 ; yield (Croctopus_Chase)
+	db $04 ; y to go to
+	dw $01e2
+	db $02 ; yield (Croctopus_Chase)
+	db $03 ; x to go to
+	dw $067c
+	db $02 ; yield (Croctopus_Chase)
+	db $00 ; jump
+	dw ObjScript_Croctopus_2_Sub_Part
+
+ObjScript_Croctopus_3_Sub::
+	db $06 ; yield (Croctopus_WaitForPlayer) -- RunCroctopusScript
+	db $03 ; x to go to
+	dw $04a8
+
+ObjScript_Croctopus_3_Sub_Part::
+	db $04 ; y to go to -- RunCroctopusScript
+	dw $0397
+	db $02 ; yield (Croctopus_Chase)
+	db $04 ; y to go to
+	dw $0328
+	db $02 ; yield (Croctopus_Chase)
+	db $03 ; x to go to
+	dw $0558
+	db $02 ; yield (Croctopus_Chase)
+	db $04 ; y to go to
+	dw $0397
+	db $02 ; yield (Croctopus_Chase)
+	db $03 ; x to go to
+	dw $04a8
+	db $00 ; jump
+	dw ObjScript_Croctopus_3_Sub_Part
+
+ObjScript_Croctopus_4_Sub::
+	db $06 ; yield (Croctopus_WaitForPlayer) -- RunCroctopusScript
+	db $04 ; y to go to
+	dw $02df
+
+ObjScript_Croctopus_4_Sub_Part::
+	db $03 ; x to go to -- RunCroctopusScript
+	dw $0205
+	db $02 ; yield (Croctopus_Chase)
+	db $04 ; y to go to
+	dw $035d
+	db $02 ; yield (Croctopus_Chase)
+	db $03 ; x to go to
+	dw $029d
+	db $02 ; yield (Croctopus_Chase)
+	db $04 ; y to go to
+	dw $02df
+	db $02 ; yield (Croctopus_Chase)
+	db $00 ; jump
+	dw ObjScript_Croctopus_4_Sub_Part
+
+ObjScript_Croctopus_5_Sub::
+	db $06 ; yield (Croctopus_WaitForPlayer) -- RunCroctopusScript
+	db $03 ; x to go to
+	dw $05be
+
+ObjScript_Croctopus_5_Sub_Part::
+	db $04 ; y to go to -- RunCroctopusScript
+	dw $00c4
+	db $02 ; yield (Croctopus_Chase)
+	db $03 ; x to go to
+	dw $0632
+	db $02 ; yield (Croctopus_Chase)
+	db $04 ; y to go to
+	dw $011b
+	db $02 ; yield (Croctopus_Chase)
+	db $03 ; x to go to
+	dw $06a8
+	db $02 ; yield (Croctopus_Chase)
+	db $04 ; y to go to
+	dw $00c4
+	db $02 ; yield (Croctopus_Chase)
+	db $03 ; x to go to
+	dw $0632
+	db $02 ; yield (Croctopus_Chase)
+	db $04 ; y to go to
+	dw $011b
+	db $02 ; yield (Croctopus_Chase)
+	db $03 ; x to go to
+	dw $05be
+	db $02 ; yield (Croctopus_Chase)
+	db $00 ; jump
+	dw ObjScript_Croctopus_5_Sub_Part
+
+ObjScript_Croctopus_19_Sub::
+	db $06 ; yield (Croctopus_WaitForPlayer) -- RunCroctopusScript
+	db $03 ; x to go to
+	dw $044c
+
+ObjScript_Croctopus_19_Sub_Part::
+	db $04 ; y to go to -- RunCroctopusScript
+	dw $0064
+	db $02 ; yield (Croctopus_Chase)
+	db $03 ; x to go to
+	dw $0492
+	db $02 ; yield (Croctopus_Chase)
+	db $04 ; y to go to
+	dw $00b4
+	db $02 ; yield (Croctopus_Chase)
+	db $03 ; x to go to
+	dw $044c
+	db $02 ; yield (Croctopus_Chase)
+	db $04 ; y to go to
+	dw $0064
+	db $02 ; yield (Croctopus_Chase)
+	db $00 ; jump
+	dw ObjScript_Croctopus_19_Sub_Part
+
+ObjScript_Croctopus_20_Sub::
+	db $06 ; yield (Croctopus_WaitForPlayer) -- RunCroctopusScript
+	db $03 ; x to go to
+	dw $050a
+
+ObjScript_Croctopus_20_Sub_Part::
+	db $04 ; y to go to -- RunCroctopusScript
+	dw $0064
+	db $02 ; yield (Croctopus_Chase)
+	db $03 ; x to go to
+	dw $04ba
+	db $02 ; yield (Croctopus_Chase)
+	db $04 ; y to go to
+	dw $00b4
+	db $02 ; yield (Croctopus_Chase)
+	db $03 ; x to go to
+	dw $050a
+	db $02 ; yield (Croctopus_Chase)
+	db $04 ; y to go to
+	dw $0064
+	db $02 ; yield (Croctopus_Chase)
+	db $00 ; jump
+	dw ObjScript_Croctopus_20_Sub_Part
+
+ObjScript_Croctopus_6_Sub::
+	db $06 ; yield (Croctopus_WaitForPlayer) -- RunCroctopusScript
+	db $03 ; x to go to
+	dw $0228
+	db $04 ; y to go to
+	dw $09dd
+	db $02 ; yield (Croctopus_Chase)
+	db $03 ; x to go to
+	dw $02c1
+	db $02 ; yield (Croctopus_Chase)
+	db $04 ; y to go to
+	dw $0a00
+	db $02 ; yield (Croctopus_Chase)
+	db $05 ; end
+
+ObjScript_Croctopus_7_Sub::
+	db $06 ; yield (Croctopus_WaitForPlayer) -- RunCroctopusScript
+	db $03 ; x to go to
+	dw $0400
+	db $04 ; y to go to
+	dw $09ff
+	db $02 ; yield (Croctopus_Chase)
+	db $03 ; x to go to
+	dw $043b
+	db $02 ; yield (Croctopus_Chase)
+	db $04 ; y to go to
+	dw $0938
+	db $02 ; yield (Croctopus_Chase)
+	db $03 ; x to go to
+	dw $04ed
+	db $02 ; yield (Croctopus_Chase)
+	db $05 ; end
+
+ObjScript_Croctopus_8_Sub::
+	db $06 ; yield (Croctopus_WaitForPlayer) -- RunCroctopusScript
+	db $03 ; x to go to
+	dw $0503
+	db $04 ; y to go to
+	dw $09f9
+	db $02 ; yield (Croctopus_Chase)
+	db $03 ; x to go to
+	dw $0547
+	db $02 ; yield (Croctopus_Chase)
+	db $04 ; y to go to
+	dw $0897
+	db $02 ; yield (Croctopus_Chase)
+	db $05 ; end
+
+ObjScript_Croctopus_9_Sub::
+	db $06 ; yield (Croctopus_WaitForPlayer) -- RunCroctopusScript
+	db $03 ; x to go to
+	dw $038b
+	db $04 ; y to go to
+	dw $08da
+	db $02 ; yield (Croctopus_Chase)
+	db $03 ; x to go to
+	dw $02ee
+	db $02 ; yield (Croctopus_Chase)
+	db $04 ; y to go to
+	dw $07fd
+	db $02 ; yield (Croctopus_Chase)
+	db $03 ; x to go to
+	dw $038b
+	db $02 ; yield (Croctopus_Chase)
+	db $04 ; y to go to
+	dw $079f
+	db $02 ; yield (Croctopus_Chase)
+	db $03 ; x to go to
+	dw $026f
+	db $02 ; yield (Croctopus_Chase)
+	db $04 ; y to go to
+	dw $076c
+	db $02 ; yield (Croctopus_Chase)
+	db $05 ; end
+
+ObjScript_Croctopus_10_Sub::
+	db $06 ; yield (Croctopus_WaitForPlayer) -- RunCroctopusScript
+	db $03 ; x to go to
+	dw $0164
+	db $04 ; y to go to
+	dw $08d9
+	db $02 ; yield (Croctopus_Chase)
+	db $03 ; x to go to
+	dw $00bf
+	db $02 ; yield (Croctopus_Chase)
+	db $04 ; y to go to
+	dw $07dd
+	db $02 ; yield (Croctopus_Chase)
+	db $03 ; x to go to
+	dw $011f
+	db $02 ; yield (Croctopus_Chase)
+	db $04 ; y to go to
+	dw $073a
+	db $02 ; yield (Croctopus_Chase)
+	db $03 ; x to go to
+	dw $00c2
+	db $02 ; yield (Croctopus_Chase)
+	db $04 ; y to go to
+	dw $069a
+	db $02 ; yield (Croctopus_Chase)
+	db $03 ; x to go to
+	dw $0110
+	db $02 ; yield (Croctopus_Chase)
+	db $04 ; y to go to
+	dw $0618
+	db $02 ; yield (Croctopus_Chase)
+	db $03 ; x to go to
+	dw $00cf
+	db $02 ; yield (Croctopus_Chase)
+	db $04 ; y to go to
+	dw $0534
+	db $02 ; yield (Croctopus_Chase)
+	db $05 ; end
+
+ObjScript_Croctopus_11_Sub::
+	db $06 ; yield (Croctopus_WaitForPlayer) -- RunCroctopusScript
+	db $03 ; x to go to
+	dw $01ae
+	db $04 ; y to go to
+	dw $057b
+	db $02 ; yield (Croctopus_Chase)
+	db $03 ; x to go to
+	dw $027b
+	db $02 ; yield (Croctopus_Chase)
+	db $04 ; y to go to
+	dw $05a0
+	db $02 ; yield (Croctopus_Chase)
+	db $05 ; end
+
+ObjScript_Croctopus_12_Sub::
+	db $06 ; yield (Croctopus_WaitForPlayer) -- RunCroctopusScript
+	db $03 ; x to go to
+	dw $0384
+	db $04 ; y to go to
+	dw $0457
+	db $02 ; yield (Croctopus_Chase)
+	db $05 ; end
+
+ObjScript_Croctopus_13_Sub::
+	db $06 ; yield (Croctopus_WaitForPlayer) -- RunCroctopusScript
+	db $03 ; x to go to
+	dw $0543
+	db $04 ; y to go to
+	dw $057d
+	db $02 ; yield (Croctopus_Chase)
+	db $04 ; y to go to
+	dw $05f5
+	db $02 ; yield (Croctopus_Chase)
+	db $03 ; x to go to
+	dw $04c9
+	db $02 ; yield (Croctopus_Chase)
+	db $04 ; y to go to
+	dw $0455
+	db $03 ; x to go to
+	dw $04b0
+	db $02 ; yield (Croctopus_Chase)
+	db $05 ; end
+
+ObjScript_Croctopus_14_Sub::
+	db $06 ; yield (Croctopus_WaitForPlayer) -- RunCroctopusScript
+	db $03 ; x to go to
+	dw $0366
+	db $04 ; y to go to
+	dw $035a
+	db $02 ; yield (Croctopus_Chase)
+	db $03 ; x to go to
+	dw $02fa
+	db $02 ; yield (Croctopus_Chase)
+	db $04 ; y to go to
+	dw $03bb
+	db $02 ; yield (Croctopus_Chase)
+	db $03 ; x to go to
+	dw $02a3
+	db $02 ; yield (Croctopus_Chase)
+	db $03 ; x to go to
+	dw $029d
+	db $04 ; y to go to
+	dw $0416
+	db $02 ; yield (Croctopus_Chase)
+	db $03 ; x to go to
+	dw $023a
+	db $02 ; yield (Croctopus_Chase)
+	db $04 ; y to go to
+	dw $04b2
+	db $02 ; yield (Croctopus_Chase)
+	db $05 ; end
+
+ObjScript_Croctopus_15_Sub::
+	db $06 ; yield (Croctopus_WaitForPlayer) -- RunCroctopusScript
+	db $03 ; x to go to
+	dw $0143
+	db $04 ; y to go to
+	dw $047e
+	db $02 ; yield (Croctopus_Chase)
+	db $03 ; x to go to
+	dw $010b
+	db $02 ; yield (Croctopus_Chase)
+	db $04 ; y to go to
+	dw $03c0
+	db $02 ; yield (Croctopus_Chase)
+	db $03 ; x to go to
+	dw $0226
+	db $02 ; yield (Croctopus_Chase)
+	db $05 ; end
+
+ObjScript_Croctopus_16_Sub::
+	db $06 ; yield (Croctopus_WaitForPlayer) -- RunCroctopusScript
+	db $03 ; x to go to
+	dw $0230
+	db $04 ; y to go to
+	dw $0279
+	db $02 ; yield (Croctopus_Chase)
+	db $03 ; x to go to
+	dw $01b5
+	db $02 ; yield (Croctopus_Chase)
+	db $04 ; y to go to
+	dw $01db
+	db $02 ; yield (Croctopus_Chase)
+	db $03 ; x to go to
+	dw $0212
+	db $02 ; yield (Croctopus_Chase)
+	db $04 ; y to go to
+	dw $017c
+	db $02 ; yield (Croctopus_Chase)
+	db $03 ; x to go to
+	dw $02b2
+	db $02 ; yield (Croctopus_Chase)
+	db $04 ; y to go to
+	dw $0159
+	db $02 ; yield (Croctopus_Chase)
+	db $05 ; end
+
+ObjScript_Croctopus_17_Sub::
+	db $06 ; yield (Croctopus_WaitForPlayer) -- RunCroctopusScript
+	db $03 ; x to go to
+	dw $02b2
+	db $04 ; y to go to
+	dw $017c
+	db $02 ; yield (Croctopus_Chase)
+	db $03 ; x to go to
+	dw $0393
+	db $02 ; yield (Croctopus_Chase)
+	db $04 ; y to go to
+	dw $01fe
+	db $02 ; yield (Croctopus_Chase)
+	db $03 ; x to go to
+	dw $0401
+	db $02 ; yield (Croctopus_Chase)
+	db $04 ; y to go to
+	dw $027b
+	db $02 ; yield (Croctopus_Chase)
+	db $03 ; x to go to
+	dw $0460
+	db $02 ; yield (Croctopus_Chase)
+	db $04 ; y to go to
+	dw $02a3
+	db $02 ; yield (Croctopus_Chase)
+	db $05 ; end
+
+ObjScript_Croctopus_18_Sub::
+	db $06 ; yield (Croctopus_WaitForPlayer) -- RunCroctopusScript
+	db $03 ; x to go to
+	dw $0460
+	db $04 ; y to go to
+	dw $027b
+	db $02 ; yield (Croctopus_Chase)
+	db $03 ; x to go to
+	dw $04fb
+	db $02 ; yield (Croctopus_Chase)
+	db $04 ; y to go to
+	dw $01e0
+	db $02 ; yield (Croctopus_Chase)
+	db $03 ; x to go to
+	dw $0455
+	db $02 ; yield (Croctopus_Chase)
+	db $04 ; y to go to
+	dw $0163
+	db $02 ; yield (Croctopus_Chase)
+	db $03 ; x to go to
+	dw $0410
+	db $02 ; yield (Croctopus_Chase)
+	db $03 ; x to go to
+	dw $0404
+	db $04 ; y to go to
+	dw $0082
+	db $02 ; yield (Croctopus_Chase)
+	db $05 ; end
+
+ObjScript_Millstone_Scripted_2_Sub::
+	db $06 ; speed -- RunMillstoneScript
+	dw $0193
+	db $03 ; x to go to
+	dw $038e
+	db $04 ; y to go to
+	dw $00eb
+	db $02 ; yield
+	db $03 ; x to go to
+	dw $05be
+	db $02 ; yield
+	db $05 ; yield (Millstone_Despawn)
+
+ObjScript_Millstone_Scripted_3_Sub::
+	db $06 ; speed -- RunMillstoneScript
+	dw $0193
+	db $03 ; x to go to
+	dw $0783
+	db $04 ; y to go to
+	dw $00c8
+	db $02 ; yield
+	db $03 ; x to go to
+	dw $0891
+	db $02 ; yield
+	db $03 ; x to go to
+	dw $08ff
+	db $04 ; y to go to
+	dw $00d7
+	db $08 ; y speed
+	dw $0046
+	db $02 ; yield
+	db $03 ; x to go to
+	dw $09fe
+	db $06 ; speed
+	dw $0180
+	db $02 ; yield
+	db $05 ; yield (Millstone_Despawn)
+
+ObjScript_Millstone_Scripted_4_Sub::
+	db $06 ; speed -- RunMillstoneScript
+	dw $0180
+	db $03 ; x to go to
+	dw $0abe
+	db $04 ; y to go to
+	dw $00a8
+	db $02 ; yield
+	db $03 ; x to go to
+	dw $0b3b
+	db $02 ; yield
+	db $03 ; x to go to
+	dw $0c4b
+	db $04 ; y to go to
+	dw $00d7
+	db $08 ; y speed
+	dw $0060
+	db $02 ; yield
+	db $03 ; x to go to
+	dw $0de3
+	db $06 ; speed
+	dw $0180
+	db $02 ; yield
+	db $03 ; x to go to
+	dw $0f02
+	db $04 ; y to go to
+	dw $0108
+	db $08 ; y speed
+	dw $006c
+	db $02 ; yield
+	db $05 ; yield (Millstone_Despawn)
+
+ObjScript_Millstone_Scripted_5_Sub::
+	db $06 ; speed -- RunMillstoneScript
+	dw $0180
+	db $03 ; x to go to
+	dw $11df
+	db $04 ; y to go to
+	dw $00c6
+	db $02 ; yield
+	db $03 ; x to go to
+	dw $1602
+	db $02 ; yield
+	db $05 ; yield (Millstone_Despawn)
+
+ObjScript_Millstone_Scripted_6_Sub::
+	db $06 ; speed -- RunMillstoneScript
+	dw $0180
+	db $03 ; x to go to
+	dw $1aea
+	db $04 ; y to go to
+	dw $00a0
+	db $02 ; yield
+	db $03 ; x to go to
+	dw $1bda
+	db $02 ; yield
+	db $03 ; x to go to
+	dw $1c55
+	db $04 ; y to go to
+	dw $0090
+	db $08 ; y speed
+	dw $0031
+	db $02 ; yield
+	db $03 ; x to go to
+	dw $1fde
+	db $06 ; speed
+	dw $0180
+	db $02 ; yield
+	db $03 ; x to go to
+	dw $20b0
+	db $02 ; yield
+	db $04 ; y to go to
+	dw $00cb
+	db $02 ; yield
+	db $05 ; yield (Millstone_Despawn)
+
+ObjScript_Millstone_Scripted_7_Sub::
+	db $06 ; speed -- RunMillstoneScript
+	dw $0180
+	db $03 ; x to go to
+	dw $2283
+	db $04 ; y to go to
+	dw $00d2
+	db $02 ; yield
+	db $03 ; x to go to
+	dw $22dd
+	db $02 ; yield
+	db $03 ; x to go to
+	dw $23cd
+	db $04 ; y to go to
+	dw $008c
+	db $08 ; y speed
+	dw $007e
+	db $02 ; yield
+	db $03 ; x to go to
+	dw $2445
+	db $02 ; yield
+	db $04 ; y to go to
+	dw $0116
+	db $02 ; yield
+	db $05 ; yield (Millstone_Despawn)
+
+ObjScript_BlackDrum_6_Sub::
+	db $02 ; spawn -- RunBlackDrumScript
+	dw ObjInit_DroppedEnemy_14
+	db $01, $78 ; wait
+	db $00 ; jump
+	dw ObjScript_BlackDrum_6_Sub
+
+ObjScript_BlackDrum_8_Sub::
+	db $02 ; spawn -- RunBlackDrumScript
+	dw ObjInit_DroppedEnemy_15
+	db $01, $78 ; wait
+	db $00 ; jump
+	dw ObjScript_BlackDrum_8_Sub
+
+ObjScript_BlackDrum_11_Sub::
+	db $02 ; spawn -- RunBlackDrumScript
+	dw ObjInit_DroppedEnemy_17
+	db $01, $78 ; wait
+	db $00 ; jump
+	dw ObjScript_BlackDrum_11_Sub
+
+ObjScript_BlackDrum_20_Sub::
+	db $02 ; spawn -- RunBlackDrumScript
+	dw ObjInit_DroppedEnemy_18
+	db $01, $78 ; wait
+	db $00 ; jump
+	dw ObjScript_BlackDrum_20_Sub
+
+ObjScript_BlackDrum_22_Sub::
+	db $02 ; spawn -- RunBlackDrumScript
+	dw ObjInit_DroppedEnemy_17
+	db $01, $78 ; wait
+	db $02 ; spawn
+	dw ObjInit_DroppedEnemy_18
+	db $01, $78 ; wait
+	db $00 ; jump
+	dw ObjScript_BlackDrum_22_Sub
+
+ObjScript_BlackDrum_24_Sub::
+	db $02 ; spawn -- RunBlackDrumScript
+	dw ObjInit_DroppedEnemy_20
+	db $01, $78 ; wait
+	db $00 ; jump
+	dw ObjScript_BlackDrum_24_Sub
+
+ObjScript_BlackDrum_25_Sub::
+	db $02 ; spawn -- RunBlackDrumScript
+	dw ObjInit_Army_2
+	db $01, $78 ; wait
+	db $00 ; jump
+	dw ObjScript_BlackDrum_25_Sub
+
+ObjInit_Gnawty_Common_2::
+	obj_byte OBJ_FLAGS, $15
+	obj_byte OBJ_COLLISION, $04
+	obj_word OBJ_YACCEL, $0050
+	obj_word OBJ_YVEL, $fc00
+	obj_word OBJ_TARGET_YVEL, $07ff
+	obj_byte OBJ_LAYER, $01
+	obj_end
+
+ObjInit_DroppedEnemy_13::
+	obj_include ObjInit_Gnawty_Common_2
+	obj_byte OBJ_BANK, BANK(DroppedEnemy)
+	obj_word OBJ_HANDLER, DroppedEnemy
+	obj_word OBJ_TOUCH_HANDLER, Touch_Enemy
+	obj_byte OBJ_VAR_2C, $01
+	obj_byte OBJ_HITBOX, $41
+	obj_word OBJ_ANIM, Anim_Gnawty_1
+	obj_byte OBJ_PALETTE, $0e
+	obj_word OBJ_XACCEL, $0020
+	obj_end
+
+ObjInit_DroppedEnemy_14::
+	obj_include ObjInit_DroppedEnemy_13
+	obj_byte OBJ_OAM_ATTR, $20
+	obj_word OBJ_TARGET_XVEL, $ff80
+	obj_end
+
+ObjInit_DroppedEnemy_15::
+	obj_include ObjInit_DroppedEnemy_13
+	obj_byte OBJ_OAM_ATTR, $00
+	obj_word OBJ_TARGET_XVEL, $0080
+	obj_end
+
+ObjInit_DroppedEnemy_16::
+	obj_include ObjInit_Gnawty_Common_2
+	obj_byte OBJ_BANK, BANK(DroppedEnemy)
+	obj_word OBJ_HANDLER, DroppedEnemy
+	obj_word OBJ_TOUCH_HANDLER, Touch_Enemy
+	obj_byte OBJ_VAR_2C, $03
+	obj_byte OBJ_HITBOX, $38
+	obj_byte OBJ_PALETTE, $0f
+	obj_word OBJ_ANIM, Anim_Gnawty_3
+	obj_word OBJ_XACCEL, $0040
+	obj_end
+
+ObjInit_DroppedEnemy_17::
+	obj_include ObjInit_DroppedEnemy_16
+	obj_byte OBJ_OAM_ATTR, $20
+	obj_word OBJ_TARGET_XVEL, $ff00
+	obj_end
+
+ObjInit_DroppedEnemy_18::
+	obj_include ObjInit_DroppedEnemy_16
+	obj_byte OBJ_OAM_ATTR, $00
+	obj_word OBJ_TARGET_XVEL, $0100
+	obj_end
+
+ObjInit_DroppedEnemy_19::
+	obj_include ObjInit_Gnawty_Common_2
+	obj_byte OBJ_BANK, BANK(DroppedEnemy)
+	obj_word OBJ_HANDLER, DroppedEnemy
+	obj_word OBJ_TOUCH_HANDLER, Klaptrap_Touch
+	obj_byte OBJ_VAR_2C, $05
+	obj_byte OBJ_HITBOX, $38
+	obj_word OBJ_ANIM, Anim_StompBonus_Klaptrap_Walk_1
+	obj_word OBJ_XACCEL, $0020
+	obj_byte OBJ_PALETTE, $0b
+	obj_end
+
+ObjInit_DroppedEnemy_20::
+	obj_include ObjInit_DroppedEnemy_19
+	obj_byte OBJ_OAM_ATTR, $20
+	obj_word OBJ_TARGET_XVEL, $ff00
+	obj_end
+
+ObjInit_Army_2::
+	obj_include ObjInit_Gnawty_Common_2
+	obj_byte OBJ_BANK, BANK(Army)
+	obj_word OBJ_HANDLER, Army
+	obj_word OBJ_TOUCH_HANDLER, Army_Touch
+	obj_word OBJ_ANIM, Anim_04_49cd
+	obj_word OBJ_PALETTE, $0000
+	obj_word OBJ_XACCEL, $0020
+	obj_byte OBJ_VAR_2E, $28
+	obj_byte OBJ_VAR_2F, $c8
+	obj_byte OBJ_VAR_30, $64
+	obj_end
+
+ObjScript_OilDrum_1_Sub::
+	db $06 ; set OBJ_VAR_2E bit 7 -- OilDrum_RunScript
+	db $04, $49 ; wait (ObjInit_OilDrum_Wait_1)
+	db $07 ; clear OBJ_VAR_2E bit 7
+	db $03 ; burn (ObjInit_OilDrum_Burn_1)
+	db $05, $49 ; wait (ObjInit_OilDrum_Wait_2)
+	db $08 ; sound $94
+	db $02 ; burn (ObjInit_OilDrum_Burn_2)
+	db $00 ; jump
+	dw ObjScript_OilDrum_1_Sub
+
+ObjScript_OilDrum_2_Sub::
+	db $09 ; sound $9a -- OilDrum_RunScript
+	db $02 ; burn (ObjInit_OilDrum_Burn_2)
+	db $06 ; set OBJ_VAR_2E bit 7
+	db $03 ; burn (ObjInit_OilDrum_Burn_1)
+	db $02 ; burn (ObjInit_OilDrum_Burn_2)
+	db $03 ; burn (ObjInit_OilDrum_Burn_1)
+	db $02 ; burn (ObjInit_OilDrum_Burn_2)
+	db $04, $27 ; wait (ObjInit_OilDrum_Wait_1)
+	db $07 ; clear OBJ_VAR_2E bit 7
+	db $03 ; burn (ObjInit_OilDrum_Burn_1)
+	db $05, $40 ; wait (ObjInit_OilDrum_Wait_2)
+	db $00 ; jump
+	dw ObjScript_OilDrum_2_Sub
+
+ObjScript_OilDrum_4_Sub::
+	db $02 ; burn (ObjInit_OilDrum_Burn_2) -- OilDrum_RunScript
+	db $04, $27 ; wait (ObjInit_OilDrum_Wait_1)
+	db $07 ; clear OBJ_VAR_2E bit 7
+	db $03 ; burn (ObjInit_OilDrum_Burn_1)
+	db $05, $40 ; wait (ObjInit_OilDrum_Wait_2)
+	db $09 ; sound $9a
+	db $02 ; burn (ObjInit_OilDrum_Burn_2)
+	db $06 ; set OBJ_VAR_2E bit 7
+	db $03 ; burn (ObjInit_OilDrum_Burn_1)
+	db $02 ; burn (ObjInit_OilDrum_Burn_2)
+	db $03 ; burn (ObjInit_OilDrum_Burn_1)
+	db $00 ; jump
+	dw ObjScript_OilDrum_4_Sub
+
+ObjScript_TrackPlatform_Wait_2_Sub::
+	db $05 ; speed -- Platform_RunScript
+	dw $0100
+	db $03 ; x to go to
+	dw $0391
+	db $04 ; y to go to
+	dw $0139
+	db $02 ; yield
+	db $04 ; y to go to
+	dw $015e
+	db $02 ; yield
+	db $03 ; x to go to
+	dw $0412
+	db $02 ; yield
+	db $04 ; y to go to
+	dw $017f
+	db $02 ; yield
+	db $03 ; x to go to
+	dw $0572
+	db $02 ; yield
+	db $04 ; y to go to
+	dw $013b
+	db $02 ; yield
+	db $03 ; x to go to
+	dw $0724
+	db $02 ; yield
+	db $05 ; speed
+	dw $0080
+	db $03 ; x to go to
+	dw $0892
+	db $02 ; yield
+	db $04 ; y to go to
+	dw $009c
+	db $02 ; yield
+	db $05 ; speed
+	dw $0140
+	db $03 ; x to go to
+	dw $09b3
+	db $02 ; yield
+	db $05 ; speed
+	dw $0080
+	db $04 ; y to go to
+	dw $0179
+	db $02 ; yield
+	db $05 ; speed
+	dw $0100
+	db $03 ; x to go to
+	dw $0bb0
+	db $02 ; yield
+	db $04 ; y to go to
+	dw $00db
+	db $02 ; yield
+	db $03 ; x to go to
+	dw $0db3
+	db $02 ; yield
+	db $04 ; y to go to
+	dw $00fb
+	db $02 ; yield
+	db $03 ; x to go to
+	dw $0eb2
+	db $02 ; yield
+	db $04 ; y to go to
+	dw $011c
+	db $02 ; yield
+	db $03 ; x to go to
+	dw $0f84
+	db $02 ; yield
+	db $05 ; speed
+	dw $0080
+	db $03 ; x to go to
+	dw $1036
+	db $02 ; yield
+	db $05 ; speed
+	dw $0100
+	db $03 ; x to go to
+	dw $1192
+	db $02 ; yield
+	db $05 ; speed
+	dw $0140
+	db $04 ; y to go to
+	dw $017c
+	db $02 ; yield
+	db $03 ; x to go to
+	dw $1252
+	db $02 ; yield
+	db $05 ; speed
+	dw $0080
+	db $04 ; y to go to
+	dw $005d
+	db $02 ; yield
+	db $05 ; speed
+	dw $0100
+	db $03 ; x to go to
+	dw $12f2
+	db $02 ; yield
+	db $05 ; speed
+	dw $0080
+	db $04 ; y to go to
+	dw $0144
+	db $02 ; yield
+	db $05 ; speed
+	dw $0140
+	db $04 ; y to go to
+	dw $017c
+	db $02 ; yield
+	db $03 ; x to go to
+	dw $13b2
+	db $02 ; yield
+	db $06 ; fall (ObjInit_ArrowPlatform_Fall_2)
+
+ObjScript_TrackPlatform_Wait_3_Sub::
+	db $05 ; speed -- Platform_RunScript
+	dw $0100
+	db $03 ; x to go to
+	dw $1953
+	db $04 ; y to go to
+	dw $0119
+	db $02 ; yield
+	db $04 ; y to go to
+	dw $009c
+	db $02 ; yield
+	db $03 ; x to go to
+	dw $19c4
+	db $02 ; yield
+	db $05 ; speed
+	dw $0080
+	db $03 ; x to go to
+	dw $1a68
+	db $02 ; yield
+	db $05 ; speed
+	dw $0140
+	db $03 ; x to go to
+	dw $1b33
+	db $02 ; yield
+	db $05 ; speed
+	dw $0100
+	db $03 ; x to go to
+	dw $1b72
+	db $02 ; yield
+	db $04 ; y to go to
+	dw $011a
+	db $02 ; yield
+	db $03 ; x to go to
+	dw $1ef2
+	db $02 ; yield
+	db $04 ; y to go to
+	dw $015c
+	db $02 ; yield
+	db $03 ; x to go to
+	dw $1f2c
+	db $02 ; yield
+	db $05 ; speed
+	dw $0080
+	db $03 ; x to go to
+	dw $1fdd
+	db $02 ; yield
+	db $05 ; speed
+	dw $0100
+	db $03 ; x to go to
+	dw $2072
+	db $02 ; yield
+	db $04 ; y to go to
+	dw $011b
+	db $02 ; yield
+	db $03 ; x to go to
+	dw $2253
+	db $02 ; yield
+	db $04 ; y to go to
+	dw $00db
+	db $02 ; yield
+	db $03 ; x to go to
+	dw $22f7
+	db $02 ; yield
+	db $05 ; speed
+	dw $0080
+	db $03 ; x to go to
+	dw $239e
+	db $02 ; yield
+	db $05 ; speed
+	dw $0100
+	db $03 ; x to go to
+	dw $23f3
+	db $02 ; yield
+	db $04 ; y to go to
+	dw $011b
+	db $02 ; yield
+	db $03 ; x to go to
+	dw $248a
+	db $02 ; yield
+	db $05 ; speed
+	dw $0080
+	db $03 ; x to go to
+	dw $2505
+	db $02 ; yield
+	db $05 ; speed
+	dw $0140
+	db $03 ; x to go to
+	dw $2572
+	db $02 ; yield
+	db $04 ; y to go to
+	dw $015a
+	db $02 ; yield
+	db $03 ; x to go to
+	dw $2633
+	db $02 ; yield
+	db $04 ; y to go to
+	dw $011b
+	db $02 ; yield
+	db $05 ; speed
+	dw $0100
+	db $03 ; x to go to
+	dw $26a2
+	db $02 ; yield
+	db $05 ; speed
+	dw $0080
+	db $03 ; x to go to
+	dw $28a4
+	db $02 ; yield
+	db $05 ; speed
+	dw $0100
+	db $03 ; x to go to
+	dw $29b4
+	db $02 ; yield
+	db $04 ; y to go to
+	dw $013b
+	db $02 ; yield
+	db $03 ; x to go to
+	dw $2b51
+	db $02 ; yield
+	db $05 ; speed
+	dw $0140
+	db $04 ; y to go to
+	dw $00fb
+	db $02 ; yield
+	db $03 ; x to go to
+	dw $2bd3
+	db $02 ; yield
+	db $04 ; y to go to
+	dw $0136
+	db $02 ; yield
+	db $03 ; x to go to
+	dw $2c52
+	db $02 ; yield
+	db $04 ; y to go to
+	dw $00da
+	db $02 ; yield
+	db $03 ; x to go to
+	dw $2d3f
+	db $02 ; yield
+	db $06 ; fall (ObjInit_ArrowPlatform_Fall_2)
+
+ObjScript_TrackPlatform_Wait_4_Sub::
+	db $05 ; speed -- Platform_RunScript
+	dw $0140
+	db $03 ; x to go to
+	dw $005b
+	db $04 ; y to go to
+	dw $00d2
+
+ObjScript_TrackPlatform_Wait_4_Sub_Part::
+	db $02 ; yield -- Platform_RunScript
+	db $03 ; x to go to
+	dw $0028
+	db $02 ; yield
+	db $04 ; y to go to
+	dw $0060
+	db $02 ; yield
+	db $03 ; x to go to
+	dw $0118
+	db $02 ; yield
+	db $04 ; y to go to
+	dw $00d2
+	db $00 ; jump
+	dw ObjScript_TrackPlatform_Wait_4_Sub_Part
+
+ObjScript_FuelPlatform_Wait_2_Sub::
+	db $05 ; speed -- Platform_RunScript
+	dw $0100
+	db $03 ; x to go to
+	dw $03d2
+	db $04 ; y to go to
+	dw $015f
+	db $02 ; yield
+	db $04 ; y to go to
+	dw $011b
+	db $02 ; yield
+	db $03 ; x to go to
+	dw $05f3
+	db $02 ; yield
+	db $04 ; y to go to
+	dw $013e
+	db $02 ; yield
+	db $03 ; x to go to
+	dw $0652
+	db $02 ; yield
+	db $04 ; y to go to
+	dw $015e
+	db $02 ; yield
+	db $03 ; x to go to
+	dw $0932
+	db $02 ; yield
+	db $04 ; y to go to
+	dw $019c
+	db $02 ; yield
+	db $05 ; speed
+	dw $0140
+	db $03 ; x to go to
+	dw $0b54
+	db $02 ; yield
+	db $05 ; speed
+	dw $0080
+	db $04 ; y to go to
+	dw $00bd
+	db $02 ; yield
+	db $05 ; speed
+	dw $0100
+	db $03 ; x to go to
+	dw $0bf2
+	db $02 ; yield
+	db $04 ; y to go to
+	dw $00fd
+	db $02 ; yield
+	db $03 ; x to go to
+	dw $0c53
+	db $02 ; yield
+	db $04 ; y to go to
+	dw $013b
+	db $02 ; yield
+	db $03 ; x to go to
+	dw $0da2
+	db $02 ; yield
+	db $05 ; speed
+	dw $0060
+	db $03 ; x to go to
+	dw $0df3
+	db $02 ; yield
+	db $07 ; end
+
+ObjScript_FuelPlatform_Wait_3_Sub::
+	db $05 ; speed -- Platform_RunScript
+	dw $0100
+	db $03 ; x to go to
+	dw $11b2
+	db $04 ; y to go to
+	dw $015d
+	db $02 ; yield
+	db $04 ; y to go to
+	dw $019e
+	db $02 ; yield
+	db $03 ; x to go to
+	dw $1334
+	db $02 ; yield
+	db $05 ; speed
+	dw $0140
+	db $04 ; y to go to
+	dw $015e
+	db $02 ; yield
+	db $03 ; x to go to
+	dw $14d5
+	db $02 ; yield
+	db $05 ; speed
+	dw $0080
+	db $03 ; x to go to
+	dw $1512
+	db $02 ; yield
+	db $04 ; y to go to
+	dw $013f
+	db $02 ; yield
+	db $03 ; x to go to
+	dw $15d3
+	db $02 ; yield
+	db $05 ; speed
+	dw $0140
+	db $04 ; y to go to
+	dw $017e
+	db $02 ; yield
+	db $05 ; speed
+	dw $0100
+	db $03 ; x to go to
+	dw $1660
+	db $02 ; yield
+	db $05 ; speed
+	dw $0070
+	db $03 ; x to go to
+	dw $168b
+	db $02 ; yield
+	db $05 ; speed
+	dw $0100
+	db $03 ; x to go to
+	dw $1712
+	db $02 ; yield
+	db $04 ; y to go to
+	dw $013f
+	db $02 ; yield
+	db $03 ; x to go to
+	dw $19a2
+	db $02 ; yield
+	db $05 ; speed
+	dw $0140
+	db $03 ; x to go to
+	dw $1a91
+	db $02 ; yield
+	db $04 ; y to go to
+	dw $017e
+	db $02 ; yield
+	db $03 ; x to go to
+	dw $1bd3
+	db $02 ; yield
+	db $04 ; y to go to
+	dw $013f
+	db $02 ; yield
+	db $03 ; x to go to
+	dw $1cd3
+	db $02 ; yield
+	db $04 ; y to go to
+	dw $00fd
+	db $02 ; yield
+	db $03 ; x to go to
+	dw $1d73
+	db $02 ; yield
+	db $04 ; y to go to
+	dw $013f
+	db $02 ; yield
+	db $03 ; x to go to
+	dw $1fde
+	db $02 ; yield
+	db $04 ; y to go to
+	dw $0143
+	db $02 ; yield
+	db $03 ; x to go to
+	dw $20c4
+	db $02 ; yield
+	db $05 ; speed
+	dw $0060
+	db $03 ; x to go to
+	dw $2121
+	db $02 ; yield
+	db $05 ; speed
+	dw $0140
+	db $03 ; x to go to
+	dw $2233
+	db $02 ; yield
+	db $04 ; y to go to
+	dw $01a0
+	db $02 ; yield
+	db $07 ; end
+	ds 2513, $00 ; $762f
 

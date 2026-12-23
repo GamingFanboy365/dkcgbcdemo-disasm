@@ -9,7 +9,7 @@ BankNumber_05::
 WorldMap_DrawMetasprite::
 	push hl
 	ld d, $00
-	ld hl, $4022
+	ld hl, WorldMapMetasprites
 	add hl, de
 	add hl, de
 	ld a, [hli]
@@ -37,8 +37,146 @@ WorldMap_DrawMetasprite::
 	inc de
 	jr .loop
 
-	INCBIN "baserom.gbc", $014022, $0145 ; $4022
 
+WorldMapMetasprites::
+	dw 0
+	dw WorldMapMetasprite_DKHead
+	dw WorldMapMetasprite_DiddyHead
+	dw WorldMapMetasprite_KremlingHead
+	dw WorldMapMetasprite_CrankyHead
+	dw WorldMapMetasprite_FunkyHead
+	dw WorldMapMetasprite_CandyHead
+	dw 0
+	dw WorldMapMetasprite_DKWalk
+	dw WorldMapMetasprite_DKWalkFlipped
+	dw WorldMapMetasprite_DiddyWalk
+	dw WorldMapMetasprite_DiddyWalkFlipped
+	dw WorldMapMetasprite_BarrelPlaneFlipped
+	dw WorldMapMetasprite_BarrelPlane
+	dw WorldMapMetasprite_Galleon1
+	dw WorldMapMetasprite_Galleon2
+	dw WorldMapMetasprite_Galleon3
+	dw WorldMapMetasprite_Galleon4
+	dw WorldMapMetasprite_Galleon5
+	dw WorldMapMetasprite_Galleon5
+
+WorldMapMetasprite_DKHead::
+	db -8, -8, $00, $00 ; dy, dx, tile, attributes
+	db 0, 8, $02, $00
+	db $ff ; end
+
+WorldMapMetasprite_DiddyHead::
+	db -8, -8, $04, $04 ; dy, dx, tile, attributes
+	db 0, 8, $06, $04
+	db $ff ; end
+
+WorldMapMetasprite_DKWalk::
+	db -8, -8, $08, $00 ; dy, dx, tile, attributes
+	db 0, 8, $0a, $00
+	db $ff ; end
+
+WorldMapMetasprite_DiddyWalk::
+	db -8, -8, $0c, $04 ; dy, dx, tile, attributes
+	db 0, 8, $0e, $04
+	db $ff ; end
+
+WorldMapMetasprite_CrankyHead::
+	db -8, -8, $10, $01 ; dy, dx, tile, attributes
+	db 0, 8, $12, $00
+	db $ff ; end
+
+WorldMapMetasprite_FunkyHead::
+	db -8, -8, $52, $02 ; dy, dx, tile, attributes
+	db 0, 8, $54, $02
+	db 0, -8, $14, $00
+	db 0, 8, $16, $00
+	db $ff ; end
+
+WorldMapMetasprite_CandyHead::
+	db -8, -8, $4c, $02 ; dy, dx, tile, attributes
+	db 0, 8, $4e, $02
+	db 0, -8, $18, $00
+	db 0, 8, $1a, $00
+	db $ff ; end
+
+WorldMapMetasprite_KremlingHead::
+	db -8, -8, $1c, $05 ; dy, dx, tile, attributes
+	db 0, 8, $1e, $01
+	db 0, 0, $50, $05
+	db $ff ; end
+
+WorldMapMetasprite_DKWalkFlipped::
+	db -8, -8, $0a, $20 ; dy, dx, tile, attributes
+	db 0, 8, $08, $20
+	db $ff ; end
+
+WorldMapMetasprite_DiddyWalkFlipped::
+	db -8, -8, $0e, $24 ; dy, dx, tile, attributes
+	db 0, 8, $0c, $24
+	db $ff ; end
+
+WorldMapMetasprite_BarrelPlaneFlipped::
+	db -8, -12, $4a, $23 ; dy, dx, tile, attributes
+	db 0, 8, $48, $23
+	db 0, 8, $46, $23
+	db $ff ; end
+
+WorldMapMetasprite_BarrelPlane::
+	db -8, -12, $46, $03 ; dy, dx, tile, attributes
+	db 0, 8, $48, $03
+	db 0, 8, $4a, $03
+	db $ff ; end
+
+WorldMapMetasprite_Galleon5::
+	db 98, -128, $20, $06 ; dy, dx, tile, attributes
+	db 0, 8, $22, $06
+	db 0, 8, $24, $06
+	db 0, 8, $26, $06
+	db 0, 8, $28, $06
+	db -16, -20, $2a, $07
+	db 0, 8, $2c, $07
+	db 0, 8, $2e, $07
+	db -16, -13, $30, $06
+	db 0, 8, $32, $06
+	db $ff ; end
+
+WorldMapMetasprite_Galleon4::
+	db 98, -128, $20, $06 ; dy, dx, tile, attributes
+	db 0, 8, $22, $06
+	db 1, 8, $24, $06
+	db 0, 8, $26, $06
+	db -15, -12, $28, $07
+	db -1, 8, $2a, $07 ; dy -1 is also the end mark: the drawing stops here
+	db -14, -5, $2c, $06
+	db $ff ; end
+
+WorldMapMetasprite_Galleon3::
+	db 98, -128, $20, $06 ; dy, dx, tile, attributes
+	db 1, 8, $22, $06
+	db 0, 8, $24, $06
+	db -1, 8, $26, $06 ; dy -1 is also the end mark: the drawing stops here
+	db -15, -14, $28, $07
+	db 0, 8, $2a, $07
+	db -11, -5, $2c, $06
+	db $ff ; end
+
+WorldMapMetasprite_Galleon2::
+	db 98, -128, $20, $06 ; dy, dx, tile, attributes
+	db 0, 8, $22, $06
+	db 0, 8, $24, $06
+	db 0, 8, $26, $06
+	db -16, -13, $28, $07
+	db -8, 2, $2a, $06
+	db 8, 6, $2c, $07
+	db $ff ; end
+
+WorldMapMetasprite_Galleon1::
+	db 98, -128, $20, $06 ; dy, dx, tile, attributes
+	db 1, 8, $22, $06
+	db 0, 8, $24, $06
+	db -15, -7, $26, $07
+	db -6, 2, $28, $06
+	db $ff ; end
 
 WorldMap_DrawKong::
 	ld a, [wMapFlags]
@@ -187,9 +325,9 @@ WorldMap_DrawCursor::
 	push af
 	add a, a
 	add a, a
-	add a, $49
+	add a, LOW(WorldMapSpriteOffsets)
 	ld e, a
-	adc a, $42
+	adc a, HIGH(WorldMapSpriteOffsets)
 	sub e
 	ld d, a
 	ld a, [de]
@@ -217,8 +355,16 @@ WorldMap_DrawCursor::
 	pop hl
 	ret
 
-	INCBIN "baserom.gbc", $014249, $0020 ; $4249
 
+WorldMapSpriteOffsets::
+	db $f0, $fc, $40, $03 ; dy, dx, tile, attributes
+	db $f4, $04, $42, $03
+	db $fc, $08, $44, $03
+	db $fc, $08, $42, $43
+	db $00, $fc, $40, $43
+	db $fc, $f4, $42, $63
+	db $fc, $f0, $44, $23
+	db $f4, $f4, $42, $23
 
 WorldMap_LoadGalleonTiles::
 	ld a, [wWorld]
@@ -242,8 +388,14 @@ WorldMap_LoadGalleonTiles::
 	call FarHDMACopy
 	ret
 
-	db $b0, $63, $d0, $62, $f0, $61, $10, $61, $d0, $5f, $d0, $5f
 
+WorldMapTileSources::
+	dw $63b0
+	dw $62d0
+	dw $61f0
+	dw $6110
+	dw $5fd0
+	dw $5fd0
 
 WorldMap_05_4297::
 	db $80, $80, $7e, $43 ; scroll limit, ?, level markers (pointer)
@@ -1176,8 +1328,16 @@ WorldPalettes_0::
 	rgb  0,  0,  0,  20, 12,  7,  23, 16, 11,  17, 22, 28
 	rgb  0,  0,  0,   8,  8,  7,  16, 16, 14,  17, 22, 28
 	rgb  0,  0,  0,   4, 15,  1,  11, 16, 25,  17, 22, 28
-	INCBIN "baserom.gbc", $014dc1, $0040 ; $4dc1
 
+WorldPalettesTail_0::
+	rgb  6, 12, 23,  11, 16, 25,  16, 21, 28,  26, 31, 31
+	rgb  0,  0,  0,   8,  8,  4,  12, 11,  7,  17, 15,  9
+	rgb 31, 31, 31,  31, 31, 31,  31, 31, 31,  31, 31, 31
+	rgb  0,  0,  0,   2, 10,  0,   4, 15,  1,  17, 22, 28
+	rgb  0,  0,  0,  16, 12,  6,  25, 22, 11,  17, 22, 28
+	rgb 17, 15,  9,  21, 19, 12,  25, 23, 15,  11, 16, 25
+	rgb 31, 31, 31,  31, 31, 31,  31, 31, 31,  31, 31, 31
+	rgb  0,  0,  0,  11,  6,  3,  17, 10,  5,  20, 16, 10
 
 WorldPalettes_1::
 	rgb  0,  0,  0,   8,  9,  0,  22, 22,  0,  31, 31,  1
@@ -1188,8 +1348,16 @@ WorldPalettes_1::
 	rgb  0,  0,  0,  13,  4,  0,  20, 10,  4,  28, 17,  8
 	rgb 27, 19,  8,  10,  9,  6,  19, 16,  9,  28, 28, 21
 	rgb 27, 19,  8,   0,  0,  0,  10,  9,  6,  19, 16,  9
-	INCBIN "baserom.gbc", $014e41, $0040 ; $4e41
 
+WorldPalettesTail_1::
+	rgb 31, 31, 31,  31, 31, 31,  31, 31, 31,  31, 31, 31
+	rgb 31, 31, 31,  31, 31, 31,  31, 31, 31,  31, 31, 31
+	rgb 27, 19,  8,  10, 10, 26,  20, 23, 31,  31, 31, 26
+	rgb  0,  0,  0,  26,  0,  0,  25, 21, 21,  31, 31, 30
+	rgb 31, 31, 31,  31, 31, 31,  31, 31, 31,  31, 31, 31
+	rgb 31, 31, 31,  31, 31, 31,  31, 31, 31,  31, 31, 31
+	rgb 31, 31, 31,  31, 31, 31,  31, 31, 31,  31, 31, 31
+	rgb 31, 31, 31,  31, 31, 31,  31, 31, 31,  31, 31, 31
 
 WorldPalettes_2::
 	rgb  0,  0,  0,  13,  4,  0,  20, 10,  4,  28, 28, 21
@@ -1200,8 +1368,16 @@ WorldPalettes_2::
 	rgb  0,  0,  0,  13,  4,  0,  20, 10,  4,  28, 17,  8
 	rgb 27, 19,  8,  10,  9,  6,  19, 16,  9,  28, 28, 21
 	rgb  0,  0,  0,  10,  9,  6,  19, 16,  9,  20, 23, 31
-	INCBIN "baserom.gbc", $014ec1, $0040 ; $4ec1
 
+WorldPalettesTail_2::
+	rgb  0,  0,  0,  26,  0,  0,  25, 21, 21,  31, 31, 30
+	rgb  0,  0,  0,   8,  9,  0,  22, 22,  0,  31, 31,  1
+	rgb 31, 31, 31,  31, 31, 31,  31, 31, 31,  31, 31, 31
+	rgb  0,  0,  0,   4,  6,  0,  11, 13,  7,  19, 22, 15
+	rgb  0,  0,  0,  14,  7,  4,  22, 16, 11,  31, 25, 17
+	rgb  0,  0, 31,  10,  0, 31,  21,  0, 31,  31,  0, 31
+	rgb 31, 31, 31,  31, 31, 31,  31, 31, 31,  31, 31, 31
+	rgb 31, 31, 31,  31, 31, 31,  31, 31, 31,  31, 31, 31
 
 WorldPalettes_3::
 	rgb  0,  0,  0,   0,  7,  0,   9, 12,  0,  14, 17,  0
@@ -1212,8 +1388,16 @@ WorldPalettes_3::
 	rgb  0,  0,  0,   0,  7,  0,   8,  7,  0,  13, 11,  0
 	rgb  0,  0,  0,   9,  7,  0,  18, 18, 10,  31, 31, 11
 	rgb  0,  0,  0,   0,  7,  0,   5, 12,  0,  10, 15,  0
-	INCBIN "baserom.gbc", $014f41, $0040 ; $4f41
 
+WorldPalettesTail_3::
+	rgb  0,  0,  0,   6,  2,  0,  15,  8,  0,  23, 15,  0
+	rgb  0,  7,  8,   4,  9,  9,   9, 12, 10,  14, 15, 10
+	rgb  0,  0,  0,   4,  5,  0,   9, 10,  0,   9, 12, 10
+	rgb  0,  0,  0,   7,  3,  0,   9, 12, 10,  19, 16,  0
+	rgb 31, 31, 31,  31, 31, 31,  31, 31, 31,  31, 31, 31
+	rgb 31, 31, 31,  31, 31, 31,  31, 31, 31,  31, 31, 31
+	rgb 31, 31, 31,  31, 31, 31,  31, 31, 31,  31, 31, 31
+	rgb 31, 31, 31,  31, 31, 31,  31, 31, 31,  31, 31, 31
 
 WorldPalettes_4::
 	rgb  0,  0,  0,   3,  6,  8,  12, 12, 16,  31, 31, 31
@@ -1224,8 +1408,16 @@ WorldPalettes_4::
 	rgb  0,  0,  0,   6, 13, 29,  21, 24, 30,  31, 31, 31
 	rgb  0,  0,  0,  13,  4,  0,  28, 17,  8,  31, 31, 31
 	rgb  5,  5,  4,  11, 11,  8,  19, 18, 14,  31, 31, 31
-	INCBIN "baserom.gbc", $014fc1, $0040 ; $4fc1
 
+WorldPalettesTail_4::
+	rgb  0,  0,  0,  27,  3,  5,  11, 11, 16,  31, 31, 31
+	rgb 15, 15, 20,  13,  4,  0,  20, 10,  4,  28, 17,  8
+	rgb  0,  0, 10,   6, 13, 29,  20, 20, 26,  31, 31, 31
+	rgb  0,  0,  0,  13,  4,  0,  20, 10,  4,  28, 17,  8
+	rgb 31, 31, 31,  31, 31, 31,  31, 31, 31,  31, 31, 31
+	rgb 31, 31, 31,  31, 31, 31,  31, 31, 31,  31, 31, 31
+	rgb 31, 31, 31,  31, 31, 31,  31, 31, 31,  31, 31, 31
+	rgb 31, 31, 31,  31, 31, 31,  31, 31, 31,  31, 31, 31
 
 WorldPalettes_5::
 	rgb  0,  0,  0,   0,  5,  3,   2, 10,  7,   5, 18, 15
@@ -1236,8 +1428,70 @@ WorldPalettes_5::
 	rgb  0,  0,  0,   9,  5,  0,  15,  9,  0,  25, 15,  0
 	rgb 20,  8,  0,  22, 25, 22,   0,  5,  3,   9,  7,  1
 	rgb  4, 16, 14,  25, 23,  0,   2, 10,  7,   0,  6,  4
-	INCBIN "baserom.gbc", $015041, $01c0 ; $5041
 
+WorldPalettesTail_5::
+	rgb  0,  5,  3,   9,  5,  0,   2, 10,  7,   0,  0,  0
+	rgb  0,  0,  0,   9,  5,  0,  15,  9,  0,  24, 24,  0
+	rgb  0,  0,  0,   2, 10,  7,  15,  9,  0,  25, 15,  0
+	rgb  0,  0,  0,   9,  5,  0,  26,  8,  0,  15,  9,  0
+	rgb 31, 31, 31,  31, 31, 31,  31, 31, 31,  31, 31, 31
+	rgb 31, 31, 31,  31, 31, 31,  31, 31, 31,  31, 31, 31
+	rgb 31, 31, 31,  31, 31, 31,  31, 31, 31,  31, 31, 31
+	rgb 31, 31, 31,  31, 31, 31,  31, 31, 31,  31, 31, 31
+
+UnusedWorldPalettes_5081::
+	rgb 31, 31, 31,  31, 31, 31,  31, 31, 31,  31, 31, 31
+	rgb 31, 31, 31,  31, 31, 31,  31, 31, 31,  31, 31, 31
+	rgb 31, 31, 31,  31, 31, 31,  31, 31, 31,  31, 31, 31
+	rgb 31, 31, 31,  31, 31, 31,  31, 31, 31,  31, 31, 31
+	rgb 31, 31, 31,  31, 31, 31,  31, 31, 31,  31, 31, 31
+	rgb 31, 31, 31,  31, 31, 31,  31, 31, 31,  31, 31, 31
+	rgb 31, 31, 31,  31, 31, 31,  31, 31, 31,  31, 31, 31
+	rgb 31, 31, 31,  31, 31, 31,  31, 31, 31,  31, 31, 31
+	rgb 31, 31, 31,  31, 31, 31,  31, 31, 31,  31, 31, 31
+	rgb 31, 31, 31,  31, 31, 31,  31, 31, 31,  31, 31, 31
+	rgb 31, 31, 31,  31, 31, 31,  31, 31, 31,  31, 31, 31
+	rgb 31, 31, 31,  31, 31, 31,  31, 31, 31,  31, 31, 31
+	rgb 31, 31, 31,  31, 31, 31,  31, 31, 31,  31, 31, 31
+	rgb 31, 31, 31,  31, 31, 31,  31, 31, 31,  31, 31, 31
+	rgb 31, 31, 31,  31, 31, 31,  31, 31, 31,  31, 31, 31
+	rgb 31, 31, 31,  31, 31, 31,  31, 31, 31,  31, 31, 31
+
+UnusedWorldPalettes_5101::
+	rgb 31, 31, 31,  31, 31, 31,  31, 31, 31,  31, 31, 31
+	rgb 31, 31, 31,  31, 31, 31,  31, 31, 31,  31, 31, 31
+	rgb 31, 31, 31,  31, 31, 31,  31, 31, 31,  31, 31, 31
+	rgb 31, 31, 31,  31, 31, 31,  31, 31, 31,  31, 31, 31
+	rgb 31, 31, 31,  31, 31, 31,  31, 31, 31,  31, 31, 31
+	rgb 31, 31, 31,  31, 31, 31,  31, 31, 31,  31, 31, 31
+	rgb 31, 31, 31,  31, 31, 31,  31, 31, 31,  31, 31, 31
+	rgb 31, 31, 31,  31, 31, 31,  31, 31, 31,  31, 31, 31
+	rgb 31, 31, 31,  31, 31, 31,  31, 31, 31,  31, 31, 31
+	rgb 31, 31, 31,  31, 31, 31,  31, 31, 31,  31, 31, 31
+	rgb 31, 31, 31,  31, 31, 31,  31, 31, 31,  31, 31, 31
+	rgb 31, 31, 31,  31, 31, 31,  31, 31, 31,  31, 31, 31
+	rgb 31, 31, 31,  31, 31, 31,  31, 31, 31,  31, 31, 31
+	rgb 31, 31, 31,  31, 31, 31,  31, 31, 31,  31, 31, 31
+	rgb 31, 31, 31,  31, 31, 31,  31, 31, 31,  31, 31, 31
+	rgb 31, 31, 31,  31, 31, 31,  31, 31, 31,  31, 31, 31
+
+UnusedWorldPalettes_5181::
+	rgb 31, 31, 31,  31, 31, 31,  31, 31, 31,  31, 31, 31
+	rgb 31, 31, 31,  31, 31, 31,  31, 31, 31,  31, 31, 31
+	rgb 31, 31, 31,  31, 31, 31,  31, 31, 31,  31, 31, 31
+	rgb 31, 31, 31,  31, 31, 31,  31, 31, 31,  31, 31, 31
+	rgb 31, 31, 31,  31, 31, 31,  31, 31, 31,  31, 31, 31
+	rgb 31, 31, 31,  31, 31, 31,  31, 31, 31,  31, 31, 31
+	rgb 31, 31, 31,  31, 31, 31,  31, 31, 31,  31, 31, 31
+	rgb 31, 31, 31,  31, 31, 31,  31, 31, 31,  31, 31, 31
+	rgb 22,  0, 21,  25,  7, 24,  28, 14, 28,  31, 21, 31
+	rgb 24, 20,  0,  26, 23,  4,  29, 27,  9,  31, 31, 13
+	rgb 13,  4,  0,  17,  9,  5,  21, 14, 10,  25, 19, 16
+	rgb 31, 14,  0,  31, 18,  6,  31, 22, 13,  31, 26, 20
+	rgb  0,  0,  0,  10, 10, 10,  21, 21, 21,  31, 31, 31
+	rgb  0,  0, 31,   8,  8, 31,  17, 17, 31,  25, 26, 31
+	rgb  0, 18, 10,   6, 22, 13,  12, 27, 17,  18, 31, 21
+	rgb 31,  0,  0,  31,  7,  7,  31, 14, 15,  31, 22, 23
 
 WorldPalettes_6::
 	rgb  0,  0,  0,   5,  6,  4,   9, 10,  6,  18, 18, 11
@@ -1248,8 +1502,16 @@ WorldPalettes_6::
 	rgb  0,  0,  0,   5,  6,  5,  24,  0,  0,  29, 28, 22
 	rgb  0,  0,  0,   5,  5,  5,  12, 12, 12,  20, 20, 20
 	rgb  0,  0,  0,   8,  6,  3,   5,  5,  5,  12, 12, 12
-	INCBIN "baserom.gbc", $015241, $0040 ; $5241
 
+WorldPalettesTail_6::
+	rgb 31, 31, 31,  31, 31, 31,  31, 31, 31,  31, 31, 31
+	rgb 31, 31, 31,  31, 31, 31,  31, 31, 31,  31, 31, 31
+	rgb 31, 31, 31,  31, 31, 31,  31, 31, 31,  31, 31, 31
+	rgb 31, 31, 31,  31, 31, 31,  31, 31, 31,  31, 31, 31
+	rgb 31, 31, 31,  31, 31, 31,  31, 31, 31,  31, 31, 31
+	rgb 31, 31, 31,  31, 31, 31,  31, 31, 31,  31, 31, 31
+	rgb 31, 31, 31,  31, 31, 31,  31, 31, 31,  31, 31, 31
+	rgb 31, 31, 31,  31, 31, 31,  31, 31, 31,  31, 31, 31
 
 WorldTileMap_0::
 	db 36 ; width in tiles; then per column 18 tiles, 18 attributes

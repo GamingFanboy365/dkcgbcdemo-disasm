@@ -663,14 +663,14 @@ SpellBonus::
 
 .else_43b5:
 	push de
-	ld hl, ObjInit_08_4411
+	ld hl, ObjInit_SpellBonus_BlueBanana
 	call InitObject
 	pop de
 	jr .continue
 
 .else_43bf:
 	push de
-	ld hl, ObjInit_08_441f
+	ld hl, ObjInit_SpellBonus_GreenBanana
 	call InitObject
 	pop de
 .continue:
@@ -721,7 +721,7 @@ ObjInit_SpellBonus_Letter::
 	obj_byte OBJ_PALETTE, $00
 	obj_end
 
-ObjInit_08_4411::
+ObjInit_SpellBonus_BlueBanana::
 	obj_include ObjInit_SpellBonus_Item_Spread
 	obj_word OBJ_TOUCH_HANDLER, SpellBonus_BlueBanana_Touch
 	obj_byte OBJ_PALETTE, $05
@@ -729,7 +729,7 @@ ObjInit_08_4411::
 	obj_word OBJ_FRAME, Frame_20_5f56
 	obj_end
 
-ObjInit_08_441f::
+ObjInit_SpellBonus_GreenBanana::
 	obj_include ObjInit_SpellBonus_Item_Spread
 	obj_word OBJ_TOUCH_HANDLER, SpellBonus_GreenBanana_Touch
 	obj_byte OBJ_PALETTE, $06
@@ -1141,7 +1141,7 @@ MatchBonus_Item_Cycle::
 	ld a, [hl]
 	or $10
 	ld [hl], a
-	ld hl, $4c00
+	ld hl, CarrierObjectTable
 	add hl, de
 	ld d, h
 	ld e, l
@@ -1294,7 +1294,7 @@ ShuffleBonus::
 	add a, a
 	ld e, a
 	ld d, $00
-	ld hl, $4c00
+	ld hl, CarrierObjectTable
 	add hl, de
 	ld d, h
 	ld e, l
@@ -1976,13 +1976,13 @@ BonusCoin_FlyToHUD::
 	add hl, bc
 	dec [hl]
 	jr nz, .skip
-	ld hl, ObjInit_08_4bb9
+	ld hl, ObjInit_BonusCoin_Count
 	call ApplyObjInit
 .skip:
 	jp RunObjects.else
 
 
-ObjInit_08_4bb9::
+ObjInit_BonusCoin_Count::
 	obj_byte OBJ_BANK, BANK(BonusCoin_Count)
 	obj_word OBJ_HANDLER, BonusCoin_Count
 	obj_word OBJ_X, $0050
@@ -2023,8 +2023,69 @@ BonusCoin_Count::
 .continue:
 	jp RunObjects.else
 
-	INCBIN "baserom.gbc", $020c00, $00a8 ; $4c00
 
+CarrierObjectTable::
+	db $00, $00, $00, $00, $00, $00, $00, $00 ; 0: none
+	dw Frame_Letter_K ; 1: sprite frame
+	db $00, $00 ; palette, unused
+	dw $0000, ObjInit_KongLetter_2 ; y offset, spawned object
+	dw Frame_Letter_O ; 2: sprite frame
+	db $00, $00 ; palette, unused
+	dw $0000, ObjInit_KongLetter_3 ; y offset, spawned object
+	dw Frame_Letter_N ; 3: sprite frame
+	db $00, $00 ; palette, unused
+	dw $0000, ObjInit_KongLetter_4 ; y offset, spawned object
+	dw Frame_Letter_G ; 4: sprite frame
+	db $00, $00 ; palette, unused
+	dw $0000, ObjInit_KongLetter_5 ; y offset, spawned object
+	dw Frame_ExtraLifeBalloon_1 ; 5: sprite frame
+	db $04, $00 ; palette, unused
+	dw $0000, ObjInit_ExtraLifeBalloon_2 ; y offset, spawned object
+	dw Frame_ExtraLifeBalloon_1 ; 6: sprite frame
+	db $06, $00 ; palette, unused
+	dw $0000, ObjInit_ExtraLifeBalloon_3 ; y offset, spawned object
+	dw Frame_ExtraLifeBalloon_1 ; 7: sprite frame
+	db $05, $00 ; palette, unused
+	dw $0000, ObjInit_ExtraLifeBalloon_4 ; y offset, spawned object
+	dw Frame_20_5f50 ; 8: sprite frame
+	db $00, $00 ; palette, unused
+	dw $0000, ObjInit_BananaBunch_2 ; y offset, spawned object
+	dw Frame_StompBonus_Bananas_1 ; 9: sprite frame
+	db $00, $00 ; palette, unused
+	dw $0000, ObjInit_BananaBunch_3 ; y offset, spawned object
+	dw Frame_AnimalToken_7 ; 10: sprite frame
+	db $00, $00 ; palette, unused
+	dw $0000, ObjInit_AnimalToken_2 ; y offset, spawned object
+	dw Frame_AnimalToken_5 ; 11: sprite frame
+	db $00, $00 ; palette, unused
+	dw $0000, ObjInit_AnimalToken_3 ; y offset, spawned object
+	dw Frame_AnimalToken_6 ; 12: sprite frame
+	db $00, $00 ; palette, unused
+	dw $0000, ObjInit_AnimalToken_4 ; y offset, spawned object
+	dw Frame_AnimalToken_4 ; 13: sprite frame
+	db $00, $00 ; palette, unused
+	dw $0000, ObjInit_AnimalToken_5 ; y offset, spawned object
+	dw Frame_20_5f50 ; 14: sprite frame
+	db $00, $00 ; palette, unused
+	dw $0000, ObjInit_Barrel_1 ; y offset, spawned object
+	dw Frame_20_601c ; 15: sprite frame
+	db $00, $00 ; palette, unused
+	dw $0000, ObjInit_BonusCoin_Unused_1 ; y offset, spawned object
+	dw Frame_20_601c ; 16: sprite frame
+	db $00, $00 ; palette, unused
+	dw $0000, ObjInit_BonusCoin_Unused_2 ; y offset, spawned object
+	dw Frame_20_601c ; 17: sprite frame
+	db $00, $00 ; palette, unused
+	dw $0000, ObjInit_08_4de4 ; y offset, spawned object
+	dw Frame_20_601c ; 18: sprite frame
+	db $00, $00 ; palette, unused
+	dw $0000, ObjInit_08_4dee ; y offset, spawned object
+	dw Frame_20_601c ; 19: sprite frame
+	db $00, $00 ; palette, unused
+	dw $0000, ObjInit_08_4df8 ; y offset, spawned object
+	dw Frame_20_6064 ; 20: sprite frame
+	db $00, $00 ; palette, unused
+	dw $0000, ObjInit_08_4e02 ; y offset, spawned object
 
 ObjInit_ExtraLifeBalloon_1::
 	obj_byte OBJ_FLAGS, $15
@@ -2157,7 +2218,7 @@ ObjInit_BananaBunch_2::
 	obj_byte OBJ_VAR_2E, $01
 	obj_end
 
-ObjInit_08_4d89::
+ObjInit_BananaBunch_3::
 	obj_include ObjInit_BananaBunch_1
 	obj_byte OBJ_BANK, BANK(Obj_FallThenAnimate)
 	obj_word OBJ_HANDLER, Obj_FallThenAnimate
@@ -2194,21 +2255,357 @@ ObjInit_BonusCoin_1::
 	obj_byte OBJ_PALETTE, $00
 	obj_end
 
-ObjInit_08_4dd0::
+ObjInit_BonusCoin_Unused_1::
 	obj_include ObjInit_BonusCoin_1
 	obj_word OBJ_ANIM, Anim_04_566f
 	obj_word OBJ_VAR_2E, $0000
 	obj_end
 
-ObjInit_08_4dda::
+ObjInit_BonusCoin_Unused_2::
 	obj_include ObjInit_BonusCoin_1
 	obj_word OBJ_ANIM, Anim_04_566f
 	obj_word OBJ_VAR_2E, $0001
 	obj_end
-	INCBIN "baserom.gbc", $020de4, $01d8 ; $4de4
 
+ObjInit_08_4de4::
+	obj_include ObjInit_BonusCoin_1
+	obj_word OBJ_ANIM, Anim_04_566f
+	obj_word OBJ_VAR_2E, $0002
+	obj_end
 
-ObjInit_08_4fbc::
+ObjInit_08_4dee::
+	obj_include ObjInit_BonusCoin_1
+	obj_word OBJ_ANIM, Anim_04_566f
+	obj_word OBJ_VAR_2E, $0003
+	obj_end
+
+ObjInit_08_4df8::
+	obj_include ObjInit_BonusCoin_1
+	obj_word OBJ_ANIM, Anim_04_566f
+	obj_word OBJ_VAR_2E, $0004
+	obj_end
+
+ObjInit_08_4e02::
+	obj_include ObjInit_BonusCoin_1
+	obj_word OBJ_ANIM, Anim_HUD_Items_Hidden_3
+	obj_word OBJ_VAR_2E, $0005
+	obj_end
+
+SpellWord_Donkey::
+	db 0 ; spells DONKEY
+	dw Frame_Letter_D ; letter D
+	db 2 ; position
+	dw Frame_Letter_N ; letter N
+	db 4 ; position
+	dw Frame_Letter_E ; letter E
+	db 1 ; position
+	dw Frame_Letter_O ; letter O
+	db 3 ; position
+	dw Frame_Letter_K ; letter K
+	db 5 ; position
+	dw Frame_Letter_Y ; letter Y
+
+SpellWord_Kong_1::
+	db 0 ; spells KONG
+	dw Frame_Letter_K ; letter K
+	db 2 ; position
+	dw Frame_Letter_N ; letter N
+	db 1 ; position
+	dw Frame_Letter_O ; letter O
+	db 3 ; position
+	dw Frame_Letter_G ; letter G
+
+SpellWord_Country::
+	db 0 ; spells COUNTRY
+	dw Frame_Letter_C ; letter C
+	db 2 ; position
+	dw Frame_Letter_U ; letter U
+	db 4 ; position
+	dw Frame_Letter_T ; letter T
+	db 6 ; position
+	dw Frame_Letter_Y ; letter Y
+	db 1 ; position
+	dw Frame_Letter_O ; letter O
+	db 5 ; position
+	dw Frame_Letter_R ; letter R
+	db 3 ; position
+	dw Frame_Letter_N ; letter N
+
+SpellWord_Kong_2::
+	db 0 ; spells KONG
+	dw Frame_Letter_K ; letter K
+	db $80 ; blue banana
+	db 1 ; position
+	dw Frame_Letter_O ; letter O
+	db $80 ; blue banana
+	db 2 ; position
+	dw Frame_Letter_N ; letter N
+	db $80 ; blue banana
+	db 3 ; position
+	dw Frame_Letter_G ; letter G
+	db $80 ; blue banana
+
+SpellWord_Rareware_Unused::
+	db 0 ; spells RAREWARE (no object spawns this)
+	dw Frame_Letter_R ; letter R
+	db 1 ; position
+	dw Frame_Letter_A ; letter A
+	db 2 ; position
+	dw Frame_Letter_R ; letter R
+	db 3 ; position
+	dw Frame_Letter_E ; letter E
+	db 4 ; position
+	dw Frame_Letter_W ; letter W
+	db 5 ; position
+	dw Frame_Letter_A ; letter A
+	db 6 ; position
+	dw Frame_Letter_R ; letter R
+	db 7 ; position
+	dw Frame_Letter_E ; letter E
+
+SpellWord_Nintendo::
+	db 0 ; spells NINTENDO
+	dw Frame_Letter_N ; letter N
+	db 2 ; position
+	dw Frame_Letter_N ; letter N
+	db 4 ; position
+	dw Frame_Letter_E ; letter E
+	db 6 ; position
+	dw Frame_Letter_D ; letter D
+	db 1 ; position
+	dw Frame_Letter_I ; letter I
+	db 3 ; position
+	dw Frame_Letter_T ; letter T
+	db 5 ; position
+	dw Frame_Letter_N ; letter N
+	db 7 ; position
+	dw Frame_Letter_O ; letter O
+
+SpellWord_Rare::
+	db 0 ; spells RARE
+	dw Frame_Letter_R ; letter R
+	db $81 ; green banana
+	db 1 ; position
+	dw Frame_Letter_A ; letter A
+	db $81 ; green banana
+	db 2 ; position
+	dw Frame_Letter_R ; letter R
+	db $81 ; green banana
+	db 3 ; position
+	dw Frame_Letter_E ; letter E
+	db $81 ; green banana
+
+SpellWord_Expresso::
+	db 0 ; spells EXPRESSO
+	dw Frame_Letter_E ; letter E
+	db 2 ; position
+	dw Frame_Letter_P ; letter P
+	db 4 ; position
+	dw Frame_Letter_E ; letter E
+	db 6 ; position
+	dw Frame_Letter_S ; letter S
+	db 1 ; position
+	dw Frame_Letter_X ; letter X
+	db 3 ; position
+	dw Frame_Letter_R ; letter R
+	db 5 ; position
+	dw Frame_Letter_S ; letter S
+	db 7 ; position
+	dw Frame_Letter_O ; letter O
+
+SpellWord_Enguarde::
+	db 0 ; spells ENGUARDE
+	dw Frame_Letter_E ; letter E
+	db 2 ; position
+	dw Frame_Letter_G ; letter G
+	db 4 ; position
+	dw Frame_Letter_A ; letter A
+	db 6 ; position
+	dw Frame_Letter_D ; letter D
+	db 1 ; position
+	dw Frame_Letter_N ; letter N
+	db 3 ; position
+	dw Frame_Letter_U ; letter U
+	db 5 ; position
+	dw Frame_Letter_R ; letter R
+	db 7 ; position
+	dw Frame_Letter_E ; letter E
+
+SpellWord_Rambi::
+	db 0 ; spells RAMBI
+	dw Frame_Letter_R ; letter R
+	db 2 ; position
+	dw Frame_Letter_M ; letter M
+	db 4 ; position
+	dw Frame_Letter_I ; letter I
+	db 1 ; position
+	dw Frame_Letter_A ; letter A
+	db 3 ; position
+	dw Frame_Letter_B ; letter B
+
+SpellWord_Winky::
+	db 0 ; spells WINKY
+	dw Frame_Letter_W ; letter W
+	db 2 ; position
+	dw Frame_Letter_N ; letter N
+	db 4 ; position
+	dw Frame_Letter_Y ; letter Y
+	db 1 ; position
+	dw Frame_Letter_I ; letter I
+	db 3 ; position
+	dw Frame_Letter_K ; letter K
+
+SpellWord_Diddy::
+	db 2 ; spells DIDDY
+	dw Frame_Letter_D ; letter D
+	db $81 ; green banana
+	db 0 ; position
+	dw Frame_Letter_D ; letter D
+	db $80 ; blue banana
+	db 4 ; position
+	dw Frame_Letter_Y ; letter Y
+	db $81 ; green banana
+	db 3 ; position
+	dw Frame_Letter_D ; letter D
+	db $80 ; blue banana
+	db 1 ; position
+	dw Frame_Letter_I ; letter I
+	db $80 ; blue banana
+
+SpellWord_Candy::
+	db 0 ; spells CANDY
+	dw Frame_Letter_C ; letter C
+	db $80 ; blue banana
+	db 2 ; position
+	dw Frame_Letter_N ; letter N
+	db 1 ; position
+	dw Frame_Letter_A ; letter A
+	db $80 ; blue banana
+	db 4 ; position
+	dw Frame_Letter_Y ; letter Y
+	db 3 ; position
+	dw Frame_Letter_D ; letter D
+
+SpellWord_Funky::
+	db 0 ; spells FUNKY
+	dw Frame_Letter_F ; letter F
+	db $80 ; blue banana
+	db 4 ; position
+	dw Frame_Letter_Y ; letter Y
+	db 2 ; position
+	dw Frame_Letter_N ; letter N
+	db $80 ; blue banana
+	db 1 ; position
+	dw Frame_Letter_U ; letter U
+	db 3 ; position
+	dw Frame_Letter_K ; letter K
+	db $80 ; blue banana
+
+SpellWord_Cranky::
+	db 0 ; spells CRANKY
+	dw Frame_Letter_C ; letter C
+	db $81 ; green banana
+	db 5 ; position
+	dw Frame_Letter_Y ; letter Y
+	db $80 ; blue banana
+	db 4 ; position
+	dw Frame_Letter_K ; letter K
+	db $81 ; green banana
+	db 2 ; position
+	dw Frame_Letter_A ; letter A
+	db $80 ; blue banana
+	db 1 ; position
+	dw Frame_Letter_R ; letter R
+	db $81 ; green banana
+	db 3 ; position
+	dw Frame_Letter_N ; letter N
+	db $80 ; blue banana
+
+MatchPattern_MatchBonus_2::
+	db 15, 1 ; frames, picture
+	db 2, 0
+	db 15, 2
+	db 2, 0
+	db 15, 3
+	db 2, 0
+	db 15, 4
+	db 2, 0
+	db 15, 8
+	db 2, 0
+
+MatchPattern_MatchBonus_1::
+	db 2, 0 ; frames, picture
+	db 15, 10
+	db 2, 0
+	db 15, 11
+	db 2, 0
+	db 15, 12
+	db 2, 0
+	db 15, 13
+
+MatchPattern_MatchBonus_4::
+	db 15, 5 ; frames, picture
+	db 5, 0
+	db 15, 6
+	db 5, 0
+	db 15, 7
+	db 5, 0
+	db 15, 5
+	db 5, 0
+	db 15, 6
+	db 5, 0
+	db 15, 7
+	db 5, 0
+
+MatchPattern_MatchBonus_6::
+	db 2, 0 ; frames, picture
+	db 15, 8
+	db 2, 0
+	db 15, 9
+	db 2, 0
+	db 15, 8
+	db 2, 0
+	db 15, 5
+	db 2, 0
+	db 15, 8
+	db 2, 0
+	db 15, 10
+	db 10, 5
+	db 5, 0
+	db 10, 6
+	db 5, 0
+	db 10, 7
+	db 5, 0
+
+MatchPattern_MatchBonus_7::
+	db 2, 0 ; frames, picture
+	db 15, 8
+	db 2, 0
+	db 15, 9
+	db 2, 0
+	db 15, 8
+	db 2, 0
+	db 15, 5
+	db 2, 0
+	db 15, 8
+	db 2, 0
+	db 15, 9
+
+MatchPattern_MatchBonus_3::
+	db 2, 0 ; frames, picture
+	db 15, 14
+	db 2, 0
+	db 15, 9
+	db 2, 0
+	db 15, 14
+	db 2, 0
+	db 15, 5
+	db 2, 0
+	db 15, 14
+	db 2, 0
+	db 15, 10
+
+ObjInit_SpellBonus_1::
 	obj_byte OBJ_FLAGS, $01
 	obj_byte OBJ_BANK, BANK(SpellBonus)
 	obj_word OBJ_HANDLER, SpellBonus
@@ -2217,8 +2614,8 @@ ObjInit_08_4fbc::
 	obj_word OBJ_VAR_31, $0100
 	obj_byte OBJ_VAR_33, $05
 	obj_byte OBJ_VAR_34, $33
-	obj_word OBJ_VAR_35, $4ebf
-	obj_word OBJ_VAR_3B, $4fd5
+	obj_word OBJ_VAR_35, SpellWord_Rambi
+	obj_word OBJ_VAR_3B, ObjInit_SpellBonus_2
 	obj_end
 
 ObjInit_SpellBonus_2::
@@ -2230,8 +2627,8 @@ ObjInit_SpellBonus_2::
 	obj_word OBJ_VAR_31, $0100
 	obj_byte OBJ_VAR_33, $08
 	obj_byte OBJ_VAR_34, $20
-	obj_word OBJ_VAR_35, $4ea7
-	obj_word OBJ_VAR_3B, $4fee
+	obj_word OBJ_VAR_35, SpellWord_Enguarde
+	obj_word OBJ_VAR_3B, ObjInit_SpellBonus_3
 	obj_end
 
 ObjInit_SpellBonus_3::
@@ -2243,7 +2640,7 @@ ObjInit_SpellBonus_3::
 	obj_word OBJ_VAR_31, $0100
 	obj_byte OBJ_VAR_33, $08
 	obj_byte OBJ_VAR_34, $20
-	obj_word OBJ_VAR_35, $4e8f
+	obj_word OBJ_VAR_35, SpellWord_Expresso
 	obj_word OBJ_VAR_3B, $0000
 	obj_end
 
@@ -2256,8 +2653,8 @@ ObjInit_SpellBonus_4::
 	obj_word OBJ_VAR_31, $0100
 	obj_byte OBJ_VAR_33, $04
 	obj_byte OBJ_VAR_34, $40
-	obj_word OBJ_VAR_35, $4e1e
-	obj_word OBJ_VAR_3B, $5020
+	obj_word OBJ_VAR_35, SpellWord_Kong_1
+	obj_word OBJ_VAR_3B, ObjInit_SpellBonus_5
 	obj_end
 
 ObjInit_SpellBonus_5::
@@ -2269,7 +2666,7 @@ ObjInit_SpellBonus_5::
 	obj_word OBJ_VAR_31, $0100
 	obj_byte OBJ_VAR_33, $07
 	obj_byte OBJ_VAR_34, $24
-	obj_word OBJ_VAR_35, $4e2a
+	obj_word OBJ_VAR_35, SpellWord_Country
 	obj_word OBJ_VAR_3B, $0000
 	obj_end
 
@@ -2282,7 +2679,7 @@ ObjInit_SpellBonus_6::
 	obj_word OBJ_VAR_31, $0200
 	obj_byte OBJ_VAR_33, $08
 	obj_byte OBJ_VAR_34, $20
-	obj_word OBJ_VAR_35, $4f02
+	obj_word OBJ_VAR_35, SpellWord_Funky
 	obj_word OBJ_VAR_3B, ObjInit_SpellBonus_7
 	obj_end
 
@@ -2295,7 +2692,7 @@ ObjInit_SpellBonus_7::
 	obj_word OBJ_VAR_31, $0280
 	obj_byte OBJ_VAR_33, $0c
 	obj_byte OBJ_VAR_34, $15
-	obj_word OBJ_VAR_35, $4f14
+	obj_word OBJ_VAR_35, SpellWord_Cranky
 	obj_word OBJ_VAR_3B, $0000
 	obj_end
 
@@ -2381,12 +2778,12 @@ BreakableWall::
 	ld hl, wObjects + OBJ_VAR_35
 	add hl, bc
 	inc [hl]
-	ld hl, ObjInit_08_50ec
+	ld hl, ObjInit_Entrance_1
 	call ApplyObjInit
 	jr Entrance
 
 
-ObjInit_08_50ec::
+ObjInit_Entrance_1::
 	obj_word OBJ_TOUCH_HANDLER, Entrance_Touch
 	obj_byte OBJ_BANK, BANK(Entrance)
 	obj_word OBJ_HANDLER, Entrance
@@ -2634,7 +3031,7 @@ SetLevelFlag::
 
 
 InitObjectByKind::
-	ld hl, ObjInitTable_08_526a
+	ld hl, ObjInitTable_InitObjectByKind
 	add hl, de
 	ld a, [hli]
 	ld h, [hl]
@@ -2643,8 +3040,8 @@ InitObjectByKind::
 	ret
 
 
-ObjInitTable_08_526a::
-	dw ObjInit_08_5356
+ObjInitTable_InitObjectByKind::
+	dw ObjInit_KongLetter_7
 	dw ObjInit_KongLetter_8
 	dw ObjInit_KongLetter_9
 	dw ObjInit_KongLetter_10
@@ -2653,8 +3050,8 @@ ObjInitTable_08_526a::
 	dw ObjInit_DKBarrel_Wait
 	dw ObjInit_Barrel_4
 	dw ObjInit_Barrel_5
-	dw ObjInit_08_52fa
-	dw ObjInit_08_5328
+	dw ObjInit_Tire_1
+	dw ObjInit_AnimalToken_7
 	dw ObjInit_AnimalToken_8
 
 ObjInit_Barrel_Common::
@@ -2664,7 +3061,7 @@ ObjInit_Barrel_Common::
 	obj_word OBJ_YVEL, $fb00
 	obj_end
 
-ObjInit_08_528e::
+ObjInit_Barrel_2::
 	obj_include ObjInit_Barrel_Common
 	obj_word OBJ_TOUCH_HANDLER, Barrel_Touch
 	obj_byte OBJ_LAYER, $02
@@ -2674,7 +3071,7 @@ ObjInit_08_528e::
 	obj_end
 
 ObjInit_Barrel_3::
-	obj_include ObjInit_08_528e
+	obj_include ObjInit_Barrel_2
 	obj_byte OBJ_BANK, BANK(Obj_FallThenIdle)
 	obj_word OBJ_HANDLER, Obj_FallThenIdle
 	obj_word OBJ_FRAME, Frame_SpawnCollectedBanana_17
@@ -2683,7 +3080,7 @@ ObjInit_Barrel_3::
 	obj_end
 
 ObjInit_DKBarrel_Wait::
-	obj_include ObjInit_08_528e
+	obj_include ObjInit_Barrel_2
 	obj_byte OBJ_BANK, BANK(DKBarrel_Wait)
 	obj_word OBJ_HANDLER, DKBarrel_Wait
 	obj_byte OBJ_PALETTE, $02
@@ -2693,7 +3090,7 @@ ObjInit_DKBarrel_Wait::
 	obj_end
 
 ObjInit_Barrel_4::
-	obj_include ObjInit_08_528e
+	obj_include ObjInit_Barrel_2
 	obj_byte OBJ_BANK, BANK(Obj_FallThenIdle)
 	obj_word OBJ_HANDLER, Obj_FallThenIdle
 	obj_byte OBJ_PALETTE, $01
@@ -2703,7 +3100,7 @@ ObjInit_Barrel_4::
 	obj_end
 
 ObjInit_Barrel_5::
-	obj_include ObjInit_08_528e
+	obj_include ObjInit_Barrel_2
 	obj_byte OBJ_BANK, BANK(Obj_FallThenIdle)
 	obj_word OBJ_HANDLER, Obj_FallThenIdle
 	obj_word OBJ_FRAME, Frame_SpawnCollectedBanana_28
@@ -2724,7 +3121,7 @@ ObjInit_BananaBunch_4::
 	obj_byte OBJ_VAR_2E, $0a
 	obj_end
 
-ObjInit_08_52fa::
+ObjInit_Tire_1::
 	obj_include ObjInit_Barrel_Common
 	obj_byte OBJ_BANK, BANK(Tire)
 	obj_word OBJ_HANDLER, Tire
@@ -2737,7 +3134,7 @@ ObjInit_08_52fa::
 	obj_word OBJ_XACCEL, $0008
 	obj_end
 
-ObjInit_08_5314::
+ObjInit_AnimalToken_6::
 	obj_include ObjInit_Barrel_Common
 	obj_byte OBJ_BANK, BANK(Obj_FallThenIdle)
 	obj_word OBJ_HANDLER, Obj_FallThenIdle
@@ -2748,8 +3145,8 @@ ObjInit_08_5314::
 	obj_byte OBJ_VAR_2E, $08
 	obj_end
 
-ObjInit_08_5328::
-	obj_include ObjInit_08_5314
+ObjInit_AnimalToken_7::
+	obj_include ObjInit_AnimalToken_6
 	obj_word OBJ_FRAME, Frame_AnimalToken_7
 	obj_word OBJ_ANIM, Anim_04_546f
 	obj_byte OBJ_VAR_2F, $03
@@ -2757,7 +3154,7 @@ ObjInit_08_5328::
 	obj_end
 
 ObjInit_AnimalToken_8::
-	obj_include ObjInit_08_5314
+	obj_include ObjInit_AnimalToken_6
 	obj_word OBJ_FRAME, Frame_AnimalToken_4
 	obj_word OBJ_ANIM, Anim_04_5453
 	obj_byte OBJ_VAR_2F, $02
@@ -2774,7 +3171,7 @@ ObjInit_KongLetter_6::
 	obj_byte OBJ_LAYER, $02
 	obj_end
 
-ObjInit_08_5356::
+ObjInit_KongLetter_7::
 	obj_include ObjInit_KongLetter_6
 	obj_word OBJ_FRAME, Frame_Letter_K
 	obj_byte OBJ_VAR_2E, $01
@@ -2978,9 +3375,9 @@ MineCart_SetSlopeVelocity::
 	add a, a
 	add a, a
 	add a, e
-	add a, $ca
+	add a, LOW(SlopeVelocities)
 	ld e, a
-	adc a, $54
+	adc a, HIGH(SlopeVelocities)
 	sub e
 	ld d, a
 	ld hl, wObjects + OBJ_XVEL
@@ -3000,8 +3397,56 @@ MineCart_SetSlopeVelocity::
 	ld [hli], a
 	ret
 
-	INCBIN "baserom.gbc", $0214ca, $00c0 ; $54ca
 
+SlopeVelocities::
+	dw $0300, $0000 ; x, y speed
+	dw $0300, $0000
+	dw $0280, $0000
+	dw $0280, $0000
+	dw $0200, $0000
+	dw $0200, $0000
+	dw $0180, $0000
+	dw $0180, $0000
+	dw $0300, $0000
+	dw $0300, $0000
+	dw $0340, $0200
+	dw $0340, $0200
+	dw $0380, $0400
+	dw $0380, $0400
+	dw $0400, $0800
+	dw $0400, $0800
+	dw $0288, $0000
+	dw $0288, $0000
+	dw $01cc, $0000
+	dw $01cc, $0000
+	dw $0170, $0000
+	dw $0170, $0000
+	dw $0114, $0000
+	dw $0114, $0000
+	dw $0228, $0000
+	dw $0228, $0000
+	dw $0256, $0170
+	dw $0256, $0170
+	dw $0284, $02e0
+	dw $0284, $02e0
+	dw $02e0, $05c1
+	dw $02e0, $05c1
+	dw $fea7, $0000
+	dw $fea7, $0000
+	dw $fee0, $0200
+	dw $fee0, $0200
+	dw $ff00, $0400
+	dw $ff00, $0400
+	dw $fee0, $0800
+	dw $fee0, $0800
+	dw $fea7, $0000
+	dw $fea7, $0000
+	dw $fe8a, $0000
+	dw $fe8a, $0000
+	dw $fe6d, $0000
+	dw $fe6d, $0000
+	dw $fe34, $0000
+	dw $fe34, $0000
 
 MineCart_SetSlopeAnim::
 	ld hl, wObjects + OBJ_TERRAIN_B
@@ -3075,9 +3520,9 @@ AnimalBonus_LoadMask::
 	add hl, bc
 	ld a, [hl]
 	add a, a
-	add a, $5e
+	add a, LOW(AnimalMaskTable)
 	ld l, a
-	adc a, $56
+	adc a, HIGH(AnimalMaskTable)
 	sub l
 	ld h, a
 	ld a, [hli]
@@ -3110,7 +3555,7 @@ AnimalBonus_LoadMask::
 	dec c
 	jr nz, .loop_5631
 	pop bc
-	ld hl, ObjInit_08_5655
+	ld hl, ObjInit_TileAnimator
 	call ApplyObjInit
 	xor a
 	ld hl, wLevelTimer
@@ -3119,13 +3564,107 @@ AnimalBonus_LoadMask::
 	jp RunObjects.else
 
 
-ObjInit_08_5655::
+ObjInit_TileAnimator::
 	obj_byte OBJ_BANK, BANK(TileAnimator)
 	obj_word OBJ_HANDLER, TileAnimator
 	obj_word OBJ_VAR_2F, $9928
 	obj_end
-	INCBIN "baserom.gbc", $02165e, $0253 ; $565e
 
+AnimalMaskTable::
+	dw AnimalMask_0, AnimalMask_1, AnimalMask_2, AnimalMask_3 ; by animal buddy, AnimalBonus_LoadMask
+
+AnimalMask_0::
+	db 7, 16 ; bytes per row, rows
+	db %01111111, %11111111, %11111111, %11111111, %11111111, %10000000, %00000000
+	db %01110001, %00100100, %10010010, %01001001, %00100100, %10000000, %00000000
+	db %00000001, %00100100, %10010010, %01001001, %00100100, %10000000, %00000000
+	db %00001111, %11111111, %11111111, %11111111, %11111111, %10000000, %00000000
+	db %00111111, %11100111, %11110011, %11111001, %11111100, %10000000, %00000000
+	db %00010001, %11100111, %11110011, %11111001, %11111100, %10000000, %00000000
+	db %00000001, %00111100, %10011110, %01001111, %00100111, %10000000, %00000000
+	db %00000011, %00100100, %10010010, %01001001, %00100100, %10000000, %00000000
+	db %00000001, %11100111, %11110011, %11111001, %11111100, %10000000, %00000000
+	db %00000000, %00111100, %10011110, %01001111, %00100111, %10000000, %00000000
+	db %00000000, %00100100, %10010010, %01001001, %00100100, %10000000, %00000000
+	db %00000000, %00100110, %00110011, %00011001, %10001100, %10000000, %00000000
+	db %00000000, %00011000, %00001100, %00000110, %00000011, %10000000, %00000000
+	db %00000000, %00000000, %00000000, %00000000, %00000000, %00000000, %00000000
+	db %00000000, %00000000, %00000000, %00000000, %00000000, %00000000, %00000000
+	db %00000000, %00000000, %00000000, %00000000, %00000000, %00000000, %00000000
+
+AnimalMask_1::
+	db 13, 13 ; bytes per row, rows
+	db %00000000, %00000000, %00000000, %00000000, %00000000, %00000000, %00000000, %00000000, %00000000, %00000000, %00000000, %00000000, %00000000
+	db %00111000, %00011111, %11111111, %11111111, %11111111, %11111111, %11111111, %11111111, %11111111, %11111100, %00000000, %00000000, %00000000
+	db %00111000, %00011111, %11111111, %11111111, %11111111, %11111111, %11111111, %11111111, %11111111, %11111100, %00000000, %00000000, %00000000
+	db %00111000, %00011111, %11111111, %11111111, %11111111, %11111111, %11111111, %11111111, %11111111, %11111100, %00000000, %00000000, %00000000
+	db %00111000, %00000000, %00111111, %11111111, %11000000, %11111111, %11111111, %00000011, %11111111, %11111100, %00000000, %00000000, %00000000
+	db %00111000, %00000000, %00111111, %11111111, %11000000, %11111111, %11111111, %00000011, %11111111, %11111100, %00000000, %00000000, %00000000
+	db %00111000, %00000000, %00111111, %11111111, %11000000, %11111111, %11111111, %00000011, %11111111, %11111100, %00000000, %00000000, %00000000
+	db %00111000, %00000000, %00111111, %11111111, %11000000, %11111111, %11111111, %00000011, %11111111, %11111100, %00000000, %00000000, %00000000
+	db %00111000, %00000000, %00111111, %11111111, %11000000, %11111111, %11111111, %00000011, %11111111, %11111100, %00000000, %00000000, %00000000
+	db %00111000, %00000000, %00111111, %11111111, %11000000, %11111111, %11111111, %00000011, %11111111, %11111100, %00000000, %00000000, %00000000
+	db %00111000, %00000000, %00111111, %11111111, %11000000, %11111111, %11111111, %00000011, %11111111, %11111100, %00000000, %00000000, %00000000
+	db %00111000, %00000000, %00111100, %00000011, %11000000, %11110000, %00001111, %00000011, %11000000, %00111100, %00000000, %00000000, %00000000
+	db %00000000, %00000000, %00000000, %00000000, %00000000, %00000000, %00000000, %00000000, %00000000, %00000000, %00000000, %00000000, %00000000
+
+AnimalMask_2::
+	db 5, 37 ; bytes per row, rows
+	db %00000000, %00000000, %00000000, %00000000, %00000000
+	db %00000000, %00000000, %00000000, %00000000, %00000000
+	db %00000000, %00000000, %01110000, %00000000, %00000000
+	db %00011111, %11111000, %01010000, %11111111, %11000000
+	db %00010010, %01001000, %01010000, %10010010, %01000000
+	db %00010010, %01001000, %01110000, %10010010, %01000000
+	db %00011111, %11111000, %00000000, %11111111, %11000000
+	db %00010010, %01001000, %00000000, %10010010, %01000000
+	db %00010010, %01001000, %00000000, %10010010, %01000000
+	db %00011111, %11111111, %11111111, %11111111, %11000000
+	db %00010010, %01001001, %00100100, %10010010, %01000000
+	db %00010010, %01001001, %00100100, %10010010, %01000000
+	db %00011111, %11111111, %11111111, %11111111, %11000000
+	db %00000000, %01001001, %00100100, %10010000, %00000000
+	db %00000000, %01001001, %00100100, %10010000, %00000000
+	db %00000000, %01111111, %11111111, %11110000, %00000000
+	db %00111000, %01001001, %11111100, %10010000, %11100000
+	db %00101000, %01001001, %10001100, %10010000, %10100000
+	db %00101000, %01111111, %10001111, %11110000, %10100000
+	db %00111000, %01001001, %10001100, %10010000, %11100000
+	db %00000000, %01001001, %11111100, %10010000, %00000000
+	db %00000000, %01111111, %11111111, %11110000, %00000000
+	db %00000000, %01001001, %00100100, %10010000, %00000000
+	db %00000000, %01001001, %00100100, %10010000, %00000000
+	db %00011111, %11111111, %11111111, %11111111, %11000000
+	db %00010010, %01001001, %00100100, %10010010, %01000000
+	db %00010010, %01001001, %00100100, %10010010, %01000000
+	db %00011111, %11111111, %11111111, %11111111, %11000000
+	db %00010010, %01001000, %00000000, %10010010, %01000000
+	db %00010010, %01001000, %00000000, %10010010, %01000000
+	db %00011111, %11111000, %00000000, %11111111, %11000000
+	db %00010010, %01001000, %01110000, %10010010, %01000000
+	db %00010010, %01001000, %01010000, %10010010, %01000000
+	db %00011111, %11111000, %01010000, %11111111, %11000000
+	db %00000000, %00000000, %01110000, %00000000, %00000000
+	db %00000000, %00000000, %00000000, %00000000, %00000000
+	db %00000000, %00000000, %00000000, %00000000, %00000000
+
+AnimalMask_Unused::
+	db $00, $00, $00, $00, $00
+
+AnimalMask_3::
+	db 9, 12 ; bytes per row, rows
+	db %00000000, %00000000, %00000000, %00000000, %00000000, %00000000, %00000000, %00000000, %00000000
+	db %00000000, %00011111, %11111111, %11111111, %11111111, %11111111, %11111111, %11111000, %00000000
+	db %00000000, %00010000, %11111111, %11100001, %11111111, %11000011, %11111111, %10000000, %00000000
+	db %00000000, %01110000, %11111111, %11100001, %11111111, %11000011, %11111111, %10000000, %00000000
+	db %00000000, %01100000, %11011111, %01100001, %10111110, %11000011, %01111101, %10000000, %00000000
+	db %00000000, %01000000, %11111111, %11111111, %11111111, %11111111, %11111111, %10000000, %00000000
+	db %00000001, %11000000, %11111011, %11111111, %11110111, %11111111, %11101111, %11111111, %00000000
+	db %00000001, %10000000, %11111111, %11100001, %11111111, %11000011, %11111111, %10000000, %00000000
+	db %00000001, %00000000, %11011111, %01100001, %10111110, %11000011, %01111101, %10000000, %00000000
+	db %00000001, %00000000, %11111111, %11100001, %11111111, %11000011, %11111111, %10000000, %00000000
+	db %00000011, %00000000, %11111111, %11111111, %11111111, %11111111, %11111111, %11111100, %00000000
+	db %00000000, %00000000, %00000000, %00000000, %00000000, %00000000, %00000000, %00000000, %00000000
 
 TileAnimator::
 	ld a, $01
@@ -3228,7 +3767,7 @@ TileAnimator::
 	ldh [hTempX], a
 	ld a, b
 	ldh [hTempY], a
-	ld hl, $5a03
+	ld hl, MapCell_TileAnimator
 	call SetMapCell
 	pop bc
 	push bc
@@ -3336,8 +3875,9 @@ TileAnimator::
 	call AnimalBonus_DrawCount
 	jp RunObjects.else
 
-	db $fc, $07, $00
 
+MapCell_TileAnimator::
+	db $fc, $07, $00 ; block, attribute, terrain (written by SetMapCell)
 
 ObjInit_MiniAnimalToken_Collected_1::
 	obj_byte OBJ_FLAGS, $0b
@@ -3495,7 +4035,7 @@ SpawnObjectDigits::
 	ldh [hTempX2], a
 	ldh a, [hTempX + 1]
 	ldh [hTempX2 + 1], a
-	ld hl, $5b63
+	ld hl, ObjectDigits
 	add hl, de
 	push bc
 	ld c, $05
@@ -3562,8 +4102,12 @@ ObjInit_MiniAnimalToken_1::
 	obj_byte OBJ_HITBOX, $01
 	obj_byte OBJ_COLLISION, $02
 	obj_end
-	INCBIN "baserom.gbc", $021b63, $0014 ; $5b63
 
+ObjectDigits::
+	db %00000000, %00000000, %01010000, %00100000, %01010000 ; x
+	db %00001100, %00010100, %00100100, %00000100, %00000100 ; 1
+	db %00110000, %01001000, %00010000, %00100000, %01111000 ; 2
+	db %00110000, %01001000, %00010000, %01001000, %00110000 ; 3
 
 MiniAnimalToken_Draw::
 	ld h, $c5

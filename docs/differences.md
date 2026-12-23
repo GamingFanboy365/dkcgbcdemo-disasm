@@ -54,7 +54,7 @@ The first three were read in the ROM and then seen in PyBoy.
 
 Two routines look like the developers' own tools. Nothing in the demo reaches them, and neither is in the retail game or in the Japanese version. Both were switched on by hand in PyBoy and work.
 
-**Free flight.** `Player_FreeFlight` (`$09:4900`) moves the Kong with the control pad, in any direction and through anything, at 7 pixels per frame. A drops it where it is and play goes on. On the ground and in the air the player's routine looks at `wFreeFlight` (`$C309`) first and flies when it is set. Only one piece of code sets it: five bytes at `$00:2838`, just before the ones that end a pause. They follow a `ret` and nothing jumps to them, so some button on the pause screen probably started the flight once. `State_LoadLevel` clears the flag. In PyBoy, with the flag set by hand in Jungle Hijinxs, Donkey Kong flew to the top of the level and along it, and pressing A dropped him there.
+**Free flight.** `Player_FreeFlight` (`$09:4900`) moves the Kong with the control pad, in any direction and through anything, at 7 pixels per frame. A drops it where it is and play goes on. On the ground and in the air the player's routine looks at `wFreeFlight` (`$C309`) first and flies when it is set. Only one piece of code sets it: five bytes at `$00:2837`, just before the ones that end a pause. They follow a `ret` and nothing jumps to them, so some button on the pause screen probably started the flight once. `State_LoadLevel` clears the flag. In PyBoy, with the flag set by hand in Jungle Hijinxs, Donkey Kong flew to the top of the level and along it, and pressing A dropped him there.
 
 **Everything open.** `NewGame_EverythingOpen` (`$0F:46D4`) starts a game with 66 lives, marks every level of the save file as cleared and stores the file with a correct checksum. It has no caller. In PyBoy, with the call to `NewGame_Reset` pointed at it, the game started with 66 lives and a file with every level marked.
 
@@ -75,15 +75,58 @@ Nearly every routine that differs has a counterpart in retail. These are the dif
 | Stickers (`IsStickerAvailable`, `$08:522C`) | there until collected | stickers 1–3 also depend on the Star Barrels and DK Barrels options |
 | Terrain (`CollideWithTerrain`, `$08:40E3`) and moving platforms | up to 16 platforms, whole pixels | up to 14, with fractions of a pixel |
 
+Settings of single objects, found by comparing every level's object lists by position:
+
+| Where | Demo | Retail |
+|---|---|---|
+| Temple Tempest, the barrel cannon at x `$24FB` | launch speed `$200`, times `$64` and `$64` | `$350`, `$32` and `$32` |
+| Snow Barrel Blast, the barrel cannon at x `$7D5` | launch speed `$420`, lock time `$23` | `$380`, `$19` |
+| Oil Drum Alley | seven of the drums patch the map with the same record | each has its own |
+| Matching games of Trick Track Trek and Ice Age Alley | a pattern of 6 | 12 |
+| Trick Track Trek, Vulture Culture and Slipslide Ride, one Zinger each | sets off the other way | |
+| Sticker pads | solid from the start | not |
+
+The scripts that move platforms, millstones, drums and Croctopus are the same in both games.
+
 ## Unfinished parts
 
-- **View Items.** The screen works another way than retail's: two pages of five sprites that fly in and out in lines (`FE_ViewItems_Loop`, `$F1:5713`). Retail scrolls through the items. (Read in the code.)
+- **View Items.** The screen works another way than retail's: two pages of five sprites that fly in and out in lines (`FE_ViewItems_Loop`, `$F1:5713`). Retail scrolls through the items. The pages are titled FUNKY BOMBER and CANDY KLASH, two games that were dropped, with five icons each (`ViewItemsPages`, `$F1:647A`). Retail still has this table, with nothing reading it. (Read in the code.)
 - **A clock for Funky Fishing.** `Fishing_CountDownClock` (`$50:4C85`) counts down minutes and seconds and ends the game when they run out. Its switch, `wFishing_ClockOn` (`$DDB8`), is only ever cleared, so the clock never runs. Retail has no such routine. (Read in the code.)
 - **Bonus menu.** With its action put back in a scratch copy of the ROM, the menu offers Funky Fishing, Hi-Score and Crosshair Cranky. Funky Fishing is only the link half of the retail game. Hi-Score has no score table: its action, `$8C`, starts an early Galleon Gunner that cannot be won. Crosshair Cranky has five games, chosen from a plain menu instead of a map.
-- **Funky Bomber.** The Link-Up menu calls the fishing game by this name. No other trace of a bomber game was found, so it may be an older title or a dropped game.
+- **Funky Bomber.** The Link-Up menu calls the fishing game by this name, but it was a game of its own. Sprites 11 to 18 of `SpriteAnimTable` (`$F0:5A07`) show Funky's barrel plane, falling barrels, parachutes, splashes, smoke and what look like ships of several lengths, and five more pictures go with them. Nothing draws any of it, here or in retail. The retail project's [notes on unused content](https://github.com/GamingFanboy365/dkcgbc-disasm/blob/main/docs/unused.md#what-funky-bomber-was) have the details.
 - **Two teams.** Text group 12 (in each language's text bank) holds results for a race between a Red Team and a Yellow Team, "Great job, Red Team!" and so on. Nothing loads the group: `LoadTextString` is called from seven places, never with group 12.
-- **Kredits.** The captions of King K. Rool's false ending are scrawled by hand (`$37:5A20`), with "Kolouring" spelt the British way. Retail prints them in a small font.
+- **Kredits.** Twelve captions for King K. Rool's false ending are there, scrawled by hand (`KreditsCaptionFrames`, `$0A:518D`), with "Kolouring" spelt the British way. The scene is not: nothing reads the table, and none of retail's routines for the false ending are in the ROM. Every frame is set to 10 tiles, too few for nine of the twelve words. Retail has 16 captions in a small font.
 - **Spelling.** The Crosshair Cranky game that retail calls Buddies Beware is "Buddy's Beware" here.
+
+- **Funky's Fishing.** There is no code to make fish appear, move, bite or score, so the score stays at 0 and the time bar never moves. The pictures of three small fish, an eel, a boot and one more catch are on the cartridge (`FishingAnimTable`, `$52:4179`), unused. The cast has nine pictures where retail plays six. `Fishing_CheckPause` has no caller; with a call put in by hand, the pause menu shows "ABCDEFGH" and "ABCD" where Continue and Quit belong. (Moving, casting and the pause menu were seen in PyBoy with one console.)
+- **Galleon on the world map.** The list of a metasprite ends at a byte `$FF`, which is also a step of -1, so two of the ship's pictures are cut short: 3 and 5 sprites are drawn where retail draws 7. It would take three cleared levels on that map to see it. (Seen in PyBoy by calling the routine directly.)
+- **Italian letters.** `CharTileTable` (`$00:04FF`) points ì, ò and È at a dash, È and ®. The Italian text uses all three letters. (Read in the ROM, not seen on screen.)
+
+## Crosshair Cranky
+
+A player cannot reach these games. They were read in the code, and played in PyBoy from a copy patched to start them.
+
+| Game | Demo | Retail |
+|---|---|---|
+| Buddies Beware | 50 to go, four lives | 25, five lives |
+| Barrel O'Kremlings | kinds worth 1, 2 and 3 points; a miss costs nothing, so it cannot be lost | 1, 2 and 5; a miss costs a life |
+| Wanted | six levels are played of eight in the table; clearing them wins | 70 hits win |
+| Kremling Krackdown, Kremlings and Kongs | 128 spawns at full speed win | 70 and 50 hits |
+| Galleon Gunner | shooting does nothing (302 shots, score 0) and it cannot be lost | a full game |
+
+The score counts up in all but Buddies Beware; retail counts down.
+
+**Kremlings and Kongs can freeze.** A Kong that is left alone never gives its target back (retail clears it in `Cranky_Actor_Kong_Appear`). When all eight targets are taken, `Cranky_Spawn_KremlingsAndKongs_Body` goes on picking targets at random until it finds a free one, for ever. In one game it stopped after eleven Kongs. After a Kong has been shot, no other appears in that game.
+
+## Text in the front end
+
+Bank `$FF` holds 27 pieces of text that nothing points to. The demo's instructions for Barrel O'Kremlings are a placeholder, shown in English in the German, Spanish and Italian versions too: "Hit the kremlings, / but miss too many / and your out. / Win 123 points / to pass." The proper translations are there, unused, among them "Triff genug Kremlings, sonst bist du draußen!" and "Pestali tutti o sarai fuori!". The words of the pause menu are in English in every language. Some names were changed later: "Gaffe à tes Potes" was "Conseil d'ami", "Kremling-Kontrolle" was "Kremling-Kong-Stop", and "Perseguido" was "Se busca".
+
+## An unused level
+
+`LevelObjects_UnusedLevel` (`$0B:6B86`) is the complete object list of a level that is not in the game: 150 entries over 7,280 pixels, with 38 elevator platforms, 15 Kritters, 27 Zingers, 13 DK Barrels, four barrel cannons, an animal crate, a Star Barrel, the four KONG letters and 45 strings of bananas. Retail has a single 0 byte in its place. No code or table in the demo points to it.
+
+Its map is gone. The 15 Kritters should walk on solid ground, and in most levels the walking enemies do, but on none of the demo's maps long enough do more than 10 of the 15. The elevators have the look of those in the temple levels, and no other list uses this kind of elevator, so it may have been a temple level. Which one it was meant to be is not known.
 
 ## Content that was removed
 
@@ -161,7 +204,7 @@ Most WRAM variables are where the retail game has them, but a few runs moved. Sh
 | `$FFBB`–`$FFBF` | `$FFBD`–`$FFC1` | terrain scratch, free palette count |
 | `$FFC2`–`$FFC7` | `$FFC6`–`$FFCB` | text box split, raster position |
 
-The front end's RAM (`wFE_…`, `wCranky_…`) moved in several places too, and Funky's Fishing's RAM has been mapped only in part. `include/ram.inc` lists what is known.
+The front end's RAM (`wFE_…`, `wCranky_…`) moved in several places too, and so did Funky's Fishing's. `include/ram.inc` lists what is known.
 
 ## Smaller things
 

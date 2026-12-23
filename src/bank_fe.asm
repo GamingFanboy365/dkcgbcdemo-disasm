@@ -34,7 +34,7 @@ CrosshairCranky::
 	call FE_OAMDMA
 	call Cranky_LoadFont
 	call CrankyShowInstructions
-	call CrankyModeToGame_Unused
+	call CrankyModeToGame
 	call Cranky_ResetState
 	call Cranky_LoadBackground
 	call Cranky_SetUpLinkGame
@@ -55,9 +55,9 @@ CrosshairCranky::
 	ret
 
 
-CrankyModeToGame_Unused::
+CrankyModeToGame::
 	ld a, [wCranky_Game]
-	ld hl, $4077
+	ld hl, CrankyModeToGameTable
 	add a, l
 	ld l, a
 	jr nc, .done
@@ -67,8 +67,9 @@ CrankyModeToGame_Unused::
 	ld [wCranky_Game], a
 	ret
 
-	db $03, $04, $01, $02, $00, $05
 
+CrankyModeToGameTable::
+	db 3, 4, 1, 2, 0, 5 ; game by menu entry
 
 Cranky_MainLoop::
 	ldh a, [hFE_FrameCounter]
@@ -295,7 +296,7 @@ Cranky_LoadPalettes::
 	add a, a
 	add a, a
 	add a, a
-	ld de, $6684
+	ld de, CrankyPaletteChoice
 	add a, e
 	ld e, a
 	jr nc, .skip_421c
@@ -310,7 +311,7 @@ Cranky_LoadPalettes::
 	add a, a
 	add a, a
 	add a, a
-	ld hl, $6304
+	ld hl, CrankyObjPaletteSet
 	add a, l
 	ld l, a
 	jr nc, .skip_422f
@@ -411,7 +412,9 @@ Cranky_SetUpLink_KremlingKrackdown::
 Cranky_SetUpLink_KremlingsAndKongs::
 	jp Cranky_SetUpLink_KremlingsAndKongs_Body
 
-	db $c3, $5f, $43
+
+Cranky_SetUpLink_GalleonGunner::
+	jp Cranky_SetUpLink_GalleonGunner_Body
 
 
 Cranky_SetUpLink_BuddiesBeware_Body::
@@ -466,7 +469,7 @@ Cranky_SetUpLink_Wanted_Body::
 	ld [wCranky_Wanted + 5], a
 	ld [wCranky_Wanted + 4], a
 	ld [wCranky_Wanted + 9], a
-	ld [$cbf3], a
+	ld [wCranky_Wanted + $0b], a
 	ret
 
 
@@ -521,7 +524,7 @@ Cranky_SetUpLink_GalleonGunner_Body::
 Cranky_LoadBackground::
 	ld a, [wCranky_Game]
 	add a, a
-	ld hl, $63b4
+	ld hl, CrankyBackgrounds
 	add a, l
 	ld l, a
 	jr nc, .skip
@@ -546,7 +549,7 @@ Cranky_LoadBackground::
 Cranky_DrawTargets::
 	ld a, [wCranky_Game]
 	add a, a
-	ld hl, $6496
+	ld hl, CrankyTileAnimSetup
 	add a, l
 	ld l, a
 	jr nc, .skip_43da
@@ -1555,7 +1558,7 @@ Cranky_ReloadFull::
 Cranky_GetTargetRecord::
 	ld a, [wCranky_Game]
 	add a, a
-	ld hl, $63d6
+	ld hl, CrankyRecordTable
 	add a, l
 	ld l, a
 	jr nc, .skip
@@ -1910,7 +1913,7 @@ Cranky_DrawCrosshairAt::
 	ld [wCranky_CrosshairBlink], a
 	bit 4, a
 	ret z
-	ld hl, $648a
+	ld hl, CrankyCoords
 	ld a, [wCranky_Game]
 	add a, a
 	add a, l
@@ -1942,7 +1945,7 @@ Cranky_DrawCrosshairAt::
 	ret
 
 .draw:
-	ld hl, $648a
+	ld hl, CrankyCoords
 	ld a, [wCranky_Game]
 	add a, a
 	add a, l
@@ -2132,7 +2135,7 @@ Cranky_AnimateBackgroundTiles::
 	ld b, a
 	add a, a
 	add a, b
-	ld hl, $650a
+	ld hl, CrankyTileAnimTable
 	add a, l
 	ld l, a
 	jr nc, .skip_4c34
@@ -2258,7 +2261,7 @@ Cranky_AnimateBackgroundTiles::
 Cranky_DrawAmmo::
 	ld a, $f5
 	ld [wFE_FarBank], a
-	ld hl, $4300
+	ld hl, BGTiles_CrankyAmmo
 	ld a, [wCranky_AmmoMax]
 	ld c, $00
 	srl a
@@ -2868,7 +2871,7 @@ Cranky_PauseSetItem::
 
 
 Cranky_DrawPauseText::
-	ld hl, $516a
+	ld hl, CrankyPauseText
 	ld a, [wFE_Language]
 	add a, a
 	add a, l
@@ -2917,7 +2920,7 @@ Cranky_DrawPauseText::
 	sub $20
 	push hl
 	push bc
-	ld hl, $6b5e
+	ld hl, FontMapA
 	add a, l
 	ld l, a
 	jr nc, .skip_512b
@@ -2939,8 +2942,10 @@ Cranky_DrawPauseText::
 	pop bc
 	ret
 
-	db $00, $00, $86, $04, $4c, $15, $8a, $7e, $00, $00, $0d, $00, $1f, $00, $3f, $25
 
+CrankyObjPalettes::
+	rgb  0,  0,  0,   6,  4,  1,  12, 10,  5,  10, 20, 31
+	rgb  0,  0,  0,  13,  0,  0,  31,  0,  0,  31,  9,  9
 
 Cranky_SetPausePalettes::
 	ldh a, [rSTAT]
@@ -2952,7 +2957,7 @@ Cranky_SetPausePalettes::
 	and $03
 	dec a
 	jr nz, .loop_5153
-	ld hl, $513c
+	ld hl, CrankyObjPalettes
 	ld a, $80
 	ldh [rOCPS], a
 	ld d, $10
@@ -2963,8 +2968,36 @@ Cranky_SetPausePalettes::
 	jr nz, .loop_5163
 	ret
 
-	INCBIN "baserom.gbc", $3f916a, $0052 ; $516a
 
+CrankyPauseText::
+	dw CrankyPauseStrings, CrankyPauseStrings, CrankyPauseStrings, CrankyPauseStrings, CrankyPauseStrings, CrankyPauseStrings ; by language; all English
+
+CrankyPauseStrings::
+	dw CrankyPauseString_Paused, CrankyPauseString_Continue, CrankyPauseString_Quit_1, CrankyPauseString_Quit_2, CrankyPauseString_Yes, CrankyPauseString_No
+
+CrankyPauseString_Paused::
+	db $40, $48, 6, 0 ; x, y, length
+	db "PAUSED", $87
+
+CrankyPauseString_Continue::
+	db $38, $58, 8, 0 ; x, y, length
+	db "CONTINUE", $87
+
+CrankyPauseString_Quit_1::
+	db $48, $68, 4, 0 ; x, y, length
+	db "QUIT", $87
+
+CrankyPauseString_Quit_2::
+	db $44, $48, 5, 0 ; x, y, length
+	db "QUIT?", $87
+
+CrankyPauseString_Yes::
+	db $4c, $58, 3, 0 ; x, y, length
+	db "YES", $87
+
+CrankyPauseString_No::
+	db $50, $68, 2, 0 ; x, y, length
+	db "NO", $87
 
 Cranky_RunActors::
 	xor a
@@ -3445,7 +3478,7 @@ Cranky_Type18_Wait::
 	cp b
 	jr nz, .skip
 	ld a, $01
-	ld [$cbf3], a
+	ld [wCranky_Wanted + $0b], a
 .skip:
 	xor a
 	ld hl, wCranky_ActorType
@@ -3980,7 +4013,7 @@ Cranky_Actor_GalleonSink::
 Cranky_Actor_GalleonSpawnShot::
 	ldh a, [hCranky_Actor]
 	push af
-	ld hl, $6466
+	ld hl, CrankyRecords_3
 	add a, a
 	ld b, a
 	add a, a
@@ -4477,8 +4510,14 @@ Cranky_Spawn_KremlingsAndKongs::
 Cranky_Spawn_GalleonGunner::
 	jp Cranky_Spawn_GalleonGunner_Body
 
-	INCBIN "baserom.gbc", $3f99d4, $0012 ; $59d4
 
+BuddiesBeware_Entrances::
+	db 2, $00, $34 ; direction (2 right, 6 left), x, y
+	db 6, $b0, $54 ; direction (2 right, 6 left), x, y
+	db 2, $00, $74 ; direction (2 right, 6 left), x, y - unused
+	db 6, $b0, $34 ; direction (2 right, 6 left), x, y - unused
+	db 2, $00, $54 ; direction (2 right, 6 left), x, y - unused
+	db 6, $b0, $74 ; direction (2 right, 6 left), x, y - unused
 
 Cranky_Spawn_BuddiesBeware_Body::
 	call Cranky_BuddiesBeware_CountActors
@@ -4500,7 +4539,7 @@ Cranky_Spawn_BuddiesBeware_Body::
 	ld [wCranky_SpawnRate2], a
 	ld a, [wCranky_ActorsUp]
 	add a, a
-	ld hl, $66b4
+	ld hl, BuddiesBeware_SpawnOrder
 	add a, l
 	ld l, a
 	jr nc, .skip_5a0c
@@ -4522,7 +4561,7 @@ Cranky_Spawn_BuddiesBeware_Body::
 	ld b, a
 	add a, a
 	add a, b
-	ld hl, $59d4
+	ld hl, BuddiesBeware_Entrances
 	add a, l
 	ld l, a
 	jr nc, .skip_5a2c
@@ -5002,7 +5041,7 @@ Cranky_Spawn_BarrelOKremlings_Body::
 	ld a, BANK(FE_RandomBelow)
 	ld hl, FE_RandomBelow
 	call FarCall_A_HL
-	ld hl, $5cee
+	ld hl, BarrelOKremlings_KindOdds
 	ld a, b
 	add a, l
 	ld l, a
@@ -5013,8 +5052,9 @@ Cranky_Spawn_BarrelOKremlings_Body::
 	call Cranky_BarrelOKremlings_SpawnBarrel
 	ret
 
-	db $00, $00, $00, $00, $01, $01, $02
 
+BarrelOKremlings_KindOdds::
+	db 0, 0, 0, 0, 1, 1, 2 ; by a random number 0-6: green, blue or red Kremling
 
 Cranky_BarrelOKremlings_SpawnBarrel::
 	push de
@@ -5040,7 +5080,7 @@ Cranky_BarrelOKremlings_SpawnBarrel::
 	ld [hl], a
 	ld hl, wCranky_TargetsUp
 	call Cranky_SetBitN
-	ld hl, $6406
+	ld hl, CrankyRecords_1
 	ld a, b
 	add a, a
 	ld b, a
@@ -5150,7 +5190,7 @@ Cranky_BarrelOKremlings_SpawnBarrel::
 
 
 Cranky_Spawn_Wanted_Body::
-	ld a, [$cbf3]
+	ld a, [wCranky_Wanted + $0b]
 	or a
 	jr z, .continue_5dcd
 	ld a, [wCranky_Wanted + 9]
@@ -5159,7 +5199,7 @@ Cranky_Spawn_Wanted_Body::
 	cp $06
 	jp z, Cranky_CheckGameOver.back_4142
 	xor a
-	ld [$cbf3], a
+	ld [wCranky_Wanted + $0b], a
 .continue_5dcd:
 	ld a, [wCranky_TargetsUp]
 	or a
@@ -5177,7 +5217,7 @@ Cranky_Spawn_Wanted_Body::
 	dec [hl]
 	ld a, [wCranky_Wanted]
 	add a, a
-	ld hl, $66c1
+	ld hl, CrankyLevelTable
 	add a, l
 	ld l, a
 	jr nc, .skip_5df3
@@ -5230,8 +5270,8 @@ Cranky_Spawn_Wanted_Body::
 	ret z
 	jr .loop_5e2a
 
-	db $c9
-
+.unreached_5e33:
+	db $c9 ; ret, never reached
 .loop_5e34:
 	ld hl, wCranky_Wanted
 	inc [hl]
@@ -5239,7 +5279,7 @@ Cranky_Spawn_Wanted_Body::
 	dec [hl]
 	ld a, [wCranky_Wanted]
 	add a, a
-	ld hl, $66c1
+	ld hl, CrankyLevelTable
 	add a, l
 	ld l, a
 	jr nc, .skip_5e48
@@ -5267,7 +5307,7 @@ Cranky_Spawn_Wanted_Body::
 	dec [hl]
 	ld a, [wCranky_Wanted]
 	add a, a
-	ld hl, $66c1
+	ld hl, CrankyLevelTable
 	add a, l
 	ld l, a
 	jr nc, .skip_5e74
@@ -5362,7 +5402,7 @@ Cranky_Wanted_ShowPoster::
 	ld hl, Cranky_DimForPause
 	call FarCall_A_HL
 	xor a
-	ld [$cbf3], a
+	ld [wCranky_Wanted + $0b], a
 	ret
 
 
@@ -5459,7 +5499,7 @@ Cranky_Wanted_SpawnRandom::
 	ld hl, wCranky_TargetsUp
 	call Cranky_SetBitN
 .spawn:
-	ld hl, $6406
+	ld hl, CrankyRecords_1
 	ld a, b
 	add a, a
 	ld b, a
@@ -5615,7 +5655,7 @@ Cranky_Spawn_KremlingsAndKongs_Body::
 	ld l, a
 	pop af
 	ld [hl], a
-	ld hl, $6436
+	ld hl, CrankyRecords_2
 	ld a, b
 	add a, a
 	ld b, a
@@ -5800,7 +5840,7 @@ Cranky_Spawn_Kremlings_Body::
 	ld l, a
 	pop af
 	ld [hl], a
-	ld hl, $6436
+	ld hl, CrankyRecords_2
 	ld a, b
 	add a, a
 	ld b, a
@@ -6010,5 +6050,603 @@ Cranky_Spawn_GalleonGunner_Body::
 	dec [hl]
 	ret
 
-	INCBIN "baserom.gbc", $3fa304, $1cfc ; $6304
+
+CrankyObjPaletteSet::
+	rgb 31, 31, 31,  31,  0,  0,  31, 31,  0,  20, 26,  0
+	rgb 31, 31,  0,   0,  0, 31,  10, 18,  0,  31, 31, 31
+	rgb  0,  0,  0,  30,  0,  0,  30, 30,  0,  30, 30, 30
+	rgb  0,  0, 30,   4,  4,  4,  12, 12, 14,  30, 14,  0
+	rgb  0,  0, 30,   4,  4,  4,  30, 16, 20,  24, 24, 24
+	rgb  0,  0, 30,   4,  4,  4,  12, 12, 12,  30, 30, 30
+	rgb  0,  0, 30,  16,  4,  0,   8, 20,  0,  30, 30, 30
+	rgb  0,  0,  0,   0,  0,  0,   9,  9,  9,  31, 31, 31
+	rgb  0,  0,  0,   0,  0, 30,  30, 30, 30,  30, 30, 30
+	rgb  0,  0, 31,   3,  1,  0,  11,  6,  0,  21, 10,  0
+	rgb  0,  0, 30,  30,  0,  0,  30, 30,  0,  30, 30, 30
+	rgb  0,  0, 31,   0,  0,  0,  19, 14,  0,  31, 31,  0
+	rgb  0,  0,  0,   0,  5,  0,   0, 14,  0,  31, 24,  0
+	rgb  0,  0,  0,   0,  5,  4,   0, 14, 14,  31, 24,  0
+	rgb  0,  0,  0,  13,  0,  0,  31,  0,  0,  31, 24,  0
+	rgb  0,  0,  0,  10,  2,  2,  21,  0,  0,  29, 21,  0
+	rgb  0,  0,  0,   2,  2,  2,   8,  8,  8,  29, 21,  0
+	rgb  0,  0,  0,   4,  1,  0,  16,  4,  0,  31, 12, 12
+	rgb  0,  0,  0,  15,  3,  3,   4,  1,  0,  31, 12, 12
+	rgb  0,  0,  0,   5,  5,  5,  11, 11, 11,  26, 26, 26
+	rgb  0,  0,  0,   0,  5,  0,   0, 14,  0,  31, 24,  0
+	rgb  0,  0,  0,   0,  5,  0,   0, 14,  0,  31,  0,  0
+
+CrankyBackgrounds::
+	dw CrankyBackground_BuddiesBeware ; Buddies Beware
+	dw CrankyBackground_BarrelOKremlings ; Barrel O'Kremlings
+	dw CrankyBackground_Wanted ; Wanted
+	dw CrankyBackground_KremlingKrackdown ; Kremling Krackdown
+	dw CrankyBackground_KremlingsAndKongs ; Kremlings and Kongs
+	dw CrankyBackground_GalleonGunner ; Galleon Gunner
+
+CrankyBackground_BuddiesBeware::
+	db 138, $02 ; picture, song
+
+CrankyBackground_BarrelOKremlings::
+	db 139, $08 ; picture, song
+
+CrankyBackground_Wanted::
+	db 140, $07 ; picture, song
+
+CrankyBackground_KremlingKrackdown::
+	db 141, $02 ; picture, song
+
+CrankyBackground_KremlingsAndKongs::
+	db 142, $04 ; picture, song
+
+CrankyBackground_GalleonGunner::
+	db 143, $06 ; picture, song
+
+CrankyData_fe_63cc::
+	db $09, $08, $09, $0a, $09, $0a, $09, $0b, $09, $0b ; no reader found
+
+CrankyRecordTable::
+	dw CrankyRecords_0 ; Buddies Beware
+	dw CrankyRecords_1 ; Barrel O'Kremlings
+	dw CrankyRecords_1 ; Wanted
+	dw CrankyRecords_2 ; Kremling Krackdown
+	dw CrankyRecords_2 ; Kremlings and Kongs
+	dw CrankyRecords_3 ; Galleon Gunner
+
+CrankyRecords_0::
+	db $28, $18, $ff, $02, $ff, $01 ; x, y; target above, below, left, right
+	db $68, $18, $ff, $03, $00, $ff
+	db $28, $38, $00, $04, $ff, $03
+	db $68, $38, $01, $05, $02, $ff
+	db $28, $58, $02, $ff, $ff, $05
+	db $68, $58, $03, $ff, $04, $ff
+
+CrankyRecords_1::
+	db $4c, $28, $ff, $04, $07, $01 ; x, y; target above, below, left, right
+	db $68, $30, $ff, $03, $00, $02
+	db $80, $48, $ff, $ff, $01, $03
+	db $68, $60, $01, $ff, $02, $04
+	db $4c, $68, $00, $ff, $03, $05
+	db $30, $60, $07, $ff, $04, $06
+	db $18, $48, $ff, $ff, $05, $07
+	db $30, $30, $ff, $05, $06, $00
+
+CrankyRecords_2::
+	db $3c, $38, $ff, $04, $07, $01 ; x, y; target above, below, left, right
+	db $58, $40, $ff, $03, $00, $02
+	db $70, $58, $ff, $ff, $01, $03
+	db $58, $70, $01, $ff, $02, $04
+	db $3c, $78, $00, $ff, $03, $05
+	db $20, $70, $07, $ff, $04, $06
+	db $08, $58, $ff, $ff, $05, $07
+	db $20, $40, $ff, $05, $06, $00
+
+CrankyRecords_3::
+	db $18, $30, $ff, $03, $ff, $01 ; x, y; target above, below, left, right
+	db $48, $30, $ff, $04, $00, $02
+	db $78, $30, $ff, $05, $01, $ff
+	db $18, $58, $00, $ff, $ff, $04
+	db $48, $60, $01, $ff, $03, $05
+	db $78, $58, $02, $05, $04, $ff
+
+CrankyCoords::
+	db 16, 28 ; Buddies Beware
+	db 12, 20 ; Barrel O'Kremlings
+	db 12, 20 ; Wanted
+	db 28, 16 ; Kremling Krackdown
+	db 28, 16 ; Kremlings and Kongs
+	db 16, 24 ; Galleon Gunner
+
+CrankyTileAnimSetup::
+	dw CrankyTileAnimInit_0 ; Buddies Beware
+	dw CrankyTileAnimInit_1 ; Barrel O'Kremlings
+	dw CrankyTileAnimInit_1 ; Wanted
+	dw CrankyTileAnimInit_2 ; Kremling Krackdown
+	dw CrankyTileAnimInit_2 ; Kremlings and Kongs
+	dw CrankyTileAnimInit_3 ; Galleon Gunner
+
+CrankyTileAnimInit_0::
+	db $3f, 6 ; targets to draw first (wCranky_ShotMask), count
+	db 5, 3, 2, 2 ; column, row, width, height
+	db 13, 3, 2, 2
+	db 5, 7, 2, 2
+	db 13, 7, 2, 2
+	db 5, 11, 2, 2
+	db 13, 11, 2, 2
+	db 9, 8, 2, 2 ; ammunition
+
+CrankyTileAnimInit_1::
+	db $00, 0 ; targets to draw first (wCranky_ShotMask), count
+	db 9, 10, 2, 2 ; ammunition
+
+CrankyTileAnimInit_2::
+	db $ff, 8 ; targets to draw first (wCranky_ShotMask), count
+	db 8, 7, 4, 2 ; column, row, width, height
+	db 12, 8, 4, 2
+	db 15, 11, 4, 2
+	db 12, 14, 4, 2
+	db 8, 15, 4, 2
+	db 4, 14, 4, 2
+	db 1, 11, 4, 2
+	db 4, 8, 4, 2
+	db 9, 11, 2, 2 ; ammunition
+
+CrankyTileAnimInit_3::
+	db $3f, 6 ; targets to draw first (wCranky_ShotMask), count
+	db 3, 6, 2, 2 ; column, row, width, height
+	db 9, 6, 2, 2
+	db 15, 6, 2, 2
+	db 3, 11, 2, 2
+	db 9, 12, 2, 2
+	db 15, 11, 2, 2
+	db 9, 9, 2, 2 ; ammunition
+
+CrankyTileAnimTable::
+	db $f5 ; Buddies Beware
+	dw CrankyTileAnimSlots_BuddiesBeware
+	db $00 ; Barrel O'Kremlings
+	dw 0
+	db $00 ; Wanted
+	dw 0
+	db $f5 ; Kremling Krackdown
+	dw CrankyTileAnimSlots_KremlingKrackdown
+	db $f5 ; Kremlings and Kongs
+	dw CrankyTileAnimSlots_KremlingsAndKongs
+	db $f5 ; Galleon Gunner
+	dw CrankyTileAnimSlots_GalleonGunner
+
+CrankyTileAnimSlots_BuddiesBeware::
+	dw CrankyTileAnim_BuddiesBeware_0, CrankyTileAnim_BuddiesBeware_1, CrankyTileAnim_BuddiesBeware_2, CrankyTileAnim_BuddiesBeware_3
+	dw CrankyTileAnim_BuddiesBeware_4, CrankyTileAnim_BuddiesBeware_5
+
+CrankyTileAnim_BuddiesBeware_0::
+	db 4 ; tiles per frame
+	dw $8800 ; VRAM destination
+	dw BGTiles_CrankyAnim_BuddiesBeware ; by wCranky_TargetHits
+	dw BGTiles_CrankyAnim_BuddiesBeware + $0180
+
+CrankyTileAnim_BuddiesBeware_1::
+	db 4 ; tiles per frame
+	dw $8840 ; VRAM destination
+	dw BGTiles_CrankyAnim_BuddiesBeware + $0040 ; by wCranky_TargetHits
+	dw BGTiles_CrankyAnim_BuddiesBeware + $01c0
+
+CrankyTileAnim_BuddiesBeware_2::
+	db 4 ; tiles per frame
+	dw $8880 ; VRAM destination
+	dw BGTiles_CrankyAnim_BuddiesBeware + $0080 ; by wCranky_TargetHits
+	dw BGTiles_CrankyAnim_BuddiesBeware + $0200
+
+CrankyTileAnim_BuddiesBeware_3::
+	db 4 ; tiles per frame
+	dw $88c0 ; VRAM destination
+	dw BGTiles_CrankyAnim_BuddiesBeware + $00c0 ; by wCranky_TargetHits
+	dw BGTiles_CrankyAnim_BuddiesBeware + $0240
+
+CrankyTileAnim_BuddiesBeware_4::
+	db 4 ; tiles per frame
+	dw $8900 ; VRAM destination
+	dw BGTiles_CrankyAnim_BuddiesBeware + $0100 ; by wCranky_TargetHits
+	dw BGTiles_CrankyAnim_BuddiesBeware + $0280
+
+CrankyTileAnim_BuddiesBeware_5::
+	db 4 ; tiles per frame
+	dw $8940 ; VRAM destination
+	dw BGTiles_CrankyAnim_BuddiesBeware + $0140 ; by wCranky_TargetHits
+	dw BGTiles_CrankyAnim_BuddiesBeware + $02c0
+
+CrankyTileAnimSlots_KremlingKrackdown::
+	dw CrankyTileAnim_KremlingKrackdown_0, CrankyTileAnim_KremlingKrackdown_1, CrankyTileAnim_KremlingKrackdown_2, CrankyTileAnim_KremlingKrackdown_3
+	dw CrankyTileAnim_KremlingKrackdown_4, CrankyTileAnim_KremlingKrackdown_5, CrankyTileAnim_KremlingKrackdown_6, CrankyTileAnim_KremlingKrackdown_7
+
+CrankyTileAnim_KremlingKrackdown_0::
+	db 8 ; tiles per frame
+	dw $8800 ; VRAM destination
+	dw BGTiles_CrankyAnim_KremlingKrackdown ; by wCranky_TargetHits
+	dw BGTiles_CrankyAnim_KremlingKrackdown + $0400
+	dw BGTiles_CrankyAnim_KremlingKrackdown + $0800
+	dw BGTiles_CrankyAnim_KremlingKrackdown + $0c00
+	dw BGTiles_CrankyAnim_KremlingKrackdown + $1000
+
+CrankyTileAnim_KremlingKrackdown_1::
+	db 8 ; tiles per frame
+	dw $8880 ; VRAM destination
+	dw BGTiles_CrankyAnim_KremlingKrackdown + $0080 ; by wCranky_TargetHits
+	dw BGTiles_CrankyAnim_KremlingKrackdown + $0480
+	dw BGTiles_CrankyAnim_KremlingKrackdown + $0880
+	dw BGTiles_CrankyAnim_KremlingKrackdown + $0c80
+	dw BGTiles_CrankyAnim_KremlingKrackdown + $1080
+
+CrankyTileAnim_KremlingKrackdown_2::
+	db 8 ; tiles per frame
+	dw $8900 ; VRAM destination
+	dw BGTiles_CrankyAnim_KremlingKrackdown + $0100 ; by wCranky_TargetHits
+	dw BGTiles_CrankyAnim_KremlingKrackdown + $0500
+	dw BGTiles_CrankyAnim_KremlingKrackdown + $0900
+	dw BGTiles_CrankyAnim_KremlingKrackdown + $0d00
+	dw BGTiles_CrankyAnim_KremlingKrackdown + $1100
+
+CrankyTileAnim_KremlingKrackdown_3::
+	db 8 ; tiles per frame
+	dw $8980 ; VRAM destination
+	dw BGTiles_CrankyAnim_KremlingKrackdown + $0180 ; by wCranky_TargetHits
+	dw BGTiles_CrankyAnim_KremlingKrackdown + $0580
+	dw BGTiles_CrankyAnim_KremlingKrackdown + $0980
+	dw BGTiles_CrankyAnim_KremlingKrackdown + $0d80
+	dw BGTiles_CrankyAnim_KremlingKrackdown + $1180
+
+CrankyTileAnim_KremlingKrackdown_4::
+	db 8 ; tiles per frame
+	dw $8a00 ; VRAM destination
+	dw BGTiles_CrankyAnim_KremlingKrackdown + $0200 ; by wCranky_TargetHits
+	dw BGTiles_CrankyAnim_KremlingKrackdown + $0600
+	dw BGTiles_CrankyAnim_KremlingKrackdown + $0a00
+	dw BGTiles_CrankyAnim_KremlingKrackdown + $0e00
+	dw BGTiles_CrankyAnim_KremlingKrackdown + $1200
+
+CrankyTileAnim_KremlingKrackdown_5::
+	db 8 ; tiles per frame
+	dw $8a80 ; VRAM destination
+	dw BGTiles_CrankyAnim_KremlingKrackdown + $0280 ; by wCranky_TargetHits
+	dw BGTiles_CrankyAnim_KremlingKrackdown + $0680
+	dw BGTiles_CrankyAnim_KremlingKrackdown + $0a80
+	dw BGTiles_CrankyAnim_KremlingKrackdown + $0e80
+	dw BGTiles_CrankyAnim_KremlingKrackdown + $1280
+
+CrankyTileAnim_KremlingKrackdown_6::
+	db 8 ; tiles per frame
+	dw $8b00 ; VRAM destination
+	dw BGTiles_CrankyAnim_KremlingKrackdown + $0300 ; by wCranky_TargetHits
+	dw BGTiles_CrankyAnim_KremlingKrackdown + $0700
+	dw BGTiles_CrankyAnim_KremlingKrackdown + $0b00
+	dw BGTiles_CrankyAnim_KremlingKrackdown + $0f00
+	dw BGTiles_CrankyAnim_KremlingKrackdown + $1300
+
+CrankyTileAnim_KremlingKrackdown_7::
+	db 8 ; tiles per frame
+	dw $8b80 ; VRAM destination
+	dw BGTiles_CrankyAnim_KremlingKrackdown + $0380 ; by wCranky_TargetHits
+	dw BGTiles_CrankyAnim_KremlingKrackdown + $0780
+	dw BGTiles_CrankyAnim_KremlingKrackdown + $0b80
+	dw BGTiles_CrankyAnim_KremlingKrackdown + $0f80
+	dw BGTiles_CrankyAnim_KremlingKrackdown + $1380
+
+CrankyTileAnimSlots_KremlingsAndKongs::
+	dw CrankyTileAnim_KremlingsAndKongs_0, CrankyTileAnim_KremlingsAndKongs_1, CrankyTileAnim_KremlingsAndKongs_2, CrankyTileAnim_KremlingsAndKongs_3
+	dw CrankyTileAnim_KremlingsAndKongs_4, CrankyTileAnim_KremlingsAndKongs_5, CrankyTileAnim_KremlingsAndKongs_6, CrankyTileAnim_KremlingsAndKongs_7
+
+CrankyTileAnim_KremlingsAndKongs_0::
+	db 8 ; tiles per frame
+	dw $8800 ; VRAM destination
+	dw BGTiles_CrankyAnim_KremlingsAndKongs ; by wCranky_TargetHits
+	dw BGTiles_CrankyAnim_KremlingsAndKongs + $0400
+	dw BGTiles_CrankyAnim_KremlingsAndKongs + $0800
+	dw BGTiles_CrankyAnim_KremlingsAndKongs + $0c00
+	dw BGTiles_CrankyAnim_KremlingsAndKongs + $1000
+
+CrankyTileAnim_KremlingsAndKongs_1::
+	db 8 ; tiles per frame
+	dw $8880 ; VRAM destination
+	dw BGTiles_CrankyAnim_KremlingsAndKongs + $0080 ; by wCranky_TargetHits
+	dw BGTiles_CrankyAnim_KremlingsAndKongs + $0480
+	dw BGTiles_CrankyAnim_KremlingsAndKongs + $0880
+	dw BGTiles_CrankyAnim_KremlingsAndKongs + $0c80
+	dw BGTiles_CrankyAnim_KremlingsAndKongs + $1080
+
+CrankyTileAnim_KremlingsAndKongs_2::
+	db 8 ; tiles per frame
+	dw $8900 ; VRAM destination
+	dw BGTiles_CrankyAnim_KremlingsAndKongs + $0100 ; by wCranky_TargetHits
+	dw BGTiles_CrankyAnim_KremlingsAndKongs + $0500
+	dw BGTiles_CrankyAnim_KremlingsAndKongs + $0900
+	dw BGTiles_CrankyAnim_KremlingsAndKongs + $0d00
+	dw BGTiles_CrankyAnim_KremlingsAndKongs + $1100
+
+CrankyTileAnim_KremlingsAndKongs_3::
+	db 8 ; tiles per frame
+	dw $8980 ; VRAM destination
+	dw BGTiles_CrankyAnim_KremlingsAndKongs + $0180 ; by wCranky_TargetHits
+	dw BGTiles_CrankyAnim_KremlingsAndKongs + $0580
+	dw BGTiles_CrankyAnim_KremlingsAndKongs + $0980
+	dw BGTiles_CrankyAnim_KremlingsAndKongs + $0d80
+	dw BGTiles_CrankyAnim_KremlingsAndKongs + $1180
+
+CrankyTileAnim_KremlingsAndKongs_4::
+	db 8 ; tiles per frame
+	dw $8a00 ; VRAM destination
+	dw BGTiles_CrankyAnim_KremlingsAndKongs + $0200 ; by wCranky_TargetHits
+	dw BGTiles_CrankyAnim_KremlingsAndKongs + $0600
+	dw BGTiles_CrankyAnim_KremlingsAndKongs + $0a00
+	dw BGTiles_CrankyAnim_KremlingsAndKongs + $0e00
+	dw BGTiles_CrankyAnim_KremlingsAndKongs + $1200
+
+CrankyTileAnim_KremlingsAndKongs_5::
+	db 8 ; tiles per frame
+	dw $8a80 ; VRAM destination
+	dw BGTiles_CrankyAnim_KremlingsAndKongs + $0280 ; by wCranky_TargetHits
+	dw BGTiles_CrankyAnim_KremlingsAndKongs + $0680
+	dw BGTiles_CrankyAnim_KremlingsAndKongs + $0a80
+	dw BGTiles_CrankyAnim_KremlingsAndKongs + $0e80
+	dw BGTiles_CrankyAnim_KremlingsAndKongs + $1280
+
+CrankyTileAnim_KremlingsAndKongs_6::
+	db 8 ; tiles per frame
+	dw $8b00 ; VRAM destination
+	dw BGTiles_CrankyAnim_KremlingsAndKongs + $0300 ; by wCranky_TargetHits
+	dw BGTiles_CrankyAnim_KremlingsAndKongs + $0700
+	dw BGTiles_CrankyAnim_KremlingsAndKongs + $0b00
+	dw BGTiles_CrankyAnim_KremlingsAndKongs + $0f00
+	dw BGTiles_CrankyAnim_KremlingsAndKongs + $1300
+
+CrankyTileAnim_KremlingsAndKongs_7::
+	db 8 ; tiles per frame
+	dw $8b80 ; VRAM destination
+	dw BGTiles_CrankyAnim_KremlingsAndKongs + $0380 ; by wCranky_TargetHits
+	dw BGTiles_CrankyAnim_KremlingsAndKongs + $0780
+	dw BGTiles_CrankyAnim_KremlingsAndKongs + $0b80
+	dw BGTiles_CrankyAnim_KremlingsAndKongs + $0f80
+	dw BGTiles_CrankyAnim_KremlingsAndKongs + $1380
+
+CrankyTileAnimSlots_GalleonGunner::
+	dw CrankyTileAnim_GalleonGunner_0, CrankyTileAnim_GalleonGunner_1, CrankyTileAnim_GalleonGunner_2, CrankyTileAnim_GalleonGunner_3
+	dw CrankyTileAnim_GalleonGunner_4, CrankyTileAnim_GalleonGunner_5
+
+CrankyTileAnim_GalleonGunner_0::
+	db 4 ; tiles per frame
+	dw $8800 ; VRAM destination
+	dw BGTiles_CrankyAnim_GalleonGunner + $0080 ; by wCranky_TargetHits
+	dw BGTiles_CrankyAnim_GalleonGunner
+	dw BGTiles_CrankyAnim_GalleonGunner + $0040
+
+CrankyTileAnim_GalleonGunner_1::
+	db 4 ; tiles per frame
+	dw $8840 ; VRAM destination
+	dw BGTiles_CrankyAnim_GalleonGunner + $0080 ; by wCranky_TargetHits
+	dw BGTiles_CrankyAnim_GalleonGunner
+	dw BGTiles_CrankyAnim_GalleonGunner + $0040
+
+CrankyTileAnim_GalleonGunner_2::
+	db 4 ; tiles per frame
+	dw $8880 ; VRAM destination
+	dw BGTiles_CrankyAnim_GalleonGunner + $0080 ; by wCranky_TargetHits
+	dw BGTiles_CrankyAnim_GalleonGunner
+	dw BGTiles_CrankyAnim_GalleonGunner + $0040
+
+CrankyTileAnim_GalleonGunner_3::
+	db 4 ; tiles per frame
+	dw $88c0 ; VRAM destination
+	dw BGTiles_CrankyAnim_GalleonGunner + $0080 ; by wCranky_TargetHits
+	dw BGTiles_CrankyAnim_GalleonGunner
+	dw BGTiles_CrankyAnim_GalleonGunner + $0040
+
+CrankyTileAnim_GalleonGunner_4::
+	db 4 ; tiles per frame
+	dw $8900 ; VRAM destination
+	dw BGTiles_CrankyAnim_GalleonGunner + $0080 ; by wCranky_TargetHits
+	dw BGTiles_CrankyAnim_GalleonGunner
+	dw BGTiles_CrankyAnim_GalleonGunner + $0040
+
+CrankyTileAnim_GalleonGunner_5::
+	db 4 ; tiles per frame
+	dw $8940 ; VRAM destination
+	dw BGTiles_CrankyAnim_GalleonGunner + $0080 ; by wCranky_TargetHits
+	dw BGTiles_CrankyAnim_GalleonGunner
+	dw BGTiles_CrankyAnim_GalleonGunner + $0040
+
+CrankyPaletteChoice::
+	db 0, 1, 2, 3, 4, 5, 6, 7 ; Buddies Beware
+	db 0, 1, 12, 13, 14, 15, 16, 7 ; Barrel O'Kremlings
+	db 0, 1, 12, 13, 14, 15, 16, 7 ; Wanted
+	db 0, 1, 12, 0, 0, 0, 0, 7 ; Kremling Krackdown
+	db 0, 1, 12, 17, 17, 0, 0, 7 ; Kremlings and Kongs
+	db 0, 1, 19, 20, 21, 0, 0, 7 ; Galleon Gunner
+
+BuddiesBeware_SpawnOrder::
+	db 0, 4 ; entrance, target; by wCranky_ActorsUp
+	db 0, 3
+	db 0, 2
+	db 0, 4
+	db 1, 2
+	db 0, 2
+	db $ff
+
+CrankyLevelTable::
+	dw CrankyLevel_0, CrankyLevel_1, CrankyLevel_2, CrankyLevel_3 ; by wCranky_Wanted
+	dw CrankyLevel_4, CrankyLevel_5, CrankyLevel_6, CrankyLevel_7
+
+CrankyLevel_0::
+	db 3, 72 ; posters, frames the first is shown
+	dw CrankyLevelList_0_1, CrankyLevelList_0_2, CrankyLevelList_0_3
+
+CrankyLevel_1::
+	db 3, 64 ; posters, frames the first is shown
+	dw CrankyLevelList_1_1, CrankyLevelList_1_2, CrankyLevelList_1_3
+
+CrankyLevel_2::
+	db 3, 56 ; posters, frames the first is shown
+	dw CrankyLevelList_2_1, CrankyLevelList_2_2, CrankyLevelList_2_3
+
+CrankyLevel_3::
+	db 3, 48 ; posters, frames the first is shown
+	dw CrankyLevelList_3_1, CrankyLevelList_3_2, CrankyLevelList_3_3
+
+CrankyLevel_4::
+	db 3, 40 ; posters, frames the first is shown
+	dw CrankyLevelList_4_1, CrankyLevelList_4_2, CrankyLevelList_4_3
+
+CrankyLevel_5::
+	db 3, 32 ; posters, frames the first is shown
+	dw CrankyLevelList_5_1, CrankyLevelList_5_2, CrankyLevelList_5_3
+
+CrankyLevel_6::
+	db 3, 24 ; posters, frames the first is shown - never reached, the game ends after six levels
+	dw CrankyLevelList_6_1, CrankyLevelList_6_2, CrankyLevelList_6_3
+
+CrankyLevel_7::
+	db 3, 16 ; posters, frames the first is shown - never reached, the game ends after six levels
+	dw CrankyLevelList_7_1, CrankyLevelList_7_2, CrankyLevelList_7_3
+
+CrankyLevelList_0_1::
+	db 4, 2, 1 ; waves, others drawn from colours 0-n, wanted Kremlings
+	db 1, 88 ; others, frames shown
+	db 2, 88
+	db 4, 88
+	db 6, 88
+
+CrankyLevelList_0_2::
+	db 3, 2, 1 ; waves, others drawn from colours 0-n, wanted Kremlings
+	db 2, 88 ; others, frames shown
+	db 4, 88
+	db 6, 88
+
+CrankyLevelList_0_3::
+	db 2, 2, 2 ; waves, others drawn from colours 0-n, wanted Kremlings
+	db 4, 120 ; others, frames shown
+	db 6, 120
+
+CrankyLevelList_1_1::
+	db 4, 2, 1 ; waves, others drawn from colours 0-n, wanted Kremlings
+	db 1, 80 ; others, frames shown
+	db 2, 80
+	db 4, 80
+	db 6, 80
+
+CrankyLevelList_1_2::
+	db 3, 2, 1 ; waves, others drawn from colours 0-n, wanted Kremlings
+	db 2, 80 ; others, frames shown
+	db 4, 80
+	db 6, 80
+
+CrankyLevelList_1_3::
+	db 2, 2, 1 ; waves, others drawn from colours 0-n, wanted Kremlings
+	db 4, 80 ; others, frames shown
+	db 6, 80
+
+CrankyLevelList_2_1::
+	db 4, 2, 1 ; waves, others drawn from colours 0-n, wanted Kremlings
+	db 1, 72 ; others, frames shown
+	db 2, 72
+	db 4, 72
+	db 6, 72
+
+CrankyLevelList_2_2::
+	db 3, 2, 2 ; waves, others drawn from colours 0-n, wanted Kremlings
+	db 2, 104 ; others, frames shown
+	db 4, 104
+	db 6, 104
+
+CrankyLevelList_2_3::
+	db 2, 2, 1 ; waves, others drawn from colours 0-n, wanted Kremlings
+	db 4, 72 ; others, frames shown
+	db 6, 72
+
+CrankyLevelList_3_1::
+	db 4, 3, 1 ; waves, others drawn from colours 0-n, wanted Kremlings
+	db 1, 48 ; others, frames shown
+	db 2, 48
+	db 4, 48
+	db 6, 48
+
+CrankyLevelList_3_2::
+	db 3, 3, 1 ; waves, others drawn from colours 0-n, wanted Kremlings
+	db 2, 48 ; others, frames shown
+	db 4, 48
+	db 6, 48
+
+CrankyLevelList_3_3::
+	db 2, 3, 2 ; waves, others drawn from colours 0-n, wanted Kremlings
+	db 4, 96 ; others, frames shown
+	db 6, 96
+
+CrankyLevelList_4_1::
+	db 4, 3, 1 ; waves, others drawn from colours 0-n, wanted Kremlings
+	db 1, 40 ; others, frames shown
+	db 2, 40
+	db 4, 40
+	db 6, 40
+
+CrankyLevelList_4_2::
+	db 3, 3, 1 ; waves, others drawn from colours 0-n, wanted Kremlings
+	db 2, 40 ; others, frames shown
+	db 4, 40
+	db 6, 40
+
+CrankyLevelList_4_3::
+	db 2, 3, 2 ; waves, others drawn from colours 0-n, wanted Kremlings
+	db 4, 80 ; others, frames shown
+	db 6, 80
+
+CrankyLevelList_5_1::
+	db 4, 3, 2 ; waves, others drawn from colours 0-n, wanted Kremlings
+	db 1, 64 ; others, frames shown
+	db 2, 64
+	db 4, 64
+	db 6, 64
+
+CrankyLevelList_5_2::
+	db 3, 3, 1 ; waves, others drawn from colours 0-n, wanted Kremlings
+	db 2, 32 ; others, frames shown
+	db 4, 32
+	db 6, 32
+
+CrankyLevelList_5_3::
+	db 2, 3, 2 ; waves, others drawn from colours 0-n, wanted Kremlings
+	db 4, 64 ; others, frames shown
+	db 6, 64
+
+CrankyLevelList_6_1::
+	db 4, 4, 2 ; waves, others drawn from colours 0-n, wanted Kremlings
+	db 1, 88 ; others, frames shown
+	db 2, 88
+	db 4, 88
+	db 6, 88
+
+CrankyLevelList_6_2::
+	db 3, 4, 2 ; waves, others drawn from colours 0-n, wanted Kremlings
+	db 2, 72 ; others, frames shown
+	db 4, 72
+	db 6, 72
+
+CrankyLevelList_6_3::
+	db 2, 4, 2 ; waves, others drawn from colours 0-n, wanted Kremlings
+	db 4, 72 ; others, frames shown
+	db 6, 72
+
+CrankyLevelList_7_1::
+	db 4, 4, 1 ; waves, others drawn from colours 0-n, wanted Kremlings
+	db 1, 16 ; others, frames shown
+	db 2, 16
+	db 4, 16
+	db 6, 16
+
+CrankyLevelList_7_2::
+	db 3, 4, 2 ; waves, others drawn from colours 0-n, wanted Kremlings
+	db 2, 16 ; others, frames shown
+	db 4, 16
+	db 6, 16
+
+CrankyLevelList_7_3::
+	db 2, 4, 2 ; waves, others drawn from colours 0-n, wanted Kremlings
+	db 4, 16 ; others, frames shown
+	db 6, 16
+	ds 6167, $00 ; $67e9
 

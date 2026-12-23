@@ -226,14 +226,15 @@ _LABEL_OVERRIDES = None
 
 def lname(default, bank, addr):
     """The label at (bank, addr): its name from tools/datanames.py,
-    tools/names.py or hints.NAMES if it has one (as tools/emit.py names it),
+    tools/tables, tools/names.py or hints.NAMES if it has one (as tools/emit.py names it),
     else `default`. For label references the tracer writes out as text."""
     global _LABEL_OVERRIDES
     if _LABEL_OVERRIDES is None:
+        import tables
         import datanames
         import names
         _LABEL_OVERRIDES = {}
-        for table in (datanames.NAMES, names.NAMES, hints.NAMES):
+        for table in [datanames.NAMES] + [m.NAMES for m in tables.MODULES] + [names.NAMES, hints.NAMES]:
             _LABEL_OVERRIDES.update(table)
     return _LABEL_OVERRIDES.get((bank, addr), default)
 
@@ -1047,13 +1048,14 @@ def make(rom):
     t = Tracer(rom)
     t.farcall_hl_a = set(hints.FARCALL_HL_A)
     t.obj_init_funcs = set(hints.OBJ_INIT_FUNCS)
-    for (b, a) in hints.CODE:
+    import tables
+    for (b, a) in hints.CODE + [c for m in tables.MODULES for c in m.CODE]:
         t.add(b, a, "func", b)
-    # banks $50/$55 far-call through the RAM trampoline at $cb99 after pushing
-    # their own return address: ld hl, ret / push hl / ldh a, [$ffc5] / push af /
-    # ld hl, $cba7 / push hl / ... The return address continues the caller.
+    # bank $50 far-calls through the RAM trampoline at $cb9a after pushing
+    # its own return address: ld hl, ret / push hl / ldh a, [$ffc5] / push af /
+    # ld hl, $cba8 / push hl / ... The return address continues the caller.
     import re
-    for m in re.finditer(rb"\x21(..)\xe5\xf0\xc5\xf5\x21\xa7\xcb\xe5", rom, re.S):
+    for m in re.finditer(rb"\x21(..)\xe5\xf0\xc5\xf5\x21\xa8\xcb\xe5", rom, re.S):
         b = m.start() // 0x4000
         a = m.group(1)[0] | m.group(1)[1] << 8
         if b and 0x4000 <= a < 0x8000:
@@ -1106,6 +1108,8 @@ def make(rom):
         t.parse_obj_list(8, rom[o] | rom[o + 1] << 8, 8)
     t.run()
     claim_obj_scripts(t, rom)
+    for m in tables.MODULES:
+        m.claim(t, rom)
     t.run()
     for args in hints.FRAME_STRUCTS:
         t.parse_frame_struct(*args)

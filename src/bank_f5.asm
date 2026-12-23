@@ -3,19 +3,19 @@ INCLUDE "include/common.inc"
 
 SECTION "Bank $f5", ROMX[$4000], BANK[$f5]
 
-BGTiles_0_0::
+BGTiles_CrankyAnim_BuddiesBeware::
 	INCBIN "gfx/bgtiles/f5/4000.2bpp"
 
-BGTiles_Cranky_GalleonGunner_SetGradient::
+BGTiles_CrankyAmmo::
 	INCBIN "gfx/bgtiles/f5/4300.2bpp"
 
-BGTiles_2_0::
+BGTiles_CrankyAnim_KremlingsAndKongs::
 	INCBIN "gfx/bgtiles/f5/4500.2bpp"
 
-BGTiles_1_0::
+BGTiles_CrankyAnim_KremlingKrackdown::
 	INCBIN "gfx/bgtiles/f5/5900.2bpp"
 
-BGTiles_3_0::
+BGTiles_CrankyAnim_GalleonGunner::
 	INCBIN "gfx/bgtiles/f5/6d00.2bpp"
 	INCBIN "gfx/bgtiles/f5/6d00_end.2bpp"
 	ds 4160, $00 ; $6fc0

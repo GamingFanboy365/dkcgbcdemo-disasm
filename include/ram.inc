@@ -164,12 +164,12 @@ DEF wFE_EntryMode          EQU $c981 ; how the front end was entered (d): 0 main
 DEF wFE_EntryArg           EQU $c982 ; second entry argument (e)
 DEF wFE_CopySource         EQU $c983 ; save file copied from
 DEF wFE_CopyDest           EQU $c984 ; save file copied to
-DEF wFE_SoundTestSong      EQU $c986 ; song number in the sound test
+DEF wFE_SoundTestEffect    EQU $c986 ; sound effect picked in the sound test (0-71, SoundTestEffects index)
 DEF wFE_StickerPage        EQU $c988 ; Sticker Book page (0-4, wrapping around)
 DEF wFE_MenuChoice         EQU $c989 ; option chosen in a menu (3 = Are you sure?)
 DEF wFE_GridMoves          EQU $c98a ; (4 bytes) item reached by up, down, left and right ($ff = none): Sticker Book and Make Flag keyboard
-DEF wFE_GridCursor         EQU $c98e ; (2 bytes) cursor sprite position (y, x)
-DEF wFE_GridCursorSize     EQU $c990 ; (2 bytes) cursor's height and width
+DEF wFE_GridCursor         EQU $c98e ; (2 bytes) cursor sprite position (x, y)
+DEF wFE_GridCursorSize     EQU $c990 ; (2 bytes) cursor's width and height
 DEF wFE_Sticker            EQU $c992 ; sticker selected
 DEF wFE_StickerSlot        EQU $c993 ; slot of the selected sticker on the page
 DEF wFE_MenuCursor         EQU $c998 ; highlighted option of a menu or yes/no box
@@ -202,8 +202,8 @@ DEF wFE_VBlankTimer        EQU $c9e5 ; (2 bytes) frames counted down by the VBla
 DEF wFE_Letter             EQU $c9e7 ; letter shown in Alphabet (0-$33)
 DEF wFE_PrinterInitPacket  EQU $c9e8 ; (10 bytes) Game Boy Printer packets, built by FE_Printer_InitPackets
 DEF wFE_PrinterPrintPacket EQU $c9f2 ; (14 bytes) 
-DEF wFE_PrinterStatusPacket EQU $ca00 ; (10 bytes) 
-DEF wFE_PrinterDataHeader  EQU $ca0a ; (10 bytes) header of a data packet
+DEF wFE_PrinterEmptyDataPacket EQU $ca00 ; (10 bytes) data packet of length 0: end of the picture
+DEF wFE_PrinterDataHeader  EQU $ca0a ; (10 bytes) header of a data packet; starts out as the status request
 DEF wFE_PrinterData        EQU $ca14 ; (640 bytes) 640 bytes of tile data for one data packet
 DEF wFE_PrinterStatus      EQU $cc9e ; (2 bytes) the two status bytes the printer answered
 DEF wFE_PrinterBusy        EQU $cca0 ; set while a packet is being sent
@@ -279,7 +279,7 @@ DEF wCranky_TargetsUp      EQU $cbe3 ; bit per target standing
 DEF wCranky_AmmoTile       EQU $cbe4 ; first tile of the ammunition icon
 DEF wCranky_Result         EQU $cbe5 ; value returned to the menus when the game ends
 DEF wCranky_BuddyCounts    EQU $cbe6 ; (2 bytes) Buddies Beware: buddies spawned
-DEF wCranky_Wanted         EQU $cbe8 ; (11 bytes) Wanted: the suspect, poster and spawn state
+DEF wCranky_Wanted         EQU $cbe8 ; (12 bytes) Wanted: the suspect, poster and spawn state
 DEF wCranky_WantedRange    EQU $cbf4 ; Wanted: how many kinds the random suspects are picked from
 DEF wCranky_CrosshairBlink EQU $cbf5 ; frames the crosshair blinks after a hit
 DEF wCranky_ScreenBuffer   EQU $d000 ; (2048 bytes) WRAMX: background being built
@@ -326,7 +326,6 @@ DEF wFishing_TileBufferHalf EQU $c8a4 ; which half of the sprite tile buffer is 
 DEF wFishing_PauseCursor   EQU $c8a5 ; pause menu option (CONTINUE, QUIT?)
 DEF wFishing_PauseConfirm  EQU $c8a6 ; QUIT? answer
 DEF wFishing_PartnerPaused EQU $c8a9 ; the other player has paused
-DEF wFishing_SamplePlaying EQU $c8aa ; set after Fishing_PlaySample starts a speech sample, cleared when it ends
 DEF wFishing_BGRGB         EQU $c9a0 ; (96 bytes) BG palettes as R, G, B bytes, for fades (Fishing_UnpackPalettes)
 DEF wFishing_LinkBuffer    EQU $ca00 ; (256 bytes) bytes received from the other Game Boy, stored by frame number (wFishing_LinkFrameOut)
 DEF wFishing_BGPalettes    EQU $d800 ; (128 bytes) palettes a fade goes to: BG, then OBJ at $d880
@@ -342,25 +341,25 @@ DEF wFishing_RodX          EQU $d96d ; tip of the rod
 DEF wFishing_RodY          EQU $d96e
 DEF wFishing_HookX         EQU $d96f
 DEF wFishing_HookY         EQU $d970
-DEF wFishing_HookTargetX   EQU $d971 ; where the line is reeled in to
+DEF wFishing_HookTargetX   EQU $d971 ; x of the rod's tip: 10 pixels beside wFishing_RodX
 DEF wFishing_HookXSpeed    EQU $d972 ; (2 bytes) 
 DEF wFishing_HookYSpeed    EQU $d974 ; (2 bytes) 
-DEF wFishing_Reeling       EQU $d976 ; set while the hook is reeled in
-DEF wFishing_HookInWater   EQU $d977
+DEF wFishing_Reeling       EQU $d976 ; 1 while the hook moves left towards wFishing_HookTargetX, 0 right
+DEF wFishing_HookInWater   EQU $d977 ; 1 while the hook goes up, 0 down
 DEF wFishing_HookState     EQU $d978 ; 0 while the hook rides on the rod, 1 once the line is cast and the hook moves on its own
-DEF hFishing_Scroll        EQU $d979 ; (9 bytes) scroll positions and speeds of the water layers (Fishing_InitScroll)
-DEF wFishing_FunkyAnim     EQU $d982 ; (12 bytes) Funky's animation (Fishing_SetAnim): +8 x, +$a y
-DEF wFishing_RodAnim       EQU $d98e ; (12 bytes) the rod's animation
+DEF wFishing_Scroll        EQU $d979 ; (9 bytes) scroll positions and speeds of the water (Fishing_InitScroll; in HRAM in the retail game)
+DEF wFishing_KongAnim      EQU $d982 ; (12 bytes) Donkey Kong's animation (Fishing_SetAnim): +8 x, +$a y
+DEF wFishing_EnguardeAnim  EQU $d98e ; (12 bytes) the animation of Enguarde, whom he rides
 DEF wFishing_HookAnim      EQU $d99a ; (12 bytes) the hook's animation
 DEF wFishing_RodMove       EQU $d9a6 ; (2 bytes) a word Fishing_MoveRod moves the rod by while it is nonzero
-DEF wFishing_RodRaised     EQU $d9a8 ; 1 while the rod shows its raised animation (8), 0 with its resting one (9)
+DEF wFishing_FacingLeft    EQU $d9a8 ; 1 while they face left (animations $0c and 8), 0 right ($0d and 9)
 DEF wFishing_RandomState   EQU $d9a9 ; (3 bytes) Fishing_RandomRange's state
 DEF wFishing_JoyHeld       EQU $ddab ; buttons held (Fishing_ReadJoypad)
 DEF wFishing_JoyPressed    EQU $ddac ; buttons newly pressed
 DEF wFishing_Unused_dd73   EQU $ddaf ; (2 bytes) cleared by Fishing_Init, never read
 DEF wFishing_LinkPacketIn  EQU $ddb1 ; set when a packet has arrived
 DEF wFishing_PauseFade     EQU $ddb3
-DEF wFishing_PauseTextPos  EQU $ddb4 ; (2 bytes) 
+DEF wFishing_PauseTextPos  EQU $ddb4 ; (2 bytes) object palettes of the pause text: 7, and 6 for the option chosen
 DEF wFishing_Unused_ded3   EQU $ddb6 ; (2 bytes) set by Fishing_InitPause, never read
 DEF wFishing_ClockOn       EQU $ddb8 ; time limit in use; only ever cleared, so Fishing_CountDownClock never runs
 DEF wFishing_ClockFrames   EQU $ddb9 ; (2 bytes) frames left
@@ -395,7 +394,7 @@ DEF hFishing_RuntimeTemp   EQU $ffd1
 DEF hFishing_OAMPos        EQU $ffd2 ; (2 bytes) next free entry in wFishing_OAMBuffer
 DEF hFishing_TileCount     EQU $ffd4 ; sprite tiles to stream this frame
 DEF hFishing_TileBufferPos EQU $ffd5 ; (2 bytes) next free byte in the sprite tile buffer ($d000)
-DEF hFishing_SavedSP       EQU $ffd7 ; (2 bytes) stack pointer at Fishing_Start, restored by Fishing_RestartMainLoop
+DEF hFishing_SavedSP       EQU $ffd7 ; (2 bytes) stack pointer at Fishing_Start, restored by Fishing_Quit
 DEF hFishing_Language      EQU $ffda ; c given to Fishing_Start
 
 ; The Hi-Score screen (bank $55; it also uses Funky's Fishing's HRAM, joypad and palettes)

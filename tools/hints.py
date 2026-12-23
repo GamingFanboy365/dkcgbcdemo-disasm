@@ -102,7 +102,7 @@ NAMES = {
     (0xF1, 0x48B3): "FE_LoadRing",           # ring [$c96e] from the table at $F1:67BF
     (0xF1, 0x4DA6): "FE_DrawRingLabel",      # label id [$c967 + cursor], (sheet, row) from text table 0
     # Crosshair Cranky (bank $FE)
-    (0xFE, 0x4067): "CrankyModeToGame_Unused",  # older remap table {3,4,1,2,0,5}; nothing calls it
+    (0xFE, 0x4067): "CrankyModeToGame",      # [wCranky_Game] = {3,4,1,2,0,5}[[wCranky_Game]]; retail keeps this order in a routine nothing calls ($FE:40AE)
 }
 
 # Generated source files that have been edited by hand and must not be
@@ -249,10 +249,11 @@ WORLD_MAP_DATA_BANK = 0x05
 # the bank in a and jump here; it switches banks and returns into the target.
 FARJUMP_STACK = [0x3FDC]
 
-# Far jump of the program in banks $50+: its runtime (copied from $51:42f4
-# to $cb00) jumps through $cb99 with the bank in a and the target pushed
-# last (return address, bank and the cleanup routine $cba7 pushed before).
-FARJUMP_HL_STACK = []
+# Far jump of the program in banks $50+: its runtime (copied from $51:42c2
+# to $cb00) jumps through $cb9a with the bank in a and the target pushed
+# last (return address, bank and the cleanup routine $cba8 pushed before).
+# $cb99 and $cba7 in the retail game.
+FARJUMP_HL_STACK = [0xCB9A]
 
 # Funky's Fishing (bank $51), loaded by Fishing_LoadTiles (tiles, HDMA) and
 # Fishing_LoadScreen (palettes, screens, box). Tile pieces: (start, tiles,
@@ -326,12 +327,24 @@ EXTRA_TILES = [
     (0x07, 0x6000, 12, "title screen sprite tiles (copied to VRAM $81c0)"),
     (0x08, 0x7800, 128, "animal buddy icons (Rambi, Expresso, Enguarde, Winky), 8x16 sprites"),
     (0xF2, 0x53A0, 256, "front-end tiles after the letter piece records; no user found yet"),
-    (0xF1, 0x6C30, 9, "front-end tiles copied to VRAM $8e60 (Func_f1_54xx)"),
-    (0xF1, 0x6730, 80, "front-end sprite words (8x16); loader not found yet"),
+    (0xF1, 0x6C30, 10, "digits 1-5 (8x16) of the save slots and the TITLE option, copied to VRAM $8e60 (LoadLanguageWordTiles)"),
+    (0xF1, 0x6730, 80, "ON and OFF in five languages, 16 tiles each (8x16; LoadLanguageWordTiles)"),
     # the strip runs on from BGTiles_1b_4000 ($5fd0); WorldMap_LoadSignTiles copies a
     # 20-tile window of it to VRAM $8200, picked by [$c607] (WorldMapTileSources)
     (0x1B, 0x6000, 79, "world map animated tiles (rest of the $5fd0 strip)"),
     (0x31, 0x5CA0, 62, "sparkle sprite tiles (8x16) after the last frame tiles; no frame points here"),
+    # the KREDITS captions' frame headers only cover the first 10 tiles of each word
+    (0x37, 0x5AC0, 2, "rest of the KREDITS caption \"Kredits\" (8x16 sprites)"),
+    (0x37, 0x5B80, 6, "rest of the KREDITS caption \"Karacters\" (8x16 sprites)"),
+    (0x37, 0x5C80, 2, "rest of the KREDITS caption \"Koding\" (8x16 sprites)"),
+    (0x37, 0x5D40, 4, "rest of the KREDITS caption \"Kolouring\" (8x16 sprites)"),
+    (0x37, 0x5E20, 10, "rest of the KREDITS caption \"Kommander\" (8x16 sprites)"),
+    (0x37, 0x5F60, 6, "rest of the KREDITS caption \"Koncept\" (8x16 sprites)"),
+    (0x37, 0x6060, 2, "rest of the KREDITS caption \"Klap Trap\" (8x16 sprites)"),
+    (0x37, 0x6120, 2, "rest of the KREDITS caption \"Klump\" (8x16 sprites)"),
+    (0x37, 0x61E0, 8, "rest of the KREDITS caption \"King K.Rool\" (8x16 sprites)"),
+    (0x37, 0x6440, 8, "rest of the KREDITS caption \"The End?\" (8x16 sprites)"),
+    (0xF7, 0x7F60, 4, "cursor corner and arrow (FE_LoadStickerFrameTile, FE_LoadMenuFrameTiles)"),
 ]
 
 # Front-end text in bank $ff that the text tables don't reach: per language
@@ -365,11 +378,29 @@ FE_RAM_NAMES = {
     0xFF87: "FE_OAMDMA",         # (HRAM)
 }
 
-# Funky's Fishing's runtime (FishingRuntime, $51:42F4 copied to $CB00): entry
-# points it calls in RAM, used in banks $50-$56
-FISHING_RAM_NAMES = {}  # not located in the demo yet
+# Funky's Fishing's runtime (FishingRuntime, $51:42C2 copied to $CB00; $51:42F4
+# in the retail game): entry points it calls in RAM, used in banks $50-$52.
+# Retail's has four more routines, for sounds: Fishing_PlaySample, _PlaySong,
+# _VBlank and _STATSample.
+FISHING_RAM_NAMES = {
+    0xCB00: "Fishing_SerialHandler",     # link play: exchanges 16-byte packets ($44/$66/$bb)
+    0xCB9A: "Fishing_FarJump",           # bank a; ret jumps to the target pushed last
+    0xCBA8: "Fishing_FarReturn",         # pushed before a far jump: restores the caller's bank
+    0xCBB3: "Fishing_FarReturnKeepFlags",  # no user found
+    0xCBCC: "Fishing_CopyBytes",         # bc bytes de -> hl
+    0xCBD5: "Fishing_CopyBytesShort",    # b bytes
+    0xCBDC: "Fishing_FillBytes",         # de bytes of b; no user found
+    0xCBE4: "Fishing_FillBytesShort",    # d bytes of b
+    0xCBEA: "Fishing_LinkStoreReceived",
+    0xCC00: "Fishing_LinkSendNext",
+    0xCC22: "Fishing_Quit",              # resets the stack, on to Fishing_QuitGame ($50:415F); retail restarts the one-player game here
+    0xCC33: "Fishing_ReadSine",          # bc = entry bc of FishingSineTable ($50:60B1); Fishing_ReadWordTable51 in the retail game
+    0xCC4F: "Fishing_STATScroll",        # scroll split: the water below line $2b, back to 0 at $3f
+}
 
 RAM_CODE = [
+    # Fishing_InstallRuntime copies $16d bytes; the byte after them is padding
+    (0x51, 0x42C2, 0x16D, 0xCB00, FISHING_BANKS, (0xCBB3, 0xCBDC, 0xCC4F), "=FishingRuntime"),
     (0xF1, 0x5434, 65, 0xCCBC, FE_BANKS, (), None),
     (0xF1, 0x5475, 8, 0xCCFD, FE_BANKS, (), None),
     (0xF1, 0x547D, 64, 0xCD05, FE_BANKS, (), None),

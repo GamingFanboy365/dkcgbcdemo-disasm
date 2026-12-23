@@ -423,7 +423,7 @@ Shop_Input::
 	jr .loop
 
 
-ObjInit_0f_4302::
+ObjInit_Shop_FlyAwayTimer_1::
 	obj_byte OBJ_BANK, BANK(Shop_FlyAwayTimer)
 	obj_word OBJ_HANDLER, Shop_FlyAwayTimer
 	obj_word OBJ_YVEL, $f900
@@ -434,13 +434,13 @@ ObjInit_0f_4302::
 	obj_end
 
 ObjInit_Shop_FlyAwayTimer_2::
-	obj_include ObjInit_0f_4302
+	obj_include ObjInit_Shop_FlyAwayTimer_1
 	obj_word OBJ_XVEL, $00cc
 	obj_byte OBJ_VAR_2E, $23
 	obj_end
 
 ObjInit_Shop_FlyAwayTimer_3::
-	obj_include ObjInit_0f_4302
+	obj_include ObjInit_Shop_FlyAwayTimer_1
 	obj_word OBJ_XVEL, $01cb
 	obj_byte OBJ_VAR_2E, $27
 	obj_end
@@ -466,14 +466,14 @@ Shop_SetKongAnim::
 	ld [hl], e
 	inc l
 	ld [hl], d
-	ld hl, ObjInit_0f_4355
+	ld hl, ObjInit_Shop_LeaveTimer
 	call ApplyObjInit
 .continue:
 	call AnimateObject
 	jp RunObjects.else
 
 
-ObjInit_0f_4355::
+ObjInit_Shop_LeaveTimer::
 	obj_byte OBJ_BANK, BANK(Shop_LeaveTimer)
 	obj_word OBJ_HANDLER, Shop_LeaveTimer
 	obj_byte OBJ_ANIM_FLAGS, $81

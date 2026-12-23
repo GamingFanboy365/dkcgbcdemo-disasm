@@ -82,7 +82,7 @@ FE_Main::
 	ldh [rSVBK], a
 	ld a, [wFE_EntryMode]
 	cp $01
-	jp z, FE_ClearBGMap9C00_Loop.show
+	jp z, FE_LanguageSelect
 	ld a, [wFE_EntryMode]
 	cp $02
 	jp z, .else
@@ -234,7 +234,7 @@ FE_CrankyGameOver::
 
 
 FE_LoadGradientColours::
-	ld hl, $6280
+	ld hl, GradientPalettes
 	ld bc, wFE_GradientColours
 	ld d, $50
 .loop:
@@ -891,7 +891,7 @@ FE_GetRingItemPosition::
 	add a, a
 	ld c, a
 	ld b, $00
-	ld hl, $630e
+	ld hl, RingAngleLists
 	add hl, bc
 	ld a, [hli]
 	ld h, [hl]
@@ -924,7 +924,7 @@ FE_GetRingItemPosition::
 	ld a, [wFE_RingSize]
 	cp $04
 	jr nz, .else
-	ld bc, $63de
+	ld bc, RingCircle_4Items
 	add hl, bc
 	ld a, $50
 	sub [hl]
@@ -936,7 +936,7 @@ FE_GetRingItemPosition::
 	ret
 
 .else:
-	ld bc, $6328
+	ld bc, RingCircle
 	add hl, bc
 	ld a, $50
 	sub [hl]
@@ -1023,7 +1023,7 @@ FE_TurnRingRight::
 	add a, a
 	ld c, a
 	ld b, $00
-	ld hl, $630e
+	ld hl, RingAngleLists
 	add hl, bc
 	ld a, [hli]
 	ld h, [hl]
@@ -1066,7 +1066,7 @@ FE_TurnRingRight::
 FE_IsRingItemHidden::
 	ld d, $00
 	ld a, [wFE_Ring]
-	ld hl, $6490
+	ld hl, RingRules
 	add a, l
 	ld l, a
 	jr nc, .skip_4799
@@ -1078,7 +1078,7 @@ FE_IsRingItemHidden::
 	ld b, a
 	add a, a
 	add a, b
-	ld hl, $47a9
+	ld hl, FE_RingRule_SaveFiles
 	add a, l
 	ld l, a
 	jr nc, .skip_47a8
@@ -1086,7 +1086,100 @@ FE_IsRingItemHidden::
 .skip_47a8:
 	jp hl
 
-	INCBIN "baserom.gbc", $3c47a9, $007d ; $47a9
+
+FE_RingRule_SaveFiles::
+	jp FE_HideCopyErase
+
+
+FE_RingRule_UsedFilesOnly::
+	jp FE_HideUnusedFile
+
+
+FE_RingRule_EmptyFilesOnly::
+	jp FE_HideUsedFile
+
+
+FE_HideCopyErase::
+	ld a, [wFE_RingItem]
+	cp $04
+	jr z, .check_files
+	cp $03
+	jr z, .count_files
+	ret
+
+.count_files:
+	ld a, [wFileSummaries + 1]
+	and $80
+	rlca
+	ld b, a
+	ld a, [wFileSummaries + 5]
+	and $80
+	rlca
+	add a, b
+	ld b, a
+	ld a, [wFileSummaries + 9]
+	and $80
+	rlca
+	add a, b
+	or a
+	jr z, FE_HideItem
+	ld a, [wFileSummaries + 1]
+	bit 7, a
+	ret z
+	ld a, [wFileSummaries + 5]
+	bit 7, a
+	ret z
+	ld a, [wFileSummaries + 9]
+	bit 7, a
+	ret z
+	jr FE_HideItem
+
+.check_files:
+	ld a, [wFileSummaries + 1]
+	bit 7, a
+	ret nz
+	ld a, [wFileSummaries + 5]
+	bit 7, a
+	ret nz
+	ld a, [wFileSummaries + 9]
+	bit 7, a
+	ret nz
+
+FE_HideItem::
+	ld d, $01
+	ret
+
+
+FE_HideUnusedFile::
+	ld a, [wFE_RingItem]
+	add a, a
+	add a, a
+	ld hl, wFileSummaries + 1
+	add a, l
+	ld l, a
+	jr nc, .skip
+	inc h
+.skip:
+	ld a, [hl]
+	bit 7, a
+	ret nz
+	jr FE_HideItem
+
+
+FE_HideUsedFile::
+	ld a, [wFE_RingItem]
+	add a, a
+	add a, a
+	ld hl, wFileSummaries + 1
+	add a, l
+	ld l, a
+	jr nc, .skip
+	inc h
+.skip:
+	ld a, [hl]
+	bit 7, a
+	ret z
+	jr FE_HideItem
 
 
 FE_TurnRingLeft::
@@ -1100,7 +1193,7 @@ FE_TurnRingLeft::
 	add a, a
 	ld c, a
 	ld b, $00
-	ld hl, $630e
+	ld hl, RingAngleLists
 	add hl, bc
 	ld a, [hli]
 	ld h, [hl]
@@ -1179,7 +1272,7 @@ FE_LoadRing::
 	add a, a
 	ld c, a
 	ld b, $00
-	ld hl, $64a5
+	ld hl, RingTable
 	add hl, bc
 	ld a, [hli]
 	ld h, [hl]
@@ -1317,7 +1410,7 @@ FE_SelectRingItem::
 	ret
 
 .loop:
-	ld hl, $66e0
+	ld hl, OptionVariables
 	add a, a
 	ld c, a
 	ld b, $00
@@ -1342,7 +1435,7 @@ FE_SelectRingItem::
 	res 4, a
 	cp $03
 	jr z, .loop
-	ld hl, $66e0
+	ld hl, OptionVariables
 	add a, a
 	ld c, a
 	ld b, $00
@@ -1402,7 +1495,7 @@ FE_BackToParentRing::
 	ld b, a
 	ld a, [wFE_RingSize]
 	add a, a
-	ld hl, $630e
+	ld hl, RingAngleLists
 	add a, l
 	ld l, a
 	jr nc, .skip
@@ -1447,8 +1540,8 @@ FE_Action_ViewItems::
 FE_Action_None::
 	ret
 
-	db $00, $00
-
+.jp_table_pad:
+	db $00, $00 ; pads the ret entry above to 3 bytes
 
 FE_Action_MakeFlag::
 	jp FE_MakeFlag_Start
@@ -1492,8 +1585,8 @@ FE_Action_HiScore::
 
 FE_SoundTest::
 	xor a
-	ld [wFE_SoundTestSong], a
-	call FE_SoundTest_DrawNumber
+	ld [wFE_SoundTestEffect], a
+	call FE_SoundTest_Play
 .loop_4ac2:
 	ld a, BANK(FE_ReadJoypadPressed)
 	ld hl, FE_ReadJoypadPressed
@@ -1502,7 +1595,7 @@ FE_SoundTest::
 	bit 1, a
 	ret nz
 	bit 0, a
-	call nz, FE_SoundTest_DrawNumber
+	call nz, FE_SoundTest_Play
 	ldh a, [hFE_JoyInput]
 	bit 4, a
 	call nz, FE_SoundTest_Next
@@ -1518,10 +1611,10 @@ FE_SoundTest::
 	jr .loop_4ac2
 
 
-FE_SoundTest_DrawNumber::
-	ld a, [wFE_SoundTestSong]
+FE_SoundTest_Play::
+	ld a, [wFE_SoundTestEffect]
 	add a, a
-	ld hl, $6cd0
+	ld hl, SoundTestEffects
 	add a, l
 	ld l, a
 	jr nc, .skip
@@ -1546,26 +1639,26 @@ FE_SoundTest_DrawNumber::
 
 
 FE_SoundTest_Previous::
-	ld a, [wFE_SoundTestSong]
+	ld a, [wFE_SoundTestEffect]
 	dec a
 	cp $ff
 	jr nz, .skip
 	ld a, $47
 .skip:
-	ld [wFE_SoundTestSong], a
-	call FE_SoundTest_DrawNumber
+	ld [wFE_SoundTestEffect], a
+	call FE_SoundTest_Play
 	ret
 
 
 FE_SoundTest_Next::
-	ld a, [wFE_SoundTestSong]
+	ld a, [wFE_SoundTestEffect]
 	inc a
 	cp $48
 	jr nz, .skip
 	xor a
 .skip:
-	ld [wFE_SoundTestSong], a
-	call FE_SoundTest_DrawNumber
+	ld [wFE_SoundTestEffect], a
+	call FE_SoundTest_Play
 	ret
 
 
@@ -2373,7 +2466,7 @@ FE_DrawRingExtras::
 	jr nz, .else_509f
 	ld a, $02
 	ldh [rSVBK], a
-	ld hl, $6701
+	ld hl, SaveDigitColumns
 	ld a, [wFE_Language]
 	ld c, a
 	ld b, $00
@@ -2405,7 +2498,7 @@ FE_DrawRingExtras::
 	add a, a
 	ld c, a
 	ld b, $00
-	ld hl, $66e8
+	ld hl, OptionLabelColumns
 	add hl, bc
 	ld a, [hli]
 	ld e, a
@@ -2460,7 +2553,7 @@ FE_DrawRingExtras::
 .else_50f1:
 	ld a, $02
 	ldh [rSVBK], a
-	ld hl, $6710
+	ld hl, OptionColumns_Title
 	ld a, [wFE_Language]
 	ld c, a
 	ld b, $00
@@ -2487,7 +2580,7 @@ LoadLanguageWordTiles::
 	add a, a
 	ld c, a
 	ld b, $00
-	ld hl, $6715
+	ld hl, LanguageWordTiles
 	add hl, bc
 	ld a, [hli]
 	ld h, [hl]
@@ -2504,7 +2597,7 @@ LoadLanguageWordTiles::
 	jr nz, .loop
 	ld a, $f1
 	call $c8cd
-	ld hl, $6c30
+	ld hl, BGTiles_LanguageWordTiles_2
 	ld bc, $8e60
 	ld d, $09
 	ldh a, [hFE_ROMBank]
@@ -3817,7 +3910,7 @@ FE_ViewItems_SetUpPage::
 	add a, a
 	ld c, a
 	ld b, $00
-	ld hl, $647a
+	ld hl, ViewItemsPages
 	add hl, bc
 	ld a, [hli]
 	ld h, [hl]
@@ -3851,7 +3944,7 @@ FE_ViewItems_SetUpPage::
 	ld a, $04
 	ldh [hFE_Scratch2 + 1], a
 	ld a, $05
-	ld bc, $6470
+	ld bc, ViewItemsPositions
 .loop_5982:
 	push af
 	ld a, [hli]
@@ -3876,7 +3969,7 @@ FE_ViewItems_SetUpPage::
 	pop af
 	dec a
 	jr nz, .loop_5982
-	ld hl, $6470
+	ld hl, ViewItemsPositions
 	ld de, wFE_GradientRGBTarget + $78
 	ld a, $05
 .loop_59ab:
@@ -3938,32 +4031,35 @@ FE_Printer_InitPackets::
 	call FE_CopyBytes_F1
 	ld hl, wFE_PrinterInitPacket
 	call FE_Printer_InitInitPacket
-	ld hl, wFE_PrinterStatusPacket
-	call FE_Printer_InitStatusPacket
-	ld hl, wFE_PrinterDataHeader
+	ld hl, wFE_PrinterEmptyDataPacket
 	call FE_Printer_InitEmptyDataPacket
+	ld hl, wFE_PrinterDataHeader
+	call FE_Printer_InitStatusPacket
 	ret
 
-	INCBIN "baserom.gbc", $3c5a26, $001e ; $5a26
 
+PrinterPacketTemplates::
+	db $88, $33, $01, $00, $00, $00, $01, $00, $00, $00 ; initialise: copied to wFE_PrinterInitPacket
+	db $88, $33, $04, $00, $00, $00, $04, $00, $00, $00 ; data, length 0: copied to wFE_PrinterEmptyDataPacket
+	db $88, $33, $0f, $00, $00, $00, $0f, $00, $00, $00 ; status request: copied to wFE_PrinterDataHeader
 
 FE_Printer_InitInitPacket::
 	ld bc, $000a
-	ld de, $5a26
+	ld de, PrinterPacketTemplates
 	ld hl, wFE_PrinterInitPacket
 	call FE_CopyBytes_F1
 	ret
 
 
-FE_Printer_InitStatusPacket::
+FE_Printer_InitEmptyDataPacket::
 	ld bc, $000a
 	ld de, $5a30
-	ld hl, wFE_PrinterStatusPacket
+	ld hl, wFE_PrinterEmptyDataPacket
 	call FE_CopyBytes_F1
 	ret
 
 
-FE_Printer_InitEmptyDataPacket::
+FE_Printer_InitStatusPacket::
 	ld bc, $000a
 	ld de, $5a3a
 	ld hl, wFE_PrinterDataHeader
@@ -4246,7 +4342,7 @@ FE_Printer_SendEmptyData::
 	ld bc, $5208
 	call FE_DelayLoop
 	ld bc, $000a
-	ld hl, wFE_PrinterStatusPacket
+	ld hl, wFE_PrinterEmptyDataPacket
 	call FE_Printer_SendPacket
 	ret
 
@@ -5024,7 +5120,7 @@ FE_PrintStickerPage::
 	ld b, $00
 	sla c
 	rl b
-	ld hl, $626c
+	ld hl, PrintPages
 	add hl, bc
 	ld a, [hli]
 	ld h, [hl]
@@ -5087,7 +5183,7 @@ FE_PrintStickerPage::
 	or a
 	jr z, .else
 	ld bc, $0000
-	ld hl, $61b4
+	ld hl, PrintPageDelays
 	add hl, bc
 	ld b, [hl]
 	call FE_SetVBlankTimer
@@ -5157,7 +5253,7 @@ FE_SetPrintDarkness::
 .done:
 	ld c, b
 	ld b, $00
-	ld hl, $61b1
+	ld hl, PrintDarknessLevels
 	add hl, bc
 	ld a, [hl]
 	ld [wFE_PrintDarkness], a
@@ -5217,8 +5313,357 @@ FE_Printer_ShowError::
 	ld [wFE_PrinterErrorText + 1], a
 	ret
 
-	INCBIN "baserom.gbc", $3c61b1, $02f4 ; $61b1
 
+PrintDarknessLevels::
+	db $68, $34, $00 ; by the darkness picked in the menu
+
+PrintPageDelays::
+	db $10, $10, $10, $10, $10, $10, $10, $10, $10, $10, $10, $10 ; FE_PrintStickerPage always reads the first
+	db $10, $10, $10, $10, $10, $10, $10, $10, $10, $10, $10, $10
+
+PrintPage_0::
+	db 18, 1, $14 ; rows of tiles, sheets, margins
+	db $08, 0 ; picture; 0: print its tiles in order, 1: through its tile map
+	db 0 ; 1: another picture follows
+	dw 0
+	db $80, $07 ; not read
+
+PrintPage_1::
+	db 18, 1, $10 ; rows of tiles, sheets, margins
+	db $09, 0 ; picture; 0: print its tiles in order, 1: through its tile map
+	db 1 ; 1: another picture follows
+	dw PrintPage_1_2
+	db $80, $07 ; not read
+
+PrintPage_1_2::
+	db 8, 1, $04 ; rows of tiles, sheets, margins
+	db $3f, 0 ; picture; 0: print its tiles in order, 1: through its tile map
+	db 0 ; 1: another picture follows
+	dw 0
+	db $00, $fb ; not read
+
+PrintPage_2::
+	db 18, 1, $10 ; rows of tiles, sheets, margins
+	db $0a, 0 ; picture; 0: print its tiles in order, 1: through its tile map
+	db 1 ; 1: another picture follows
+	dw PrintPage_2_2
+	db $80, $07 ; not read
+
+PrintPage_2_2::
+	db 8, 1, $04 ; rows of tiles, sheets, margins
+	db $40, 0 ; picture; 0: print its tiles in order, 1: through its tile map
+	db 0 ; 1: another picture follows
+	dw 0
+	db $00, $fb ; not read
+
+PrintPage_3::
+	db 18, 1, $14 ; rows of tiles, sheets, margins
+	db $0b, 1 ; picture; 0: print its tiles in order, 1: through its tile map
+	db 0 ; 1: another picture follows
+	dw 0
+	db $80, $07 ; not read
+
+PrintPage_4::
+	db 18, 1, $14 ; rows of tiles, sheets, margins
+	db $0c, 1 ; picture; 0: print its tiles in order, 1: through its tile map
+	db 0 ; 1: another picture follows
+	dw 0
+	db $80, $07 ; not read
+
+PrintPage_5::
+	db 18, 1, $14 ; rows of tiles, sheets, margins
+	db $0d, 1 ; picture; 0: print its tiles in order, 1: through its tile map
+	db 0 ; 1: another picture follows
+	dw 0
+	db $80, $07 ; not read
+
+PrintPage_6::
+	db 18, 1, $10 ; rows of tiles, sheets, margins
+	db $0e, 0 ; picture; 0: print its tiles in order, 1: through its tile map
+	db 1 ; 1: another picture follows
+	dw PrintPage_6_2
+	db $80, $07 ; not read
+
+PrintPage_6_2::
+	db 8, 1, $04 ; rows of tiles, sheets, margins
+	db $44, 0 ; picture; 0: print its tiles in order, 1: through its tile map
+	db 0 ; 1: another picture follows
+	dw 0
+	db $00, $fb ; not read
+
+PrintPage_7::
+	db 18, 1, $10 ; rows of tiles, sheets, margins
+	db $0f, 0 ; picture; 0: print its tiles in order, 1: through its tile map
+	db 1 ; 1: another picture follows
+	dw PrintPage_7_2
+	db $80, $07 ; not read
+
+PrintPage_7_2::
+	db 8, 1, $04 ; rows of tiles, sheets, margins
+	db $45, 0 ; picture; 0: print its tiles in order, 1: through its tile map
+	db 0 ; 1: another picture follows
+	dw 0
+	db $00, $fb ; not read
+
+PrintPage_8::
+	db 18, 1, $10 ; rows of tiles, sheets, margins
+	db $10, 0 ; picture; 0: print its tiles in order, 1: through its tile map
+	db 1 ; 1: another picture follows
+	dw PrintPage_8_2
+	db $80, $07 ; not read
+
+PrintPage_8_2::
+	db 4, 1, $04 ; rows of tiles, sheets, margins
+	db $46, 0 ; picture; 0: print its tiles in order, 1: through its tile map
+	db 0 ; 1: another picture follows
+	dw 0
+	db $00, $f6 ; not read
+
+PrintPage_9::
+	db 18, 1, $10 ; rows of tiles, sheets, margins
+	db $11, 0 ; picture; 0: print its tiles in order, 1: through its tile map
+	db 1 ; 1: another picture follows
+	dw PrintPage_9_2
+	db $80, $07 ; not read
+
+PrintPage_9_2::
+	db 10, 1, $04 ; rows of tiles, sheets, margins
+	db $47, 0 ; picture; 0: print its tiles in order, 1: through its tile map
+	db 0 ; 1: another picture follows
+	dw 0
+	db $80, $fd ; not read
+
+PrintPages::
+	dw PrintPage_0, PrintPage_1, PrintPage_2, PrintPage_3, PrintPage_4 ; by StickerBytes_PrintMenu
+	dw PrintPage_5, PrintPage_6, PrintPage_7, PrintPage_8, PrintPage_9
+
+GradientPalettes::
+	rgb 31, 14,  0,  31, 14,  0,  31, 15,  0,  31, 15,  0
+	rgb 31, 16,  0,  31, 16,  0,  31, 17,  0,  31, 17,  0
+	rgb 31, 18,  1,  31, 18,  1,  31, 19,  1,  31, 19,  1
+	rgb 31, 20,  1,  31, 20,  1,  31, 21,  1,  31, 21,  1
+	rgb 31, 22,  2,  31, 22,  2,  31, 23,  2,  31, 23,  2
+	rgb 31, 24,  2,  31, 24,  2,  31, 25,  2,  31, 25,  2
+	rgb 31, 26,  3,  31, 26,  3,  31, 27,  3,  31, 27,  3
+	rgb 31, 28,  3,  31, 28,  3,  31, 29,  3,  31, 29,  3
+	rgb 31, 30,  4,  31, 30,  4,  31, 31,  4,  31, 31,  4
+	rgb 31, 31,  4,  31, 31,  4,  31, 31,  4,   0,  0,  0
+
+FrontEndObjPalettesRest::
+	db $30, $03, $0c, $02, $00, $00, $00, $00
+	db $bd, $2d, $1f, $2b, $ff, $7f, $00, $00
+	db $4a, $29, $94, $52, $ff, $7f, $00, $00
+	db $3f, $02, $ff, $03, $ff, $7f, $8c, $39
+	db $42, $7c, $12, $7f, $ff, $7f, $00, $00
+	db $ff, $7f, $ff, $7f, $00, $7c, $00, $00
+	db $00, $00, $1f, $00, $ff, $03, $00, $00
+	db $00, $3c, $00, $3c, $00, $3c
+
+RingAngleLists::
+	dw 0, 0, RingAngles_2, RingAngles_3, RingAngles_4, RingAngles_5 ; by ring item count
+
+RingAngles_5::
+	db 0, 18, 36, 54, 72
+
+RingAngles_4::
+	db 0, 18, 36, 54
+
+RingAngles_3::
+	db 0, 30, 60
+
+RingAngles_2::
+	db 0, 45
+
+RingCircle::
+	db 0, 48 ; x, y
+	db 3, 47
+	db 6, 47
+	db 9, 46
+	db 13, 46
+	db 16, 45
+	db 19, 43
+	db 22, 42
+	db 25, 40
+	db 28, 38
+	db 30, 36
+	db 33, 34
+	db 35, 32
+	db 37, 29
+	db 39, 26
+	db 41, 24
+	db 43, 21
+	db 44, 17
+	db 45, 14
+	db 46, 11
+	db 47, 8
+	db 47, 5
+	db 47, 1
+	db 47, -1
+	db 47, -5
+	db 47, -8
+	db 46, -11
+	db 45, -14
+	db 44, -17
+	db 43, -21
+	db 41, -23
+	db 39, -26
+	db 37, -29
+	db 35, -32
+	db 33, -34
+	db 30, -36
+	db 28, -38
+	db 25, -40
+	db 22, -42
+	db 19, -43
+	db 16, -45
+	db 13, -46
+	db 9, -46
+	db 6, -47
+	db 3, -47
+	db 0, -48
+	db -3, -47
+	db -6, -47
+	db -9, -46
+	db -13, -46
+	db -16, -45
+	db -19, -43
+	db -22, -42
+	db -25, -40
+	db -28, -38
+	db -30, -36
+	db -33, -34
+	db -35, -32
+	db -37, -29
+	db -39, -26
+	db -41, -24
+	db -43, -21
+	db -44, -17
+	db -45, -14
+	db -46, -11
+	db -47, -8
+	db -47, -5
+	db -47, -1
+	db -47, 1
+	db -47, 5
+	db -47, 8
+	db -46, 11
+	db -45, 14
+	db -44, 17
+	db -43, 21
+	db -41, 23
+	db -39, 26
+	db -37, 29
+	db -35, 32
+	db -33, 34
+	db -30, 36
+	db -28, 38
+	db -25, 40
+	db -22, 42
+	db -19, 43
+	db -16, 45
+	db -13, 46
+	db -9, 46
+	db -6, 47
+	db -3, 47
+	db 0, 48
+
+RingCircle_4Items::
+	db 0, 48 ; x, y
+	db 4, 47
+	db 8, 47
+	db 12, 46
+	db 16, 45
+	db 20, 43
+	db 23, 41
+	db 27, 39
+	db 30, 36
+	db 33, 33
+	db 36, 30
+	db 39, 27
+	db 41, 24
+	db 43, 20
+	db 45, 16
+	db 46, 12
+	db 47, 8
+	db 47, 4
+	db 48, 0
+	db 47, -4
+	db 47, -8
+	db 46, -12
+	db 45, -16
+	db 43, -20
+	db 41, -23
+	db 39, -27
+	db 36, -30
+	db 33, -33
+	db 30, -36
+	db 27, -39
+	db 24, -41
+	db 20, -43
+	db 16, -45
+	db 12, -46
+	db 8, -47
+	db 4, -47
+	db 0, -48
+	db -4, -47
+	db -8, -47
+	db -12, -46
+	db -16, -45
+	db -20, -43
+	db -23, -41
+	db -27, -39
+	db -30, -36
+	db -33, -33
+	db -36, -30
+	db -39, -27
+	db -41, -24
+	db -43, -20
+	db -45, -16
+	db -46, -12
+	db -47, -8
+	db -47, -4
+	db -48, 0
+	db -47, 4
+	db -47, 8
+	db -46, 12
+	db -45, 16
+	db -43, 20
+	db -41, 23
+	db -39, 27
+	db -36, 30
+	db -33, 33
+	db -30, 36
+	db -27, 39
+	db -24, 41
+	db -20, 43
+	db -16, 45
+	db -12, 46
+	db -8, 47
+	db -4, 47
+	db 0, 48
+
+ViewItemsPositions::
+	db 0, 96 ; x, y from the middle
+	db 91, 29
+	db 56, -77
+	db -56, -77
+	db -91, 29
+
+ViewItemsPages::
+	dw ViewItemsPage_FunkyBomber, ViewItemsPage_CandyKlash
+
+ViewItemsPage_FunkyBomber::
+	db $20 ; steps to fly in
+	db 2, $b0, $20 ; title (SpriteAnimTable entry), position
+	db 12, 32, 20, 41, 34 ; items (variants of SpriteAnim01)
+
+ViewItemsPage_CandyKlash::
+	db $20 ; steps to fly in
+	db 3, $b0, $20 ; title (SpriteAnimTable entry), position
+	db 42, 43, 44, 45, 46 ; items (variants of SpriteAnim01)
+
+RingRules::
+	db $ff, $00, $ff, $ff, $ff, $ff, $ff, $ff, $ff, $ff, $01, $01, $02, $ff, $ff, $ff, $ff, $ff, $ff, $ff, $ff ; by wFE_Ring: number of the hiding rule, $ff for none
 
 RingTable::
 	dw Ring_00, Ring_01, Ring_02, Ring_03
@@ -5330,8 +5775,52 @@ Ring_15::
 	db $43, $fe, $ff
 	db $44, $fe, $ff
 	db $13, $5a
-	INCBIN "baserom.gbc", $3c658b, $00a7 ; $658b
 
+StickerPages::
+	db 3, LOW(StickerPage_0), HIGH(StickerPage_0) ; stickers, list
+	db 1, LOW(StickerPage_1), HIGH(StickerPage_1)
+	db 3, LOW(StickerPage_2), HIGH(StickerPage_2)
+	db 2, LOW(StickerPage_3), HIGH(StickerPage_3)
+	db 1, LOW(StickerPage_4), HIGH(StickerPage_4)
+
+StickerPage_0::
+	db $ff, $02, $80, $01, 24, 32, 5, 6, 0, 0, 0, 1 ; up, down, left, right; x, y, width, height of the cursor; sticker, not read; first piece, pieces
+	db $ff, $02, $00, $02, 72, 48, 6, 10, 1, 0, 1, 2
+	db $00, $ff, $01, $40, 24, 88, 5, 6, 2, 0, 3, 1
+
+StickerPage_1::
+	db $ff, $ff, $82, $40, 24, 48, 12, 10, 3, 0, 4, 4 ; up, down, left, right; x, y, width, height of the cursor; sticker, not read; first piece, pieces
+
+StickerPage_2::
+	db $ff, $02, $80, $01, 24, 32, 6, 5, 4, 0, 8, 1 ; up, down, left, right; x, y, width, height of the cursor; sticker, not read; first piece, pieces
+	db $ff, $02, $00, $02, 72, 64, 6, 5, 5, 0, 9, 1
+	db $00, $ff, $01, $40, 24, 104, 6, 5, 6, 0, 10, 1
+
+StickerPage_3::
+	db $ff, $ff, $82, $01, 24, 64, 5, 6, 7, 0, 11, 1 ; up, down, left, right; x, y, width, height of the cursor; sticker, not read; first piece, pieces
+	db $ff, $ff, $00, $40, 72, 48, 6, 10, 8, 0, 12, 2
+
+StickerPage_4::
+	db $ff, $ff, $81, $40, 24, 48, 12, 10, 9, 0, 14, 4 ; up, down, left, right; x, y, width, height of the cursor; sticker, not read; first piece, pieces
+
+SubMenuSpriteLists::
+	dw SubMenuSpriteList_1, SubMenuSpriteList_2, SubMenuSpriteList_3, SubMenuSpriteList_3 ; by wFE_MenuChoice - 1
+
+SubMenuSpriteList_1::
+	db 2 ; count
+	db 24, 24, 176 ; variant, y, x
+	db 47, 48, 176
+
+SubMenuSpriteList_2::
+	db 3 ; count
+	db 26, 24, 176 ; variant, y, x
+	db 6, 48, 176
+	db 27, 72, 176
+
+SubMenuSpriteList_3::
+	db 2 ; count
+	db 5, 24, 176 ; variant, y, x
+	db 25, 48, 176
 
 ThumbnailTable::
 	db $08, 2, 2, BANK(BGTiles_Thumbnail00), LOW(BGTiles_Thumbnail00), HIGH(BGTiles_Thumbnail00), 5, 6 ; slot, x, y, tiles, width, height
@@ -5352,16 +5841,68 @@ ThumbnailTable::
 	db $26, 2, 9, BANK(BGTiles_Thumbnail14), LOW(BGTiles_Thumbnail14), HIGH(BGTiles_Thumbnail14), 6, 5
 	db $44, 8, 4, BANK(BGTiles_Thumbnail15), LOW(BGTiles_Thumbnail15), HIGH(BGTiles_Thumbnail15), 6, 5
 	db $62, 8, 9, BANK(BGTiles_Thumbnail16), LOW(BGTiles_Thumbnail16), HIGH(BGTiles_Thumbnail16), 6, 5
-	INCBIN "baserom.gbc", $3c66c2, $006e ; $66c2
 
+StickerBytes_ScrollDown::
+	db 18, 26, 26, 18, 18, 18, 18, 26, 26, 18 ; height of the sticker's picture in tiles
+
+StickerBytes_ShowSticker::
+	db 0, 1, 6, 10, 3, 5, 4, 2, 7, 11 ; picture number - 8
+
+StickerBytes_PrintMenu::
+	db 0, 1, 6, 8, 3, 5, 4, 2, 7, 9 ; PrintPages entry
+
+OptionVariables::
+	dw $c976, $c978, $c977, $c979 ; RAM addresses, by option
+
+OptionLabelColumns::
+	dw OptionColumns_SFX, $c976 ; columns, variable; by option
+	dw $0000, $0000
+	dw OptionColumns_StarBarrels, $c978
+	dw OptionColumns_DKBarrels, $c977
+	dw OptionColumns_Title, $c979
+
+OptionColumns_SFX::
+	db 11, 11, 16, 14, 11 ; by language
+
+SaveDigitColumns::
+	db 12, 17, 15, 13, 14 ; by language
+
+OptionColumns_DKBarrels::
+	db 14, 14, 14, 14, 13 ; by language
+
+OptionColumns_StarBarrels::
+	db 14, 16, 16, 16, 15 ; by language
+
+OptionColumns_Title::
+	db 12, 12, 12, 12, 12 ; by language
+
+LanguageWordTiles::
+	dw BGTiles_LanguageWordTiles_1 + $000, BGTiles_LanguageWordTiles_1 + $080 ; English: ON, OFF
+	dw BGTiles_LanguageWordTiles_1 + $200, BGTiles_LanguageWordTiles_1 + $280 ; German
+	dw BGTiles_LanguageWordTiles_1 + $100, BGTiles_LanguageWordTiles_1 + $180 ; French
+	dw BGTiles_LanguageWordTiles_1 + $400, BGTiles_LanguageWordTiles_1 + $480 ; Italian
+	dw BGTiles_LanguageWordTiles_1 + $300, BGTiles_LanguageWordTiles_1 + $380 ; Spanish
+.pad_6729:
+	ds 7, $00 ; padding
 
 BGTiles_LanguageWordTiles_1::
 	INCBIN "gfx/bgtiles/f1/6730.2bpp"
 
 BGTiles_LanguageWordTiles_2::
 	INCBIN "gfx/bgtiles/f1/6c30.2bpp"
-	INCBIN "baserom.gbc", $3c6cc0, $00aa ; $6cc0
 
+SoundTestEffects::
+	db $01, $02, $03, $02, $05, $02, $07, $02, $08, $02, $0a, $02, $0c, $02 ; effect, wSFXQueue slot (1-4)
+	db $0e, $02, $10, $02, $12, $04, $14, $04, $16, $04, $18, $04, $1a, $02
+	db $1d, $02, $1e, $02, $20, $04, $22, $04, $24, $02, $27, $02, $28, $02
+	db $2b, $02, $2c, $02, $2e, $02, $30, $02, $32, $02, $34, $02, $36, $04
+	db $38, $04, $3a, $04, $3c, $02, $3e, $02, $40, $04, $42, $02, $44, $02
+	db $46, $02, $48, $04, $4a, $02, $4c, $04, $4e, $02, $50, $02, $52, $04
+	db $54, $04, $56, $02, $58, $02, $5a, $04, $5c, $02, $5e, $04, $60, $04
+	db $62, $02, $64, $02, $66, $04, $68, $02, $6a, $02, $6c, $04, $6e, $02
+	db $70, $04, $72, $01, $74, $02, $76, $02, $78, $02, $7a, $01, $7c, $02
+	db $7e, $02, $80, $02, $82, $02, $84, $01, $86, $02, $88, $04, $8a, $02
+	db $8c, $04, $8e, $02, $90, $04, $92, $02, $94, $04, $96, $02, $99, $02
 
 FE_StickerBook::
 	ld a, $ff
@@ -5576,7 +6117,7 @@ FE_StickerBook_PrintMenu::
 	ld a, [wFE_StickerSlot]
 	ld c, a
 	ld b, $00
-	ld hl, $66d6
+	ld hl, StickerBytes_PrintMenu
 	add hl, bc
 	ld b, [hl]
 	call FE_PrintStickerPage
@@ -5796,7 +6337,7 @@ FE_StickerBook_ShowSticker::
 	ld a, [wFE_StickerSlot]
 	ld c, a
 	ld b, $00
-	ld hl, $66cc
+	ld hl, StickerBytes_ShowSticker
 	add hl, bc
 	ld a, [hl]
 	add a, $08
@@ -5823,7 +6364,7 @@ FE_StickerBook_ShowSticker::
 
 FE_StickerBook_SelectSticker::
 	ld a, [wFE_StickerPage]
-	ld hl, $658b
+	ld hl, StickerPages
 	ld c, a
 	add a, a
 	add a, c
@@ -5871,7 +6412,7 @@ FE_StickerBook_SelectSticker::
 	call FE_LoadMenuFont
 	call FE_DrawSubMenu
 	call FE_MenuCursorHighlight
-	call FE_SlideSpritesUp
+	call FE_SlideMenuSpritesLeft
 	call FE_StickerBook_Input
 	ld a, [wFE_StickerPage]
 	call FE_StickerBook_ShowPage
@@ -5883,7 +6424,7 @@ FE_StickerBook_SelectSticker::
 FE_StickerBook_OpenOptions::
 	xor a
 	ld [wFE_MenuCursor], a
-	call FE_SlideSpritesDown
+	call FE_SlideMenuSpritesRight
 	ld a, $01
 	ld [wFE_MenuChoice], a
 	ld a, BANK(FE_ClearOAM)
@@ -5898,14 +6439,14 @@ FE_StickerBook_OpenOptions::
 	call FE_OAMDMA
 	call FE_DrawSubMenu
 	call FE_MenuCursorHighlight
-	call FE_SlideSpritesUp
+	call FE_SlideMenuSpritesLeft
 	ret
 
 
 FE_StickerBook_OpenDarkness::
 	ld a, $01
 	ld [wFE_MenuCursor], a
-	call FE_SlideSpritesDown
+	call FE_SlideMenuSpritesRight
 	ld a, $02
 	ld [wFE_MenuChoice], a
 	ld a, BANK(FE_ClearOAM)
@@ -5920,14 +6461,14 @@ FE_StickerBook_OpenDarkness::
 	call FE_OAMDMA
 	call FE_DrawSubMenu
 	call FE_MenuCursorHighlight
-	call FE_SlideSpritesUp
+	call FE_SlideMenuSpritesLeft
 	ret
 
 
 FE_StickerBook_OpenPrint::
 	xor a
 	ld [wFE_MenuCursor], a
-	call FE_SlideSpritesDown
+	call FE_SlideMenuSpritesRight
 	ld a, $03
 	ld [wFE_MenuChoice], a
 	ld a, BANK(FE_ClearOAM)
@@ -5942,14 +6483,14 @@ FE_StickerBook_OpenPrint::
 	call FE_OAMDMA
 	call FE_DrawSubMenu
 	call FE_MenuCursorHighlight
-	call FE_SlideSpritesUp
+	call FE_SlideMenuSpritesLeft
 	ret
 
 
 FE_StickerBook_OpenSend::
 	xor a
 	ld [wFE_MenuCursor], a
-	call FE_SlideSpritesDown
+	call FE_SlideMenuSpritesRight
 	ld a, $04
 	ld [wFE_MenuChoice], a
 	ld a, BANK(FE_ClearOAM)
@@ -5964,7 +6505,7 @@ FE_StickerBook_OpenSend::
 	call FE_OAMDMA
 	call FE_DrawSubMenu
 	call FE_MenuCursorHighlight
-	call FE_SlideSpritesUp
+	call FE_SlideMenuSpritesLeft
 	ret
 
 
@@ -6028,7 +6569,7 @@ FE_DrawSubMenu::
 	ld e, $00
 	ld a, [wFE_MenuChoice]
 	dec a
-	ld hl, $6612
+	ld hl, SubMenuSpriteLists
 	add a, a
 	ld c, a
 	ld b, $00
@@ -6095,7 +6636,7 @@ FE_DrawSubMenu::
 	ret
 
 
-FE_SlideSpritesUp::
+FE_SlideMenuSpritesLeft::
 	ld a, $20
 .loop_72bc:
 	push af
@@ -6120,7 +6661,7 @@ FE_SlideSpritesUp::
 	ret
 
 
-FE_SlideSpritesDown::
+FE_SlideMenuSpritesRight::
 	ld a, $20
 .loop_72dd:
 	push af
@@ -6262,7 +6803,7 @@ FE_StickerBook_MoveRight::
 
 FE_StickerBook_LoadItem::
 	ld a, [wFE_StickerPage]
-	ld hl, $658b
+	ld hl, StickerPages
 	ld c, a
 	add a, a
 	add a, c
@@ -6419,7 +6960,7 @@ FE_StickerBook_ReceiveIR::
 
 FE_StickerBook_IsStickerFound::
 	ld a, [wFE_StickerPage]
-	ld hl, $658b
+	ld hl, StickerPages
 	ld c, a
 	add a, a
 	add a, c
@@ -6479,7 +7020,7 @@ FE_TestStickerBit::
 
 FE_StickerBook_UnlockReceived::
 	ld a, [wFE_StickerPage]
-	ld hl, $658b
+	ld hl, StickerPages
 	ld c, a
 	add a, a
 	add a, c
@@ -6770,7 +7311,7 @@ FE_IR_Send::
 
 FE_StickerBook_DrawStickers::
 	ld a, [wFE_StickerPage]
-	ld hl, $658b
+	ld hl, StickerPages
 	ld c, a
 	add a, a
 	add a, c
@@ -6819,7 +7360,7 @@ FE_StickerBook_DrawSticker::
 	add hl, hl
 	add hl, hl
 	add hl, hl
-	ld bc, $6632
+	ld bc, ThumbnailTable
 	add hl, bc
 	ld d, [hl]
 	inc hl
@@ -6938,7 +7479,7 @@ FE_StickerBook_ScrollDown::
 	ld a, [wFE_StickerSlot]
 	ld c, a
 	ld b, $00
-	ld hl, $66c2
+	ld hl, StickerBytes_ScrollDown
 	add hl, bc
 	ld a, [hl]
 	add a, a
@@ -6971,7 +7512,7 @@ FE_StickerBook_LoadRowAbove::
 	ld a, [wFE_StickerSlot]
 	ld c, a
 	ld b, $00
-	ld hl, $66cc
+	ld hl, StickerBytes_ShowSticker
 	add hl, bc
 	ld a, [hl]
 	add a, $08
@@ -6990,7 +7531,7 @@ FE_StickerBook_LoadRowBelow::
 	ld a, [wFE_StickerSlot]
 	ld c, a
 	ld b, $00
-	ld hl, $66cc
+	ld hl, StickerBytes_ShowSticker
 	add hl, bc
 	ld a, [hl]
 	add a, $3e
@@ -7330,7 +7871,7 @@ FE_CopyPictureRowTiles_E::
 	jp RestoreBankAndReturn.far_jump
 
 
-FE_LanguageSelect::
+FE_LanguageSelect_Stub::
 	ret
 
 
@@ -7515,7 +8056,7 @@ FE_Alphabet_ShowLetter::
 	ld a, [wFE_Letter]
 	ld c, a
 	ld b, $00
-	ld hl, $7c62
+	ld hl, PictureByItem
 	add hl, bc
 	ld b, [hl]
 	ld a, BANK(FE_LoadPicture)
@@ -7564,7 +8105,7 @@ FE_Alphabet_OpenMenu::
 	call FE_OAMDMA
 	call FE_DrawSubMenu
 	call FE_MenuCursorHighlight
-	call FE_SlideSpritesUp
+	call FE_SlideMenuSpritesLeft
 	call FE_StickerBook_ReadInput
 	ldh a, [hFE_JoyInput]
 	bit 1, a
@@ -7576,18 +8117,18 @@ FE_Alphabet_OpenMenu::
 	ld b, a
 	call FE_SetPrintDarkness
 	call FE_Alphabet_OpenPrintMenu
-	call FE_SlideSpritesDown
+	call FE_SlideMenuSpritesRight
 	jp FE_Alphabet_OpenMenu
 
 .else:
-	call FE_SlideSpritesDown
+	call FE_SlideMenuSpritesRight
 	ret
 
 
 FE_Alphabet_OpenPrintMenu::
 	xor a
 	ld [wFE_MenuCursor], a
-	call FE_SlideSpritesDown
+	call FE_SlideMenuSpritesRight
 	ld a, $03
 	ld [wFE_MenuChoice], a
 	ld a, BANK(FE_ClearOAM)
@@ -7602,7 +8143,7 @@ FE_Alphabet_OpenPrintMenu::
 	call FE_OAMDMA
 	call FE_DrawSubMenu
 	call FE_MenuCursorHighlight
-	call FE_SlideSpritesUp
+	call FE_SlideMenuSpritesLeft
 .loop_7b96:
 	call FE_StickerBook_ReadInput
 	ldh a, [hFE_JoyInput]
@@ -7636,7 +8177,7 @@ FE_Alphabet_Print::
 	ld a, [wFE_Letter]
 	ld c, a
 	ld b, $00
-	ld hl, $7c62
+	ld hl, PictureByItem
 	add hl, bc
 	ld b, [hl]
 	call FE_PrintPicture
@@ -7717,9 +8258,14 @@ FE_ClearBGMap9C00_Loop::
 	jr nz, .loop_7c5d
 	ret
 
-	INCBIN "baserom.gbc", $3c7c62, $0034 ; $7c62
 
-.show:
+PictureByItem::
+	db $1f, $20, $21, $22, $23, $24, $25, $26, $27, $28, $29, $2a, $2b
+	db $2c, $2d, $2e, $2f, $30, $31, $32, $33, $34, $35, $36, $37, $38
+	db $62, $63, $64, $65, $66, $67, $68, $69, $6a, $6b, $6c, $6d, $6e
+	db $6f, $70, $71, $72, $73, $74, $75, $79, $85, $86, $87, $88, $89
+
+FE_LanguageSelect::
 	call FE_EnableInterrupts_Plain
 	ld hl, rLCDC
 	res 4, [hl]

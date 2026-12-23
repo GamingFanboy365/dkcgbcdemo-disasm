@@ -54,61 +54,71 @@ FrameTiles_KingKRool_2::
 FrameTiles_KingKRool_3::
 	INCBIN "gfx/frames/37/5820.2bpp"
 
-FrameTiles_37_5a20::
+FrameTiles_KreditsCaption_Kredits::
 	INCBIN "gfx/frames/37/5a20.2bpp"
-	INCBIN "baserom.gbc", $0ddac0, $0020 ; $5ac0
 
+BGTiles_KreditsCaptionRest_Kredits::
+	INCBIN "gfx/bgtiles/37/5ac0.2bpp"
 
-FrameTiles_37_5ae0::
+FrameTiles_KreditsCaption_Karacters::
 	INCBIN "gfx/frames/37/5ae0.2bpp"
-	INCBIN "baserom.gbc", $0ddb80, $0060 ; $5b80
 
+BGTiles_KreditsCaptionRest_Karacters::
+	INCBIN "gfx/bgtiles/37/5b80.2bpp"
 
-FrameTiles_37_5be0::
+FrameTiles_KreditsCaption_Koding::
 	INCBIN "gfx/frames/37/5be0.2bpp"
-	INCBIN "baserom.gbc", $0ddc80, $0020 ; $5c80
 
+BGTiles_KreditsCaptionRest_Koding::
+	INCBIN "gfx/bgtiles/37/5c80.2bpp"
 
-FrameTiles_37_5ca0::
+FrameTiles_KreditsCaption_Kolouring::
 	INCBIN "gfx/frames/37/5ca0.2bpp"
-	INCBIN "baserom.gbc", $0ddd40, $0040 ; $5d40
 
+BGTiles_KreditsCaptionRest_Kolouring::
+	INCBIN "gfx/bgtiles/37/5d40.2bpp"
 
-FrameTiles_37_5d80::
+FrameTiles_KreditsCaption_Kommander::
 	INCBIN "gfx/frames/37/5d80.2bpp"
-	INCBIN "baserom.gbc", $0dde20, $00a0 ; $5e20
 
+BGTiles_KreditsCaptionRest_Kommander::
+	INCBIN "gfx/bgtiles/37/5e20.2bpp"
 
-FrameTiles_37_5ec0::
+FrameTiles_KreditsCaption_Koncept::
 	INCBIN "gfx/frames/37/5ec0.2bpp"
-	INCBIN "baserom.gbc", $0ddf60, $0060 ; $5f60
 
+BGTiles_KreditsCaptionRest_Koncept::
+	INCBIN "gfx/bgtiles/37/5f60.2bpp"
 
-FrameTiles_37_5fc0::
+FrameTiles_KreditsCaption_KlapTrap::
 	INCBIN "gfx/frames/37/5fc0.2bpp"
-	INCBIN "baserom.gbc", $0de060, $0020 ; $6060
 
+BGTiles_KreditsCaptionRest_KlapTrap::
+	INCBIN "gfx/bgtiles/37/6060.2bpp"
 
-FrameTiles_37_6080::
+FrameTiles_KreditsCaption_Klump::
 	INCBIN "gfx/frames/37/6080.2bpp"
-	INCBIN "baserom.gbc", $0de120, $0020 ; $6120
 
+BGTiles_KreditsCaptionRest_Klump::
+	INCBIN "gfx/bgtiles/37/6120.2bpp"
 
-FrameTiles_37_6140::
+FrameTiles_KreditsCaption_KingKRool::
 	INCBIN "gfx/frames/37/6140.2bpp"
-	INCBIN "baserom.gbc", $0de1e0, $0080 ; $61e0
 
+BGTiles_KreditsCaptionRest_KingKRool::
+	INCBIN "gfx/bgtiles/37/61e0.2bpp"
 
-FrameTiles_37_6260::
+FrameTiles_KreditsCaption_Kritter::
 	INCBIN "gfx/frames/37/6260.2bpp"
 
-FrameTiles_37_6300::
+FrameTiles_KreditsCaption_Krusha::
 	INCBIN "gfx/frames/37/6300.2bpp"
 
-FrameTiles_37_63a0::
+FrameTiles_KreditsCaption_TheEnd::
 	INCBIN "gfx/frames/37/63a0.2bpp"
-	INCBIN "baserom.gbc", $0de440, $0080 ; $6440
 
+BGTiles_KreditsCaptionRest_TheEnd::
+	INCBIN "gfx/bgtiles/37/6440.2bpp"
 
 FrameTiles_Unused_88::
 	INCBIN "gfx/frames/37/64c0.2bpp"
@@ -356,118 +366,118 @@ FrameSprites_KingKRool_3::
 	db 6, 17, $00
 	db 8, -10, $00
 
-FrameSprites_CreditsCaptions_1::
+FrameSprites_KreditsCaption_Kredits::
 	db 0, 0
 	db 8, 0
 	db 8, 0
 	db 8, 0
 	db 8, 0
 
-FrameSpritesTail_37_685d::
+FrameSpritesTail_KreditsCaption_Kredits::
 	db 8, 8 ; never read; dx, dy pairs like the list above
 
-FrameSprites_37_685f::
+FrameSprites_KreditsCaption_Karacters::
 	db 0, 0
 	db 8, 0
 	db 8, 0
 	db 8, 0
 	db 8, 0
 
-FrameSpritesTail_37_6869::
+FrameSpritesTail_KreditsCaption_Karacters::
 	db 8, 2, 8, 0, 8, 0 ; never read; dx, dy pairs like the list above
 
-FrameSprites_CreditsCaptions_2::
+FrameSprites_KreditsCaption_Koding::
 	db 0, 0
 	db 8, 0
 	db 8, 0
 	db 8, 0
 	db 8, 8
 
-FrameSpritesTail_CreditsCaptions_2::
+FrameSpritesTail_KreditsCaption_Koding::
 	db 8, 0 ; never read; dx, dy pairs like the list above
 
-FrameSprites_CreditsCaptions_3::
+FrameSprites_KreditsCaption_Kolouring::
 	db 0, 0
 	db 8, 0
 	db 8, 0
 	db 8, 0
 	db 8, 0
 
-FrameSpritesTail_37_6885::
+FrameSpritesTail_KreditsCaption_Kolouring::
 	db 8, 8, 8, 0 ; never read; dx, dy pairs like the list above
 
-FrameSprites_CreditsCaptions_6::
+FrameSprites_KreditsCaption_Kommander::
 	db 0, 0
 	db 8, 0
 	db 8, 0
 	db 8, 0
 	db 8, 0
 
-FrameSpritesTail_37_6893::
+FrameSpritesTail_KreditsCaption_Kommander::
 	db 8, 0, 8, 0, 8, 0, 8, 0, 8, 0 ; never read; dx, dy pairs like the list above
 
-FrameSprites_CreditsCaptions_7::
+FrameSprites_KreditsCaption_Koncept::
 	db 0, 0
 	db 8, 0
 	db 8, 0
 	db 16, 8
 	db 8, -8
 
-FrameSpritesTail_37_68a7::
+FrameSpritesTail_KreditsCaption_Koncept::
 	db 8, 8, 8, -8, 8, 0 ; never read; dx, dy pairs like the list above
 
-FrameSprites_37_68ad::
+FrameSprites_KreditsCaption_KlapTrap::
 	db 0, 0
 	db 8, 0
 	db 8, 8
 	db 16, -8
 	db 8, 8
 
-FrameSpritesTail_37_68b7::
+FrameSpritesTail_KreditsCaption_KlapTrap::
 	db 8, 0 ; never read; dx, dy pairs like the list above
 
-FrameSprites_37_68b9::
+FrameSprites_KreditsCaption_Klump::
 	db 0, 0
 	db 8, 0
 	db 8, 0
 	db 8, 8
 	db 8, 0
 
-FrameSpritesTail_CreditsCaptions_7::
+FrameSpritesTail_KreditsCaption_Klump::
 	db 8, 0 ; never read; dx, dy pairs like the list above
 
-FrameSprites_CreditsCaptions_8::
+FrameSprites_KreditsCaption_KingKRool::
 	db 0, 0
 	db 8, 0
 	db 8, 8
 	db 8, 0
 	db 16, -8
 
-FrameSpritesTail_37_68cf::
+FrameSpritesTail_KreditsCaption_KingKRool::
 	db 8, 0, 8, 0, 8, 0, 8, 0 ; never read; dx, dy pairs like the list above
 
-FrameSprites_CreditsCaptions_11::
+FrameSprites_KreditsCaption_Kritter::
 	db 0, 0
 	db 8, 0
 	db 8, 0
 	db 8, 0
 	db 8, 0
 
-FrameSprites_CreditsCaptions_12::
+FrameSprites_KreditsCaption_Krusha::
 	db 0, 0
 	db 8, 0
 	db 8, 0
 	db 8, 0
 	db 8, 0
 
-FrameSprites_CreditsCaptions_13::
+FrameSprites_KreditsCaption_TheEnd::
 	db 0, 0
 	db 8, 0
 	db 8, 0
 	db 8, 0
 	db 8, 0
 
-FrameSpritesTail_37_68f5::
+FrameSpritesTail_KreditsCaption_TheEnd::
 	db 8, 0, 8, 0, 8, 0, 8, 0 ; never read; dx, dy pairs like the list above
 
 FrameSprites_Unused_88::

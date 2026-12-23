@@ -16,22 +16,22 @@ Touch_Enemy::
 	jp CheckPlayerContact.next_object
 
 
-Gnawty_Red::
+GroundEnemy::
 	ld hl, wObjects + OBJ_HANDLER
 	add hl, bc
-	ld [hl], LOW(Gnawty_Red_Walk)
+	ld [hl], LOW(GroundEnemy_Walk)
 	inc l
-	ld [hl], HIGH(Gnawty_Red_Walk)
+	ld [hl], HIGH(GroundEnemy_Walk)
 	rst_farcall Obj_FaceMovement
 
-Gnawty_Red_Walk::
+GroundEnemy_Walk::
 	call Obj_PatrolOnTerrain
 	call AnimateObject
 	call DespawnIfOutOfRange
 	jp RunObjects.else
 
 
-Gnawty::
+DroppedEnemy::
 	call Obj_MoveOnTerrain
 	ld hl, wObjects + OBJ_VAR_0A
 	add hl, bc
@@ -161,7 +161,7 @@ SetOrbitPosition::
 	add hl, bc
 	ld a, [hl]
 	ld l, a
-	ld h, $7f
+	ld h, HIGH(SineTable)
 	ld e, [hl]
 	ld hl, wObjects + OBJ_XACCEL
 	add hl, bc
@@ -220,7 +220,7 @@ SetOrbitPosition::
 	ld a, [hl]
 	sub $40
 	ld l, a
-	ld h, $7f
+	ld h, HIGH(SineTable)
 	ld e, [hl]
 	ld hl, wObjects + OBJ_XACCEL
 	add hl, bc
@@ -464,7 +464,7 @@ AnimTable_09_42a1::
 	dw Anim_Obj_TurnAround_7, Anim_Obj_TurnAround_5, Anim_Obj_TurnAround_6
 
 SineLookup::
-	ld d, $7f
+	ld d, HIGH(SineTable)
 	ld a, [de]
 	ld e, a
 	ld d, $00
@@ -473,8 +473,90 @@ SineLookup::
 	dec d
 	ret
 
-	INCBIN "baserom.gbc", $0242b9, $0148 ; $42b9
 
+Hitboxes::
+	db 0, 0, 0, 0 ; 0
+	db 4, 4, 0, 0 ; 1
+	db 2, 2, 0, 0 ; 2
+	db 32, 36, 0, 4 ; 3
+	db 17, 8, 0, -8 ; 4
+	db 17, 16, 0, -16 ; 5
+	db 16, 8, 0, -8 ; 6
+	db 8, 15, 0, -15 ; 7
+	db 8, 30, 0, 0 ; 8
+	db 81, 56, 0, 56 ; 9
+	db 12, 10, 0, -10 ; 10
+	db 9, 14, 0, -14 ; 11
+	db 9, 16, 0, -16 ; 12
+	db 12, 16, 0, 0 ; 13
+	db 8, 8, 0, 0 ; 14
+	db 4, 24, 0, -24 ; 15
+	db 8, 5, 0, -5 ; 16
+	db 8, 12, 0, -12 ; 17
+	db 8, 10, 0, -10 ; 18
+	db 8, 9, 0, -9 ; 19
+	db 8, 10, -7, -10 ; 20
+	db 8, 10, 0, -10 ; 21
+	db 8, 10, -7, 1 ; 22
+	db 12, 6, 0, -6 ; 23
+	db 8, 6, 0, -9 ; 24
+	db 8, 7, 0, -7 ; 25
+	db 8, 12, 0, -12 ; 26
+	db 8, 10, 0, -10 ; 27
+	db 8, 10, 0, -10 ; 28
+	db 8, 10, 0, -10 ; 29
+	db 8, 20, 0, -20 ; 30
+	db 8, 12, 0, -12 ; 31
+	db 8, 9, 0, -9 ; 32
+	db 8, 16, -1, -16 ; 33
+	db 8, 12, 0, -12 ; 34
+	db 8, 12, -7, -1 ; 35
+	db 12, 6, 0, -6 ; 36
+	db 8, 6, 0, -9 ; 37
+	db 8, 6, 0, -6 ; 38
+	db 8, 16, 0, -16 ; 39
+	db 8, 12, 0, -12 ; 40
+	db 8, 12, 0, -12 ; 41
+	db 8, 12, 0, -12 ; 42
+	db 8, 24, 0, -24 ; 43
+	db 15, 16, 0, -16 ; 44
+	db 6, 21, 0, -21 ; 45
+	db 10, 10, 0, -10 ; 46
+	db 15, 10, 0, -10 ; 47
+	db 11, 7, 0, -3 ; 48
+	db 11, 10, 0, -10 ; 49
+	db 6, 3, 0, -3 ; 50
+	db 8, 12, 0, -4 ; 51
+	db 8, 6, 0, -2 ; 52
+	db 6, 5, 0, -3 ; 53
+	db 9, 8, 0, -8 ; 54
+	db 10, 8, 0, -8 ; 55
+	db 13, 8, 0, -8 ; 56
+	db 8, 8, 0, -8 ; 57
+	db 11, 6, 0, -6 ; 58
+	db 8, 8, 0, -8 ; 59
+	db 7, 8, 0, -8 ; 60
+	db 8, 8, 0, -8 ; 61
+	db 13, 11, 0, -11 ; 62
+	db 13, 15, 0, -15 ; 63
+	db 8, 15, 0, 1 ; 64
+	db 7, 10, 0, -10 ; 65
+	db 10, 23, 0, -23 ; 66
+	db 10, 6, 0, -6 ; 67
+	db 16, 16, 0, 0 ; 68
+	db 12, 12, 0, -12 ; 69
+	db 10, 19, 0, -19 ; 70
+	db 20, 20, 0, 0 ; 71
+	db 15, 15, 0, 0 ; 72
+	db 10, 27, 0, -27 ; 73
+	db 10, 10, 0, -10 ; 74
+	db 8, 10, 0, -5 ; 75
+	db 8, 17, 0, -12 ; 76
+	db 56, 16, 0, -16 ; 77
+	db 10, 10, 0, -10 ; 78
+	db 15, 12, 0, -12 ; 79
+	db 16, 30, 0, -30 ; 80
+	db 16, 16, 0, -16 ; 81
 
 CheckPlayerContact::
 	ldh [hContactMask], a
@@ -507,7 +589,7 @@ CheckPlayerContact::
 	ld hl, wObjects + OBJ_OAM_ATTR
 	add hl, bc
 	bit 5, [hl]
-	ld hl, $42b9
+	ld hl, Hitboxes
 	add hl, de
 	add hl, de
 	add hl, de
@@ -604,7 +686,7 @@ CheckPlayerContact::
 	add hl, bc
 	ld d, $00
 	ld e, [hl]
-	ld hl, $42b9
+	ld hl, Hitboxes
 	add hl, de
 	add hl, de
 	add hl, de
@@ -1052,7 +1134,7 @@ StompBoss_Touch::
 	add hl, bc
 	bit 0, [hl]
 	jr z, .skip_477a
-	ld hl, ObjInit_09_47f5
+	ld hl, ObjInit_MasterNecky_Recoil
 	call ApplyObjInit
 .skip_477a:
 	call Player_Recoil
@@ -1063,7 +1145,7 @@ StompBoss_Touch::
 	add hl, bc
 	bit 0, [hl]
 	jr nz, .loop
-	ld hl, ObjInit_09_47e9
+	ld hl, ObjInit_VeryGnawty_Recoil
 	call ApplyObjInit
 .loop:
 	jp CheckPlayerContact.next_object
@@ -1074,9 +1156,9 @@ StompBoss_Touch::
 	ld hl, wObjects + OBJ_VAR_35
 	add hl, bc
 	bit 0, [hl]
-	ld hl, ObjInit_09_47c4
+	ld hl, ObjInit_BossDefeated_1
 	jr z, .skip_47a3
-	ld hl, ObjInit_09_47d2
+	ld hl, ObjInit_MasterNecky_Defeated
 .skip_47a3:
 	call ApplyObjInit
 	call BouncePlayer
@@ -1098,7 +1180,7 @@ ObjInit_MasterNecky_Withdraw_1::
 	obj_byte OBJ_ANIM_FLAGS, $80
 	obj_end
 
-ObjInit_09_47c4::
+ObjInit_BossDefeated_1::
 	obj_byte OBJ_BANK, BANK(BossDefeated)
 	obj_word OBJ_HANDLER, BossDefeated
 	obj_word OBJ_ANIM, Anim_04_5193
@@ -1106,7 +1188,7 @@ ObjInit_09_47c4::
 	obj_word OBJ_XVEL, $0000
 	obj_end
 
-ObjInit_09_47d2::
+ObjInit_MasterNecky_Defeated::
 	obj_byte OBJ_BANK, BANK(BossDefeated)
 	obj_word OBJ_HANDLER, BossDefeated
 	obj_word OBJ_ANIM, Anim_04_527b
@@ -1117,14 +1199,14 @@ ObjInit_09_47d2::
 	obj_word OBJ_YACCEL, $0050
 	obj_end
 
-ObjInit_09_47e9::
+ObjInit_VeryGnawty_Recoil::
 	obj_byte OBJ_BANK, BANK(VeryGnawty_Recoil)
 	obj_word OBJ_HANDLER, VeryGnawty_Recoil
 	obj_word OBJ_XVEL, $0000
 	obj_word OBJ_ANIM, Anim_04_5135
 	obj_end
 
-ObjInit_09_47f5::
+ObjInit_MasterNecky_Recoil::
 	obj_word OBJ_ANIM, Anim_04_5269
 	obj_end
 
@@ -1156,7 +1238,7 @@ QueenB_Touch::
 	cp $05
 	ld hl, ObjInit_BossDefeated_2
 	jr z, .skip_4827
-	ld hl, ObjInit_09_484a
+	ld hl, ObjInit_QueenB_Hit
 .skip_4827:
 	call ApplyObjInit
 	ld hl, wObjects + OBJ_X
@@ -1180,7 +1262,7 @@ QueenB_Touch::
 	jp CheckPlayerContact.next_object
 
 
-ObjInit_09_484a::
+ObjInit_QueenB_Hit::
 	obj_byte OBJ_BANK, BANK(QueenB_Hit)
 	obj_word OBJ_HANDLER, QueenB_Hit
 	obj_word OBJ_ANIM, Anim_04_522f
@@ -1226,12 +1308,12 @@ KingKRool_Touch::
 	ld [hli], a
 	inc [hl]
 	cp $07
-	ld hl, $48e6
+	ld hl, ObjInit_KingKRool_FakeDefeat
 	jr z, .skip
 	cp $0a
 	ld hl, ObjInit_BossDefeated_3
 	jr z, .skip
-	ld hl, ObjInit_09_48d7
+	ld hl, ObjInit_KingKRool_BeginRuns_1
 .skip:
 	call ApplyObjInit
 	ld hl, wObjects + OBJ_SPAWN_INDEX
@@ -1259,7 +1341,7 @@ KingKRool_Touch::
 	jp CheckPlayerContact.next_object
 
 
-ObjInit_09_48d7::
+ObjInit_KingKRool_BeginRuns_1::
 	obj_byte OBJ_BANK, BANK(KingKRool_BeginRuns)
 	obj_word OBJ_HANDLER, KingKRool_BeginRuns
 	obj_byte OBJ_COLLISION, $00
@@ -1267,8 +1349,14 @@ ObjInit_09_48d7::
 	obj_word OBJ_ANIM, Anim_04_5309
 	obj_byte OBJ_ANIM_FLAGS, $80
 	obj_end
-	db $01, $0a, $42, $60, $50, $29, $00, $62, $85, $53, $26, $80, $81
 
+ObjInit_KingKRool_FakeDefeat::
+	obj_byte OBJ_BANK, BANK(KingKRool_RecoverThenRun)
+	obj_word OBJ_HANDLER, KingKRool_RecoverThenRun
+	obj_byte OBJ_COLLISION, $00
+	obj_word OBJ_ANIM, Anim_KingKRool_FakeDefeat_1
+	obj_byte OBJ_ANIM_FLAGS, $80
+	obj_end
 
 ObjInit_BossDefeated_3::
 	obj_byte OBJ_BANK, BANK(BossDefeated)
@@ -1909,7 +1997,7 @@ Player_HandSlap::
 	ld [hl], HIGH(Player_HandSlapEnd)
 	push bc
 	call AllocObject
-	ld hl, ObjInit_09_4db6
+	ld hl, ObjInit_HandSlap_Hitbox
 	call ApplyObjInit
 	ld hl, wPlayer + OBJ_OAM_ATTR
 	bit 5, [hl]
@@ -1943,15 +2031,16 @@ Player_HandSlap::
 	jp HurtKong_RunAway.common_update
 
 
-ObjInit_09_4db6::
+ObjInit_HandSlap_Hitbox::
 	obj_byte OBJ_FLAGS, $01
 	obj_byte OBJ_BANK, BANK(HandSlap_Hitbox)
 	obj_word OBJ_HANDLER, HandSlap_Hitbox
 	obj_word OBJ_HITBOX, $0029
 	obj_byte OBJ_VAR_2E, $10
 	obj_end $c3
-	db $a7, $39
 
+Unused_Player_HandSlap::
+	db $a7, $39 ; with the list's end byte $c3: jp NextObject, never reached
 
 HandSlap_Hitbox::
 	ld a, $84
@@ -2075,14 +2164,14 @@ Player_Roll::
 .else_4e97:
 	ld hl, wPlayer + OBJ_VAR_2E
 	res 6, [hl]
-	ld hl, ObjInit_09_4ea9
+	ld hl, ObjInit_Player_RollPause
 	call ApplyObjInit
 	ld a, $00
 	call SetPlayerAnimation
 	jr .loop_4e3a
 
 
-ObjInit_09_4ea9::
+ObjInit_Player_RollPause::
 	obj_byte OBJ_BANK, BANK(Player_RollPause)
 	obj_word OBJ_HANDLER, Player_RollPause
 	obj_byte OBJ_VAR_36, $0a
@@ -2458,12 +2547,12 @@ PlayerRambi_InAir::
 
 
 PlayerRambi_Jump::
-	ld hl, ObjInit_09_514f
+	ld hl, ObjInit_PlayerRambi_InAir
 	call ApplyObjInit
 	ret
 
 
-ObjInit_09_514f::
+ObjInit_PlayerRambi_InAir::
 	obj_byte OBJ_BANK, BANK(PlayerRambi_InAir)
 	obj_word OBJ_HANDLER, PlayerRambi_InAir
 	obj_word OBJ_YVEL, $f95a
@@ -2642,12 +2731,12 @@ PlayerExpresso::
 
 
 PlayerExpresso_Jump::
-	ld hl, ObjInit_09_52a1
+	ld hl, ObjInit_PlayerExpresso_InAir
 	call ApplyObjInit
 	ret
 
 
-ObjInit_09_52a1::
+ObjInit_PlayerExpresso_InAir::
 	obj_byte OBJ_BANK, BANK(PlayerExpresso_InAir)
 	obj_word OBJ_HANDLER, PlayerExpresso_InAir
 	obj_word OBJ_ANIM, Anim_PlayerExpresso_InAir_1
@@ -2680,12 +2769,12 @@ PlayerExpresso_InAir::
 	bit 0, [hl]
 	jp nz, .loop_52bd
 	set 0, [hl]
-	ld hl, ObjInit_09_52ea
+	ld hl, ObjInit_PlayerExpresso_Flap
 	call ApplyObjInit
 	jr .loop_52ca
 
 
-ObjInit_09_52ea::
+ObjInit_PlayerExpresso_Flap::
 	obj_byte OBJ_BANK, BANK(PlayerExpresso_Flap)
 	obj_word OBJ_HANDLER, PlayerExpresso_Flap
 	obj_word OBJ_ANIM, Anim_PlayerExpresso_Flap_1
@@ -3007,12 +3096,12 @@ PlayerWinky::
 PlayerWinky_Jump::
 	ld a, $10
 	ld [wSFXQueue + 1], a
-	ld hl, ObjInit_09_5543
+	ld hl, ObjInit_PlayerWinky_InAir
 	call ApplyObjInit
 	ret
 
 
-ObjInit_09_5543::
+ObjInit_PlayerWinky_InAir::
 	obj_byte OBJ_BANK, BANK(PlayerWinky_InAir)
 	obj_word OBJ_HANDLER, PlayerWinky_InAir
 	obj_word OBJ_ANIM, Anim_PlayerWinky_InAir_1
@@ -3398,7 +3487,7 @@ Player_HoldBarrel_InAir::
 	ld hl, wPlayer + OBJ_XACCEL
 	ld [hli], a
 	ld [hl], d
-	ld hl, ObjInit_09_580d
+	ld hl, ObjInit_Player_HoldBarrel
 	call ApplyObjInit
 .loop:
 	call Player_SetGravity
@@ -3412,7 +3501,7 @@ Player_HoldBarrel_InAir::
 	jr .loop
 
 
-ObjInit_09_580d::
+ObjInit_Player_HoldBarrel::
 	obj_byte OBJ_BANK, BANK(Player_HoldBarrel)
 	obj_word OBJ_HANDLER, Player_HoldBarrel
 	obj_word OBJ_XVEL, $0000
@@ -4186,7 +4275,7 @@ HurtPlayer::
 	call SetPlayerAnimation
 	push bc
 	ld bc, $0000
-	ld hl, ObjInit_09_5e98
+	ld hl, ObjInit_Player_Defeated_Fall
 	call ApplyObjInit
 	ld a, $0a
 	call PlaySong
@@ -4363,7 +4452,7 @@ HurtPlayer::
 	jp .done
 
 
-ObjInit_09_5e98::
+ObjInit_Player_Defeated_Fall::
 	obj_byte OBJ_FLAGS, $13
 	obj_byte OBJ_BANK, BANK(Player_Defeated_Fall)
 	obj_word OBJ_HANDLER, Player_Defeated_Fall
@@ -4498,7 +4587,7 @@ BouncePlayer::
 	set 0, [hl]
 	call GiveExtraLife
 .continue:
-	ld hl, ObjInit_09_5fb9
+	ld hl, ObjInit_Player_Launched
 	call ApplyObjInit
 .done:
 	pop bc
@@ -4538,7 +4627,7 @@ BouncePlayer::
 	ret
 
 
-ObjInit_09_5fb9::
+ObjInit_Player_Launched::
 	obj_byte OBJ_BANK, BANK(Player_Launched)
 	obj_word OBJ_HANDLER, Player_Launched
 	obj_word OBJ_YACCEL, $0050
@@ -4624,13 +4713,13 @@ Player_Recoil::
 	sbc a, [hl]
 	ld [hl], a
 .skip_6050:
-	ld hl, ObjInit_09_6058
+	ld hl, ObjInit_Player_Hurt
 	call ApplyObjInit
 	pop bc
 	ret
 
 
-ObjInit_09_6058::
+ObjInit_Player_Hurt::
 	obj_byte OBJ_BANK, BANK(Player_Hurt)
 	obj_word OBJ_HANDLER, Player_Hurt
 	obj_word OBJ_TARGET_XVEL, $0000
@@ -4983,9 +5072,9 @@ Player_ApplySlope::
 	ld a, [wLevelKind]
 	and $0f
 	cp $03
-	ld hl, $62c3
+	ld hl, TerrainTable_Player_ApplySlope_1
 	jr nz, .skip
-	ld hl, $62d3
+	ld hl, TerrainTable_Player_ApplySlope_2
 .skip:
 	ld a, e
 	and $07
@@ -5015,8 +5104,12 @@ Player_ApplySlope::
 	ld [hl], a
 	ret
 
-	INCBIN "baserom.gbc", $0262c3, $0020 ; $62c3
 
+TerrainTable_Player_ApplySlope_1::
+	dw $0000, $0000, $0000, $0000, $0000, $0200, $0200, $0200
+
+TerrainTable_Player_ApplySlope_2::
+	dw $0000, $0080, $0080, $0100, $0100, $0200, $0200, $0200
 
 Player_InMineCart::
 	ld a, $14
@@ -5324,7 +5417,7 @@ Player_WinAndExit::
 	ld a, [wKongs]
 	rrca
 	jr c, .else
-	ld hl, ObjInit_09_653a
+	ld hl, ObjInit_Player_ExitAfterJingle_1
 	call ApplyObjInit
 	jr .done
 
@@ -5336,7 +5429,7 @@ Player_WinAndExit::
 	ret
 
 
-ObjInit_09_653a::
+ObjInit_Player_ExitAfterJingle_1::
 	obj_byte OBJ_BANK, BANK(Player_ExitAfterJingle)
 	obj_word OBJ_HANDLER, Player_ExitAfterJingle
 	obj_word OBJ_ANIM, Anim_Player_ExitAfterJingle_1
@@ -5368,7 +5461,7 @@ Player_LoseAndExit::
 	ld a, [wKongs]
 	rrca
 	jr c, .else
-	ld hl, ObjInit_09_6589
+	ld hl, ObjInit_Player_ExitAfterJingle_3
 	call ApplyObjInit
 	jr .done
 
@@ -5380,7 +5473,7 @@ Player_LoseAndExit::
 	ret
 
 
-ObjInit_09_6589::
+ObjInit_Player_ExitAfterJingle_3::
 	obj_byte OBJ_BANK, BANK(Player_ExitAfterJingle)
 	obj_word OBJ_HANDLER, Player_ExitAfterJingle
 	obj_word OBJ_ANIM, Anim_Player_ExitAfterJingle_3
@@ -5693,7 +5786,7 @@ Player_GetFacingOffset::
 	rrca
 	sub $40
 	ld l, a
-	ld h, $7f
+	ld h, HIGH(SineTable)
 	ld a, [hl]
 	sra a
 	add a, $50
@@ -6915,7 +7008,7 @@ Zinger_Touch::
 	jr .loop_6f3a
 
 
-Gnawty_Touch::
+Klump_Touch::
 	ld hl, hContactObject
 	ld a, [hli]
 	ld d, [hl]
@@ -6941,14 +7034,14 @@ Gnawty_Touch::
 .loop:
 	ld hl, wObjects + OBJ_ANIM
 	add hl, bc
-	ld [hl], LOW(Anim_Gnawty_Touch_1)
+	ld [hl], LOW(Anim_Klump_Touch_1)
 	inc l
-	ld [hl], HIGH(Anim_Gnawty_Touch_1)
+	ld [hl], HIGH(Anim_Klump_Touch_1)
 	call DefeatObject
 	jr .continue
 
 .else_6fc4:
-	ld hl, ObjInit_Krusha
+	ld hl, ObjInit_Klump_Recoil
 	call ApplyObjInit
 	call Obj_KnockAway
 	call Player_Recoil
@@ -6964,10 +7057,10 @@ Gnawty_Touch::
 	jr .loop
 
 
-ObjInit_Krusha::
-	obj_byte OBJ_BANK, BANK(Krusha)
-	obj_word OBJ_HANDLER, Krusha
-	obj_word OBJ_ANIM, Anim_Krusha_3
+ObjInit_Klump_Recoil::
+	obj_byte OBJ_BANK, BANK(Klump_Recoil)
+	obj_word OBJ_HANDLER, Klump_Recoil
+	obj_word OBJ_ANIM, Anim_Klump_3
 	obj_byte OBJ_VAR_32, $14
 	obj_end
 
@@ -7480,7 +7573,7 @@ BarrelCannon_Fire::
 	and $0f
 	ld e, a
 	ld d, $00
-	ld hl, $741a
+	ld hl, Flags_BarrelCannon_Fire
 	add hl, de
 	ld de, $0000
 	bit 7, [hl]
@@ -7609,8 +7702,10 @@ BarrelCannon_Fire::
 	call nz, DeleteObjectForGood
 	jp RunObjects.else
 
-	db $0c, $ac, $8c, $8e, $80, $8a, $88, $a8, $08, $e8, $c8, $ca, $c0, $ce, $cc, $ec
 
+Flags_BarrelCannon_Fire::
+	db %00001100, %10101100, %10001100, %10001110, %10000000, %10001010, %10001000, %10101000
+	db %00001000, %11101000, %11001000, %11001010, %11000000, %11001110, %11001100, %11101100
 
 BarrelCannon_AfterFire::
 	ld hl, wObjects + OBJ_VAR_3C
@@ -7929,7 +8024,7 @@ Army_Touch::
 	jr .continue_7663
 
 .else_7657:
-	ld hl, ObjInit_09_766f
+	ld hl, ObjInit_Army_Roll
 	call ApplyObjInit
 	call Obj_KnockAway
 	call Player_Recoil
@@ -7945,7 +8040,7 @@ Army_Touch::
 	jr .loop
 
 
-ObjInit_09_766f::
+ObjInit_Army_Roll::
 	obj_word OBJ_ANIM, Anim_04_4a33
 	obj_byte OBJ_BANK, BANK(Army_Roll)
 	obj_word OBJ_HANDLER, Army_Roll
@@ -8035,7 +8130,7 @@ ClamboPearl::
 	jp RunObjects.else
 
 
-HiddenKongLetter_Touch::
+BuriedItem_Touch::
 	ld hl, wObjects + OBJ_VAR_2F
 	add hl, bc
 	ld a, [hl]
@@ -8160,7 +8255,7 @@ BreakableWall_Touch::
 	inc [hl]
 	ld hl, wLevelFlags
 	set 7, [hl]
-	ld hl, ObjInit_09_77cd
+	ld hl, ObjInit_Entrance_WaitForSound
 	call ApplyObjInit
 	rst_farcall SetLevelFlag
 	ld hl, wObjects + OBJ_VAR_35
@@ -8174,7 +8269,7 @@ BreakableWall_Touch::
 	jp CheckPlayerContact.next_object
 
 
-ObjInit_09_77cd::
+ObjInit_Entrance_WaitForSound::
 	obj_byte OBJ_FLAGS, $03
 	obj_byte OBJ_BANK, BANK(Entrance_WaitForSound)
 	obj_word OBJ_HANDLER, Entrance_WaitForSound
@@ -8257,12 +8352,12 @@ Entrance_Blast_Touch::
 
 
 StickerPad_Touch::
-	ld hl, ObjInit_09_786c
+	ld hl, ObjInit_Sticker_Appear
 	call ApplyObjInit
 	jp CheckPlayerContact.next_object
 
 
-ObjInit_09_786c::
+ObjInit_Sticker_Appear::
 	obj_byte OBJ_FLAGS, $11
 	obj_byte OBJ_BANK, BANK(Sticker_Appear)
 	obj_word OBJ_HANDLER, Sticker_Appear
@@ -8296,7 +8391,7 @@ Sticker_Touch::
 	ld a, [wSaveFile]
 	rst_farcall Save_WriteFile
 	pop bc
-	ld hl, ObjInit_09_78bb
+	ld hl, ObjInit_Sticker_FlyToHUD
 	call ApplyObjInit
 	call Obj_ToScreenCoords
 	ld de, $0050
@@ -8306,7 +8401,7 @@ Sticker_Touch::
 	jp CheckPlayerContact.next_object
 
 
-ObjInit_09_78bb::
+ObjInit_Sticker_FlyToHUD::
 	obj_byte OBJ_FLAGS, $1b
 	obj_byte OBJ_BANK, BANK(Sticker_FlyToHUD)
 	obj_word OBJ_HANDLER, Sticker_FlyToHUD
@@ -8371,7 +8466,7 @@ Rockkroc_Run::
 	ld a, [hli]
 	or [hl]
 	jr z, .skip
-	ld hl, ObjInit_09_7933
+	ld hl, ObjInit_Rockkroc_CurledUp
 	call ApplyObjInit
 .skip:
 	call DespawnIfOutOfRange
@@ -8379,7 +8474,7 @@ Rockkroc_Run::
 	jp RunObjects.else
 
 
-ObjInit_09_7933::
+ObjInit_Rockkroc_CurledUp::
 	obj_byte OBJ_BANK, BANK(Rockkroc_CurledUp)
 	obj_word OBJ_HANDLER, Rockkroc_CurledUp
 	obj_word OBJ_ANIM, Anim_Rockkroc_CurledUp_1
@@ -8638,12 +8733,12 @@ ArrowPlatform_Move::
 	jp RunObjects.else
 
 .else:
-	ld hl, ObjInit_09_7ae9
+	ld hl, ObjInit_ArrowPlatform_Fall_1
 	call ApplyObjInit
 	jr .loop
 
 
-ObjInit_09_7ae9::
+ObjInit_ArrowPlatform_Fall_1::
 	obj_byte OBJ_BANK, BANK(ArrowPlatform_Fall)
 	obj_word OBJ_HANDLER, ArrowPlatform_Fall
 	obj_word OBJ_TARGET_YVEL, $07ff
@@ -8651,7 +8746,7 @@ ObjInit_09_7ae9::
 	obj_word OBJ_YACCEL, $0005
 	obj_end
 
-Klump_Touch::
+Krusha_Touch::
 	ld hl, hContactObject
 	ld a, [hli]
 	ld d, [hl]
@@ -8681,14 +8776,14 @@ Klump_Touch::
 .loop:
 	ld hl, wObjects + OBJ_ANIM
 	add hl, bc
-	ld [hl], LOW(Anim_Klump_Touch_1)
+	ld [hl], LOW(Anim_Krusha_Touch_1)
 	inc hl
-	ld [hl], HIGH(Anim_Klump_Touch_1)
+	ld [hl], HIGH(Anim_Krusha_Touch_1)
 	call DefeatObject
 	jr .continue_7b41
 
 .else_7b38:
-	ld hl, ObjInit_Klump2
+	ld hl, ObjInit_Krusha2
 	call ApplyObjInit
 	call Player_Recoil
 .continue_7b41:
@@ -8703,10 +8798,10 @@ Klump_Touch::
 	jr .loop
 
 
-ObjInit_Klump2::
-	obj_byte OBJ_BANK, BANK(Klump2)
-	obj_word OBJ_HANDLER, Klump2
-	obj_word OBJ_ANIM, Anim_Klump2_3
+ObjInit_Krusha2::
+	obj_byte OBJ_BANK, BANK(Krusha2)
+	obj_word OBJ_HANDLER, Krusha2
+	obj_word OBJ_ANIM, Anim_Krusha2_3
 	obj_byte OBJ_VAR_32, $3c
 	obj_word OBJ_XVEL, $0000
 	obj_word OBJ_XACCEL, $0000
@@ -8810,7 +8905,7 @@ MineCartKrash_Parked_Touch::
 	ld b, [hl]
 	ld c, a
 	call DefeatObject
-	ld hl, ObjInit_09_7c06
+	ld hl, ObjInit_MineCartKrash_Parked_Touch
 	call ApplyObjInit
 	pop bc
 	call BouncePlayer
@@ -8823,7 +8918,7 @@ MineCartKrash_Parked_Touch::
 	jp CheckPlayerContact.next_object
 
 
-ObjInit_09_7c06::
+ObjInit_MineCartKrash_Parked_Touch::
 	obj_byte OBJ_FLAGS, $11
 	obj_word OBJ_ANIM, Anim_Enemy_HandleContact_1
 	obj_end
@@ -9113,7 +9208,7 @@ ExtraLifeBalloon_Touch::
 	ld a, [hl]
 	or $0b
 	ld [hl], a
-	ld hl, ObjInit_09_7e19
+	ld hl, ObjInit_ExtraLifeBalloon_FlyUp
 	call ApplyObjInit
 	call Obj_ToScreenCoords
 	ld de, $0081
@@ -9123,7 +9218,7 @@ ExtraLifeBalloon_Touch::
 	jp CheckPlayerContact.next_object
 
 
-ObjInit_09_7e19::
+ObjInit_ExtraLifeBalloon_FlyUp::
 	obj_byte OBJ_BANK, BANK(ExtraLifeBalloon_FlyUp)
 	obj_word OBJ_HANDLER, ExtraLifeBalloon_FlyUp
 	obj_byte OBJ_VAR_2F, $20
@@ -9164,7 +9259,7 @@ BigAnimalToken_Touch::
 MiniAnimalToken_Touch::
 	ld hl, wItemsInFlight
 	inc [hl]
-	ld hl, ObjInit_09_7e7c
+	ld hl, ObjInit_MiniAnimalToken_Collected_2
 	call ApplyObjInit
 	call Obj_ToScreenCoords
 	ld de, $0004
@@ -9176,11 +9271,29 @@ MiniAnimalToken_Touch::
 	jp CheckPlayerContact.next_object
 
 
-ObjInit_09_7e7c::
+ObjInit_MiniAnimalToken_Collected_2::
 	obj_byte OBJ_FLAGS, $0b
 	obj_byte OBJ_BANK, BANK(MiniAnimalToken_Collected)
 	obj_word OBJ_HANDLER, MiniAnimalToken_Collected
 	obj_byte OBJ_VAR_2E, $20
 	obj_end
-	INCBIN "baserom.gbc", $027e86, $017a ; $7e86
+	ds 122, $00 ; $7e86
 
+
+SineTable::
+	db 0, 1, 3, 4, 6, 7, 9, 10, 12, 14, 15, 17, 18, 20, 21, 23
+	db 24, 25, 27, 28, 30, 31, 32, 34, 35, 36, 38, 39, 40, 41, 42, 44
+	db 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 54, 55, 56, 57, 57, 58
+	db 59, 59, 60, 60, 61, 61, 62, 62, 62, 63, 63, 63, 63, 63, 63, 63
+	db 64, 63, 63, 63, 63, 63, 63, 63, 62, 62, 62, 61, 61, 60, 60, 59
+	db 59, 58, 57, 57, 56, 55, 54, 54, 53, 52, 51, 50, 49, 48, 47, 46
+	db 45, 44, 42, 41, 40, 39, 38, 36, 35, 34, 32, 31, 30, 28, 27, 25
+	db 24, 23, 21, 20, 18, 17, 15, 14, 12, 10, 9, 7, 6, 4, 3, 1
+	db 0, -1, -3, -4, -6, -7, -9, -10, -12, -14, -15, -17, -18, -20, -21, -23
+	db -24, -25, -27, -28, -30, -31, -32, -34, -35, -36, -38, -39, -40, -41, -42, -44
+	db -45, -46, -47, -48, -49, -50, -51, -52, -53, -54, -54, -55, -56, -57, -57, -58
+	db -59, -59, -60, -60, -61, -61, -62, -62, -62, -63, -63, -63, -63, -63, -63, -63
+	db -64, -63, -63, -63, -63, -63, -63, -63, -62, -62, -62, -61, -61, -60, -60, -59
+	db -59, -58, -57, -57, -56, -55, -54, -54, -53, -52, -51, -50, -49, -48, -47, -46
+	db -45, -44, -42, -41, -40, -39, -38, -36, -35, -34, -32, -31, -30, -28, -27, -25
+	db -24, -23, -21, -20, -18, -17, -15, -14, -12, -10, -9, -7, -6, -4, -3, -1

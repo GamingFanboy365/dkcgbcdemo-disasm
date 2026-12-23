@@ -1,4 +1,5 @@
-"""Object behaviour scripts in bank $0A ($7358-$7AF5).
+"""Object behaviour scripts in bank $0A ($6E91-$75EE; $7358-$7AF5 in the
+retail game).
 
 Several object handlers in bank $0A step through a small byte-code script
 whose pointer they keep in an object variable. Every interpreter shares the
@@ -13,40 +14,44 @@ The command sets differ per interpreter. Each entry below gives the
 argument bytes ("b" byte, "w" word, "o" word naming an object initialiser
 list) and a short description.
 
+Platforms, millstones and Croctopus move with Obj_MoveToTarget: there
+OBJ_TARGET_XVEL / OBJ_TARGET_YVEL hold a position in the level and
+OBJ_XACCEL / OBJ_YACCEL a constant speed, so the script lists the corners of
+a path.
+
   python3 tools/objscripts.py [baserom.gbc]   prints the decoded scripts
 """
 import sys
 
-# $0A:7358-$7AF6 in the retail game; not ported to the demo yet
-BANK, START, END = None, None, None
+BANK, START, END = 0x0A, 0x6E91, 0x8000
 
 # interpreter -> (object variable holding the pointer, {command: (args, text)})
 INTERPRETERS = {
-    0x5B56: (0x32, {1: ("b", "wait"), 2: ("b", "walk (Anim_04_4947)"), 3: ("w", "move (Kritter_JumpStart)"),
-                    4: ("", "call Player_ReverseX"), 5: ("", "save position"), 6: ("", "restore position")}),
-    0x5E65: (0x2E, {1: ("b", "wait"), 2: ("", "animation Anim_04_4a0d"), 3: ("w", "jump (Necky_Throw)")}),
-    0x64BA: (0x2E, {1: ("b", "wait"), 2: ("", "animation Anim_04_4ce3"), 3: ("", "animation Anim_04_4cc7"),
-                    4: ("ww", "throw: x speed, y speed")}),
-    0x6689: (0x2E, {1: ("b", "wait"), 2: ("", "yield"), 3: ("w", "target x speed"), 4: ("w", "target y speed"),
-                    5: ("w", "acceleration"), 6: ("", "fall (ObjInit_0a_66f8)"), 7: ("", "end")}),
-    0x6992: (0x2E, {1: ("b", "wait (MiniNecky_Hover)"), 2: ("b", "wait (MiniNecky_Swoop)"), 3: ("", "finish (MiniNecky_Spit)")}),
-    0x6AEC: (0x2E, {1: ("b", "wait"), 2: ("w", "attack (RunMankyKongScript.else_6b11)")}),
-    0x6C60: (0x2E, {2: ("", "yield (Croctopus_Chase)"), 3: ("w", "target x speed"), 4: ("w", "target y speed"),
+    0x5791: (0x32, {1: ("b", "wait"), 2: ("b", "walk"), 3: ("w", "jump: y speed (Kritter_JumpStart)"),
+                    4: ("", "turn around"), 5: ("", "save position"), 6: ("", "restore position")}),
+    0x5AA6: (0x2E, {1: ("b", "wait"), 2: ("", "animation Anim_RunNeckyScript_1"), 3: ("w", "throw a nut: x speed (Necky_Throw)")}),
+    0x60F5: (0x2E, {1: ("b", "wait"), 2: ("", "open (Anim_RunClamboScript_3)"), 3: ("", "close (Anim_RunClamboScript_1)"),
+                    4: ("ww", "pearl: x speed, y speed")}),
+    0x633A: (0x2E, {1: ("b", "wait"), 2: ("", "yield"), 3: ("w", "x to go to"), 4: ("w", "y to go to"),
+                    5: ("w", "speed"), 6: ("", "fall (ObjInit_ArrowPlatform_Fall_2)"), 7: ("", "end")}),
+    0x6595: (0x2E, {1: ("b", "wait (MiniNecky_Hover)"), 2: ("b", "wait (MiniNecky_Swoop)"), 3: ("", "finish (MiniNecky_Spit)")}),
+    0x66ED: (0x2E, {1: ("b", "wait"), 2: ("w", "throw a barrel (ObjInit_Mincer)")}),
+    0x6861: (0x2E, {2: ("", "yield (Croctopus_Chase)"), 3: ("w", "x to go to"), 4: ("w", "y to go to"),
                     5: ("", "end"), 6: ("", "yield (Croctopus_WaitForPlayer)")}),
-    0x6FC5: (0x2E, {1: ("b", "wait"), 2: ("", "yield"), 3: ("w", "target x speed"), 4: ("w", "target y speed"),
-                    5: ("", "yield (Millstone_Despawn)"), 6: ("w", "acceleration"), 7: ("w", "x acceleration"),
-                    8: ("w", "y acceleration")}),
-    0x713C: (0x31, {1: ("b", "wait"), 2: ("o", "spawn")}),
-    0x71EB: (0x31, {2: ("", "animation (ObjInit_0a_727a)"), 3: ("", "animation (ObjInit_0a_726f)"),
-                    4: ("b", "animation (ObjInit_0a_7285)"), 5: ("b", "animation (ObjInit_0a_7290)"),
+    0x6AFE: (0x2E, {1: ("b", "wait"), 2: ("", "yield"), 3: ("w", "x to go to"), 4: ("w", "y to go to"),
+                    5: ("", "yield (Millstone_Despawn)"), 6: ("w", "speed"), 7: ("w", "x speed"),
+                    8: ("w", "y speed")}),
+    0x6C75: (0x31, {1: ("b", "wait"), 2: ("o", "spawn")}),
+    0x6D24: (0x31, {2: ("", "burn (ObjInit_OilDrum_Burn_2)"), 3: ("", "burn (ObjInit_OilDrum_Burn_1)"),
+                    4: ("b", "wait (ObjInit_OilDrum_Wait_1)"), 5: ("b", "wait (ObjInit_OilDrum_Wait_2)"),
                     6: ("", "set OBJ_VAR_2E bit 7"), 7: ("", "clear OBJ_VAR_2E bit 7"),
                     8: ("", "sound $94"), 9: ("", "sound $9a")}),
 }
 # the handler an object starts with -> the interpreter it calls
-HANDLERS = {0x5C17: 0x5B56, 0x5ED0: 0x5E65, 0x6556: 0x64BA, 0x670A: 0x6689, 0x6744: 0x6689, 0x69F5: 0x6992,
-            0x6B9F: 0x6AEC, 0x6CFC: 0x6C60, 0x7055: 0x6FC5, 0x71B1: 0x713C, 0x729B: 0x71EB}
+HANDLERS = {0x5852: 0x5791, 0x5B11: 0x5AA6, 0x6191: 0x60F5, 0x63BB: 0x633A, 0x63E7: 0x633A, 0x65F8: 0x6595,
+            0x67A0: 0x66ED, 0x6909: 0x6861, 0x6B8E: 0x6AFE, 0x6CEA: 0x6C75, 0x6DD4: 0x6D24}
 # scripts no object list points at (format from their neighbours)
-UNREFERENCED = [(0x7495, 0x5B56), (0x74AC, 0x5B56)]
+UNREFERENCED = [(0x6FCE, 0x5791), (0x6FE5, 0x5791)]
 ENDS = ("end",)
 
 

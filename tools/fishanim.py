@@ -1,26 +1,28 @@
 #!/usr/bin/env python3
 """Funky's Fishing's sprite animations (bank $52, drawn by Fishing_DrawAnimFrame).
 
-FishingAnimTable ($52:41EE) holds 21 pointers. An animation starts with 4
-bytes: a number, 8 (or 12, 20), the last frame's index and the bank ($52).
-Then come that many frames + 1, each 6 bytes:
+FishingAnimTable ($52:4179, $41EE in the retail game) holds 17 pointers (21 in
+the retail game). An animation starts with 4 bytes: the object palette
+(Fishing_WriteSprites ORs it into the sprites' attributes), how many frames
+each picture stays (8 or 12), the last picture's index and the bank ($52),
+which nothing reads. Then come that many pictures + 1, each 6 bytes:
 
   sprite count, 0, tile pointer, layout pointer
 
-The tiles are 32 bytes per 8x16 sprite, copied to VRAM when the frame is
+The tiles are 32 bytes per 8x16 sprite, copied to VRAM when the picture is
 shown. The layout has a (dx, dy) byte pair per sprite, like the main game's
 sprite offset lists.
 
-Animations 10 and 11 each have one more layout and tile block after their
-last frame (9 sprites at $54F0/$5528 and $58A8/$58E0) that no frame points
-to: a seventh frame the headers leave out.
+Animations 10 and 11 have nine pictures here and six in the retail game,
+which dropped the first three from the lists but left their layouts and tiles
+in the ROM ($52:54F0/$5528 and $58A8/$58E0 there: nine sprites, three a picture).
 
   python3 tools/fishanim.py [baserom.gbc]
 """
 import sys
 
-BANK, TABLE, COUNT = 0x52, 0x4179, 21  # $41EE in the retail game
-UNREFERENCED = [(0x545D, 0x5495, 9), (0x5815, 0x584D, 9)]  # layout, tiles, sprites
+BANK, TABLE, COUNT = 0x52, 0x4179, 17  # $41EE and 21 in the retail game
+UNREFERENCED = []  # (layout, tiles, sprites) that no animation points to
 
 
 def off(bank, addr):

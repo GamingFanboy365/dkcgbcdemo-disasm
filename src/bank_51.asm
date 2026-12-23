@@ -6,12 +6,12 @@ SECTION "Bank $51", ROMX[$4000], BANK[$51]
 Fishing_LoadScreen::
 	push de
 	ld bc, $0040
-	ld de, $6110
-	call $cbcc
+	ld de, FishingBGPalettes
+	call Fishing_CopyBytes
 	pop hl
 	ld bc, $0040
-	ld de, $6150
-	call $cbcc
+	ld de, FishingOBJPalettes
+	call Fishing_CopyBytes
 	push bc
 	ld c, $41
 .loop_4017:
@@ -25,15 +25,15 @@ Fishing_LoadScreen::
 	dec a
 	jr nz, .loop_401d
 	pop bc
-	ld hl, $6150
+	ld hl, FishingOBJPalettes
 	call Fishing_UploadOBJPalettes_51
-	ld bc, $5de0
+	ld bc, FishingScreen
 	call Fishing_UploadScreenMap
 	call Fishing_LoadTiles
 	ld a, $01
 	ldh [hFishing_VRAMBank], a
 	ldh [rVBK], a
-	ld bc, $60b0
+	ld bc, FishingBox
 	ld hl, $98b4
 	ld d, $04
 .loop_4041:
@@ -202,7 +202,7 @@ Fishing_LoadTiles::
 	ld a, $00
 	ldh [hFishing_VRAMBank], a
 	ldh [rVBK], a
-	ld hl, $4bf0
+	ld hl, BGTiles_Fishing_2
 	ld de, $9000
 	ld b, $7f
 	call Fishing_StartHDMA_51
@@ -222,7 +222,7 @@ Fishing_LoadTiles::
 	ld a, $00
 	ldh [hFishing_VRAMBank], a
 	ldh [rVBK], a
-	ld hl, $53f0
+	ld hl, BGTiles_Fishing_3
 	ld de, $8800
 	ld b, $7f
 	call Fishing_StartHDMA_51
@@ -242,7 +242,7 @@ Fishing_LoadTiles::
 	ld a, $01
 	ldh [hFishing_VRAMBank], a
 	ldh [rVBK], a
-	ld hl, $5bf0
+	ld hl, BGTiles_Fishing_4
 	ld de, $9000
 	ld b, $02
 	call Fishing_StartHDMA_51
@@ -262,7 +262,7 @@ Fishing_LoadTiles::
 	ld a, $00
 	ldh [hFishing_VRAMBank], a
 	ldh [rVBK], a
-	ld hl, $4430
+	ld hl, BGTiles_Fishing_1
 	ld de, $8000
 	ld b, $7b
 	call Fishing_StartHDMA_51
@@ -282,7 +282,7 @@ Fishing_LoadTiles::
 	ld a, $01
 	ldh [hFishing_VRAMBank], a
 	ldh [rVBK], a
-	ld hl, $5c20
+	ld hl, BGTiles_Fishing_5
 	ld de, $8e40
 	ld b, $1b
 	call Fishing_StartHDMA_51
@@ -572,27 +572,309 @@ Fishing_UploadOBJPalettes_51::
 	ldh [c], a
 	ret
 
-	INCBIN "baserom.gbc", $1442c2, $016e ; $42c2
+
+FishingRuntime::
+	; runs from $cb00
+	DEF RAMCode_51_cb15 EQU $cb15
+	DEF RAMCode_51_cb1d EQU $cb1d
+	DEF RAMCode_51_cb29 EQU $cb29
+	DEF RAMCode_51_cb31 EQU $cb31
+	DEF RAMCode_51_cb51 EQU $cb51
+	DEF RAMCode_51_cb61 EQU $cb61
+	DEF RAMCode_51_cb7b EQU $cb7b
+	DEF RAMCode_51_cb8b EQU $cb8b
+	DEF RAMCode_51_cbe5 EQU $cbe5
+	DEF RAMCode_51_cc09 EQU $cc09
+	DEF RAMCode_51_cc0b EQU $cc0b
+	DEF RAMCode_51_cc62 EQU $cc62
+	DEF RAMCode_51_cc6b EQU $cc6b
+; Fishing_SerialHandler:
+	ei
+	push af
+	ldh a, [hFishing_LinkRole]
+	cp $66
+	jr nz, @ +91 ; RAMCode_51_cb61
+	push hl
+	push bc
+	ldh a, [$ffd9]
+	or a
+	jr nz, @ +36 ; RAMCode_51_cb31
+	ldh a, [rSB]
+	cp $44
+	jr nz, @ +62 ; RAMCode_51_cb51
+; RAMCode_51_cb15:
+	ld hl, hFishing_LinkLeft
+	dec [hl]
+	jr z, @ +24 ; RAMCode_51_cb31
+	dec l
+	inc [hl]
+; RAMCode_51_cb1d:
+	ld c, [hl]
+	ldh a, [c]
+	ldh [rSB], a
+	ld a, $01
+	ldh [rSC], a
+	ld a, $81
+	ldh [rSC], a
+; RAMCode_51_cb29:
+	ld a, $01
+	ldh [hFishing_SerialDone], a
+	pop bc
+	pop hl
+	pop af
+	reti
+
+; RAMCode_51_cb31:
+	ldh a, [hFishing_LinkBuffer]
+	xor $01
+	ldh [hFishing_LinkBuffer], a
+	di
+	ld a, $8a
+	ldh [hFishing_LinkPos], a
+	ldh a, [hFishing_LinkLength]
+	ldh [hFishing_LinkLeft], a
+	ld a, $bb
+	ldh [hFishing_LinkRole], a
+	ld a, $44
+	ldh [rSB], a
+	xor a
+	ldh [rSC], a
+	ld a, $80
+	ldh [rSC], a
+	jr @ -38 ; RAMCode_51_cb29
+
+; RAMCode_51_cb51:
+	ld hl, hFishing_LinkPos
+	ldh a, [hFishing_LinkRetries]
+	dec a
+	ldh [hFishing_LinkRetries], a
+	jr nz, @ -60 ; RAMCode_51_cb1d
+	ld a, $96
+	ldh [hFishing_LinkRetries], a
+	jr @ -74 ; RAMCode_51_cb15
+
+; RAMCode_51_cb61:
+	push bc
+	push hl
+	ld hl, hFishing_LinkPos
+	ld c, [hl]
+	ldh a, [rSB]
+	ldh [c], a
+	inc [hl]
+	inc l
+	dec [hl]
+	jr z, @ +14 ; RAMCode_51_cb7b
+	ld a, $44
+	ldh [rSB], a
+	ld a, $80
+	ldh [rSC], a
+	pop hl
+	pop bc
+	pop af
+	reti
+
+; RAMCode_51_cb7b:
+	push de
+	xor a
+	ld [wFishing_LinkPacketIn], a
+	ldh a, [hFishing_LinkOut]
+	cp $bd
+	jr nz, @ +7 ; RAMCode_51_cb8b
+	ld a, $01
+	ld [wFishing_LinkPacketIn], a
+; RAMCode_51_cb8b:
+	ld a, $66
+	ldh [hFishing_LinkRole], a
+	call Fishing_LinkStoreReceived
+	call Fishing_LinkSendNext
+	pop de
+	pop hl
+	pop bc
+	pop af
+	reti
+
+; Fishing_FarJump:
+	ldh [hFishing_ROMBank], a
+	ld [$2000], a
+	ld hl, hFishing_FarHL
+	ld a, [hli]
+	ld h, [hl]
+	ld l, a
+	ldh a, [hFishing_FarA]
+	ret
+
+; Fishing_FarReturn:
+	ldh [hFishing_FarA], a
+	pop af
+	ldh [hFishing_ROMBank], a
+	ld [$2000], a
+	ldh a, [hFishing_FarA]
+	ret
+
+; Fishing_FarReturnKeepFlags:
+	ldh [hFishing_FarA], a
+	push bc
+	push af
+	pop bc
+	ld a, c
+	ldh [hFishing_RuntimeTemp], a
+	pop bc
+	pop af
+	ldh [hFishing_ROMBank], a
+	ld [$2000], a
+	push bc
+	ldh a, [hFishing_RuntimeTemp]
+	ld c, a
+	push bc
+	pop af
+	pop bc
+	ldh a, [hFishing_FarA]
+	ret
+
+; Fishing_CopyBytes:
+	ld a, [de]
+	ld [hli], a
+	inc de
+	dec bc
+	ld a, b
+	or c
+	jr nz, @ -6 ; Fishing_CopyBytes
+	ret
+
+; Fishing_CopyBytesShort:
+	ld a, [de]
+	ld [hli], a
+	inc e
+	dec b
+	jr nz, @ -4 ; Fishing_CopyBytesShort
+	ret
+
+; Fishing_FillBytes:
+	ld a, b
+	ld [hli], a
+	dec de
+	ld a, d
+	or e
+	jr nz, @ -5 ; Fishing_FillBytes
+	ret
+
+; Fishing_FillBytesShort:
+	ld a, b
+; RAMCode_51_cbe5:
+	ld [hli], a
+	dec d
+	jr nz, @ -2 ; RAMCode_51_cbe5
+	ret
+
+; Fishing_LinkStoreReceived:
+	ld a, [wFishing_LinkFrameOut]
+	ld hl, wFishing_LinkBuffer
+	add a, l
+	ld l, a
+	ldh a, [hFishing_LinkLength]
+	ld b, a
+	add a, l
+	ld [wFishing_LinkFrameOut], a
+	ld de, $ff8a
+	call Fishing_CopyBytesShort
+	ret
+
+; Fishing_LinkSendNext:
+	ldh a, [hFishing_LinkBuffer]
+	or a
+	jr z, @ +6 ; RAMCode_51_cc09
+	ld a, $aa
+	jr @ +4 ; RAMCode_51_cc0b
+
+; RAMCode_51_cc09:
+	ld a, $9a
+; RAMCode_51_cc0b:
+	ldh [hFishing_LinkPos], a
+	ld c, a
+	ldh a, [hFishing_LinkLength]
+	ldh [hFishing_LinkLeft], a
+	ld a, $96
+	ldh [hFishing_LinkRetries], a
+	ldh a, [c]
+	ldh [rSB], a
+	ld a, $01
+	ldh [rSC], a
+	ld a, $81
+	ldh [rSC], a
+	ret
+
+; Fishing_Quit:
+	ld hl, hFishing_SavedSP
+	ld a, [hli]
+	ld h, [hl]
+	ld l, a
+	ld sp, hl
+	ld a, $50
+	ldh [hFishing_ROMBank], a
+	ld [$2000], a
+	jp Fishing_QuitGame
+
+; Fishing_ReadSine:
+	ldh a, [hFishing_ROMBank]
+	push af
+	ld a, $50
+	ldh [hFishing_ROMBank], a
+	ld [$2000], a
+	sla c
+	rl b
+	ld hl, FishingSineTable
+	add hl, bc
+	ld a, [hli]
+	ld b, [hl]
+	ld c, a
+	pop af
+	ldh [hFishing_ROMBank], a
+	ld [$2000], a
+	ret
+
+; Fishing_STATScroll:
+	push af
+	ldh a, [rLY]
+	cp $2b
+	jr nz, @ +14 ; RAMCode_51_cc62
+	ld a, [wFishing_Scroll + 1]
+	ldh [rSCX], a
+	ld a, [wFishing_Scroll + 2]
+	ldh [rSCY], a
+	jr @ +11 ; RAMCode_51_cc6b
+
+; RAMCode_51_cc62:
+	cp $3f
+	jr nz, @ +7 ; RAMCode_51_cc6b
+	xor a
+	ldh [rSCX], a
+	ldh [rSCY], a
+; RAMCode_51_cc6b:
+	pop af
+	reti
 
 
-BGTiles_51_4430::
+Padding_51_442f::
+	db $00 ; padding
+
+BGTiles_Fishing_1::
 	INCBIN "gfx/bgtiles/51/4430.2bpp"
 	INCBIN "gfx/bgtiles/51/4430_end.2bpp"
 
-BGTiles_51_4bf0::
+BGTiles_Fishing_2::
 	INCBIN "gfx/bgtiles/51/4bf0.2bpp"
 
-BGTiles_51_53f0::
+BGTiles_Fishing_3::
 	INCBIN "gfx/bgtiles/51/53f0.2bpp"
 
-BGTiles_51_5bf0::
+BGTiles_Fishing_4::
 	INCBIN "gfx/bgtiles/51/5bf0.2bpp"
 
-BGTiles_51_5c20::
+BGTiles_Fishing_5::
 	INCBIN "gfx/bgtiles/51/5c20.2bpp"
 	INCBIN "gfx/bgtiles/51/5c20_end.2bpp"
 
-FishingScreen_51_5de0::
+FishingScreen::
 	db $07, $07, $07, $07, $07, $07, $0f, $0f, $0f, $0f, $0f, $0f, $07, $07, $07, $07, $07, $07, $07, $07 ; attributes
 	db $07, $07, $07, $07, $07, $07, $07, $07, $07, $07, $07, $07, $07, $07, $07, $07, $06, $06, $06, $06
 	db $07, $07, $07, $07, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $07, $06, $06, $06, $06
@@ -630,7 +912,7 @@ FishingScreen_51_5de0::
 	db $c5, $c6, $c7, $c8, $c9, $ca, $cb, $cc, $cd, $ce, $cf, $d0, $d0, $d1, $d2, $d3, $d4, $d5, $d6, $d0
 	db $d7, $d8, $d9, $da, $db, $dc, $dd, $de, $df, $e0, $e1, $e2, $e3, $e4, $e5, $e6, $e7, $e8, $e9, $ea
 
-FishingBox_51_60b0::
+FishingBox::
 	db $03, $03, $03, $03, $03, $03, $03, $03, $03, $03, $03, $03 ; attributes
 	db $03, $03, $03, $03, $03, $03, $03, $03, $03, $03, $03, $03
 	db $03, $03, $03, $03, $03, $03, $03, $03, $0b, $0b, $0b, $0b
@@ -640,7 +922,7 @@ FishingBox_51_60b0::
 	db $f8, $f9, $fa, $fb, $fc, $fd, $fe, $ff, $00, $00, $01, $02
 	db $06, $06, $06, $06, $06, $06, $06, $06, $06, $06, $06, $06
 
-FishingBGPalettes_FishingSineTable::
+FishingBGPalettes::
 	rgb  0,  0,  0,  28, 20, 12,  31, 31,  0,   1,  9,  0
 	rgb  0,  0,  0,   0,  5,  8,   0,  9, 13,   3, 12, 19
 	rgb  0,  5,  8,   0,  0,  0,  19, 13, 12,  31, 21, 20
@@ -650,7 +932,7 @@ FishingBGPalettes_FishingSineTable::
 	rgb  0,  0,  0,   5,  5,  5,  13, 14, 13,  28, 20, 12
 	rgb  0,  0,  0,  24,  0,  0,  31, 31, 31,  28, 20, 12
 
-FishingOBJPalettes_FishingSineTable::
+FishingOBJPalettes::
 	rgb  0,  0,  0,   7,  2,  0,  19, 12,  0,  31,  9,  9
 	rgb  0,  0,  0,   9,  0,  9,  31,  0, 31,  31,  9,  9
 	rgb  0,  0,  0,  13,  0,  0,  31,  0,  0,  31,  9,  9
@@ -659,5 +941,9 @@ FishingOBJPalettes_FishingSineTable::
 	rgb  0,  0,  0,   4,  1,  0,  16,  4,  0,  31, 12, 12
 	rgb  0,  0,  0,   0,  0,  0,   5,  5,  5,  11, 11, 11
 	rgb  0,  0,  0,   5,  5,  5,  11, 11, 11,  31, 12, 12
-	INCBIN "baserom.gbc", $146190, $1e70 ; $6190
+
+FishingUnusedPalettes::
+	rgb  0,  0,  0,  31,  0,  0,  31, 31,  0,  31, 31, 31
+	rgb  0,  0,  0,   0,  0, 31,  31, 31, 31,  31, 31, 31
+	ds 7776, $00 ; $61a0
 

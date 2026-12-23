@@ -185,8 +185,16 @@ Vector_UpdateSound::
 Vector_PlaySong::
 	jp PlaySong
 
-	db $25, $c3, $c3, $d8, $2e, $00, $00, $00, $00, $00
 
+SFXQueuePointer::
+	dw wSFXQueue ; read by the front end (banks $f1, $fe) to start its sounds
+
+Vector_00f8::
+	jp Save_EraseFile_Far
+
+
+Padding_Vector_00f8::
+	ds 5, $00 ; padding between restart vectors
 
 SECTION "Entry", ROM0[$0100]
 
@@ -516,7 +524,7 @@ GameState_4C::
 
 CharToTile::
 	sub $20
-	ld bc, $04ff
+	ld bc, CharTileTable
 	add a, c
 	ld c, a
 	adc a, b
@@ -560,7 +568,21 @@ DisableLCD::
 	pop hl
 	ret
 
-	db $f5, $76, $00, $f0, $83, $b7, $28, $f9, $af, $e0, $83, $f1, $3d, $20, $f1, $c9
+
+WaitFrames_Unused::
+	push af
+.loop:
+	halt
+	nop
+	ldh a, [hVBlankDone]
+	or a
+	jr z, .loop
+	xor a
+	ldh [hVBlankDone], a
+	pop af
+	dec a
+	jr nz, WaitFrames_Unused
+	ret
 
 
 Random::
@@ -779,8 +801,8 @@ Decompress::
 	jr nz, .loop_04d1
 	jr Decompress
 
-	db $18, $ed
-
+.unreached_04d7:
+	db $18, $ed ; jr $04c6, never reached
 .else_04d9:
 	bit 6, a
 	jr nz, .else_04e8
@@ -816,14 +838,26 @@ Decompress::
 	pop de
 	jr Decompress
 
-	INCBIN "baserom.gbc", $0004ff, $004d ; $04ff
 
+CharTileTable::
+	db $00, $2e, $00, $4f, $7a, $7b, $79, $34, $24, $25, $38, $3a, $2d, $35, $2c, $37 ; characters $20-$2f
+	db $6e, $6f, $70, $71, $72, $73, $74, $75, $76, $77, $32, $4c, $26, $39, $27, $2f ; characters $30-$3f
+	db $4e, $01, $02, $03, $04, $05, $06, $07, $08, $09, $0a, $0b, $0c, $0d, $0e, $0f ; characters $40-$4f
+	db $14, $15, $16, $17, $18, $19, $1a, $1b, $1c, $1d, $1e, $00, $00, $00, $00, $00 ; characters $50-$5f
+	db $00, $3d, $3e, $3f, $40, $41, $42, $43, $44, $45, $46, $47, $48, $49, $4a, $4b ; characters $60-$6f
+	db $50, $51, $52, $53, $54, $55, $56, $57, $58, $59, $5a, $00, $00, $00, $00, $00 ; characters $70-$7f
+	db $00, $6c, $60, $5c, $5b, $5d, $00, $36, $61, $62, $5f, $64, $63, $7c, $1f, $00 ; characters $80-$8f
+	db $21, $00, $00, $66, $68, $7d, $6a, $69, $00, $28, $2a, $00, $4d, $00, $00, $00 ; characters $90-$9f
+	db $5e, $65, $67, $6b, $6d, $2b, $00, $00, $30, $00, $00, $00, $00, $31, $00, $00 ; characters $a0-$af
+	db $00, $00, $00, $00, $00, $20, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00 ; characters $b0-$bf
+	db $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00 ; characters $c0-$cf
+	db $00, $00, $00, $00, $7b, $00, $22, $00, $00, $00, $00, $00, $00, $00, $00, $00 ; characters $d0-$df
+	db $23, $78, $00, $00, $00, $00, $00, $00, $00, $29, $00, $00, $00, $00, $00, $00 ; characters $e0-$ef
+	db $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00 ; characters $f0-$ff
 
-AnimTable_00_054c::
-	dw Anim_Gnawty_4, Anim_04_504b, Anim_04_5251, Anim_04_5453
-	dw Anim_Shop_KongReactTimer_2
-	INCBIN "baserom.gbc", $000556, $0099 ; $0556
-
+UnusedPalettes_00_05df::
+	rgb  0,  0,  0,   4,  4,  4,  31, 31, 31,  31, 31, 31
+	rgb  0,  0,  0,   4,  0,  0,  31,  0,  0,  31,  0,  0
 
 State_EnterShop::
 	di
@@ -5161,8 +5195,8 @@ WorldMap_ReadNode::
 	ld de, Flow_0d_5f92
 	jp SetFlowPointer
 
-	db $c9
-
+.unreached_1e7e:
+	db $c9 ; ret, never reached
 .check_node:
 	ld e, a
 	ld a, [wMapNode]
@@ -5543,9 +5577,9 @@ AnimateWorldMapTiles::
 	ld a, c
 	and $07
 	add a, a
-	add a, $b7
+	add a, LOW(WorldMapAnimTileSources)
 	ld l, a
-	adc a, $20
+	adc a, HIGH(WorldMapAnimTileSources)
 	sub l
 	ld h, a
 	ld a, [hli]
@@ -5580,8 +5614,9 @@ AnimateWorldMapTiles::
 	call FarHDMACopy
 	ret
 
-	db $20, $46, $20, $48, $20, $4a, $20, $4c, $20, $4e, $20, $50, $20, $4f, $20, $51
 
+WorldMapAnimTileSources::
+	dw $4620, $4820, $4a20, $4c20, $4e20, $5020, $4f20, $5120
 
 DrawWorldMapScreen::
 	call GetWorldMapScrollTarget
@@ -5896,8 +5931,9 @@ WorldMap_UpdateNodeSong::
 	ld [rROMB0], a
 	ret
 
-	db $00, $03, $07, $0b, $0d, $0f
 
+UnusedBytes_00_2271::
+	db 0, 3, 7, 11, 13, 15
 
 UpdateWorldMapSprites::
 	call WorldMap_UpdateNodeSong
@@ -6840,8 +6876,8 @@ State_Level::
 	call DrawPauseScreen
 	ret
 
-	db $3e, $01, $ea, $09, $c3
-
+.unreached_2837:
+	db $3e, $01, $ea, $09, $c3 ; ld a, $01 / ld [wFreeFlight], a, never reached (see Player_FreeFlight)
 .else_283c:
 	ld hl, wLevelFlags
 	res 0, [hl]
@@ -7067,12 +7103,12 @@ ObjInit_LightsTimer::
 
 SpawnSnowflakes::
 	call AllocObject
-	ld hl, ObjInit_LightsFlicker
+	ld hl, ObjInit_Snowflakes_Init
 	call InitObject
 	ret
 
 
-ObjInit_LightsFlicker::
+ObjInit_Snowflakes_Init::
 	obj_byte OBJ_FLAGS, $01
 	obj_byte OBJ_BANK, BANK(Snowflakes_Init)
 	obj_word OBJ_HANDLER, Snowflakes_Init
@@ -8019,8 +8055,10 @@ State_Fading::
 .jp_RunFlowScript:
 	jp RunFlowScript
 
-	db $7a, $c7, $c1, $46, $0f
 
+Save_EraseFile_Far::
+	ld a, d
+	rst_farcall Save_EraseFile
 
 Save_ComputeSummaries::
 	ld bc, $0003
@@ -8221,9 +8259,9 @@ UpdateSFXChannel::
 	and $7f
 	jr z, .continue_2ffc
 	add a, a
-	add a, $43
+	add a, LOW(NotePeriods)
 	ld e, a
-	adc a, $36
+	adc a, HIGH(NotePeriods)
 	sub e
 	ld d, a
 	ld a, [de]
@@ -8273,9 +8311,9 @@ UpdateSFXChannel::
 	jp Sound_WriteChannelRegisters.copy_regs
 
 .else_302a:
-	add a, $00
+	add a, LOW(SFXCommandHandlers)
 	ld e, a
-	ld d, $3f
+	ld d, HIGH(SFXCommandHandlers)
 	ld a, [de]
 	ld c, a
 	inc e
@@ -8466,8 +8504,13 @@ SfxCmd_Sweep::
 	ldh [rNR10], a
 	jr SfxCmd_Regs.store_regs
 
-	INCBIN "baserom.gbc", $003110, $0023 ; $3110
 
+SongBanks::
+	db $00, $02, $02, $02, $02, $02, $02, $02 ; songs $00-
+	db $02, $02, $02, $02, $02, $02, $02, $01 ; songs $08-
+	db $01, $01, $01, $01, $01, $01, $01, $01 ; songs $10-
+	db $01, $01, $01, $01, $01, $01, $01, $01 ; songs $18-
+	db $01, $01, $00 ; songs $20-
 
 PlaySong::
 	ld hl, wSong
@@ -8486,7 +8529,7 @@ PlaySong::
 	ld c, a
 	xor a
 	ld b, a
-	ld hl, $37c5
+	ld hl, SongTempos
 	add hl, bc
 	ld [wMusicSweep], a
 	ld [wMusicTempoCounter], a
@@ -8494,7 +8537,7 @@ PlaySong::
 	ld [wMusicTempo], a
 	ld a, [$4000]
 	push af
-	ld hl, $3110
+	ld hl, SongBanks
 	add hl, bc
 	ld a, [hl]
 	ld [wMusicBank], a
@@ -8504,7 +8547,7 @@ PlaySong::
 	add hl, hl
 	add hl, hl
 	add hl, hl
-	ld bc, $37e8
+	ld bc, SongChannels
 	add hl, bc
 	ld e, l
 	ld d, h
@@ -8694,9 +8737,9 @@ UpdateMusicChannel::
 	jr nc, Music_JumpHL.play_note
 	ld b, h
 	add a, a
-	add a, $0a
+	add a, LOW(MusicCommandHandlers)
 	ld l, a
-	ld h, $3f
+	ld h, HIGH(MusicCommandHandlers)
 	ld a, [hli]
 	ld h, [hl]
 	ld l, a
@@ -8720,9 +8763,9 @@ Music_JumpHL::
 	ld l, $28
 	add a, [hl]
 	add a, a
-	add a, $43
+	add a, LOW(NotePeriods)
 	ld c, a
-	adc a, $36
+	adc a, HIGH(NotePeriods)
 	sub c
 	ld b, a
 	ld a, [bc]
@@ -9022,9 +9065,9 @@ GetChannelPanMask::
 	ld h, b
 	ld a, h
 	sub $d0
-	add a, $ff
+	add a, LOW(ChannelPanMasks)
 	ld c, a
-	adc a, $33
+	adc a, HIGH(ChannelPanMasks)
 	sub c
 	ld b, a
 	ld a, [bc]
@@ -9032,8 +9075,9 @@ GetChannelPanMask::
 	cpl
 	ret
 
-	db $ee, $dd, $bb, $77
 
+ChannelPanMasks::
+	db $ee, $dd, $bb, $77 ; NR51 masks per channel (GetChannelPanMask)
 
 MusCmd_End::
 	ld h, b
@@ -9665,8 +9709,21 @@ MusCmd_TransposeAll::
 	inc de
 	ret
 
-	INCBIN "baserom.gbc", $003643, $00a0 ; $3643
 
+NotePeriods::
+	dw $0000, $002d, $009c, $0104, $0168, $01c0, $021c, $0270
+	dw $02c1, $030c, $0354, $0395, $03d4, $0414, $044c, $0482
+	dw $04b4, $04e4, $050d, $053a, $0562, $0587, $05ab, $05cd
+	dw $05ec, $060a, $0626, $0641, $0659, $0672, $0687, $069c
+	dw $06b1, $06c4, $06d6, $06e6, $06f6, $0705, $0713, $0720
+	dw $072d, $0739, $0744, $074f, $0759, $0762, $076b, $0773
+	dw $077b, $0782, $078a, $0790, $0797, $079c, $07a2, $07a7
+	dw $07ac, $07b1, $07b5, $07b9, $07bd, $0000, $0000
+
+NoiseNotes::
+	dw $0000, $0000, $0001, $0005, $0011, $0011, $0051, $0051
+	dw $0060, $0060, $0061, $0070, $0062, $0079, $007a, $006e
+	dw $007d
 
 ResetSoundHardware::
 	xor a
@@ -9683,7 +9740,7 @@ LoadWavePattern::
 	ld l, a
 	xor a
 	ld h, a
-	ld bc, $3734
+	ld bc, WavePatterns
 	add hl, bc
 	ld bc, $ff30
 	ldh [rNR30], a
@@ -9738,8 +9795,73 @@ LoadWavePattern::
 	ldh [rNR30], a
 	ret
 
-	INCBIN "baserom.gbc", $003734, $01cf ; $3734
 
+WavePatterns::
+	db $01, $23, $45, $67, $89, $ab, $cd, $ef, $fe, $dc, $ba, $98, $76, $54, $32, $10
+	db $02, $46, $8a, $ce, $ec, $a8, $64, $20, $02, $46, $8a, $ce, $ec, $a8, $64, $20
+	db $00, $00, $00, $00, $00, $00, $00, $00, $ff, $ff, $ff, $ff, $ff, $ff, $ff, $ff
+	db $00, $00, $00, $00, $ff, $ff, $ff, $ff, $00, $00, $00, $00, $ff, $ff, $ff, $ff
+	db $00, $00, $ff, $ff, $00, $00, $ff, $ff, $00, $00, $ff, $ff, $00, $00, $ff, $ff
+	db $ff, $00, $ff, $00, $ff, $00, $ff, $00, $ff, $00, $ff, $00, $ff, $00, $ff, $00
+	db $00, $11, $22, $33, $44, $55, $66, $77, $88, $99, $aa, $bb, $cc, $dd, $ee, $ff
+	db $ff, $ee, $dd, $cc, $bb, $aa, $99, $88, $77, $66, $55, $44, $33, $22, $11, $00
+	db $ff, $00, $ee, $11, $dd, $22, $cc, $33, $bb, $44, $aa, $55, $99, $66, $88, $77
+
+Song00_Ch1::
+	mus_end 
+
+SongTempos::
+	db $60, $ba, $80, $ba, $a0, $d0, $80, $ba
+	db $7a, $d0, $e0, $ea, $80, $58, $a0, $80
+	db $f0, $b8, $9c, $a0, $a0, $80, $a8, $70
+	db $6c, $98, $ac, $e0, $a0, $e6, $d8, $e4
+	db $dc, $80, $70
+
+SongChannels::
+	dw Song00_Ch1, Song00_Ch1, Song00_Ch1, Song00_Ch1 ; song $00
+	dw Song01_Ch1, Song01_Ch2, Song01_Ch3, Song01_Ch4 ; song $01
+	dw Song02_Ch1, Song02_Ch2, Song02_Ch3, Song02_Ch4 ; song $02
+	dw Song03_Ch1, Song03_Ch2, Song03_Ch3, Song03_Ch4 ; song $03
+	dw Song04_Ch1, Song04_Ch2, Song04_Ch3, Song04_Ch4 ; song $04
+	dw Song05_Ch1, Song05_Ch2, Song05_Ch3, Song05_Ch4 ; song $05
+	dw Song06_Ch1, Song06_Ch2, Song06_Ch3, Song06_Ch4 ; song $06
+	dw Song07_Ch1, Song07_Ch2, Song07_Ch3, Song07_Ch4 ; song $07
+	dw Song08_Ch1, Song08_Ch2, Song08_Ch3, Song08_Ch4 ; song $08
+	dw Song09_Ch1, Song09_Ch2, Song09_Ch3, Song09_Ch4 ; song $09
+	dw Song0A_Ch1, Song0A_Ch2, Song0A_Ch3, Song0A_Ch4 ; song $0a
+	dw Song0B_Ch1, Song0B_Ch2, Song0B_Ch3, Song0B_Ch4 ; song $0b
+	dw Song0C_Ch1, Song0C_Ch2, Song0C_Ch3, Song0C_Ch4 ; song $0c
+	dw Song0D_Ch1, Song0D_Ch2, Song0D_Ch3, Song0D_Ch4 ; song $0d
+	dw Song0E_Ch1, Song0E_Ch2, Song0E_Ch3, Song0E_Ch4 ; song $0e
+	dw Song0F_Ch1, Song0F_Ch2, Song0F_Ch3, Song0F_Ch4 ; song $0f
+	dw Song10_Ch1, Song10_Ch2, Song10_Ch3, Song10_Ch4 ; song $10
+	dw Song11_Ch1, Song11_Ch2, Song11_Ch3, Song11_Ch4 ; song $11
+	dw Song12_Ch1, Song12_Ch2, Song12_Ch3, Song12_Ch4 ; song $12
+	dw Song13_Ch1, Song13_Ch2, Song13_Ch3, Song13_Ch4 ; song $13
+	dw Song14_Ch1, Song14_Ch2, Song14_Ch3, Song14_Ch4 ; song $14
+	dw Song15_Ch1, Song15_Ch2, Song15_Ch3, Song15_Ch4 ; song $15
+	dw Song16_Ch1, Song16_Ch2, Song16_Ch3, Song16_Ch4 ; song $16
+	dw Song17_Ch1, Song17_Ch2, Song17_Ch3, Song17_Ch4 ; song $17
+	dw Song18_Ch1, Song18_Ch2, Song18_Ch3, Song18_Ch4 ; song $18
+	dw Song19_Ch1, Song19_Ch2, Song19_Ch3, Song19_Ch4 ; song $19
+	dw Song1A_Ch1, Song1A_Ch2, Song1A_Ch3, Song1A_Ch4 ; song $1a
+	dw Song1B_Ch1, Song1B_Ch2, Song1B_Ch3, Song1B_Ch4 ; song $1b
+	dw Song1C_Ch1, Song1C_Ch2, Song1C_Ch3, Song1C_Ch4 ; song $1c
+	dw Song1D_Ch1, Song1D_Ch2, Song1D_Ch3, Song1D_Ch4 ; song $1d
+	dw Song1E_Ch1, Song1E_Ch2, Song1E_Ch3, Song1E_Ch4 ; song $1e
+	dw Song1F_Ch1, Song1F_Ch2, Song1F_Ch3, Song1F_Ch4 ; song $1f
+	dw Song20_Ch1, Song20_Ch2, Song20_Ch3, Song20_Ch4 ; song $20
+	dw Song21_Ch1, Song00_Ch1, Song00_Ch1, Song00_Ch1 ; song $21
+	dw Song22_Ch1, Song22_Ch2, Song00_Ch1, Song22_Ch4 ; song $22
+
+Song22_Ch1::
+	mus_end 
+
+Song22_Ch2::
+	mus_end 
+
+Song22_Ch4::
+	mus_end 
 
 SetFlowPointer::
 	ld hl, wFlowPointer
@@ -10570,7 +10692,35 @@ State_FrontEndMainMenu::
 	ei
 	jp RunFlowScript
 
-	INCBIN "baserom.gbc", $003d44, $027c ; $3d44
+	ds 444, $00 ; $3d44
+
+
+SFXCommandHandlers::
+	dw SfxCmd_End, SfxCmd_Regs, SfxCmd_Vibrato, SfxCmd_PitchSlide, SfxCmd_Sweep ; SFX commands $00-$08
+
+MusicCommandHandlers::
+	dw MusCmd_End, MusCmd_Jump, MusCmd_JumpBack, MusCmd_Regs ; music commands $00-
+	dw MusCmd_CallTimes, MusCmd_Ret, MusCmd_PanLeft, MusCmd_PanRight ; music commands $04-
+	dw MusCmd_PanCenter, MusCmd_Sweep, MusCmd_Length, MusCmd_LengthOff ; music commands $08-
+	dw MusCmd_Vibrato, MusCmd_VibratoOff, MusCmd_PitchSlide, MusCmd_PitchSlide ; music commands $0c-
+	dw MusCmd_Portamento, MusCmd_Tempo, MusCmd_TempoAdd, MusCmd_Transpose ; music commands $10-
+	dw MusCmd_TransposeAdd, MusCmd_TransposeAll, MusCmd_VibratoEx, MusCmd_Volume1 ; music commands $14-
+	dw MusCmd_Volume2, MusCmd_Volume3, MusCmd_Volume4, MusCmd_Volume5 ; music commands $18-
+	dw MusCmd_Volume6, MusCmd_Volume7, MusCmd_Volume8, MusCmd_Volume9 ; music commands $1c-
+	dw MusCmd_Volume10, MusCmd_Volume11, MusCmd_Volume12, MusCmd_Volume13 ; music commands $20-
+	dw MusCmd_Volume14, MusCmd_Volume15, MusCmd_Call, MusCmd_CallX3 ; music commands $24-
+	dw MusCmd_CallX4, MusCmd_CallX6, MusCmd_Regs2, MusCmd_LengthX2 ; music commands $28-
+	dw MusCmd_LengthX1, MusCmd_CallX8, MusCmd_LengthX8, MusCmd_CallX16 ; music commands $2c-
+	dw 0, MusCmd_CallX2, MusCmd_RetLengthOff, MusCmd_DutyEnvelope0 ; music commands $30-
+	dw MusCmd_DutyEnvelope1, MusCmd_DutyEnvelope2, MusCmd_Echo, MusCmd_EchoOff ; music commands $34-
+	dw MusCmd_LengthX6, MusCmd_RetReset, MusCmd_Loop2End, MusCmd_Wave ; music commands $38-
+	dw MusCmd_Echo5a, MusCmd_Echo48, MusCmd_RetPanCenter, MusCmd_Envelope ; music commands $3c-
+	dw MusCmd_Duty, MusCmd_LengthX4, 0, MusCmd_LengthReset ; music commands $40-
+	dw MusCmd_NoteRepeat, MusCmd_Key, MusCmd_Loop, MusCmd_LoopEnd ; music commands $44-
+	dw MusCmd_RetTransposeOff, MusCmd_Sub, MusCmd_SubRet, MusCmd_SubRetLengthOff ; music commands $48-
+	dw MusCmd_SubRetReset, MusCmd_SubRetPanCenter, MusCmd_SubRetTransposeOff, MusCmd_TransposeOff ; music commands $4c-
+	dw MusCmd_OctaveUp, MusCmd_Loop2 ; music commands $50-
+	ds 18, $00 ; $3fae
 
 
 FarCall_A_HL::
