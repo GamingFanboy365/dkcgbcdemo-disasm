@@ -182,6 +182,7 @@ Played with two copies of the demo joined by an emulated link cable. The code is
 | Put back | What then works |
 |---|---|
 | the Link-Up action in the main menu (`$F1:64CD`, `$FF` → `$84`, as in retail) | "Press START to connect", the handshake, and the menu with Funky Bomber, Crosshair Cranky and Hi-Score. Funky Bomber starts |
+| the Hi-Score action (`$F1:64FD`, `$FE` → `$FF`) | Hi-Score starts, but it is the same fishing as Funky Bomber |
 | the five Crosshair Cranky actions (`Ring_15`, `$FE` → `$FF`) | nothing yet: see below |
 | the `pop af` in `FE_LinkMenu` (`$F2:6EAF`) blanked | all five Crosshair Cranky games start on both sides |
 
@@ -190,6 +191,8 @@ In this menu the action `$FE` means "do nothing" and `$FF` "start", so with only
 **The lost return address.** `FE_LinkMenu` throws away its return address before it opens a submenu. A choice made there then returns one level too far, into the ordinary one-player menu, and the other Game Boy waits for ever at "Awaiting remote link." Retail calls `FE_LinkMenu_Select` there and has no `pop af`.
 
 **Funky Bomber** starts Funky Fishing on both Game Boys. It is a test scene more than a game. Funky swims about on Enguarde with his hook, beside an empty boat. There are no fish, the score stays at 0 and the time bar stays full. It was still running after four minutes, and nothing was found that ends it but the reset with A, B, Start and Select (read in the code). The two keep sending each other data (474,000 bytes in that time), but neither player ever sees the other. Pulling the cable changes nothing: the check for a silent partner is there, and the jump that should quit is never reached.
+
+**Hi-Score** has no game of its own here. After a choice the menu only looks at which ring it was made in, not at the item, and everything in the first ring leads to `Fishing_Start`. The same scene comes up, on both sides. With the action that Hi-Score has in the Bonus menu instead (`$8C`), player 1 alone gets the early Galleon Gunner, nothing is sent over the cable, and player 2 stays at "Awaiting remote link."
 
 **Crosshair Cranky** agrees on the game over the cable, about a dozen bytes, and then never uses it again: `$F5` and `$FE` have no link code at all. The two play side by side, each alone, and with different Kremlings. Each decides by itself who won. If you lose, your screen says that the other player has won, so when both lost at "Wanted", one screen read "Player 1 Loses, Player 2 Wins" and the other "Player 1 Wins, Player 2 Loses". The first to lose goes back to the menu while the other plays on.
 
