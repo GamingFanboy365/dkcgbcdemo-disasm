@@ -2236,7 +2236,7 @@ ObjInit_Barrel_1::
 	obj_byte OBJ_LAYER, $02
 	obj_byte OBJ_COLLISION, $08
 	obj_byte OBJ_HITBOX, $07
-	obj_word OBJ_FRAME, Frame_SpawnCollectedBanana_28
+	obj_word OBJ_FRAME, Frame_Barrel_1
 	obj_byte OBJ_PALETTE, $01
 	obj_byte BARREL_TYPE, $01
 	obj_byte OBJ_KIND, $0c
@@ -3074,7 +3074,7 @@ ObjInit_Barrel_3::
 	obj_include ObjInit_Barrel_2
 	obj_byte OBJ_BANK, BANK(Obj_FallThenIdle)
 	obj_word OBJ_HANDLER, Obj_FallThenIdle
-	obj_word OBJ_FRAME, Frame_SpawnCollectedBanana_17
+	obj_word OBJ_FRAME, Frame_SteelKeg_1
 	obj_byte OBJ_PALETTE, $03
 	obj_byte BARREL_TYPE, $02
 	obj_end
@@ -3084,7 +3084,7 @@ ObjInit_DKBarrel_Wait::
 	obj_byte OBJ_BANK, BANK(DKBarrel_Wait)
 	obj_word OBJ_HANDLER, DKBarrel_Wait
 	obj_byte OBJ_PALETTE, $02
-	obj_word OBJ_ANIM, Anim_SpawnCollectedBanana_13
+	obj_word OBJ_ANIM, Anim_DKBarrel_Stand
 	obj_byte BARREL_TYPE, $00
 	obj_byte BARREL_FRAGILE, $01
 	obj_end
@@ -3094,7 +3094,7 @@ ObjInit_Barrel_4::
 	obj_byte OBJ_BANK, BANK(Obj_FallThenIdle)
 	obj_word OBJ_HANDLER, Obj_FallThenIdle
 	obj_byte OBJ_PALETTE, $01
-	obj_word OBJ_FRAME, Frame_SpawnCollectedBanana_29
+	obj_word OBJ_FRAME, Frame_TNTBarrel_1
 	obj_byte BARREL_TYPE, $03
 	obj_byte BARREL_FRAGILE, $01
 	obj_end
@@ -3103,7 +3103,7 @@ ObjInit_Barrel_5::
 	obj_include ObjInit_Barrel_2
 	obj_byte OBJ_BANK, BANK(Obj_FallThenIdle)
 	obj_word OBJ_HANDLER, Obj_FallThenIdle
-	obj_word OBJ_FRAME, Frame_SpawnCollectedBanana_28
+	obj_word OBJ_FRAME, Frame_Barrel_1
 	obj_byte OBJ_PALETTE, $01
 	obj_byte BARREL_TYPE, $01
 	obj_end
@@ -3272,7 +3272,7 @@ MineCart::
 	jp NextObject
 
 
-MineCart_Ridden::
+MineCart_JumpedOut::
 	call UpdateVelocity
 	call ApplyVelocity
 	rst_farcall CollideWithTerrain

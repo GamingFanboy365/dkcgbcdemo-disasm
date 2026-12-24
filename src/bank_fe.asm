@@ -335,8 +335,8 @@ Cranky_LoadPalettes::
 Cranky_ResetState::
 	xor a
 	ld [wCranky_TileBuffer], a
-	ld [wCranky_CursorX], a
-	ld [wCranky_CursorY], a
+	ld [wCranky_CrosshairTarget], a
+	ld [wCranky_CrosshairTarget2], a
 	ld [wCranky_DimLevel], a
 	ld [wCranky_TargetHits], a
 	ld [wCranky_TargetHits + 1], a
@@ -427,9 +427,9 @@ Cranky_SetUpLink_BuddiesBeware_Body::
 	ld [wCranky_Ammo], a
 	ld a, $05
 	ld [wCranky_Score + 1], a
-	ld [wCranky_AmmoMax], a
+	ld [wCranky_AmmoPicture], a
 	ld a, $04
-	ld [wCranky_Result], a
+	ld [wCranky_LivesLeft], a
 	xor a
 	ld [wCranky_BuddyCounts], a
 	ld [wCranky_BuddyCounts + 1], a
@@ -445,7 +445,7 @@ Cranky_SetUpLink_BarrelOKremlings_Body::
 	ld [wCranky_AmmoIcon], a
 	ld [wCranky_Ammo], a
 	xor a
-	ld [wCranky_AmmoMax], a
+	ld [wCranky_AmmoPicture], a
 	ld a, $80
 	ld [wCranky_Barrels], a
 	ret
@@ -463,7 +463,7 @@ Cranky_SetUpLink_Wanted_Body::
 	ld a, $ff
 	ld [wCranky_Wanted], a
 	xor a
-	ld [wCranky_AmmoMax], a
+	ld [wCranky_AmmoPicture], a
 	ld [wCranky_Wanted + 1], a
 	ld [wCranky_Wanted + 2], a
 	ld [wCranky_Wanted + 5], a
@@ -484,7 +484,7 @@ Cranky_SetUpLink_KremlingsAndKongs_Body::
 	ld a, $80
 	ld [wCranky_Barrels], a
 	xor a
-	ld [wCranky_AmmoMax], a
+	ld [wCranky_AmmoPicture], a
 	ld [wCranky_KongShown], a
 	ret
 
@@ -501,7 +501,7 @@ Cranky_SetUpLink_GalleonGunner_Body::
 	ld [wCranky_AmmoIcon], a
 	ld [wCranky_Ammo], a
 	xor a
-	ld [wCranky_AmmoMax], a
+	ld [wCranky_AmmoPicture], a
 	ld a, $0d
 	ld [wCranky_ActorType], a
 	ld [wCranky_ActorType + 1], a
@@ -564,7 +564,7 @@ Cranky_DrawTargets::
 	push af
 	ld d, $80
 	ld a, [hli]
-	ld [wCranky_TargetIcon], a
+	ld [wCranky_TargetCount], a
 	cp $00
 	jr z, .draw_ammo
 .draw_target:
@@ -987,7 +987,7 @@ Cranky_CursorUp::
 	ld a, [hl]
 	cp $ff
 	ret z
-	ld [wCranky_CursorX], a
+	ld [wCranky_CrosshairTarget], a
 	ret
 
 
@@ -1002,7 +1002,7 @@ Cranky_CursorDown::
 	ld a, [hl]
 	cp $ff
 	ret z
-	ld [wCranky_CursorX], a
+	ld [wCranky_CrosshairTarget], a
 	ret
 
 
@@ -1017,7 +1017,7 @@ Cranky_CursorLeft::
 	ld a, [hl]
 	cp $ff
 	ret z
-	ld [wCranky_CursorX], a
+	ld [wCranky_CrosshairTarget], a
 	ret
 
 
@@ -1032,7 +1032,7 @@ Cranky_CursorRight::
 	ld a, [hl]
 	cp $ff
 	ret z
-	ld [wCranky_CursorX], a
+	ld [wCranky_CrosshairTarget], a
 	ret
 
 
@@ -1092,7 +1092,7 @@ Cranky_Shoot_GalleonGunner::
 
 
 Cranky_Shoot_BuddiesBeware_Body::
-	ld a, [wCranky_CursorX]
+	ld a, [wCranky_CrosshairTarget]
 	ld b, a
 	ld hl, wCranky_TargetHits
 	add a, l
@@ -1117,7 +1117,7 @@ Cranky_Shoot_BuddiesBeware_Body::
 	call Cranky_SetBitN
 	ld hl, wCranky_Ammo
 	dec [hl]
-	ld hl, wCranky_AmmoMax
+	ld hl, wCranky_AmmoPicture
 	inc [hl]
 	ld hl, wCranky_TargetsUp
 	inc [hl]
@@ -1143,7 +1143,7 @@ Cranky_Shoot_BarrelOKremlings_Body::
 	ld [hl], $4c
 	ld hl, wCranky_Ammo
 	dec [hl]
-	ld hl, wCranky_AmmoMax
+	ld hl, wCranky_AmmoPicture
 	inc [hl]
 	xor a
 	ldh [hCranky_Actor], a
@@ -1163,7 +1163,7 @@ Cranky_Shoot_BarrelOKremlings_Body::
 	ld l, a
 	ld a, [hl]
 	ld b, a
-	ld a, [wCranky_CursorX]
+	ld a, [wCranky_CrosshairTarget]
 	cp b
 	jr nz, .next_actor
 	ld hl, wCranky_ActorAttr
@@ -1207,7 +1207,7 @@ Cranky_Shoot_Wanted_Body::
 	ld [hl], $4c
 	ld hl, wCranky_Ammo
 	dec [hl]
-	ld hl, wCranky_AmmoMax
+	ld hl, wCranky_AmmoPicture
 	inc [hl]
 	xor a
 	ldh [hCranky_Actor], a
@@ -1227,7 +1227,7 @@ Cranky_Shoot_Wanted_Body::
 	ld l, a
 	ld a, [hl]
 	ld b, a
-	ld a, [wCranky_CursorX]
+	ld a, [wCranky_CrosshairTarget]
 	cp b
 	jp nz, .next_actor
 	ld hl, wCranky_ActorAttr
@@ -1379,7 +1379,7 @@ Cranky_Shoot_Kremlings_Body::
 	ld [hl], $4c
 	ld hl, wCranky_Ammo
 	dec [hl]
-	ld hl, wCranky_AmmoMax
+	ld hl, wCranky_AmmoPicture
 	inc [hl]
 	xor a
 	ldh [hCranky_Actor], a
@@ -1401,7 +1401,7 @@ Cranky_Shoot_Kremlings_Body::
 	ld l, a
 	ld a, [hl]
 	ld b, a
-	ld a, [wCranky_CursorX]
+	ld a, [wCranky_CrosshairTarget]
 	cp b
 	jr nz, .next_actor
 	ld hl, wCranky_ActorTarget
@@ -1437,7 +1437,7 @@ Cranky_Shoot_Kremlings_Body::
 	ld l, a
 	ld a, [hl]
 	ld b, a
-	ld a, [wCranky_CursorX]
+	ld a, [wCranky_CrosshairTarget]
 	cp b
 	jr nz, .next_actor
 	ld a, $b4
@@ -1525,7 +1525,7 @@ Cranky_Reload_BuddiesBeware_Body::
 	cpl
 	inc a
 	add a, $05
-	ld [wCranky_AmmoMax], a
+	ld [wCranky_AmmoPicture], a
 	ld a, [wCranky_Ammo]
 	cp c
 	ret z
@@ -1545,7 +1545,7 @@ Cranky_ReloadFull::
 	ld a, $04
 	ld [wCranky_Ammo], a
 	xor a
-	ld [wCranky_AmmoMax], a
+	ld [wCranky_AmmoPicture], a
 	ld a, [$00f6]
 	ld l, a
 	ld a, [$00f7]
@@ -1567,7 +1567,7 @@ Cranky_GetTargetRecord::
 	ld a, [hli]
 	ld h, [hl]
 	ld l, a
-	ld a, [wCranky_CursorX]
+	ld a, [wCranky_CrosshairTarget]
 	add a, a
 	ld b, a
 	add a, a
@@ -2262,7 +2262,7 @@ Cranky_DrawAmmo::
 	ld a, $f5
 	ld [wFE_FarBank], a
 	ld hl, BGTiles_CrankyAmmo
-	ld a, [wCranky_AmmoMax]
+	ld a, [wCranky_AmmoPicture]
 	ld c, $00
 	srl a
 	rr c
@@ -2494,7 +2494,7 @@ Cranky_SetAmmoIcon_Common::
 	jr .first_icon
 
 .by_result:
-	ld a, [wCranky_Result]
+	ld a, [wCranky_LivesLeft]
 	cp $03
 	jr c, .result_below_3
 	xor a
@@ -2752,7 +2752,7 @@ Cranky_PausePrevious::
 
 Cranky_PauseShowCursor::
 	ld a, [wCranky_PauseItem]
-	ld hl, wCranky_PauseCursorX
+	ld hl, wCranky_PauseFirstSprite
 	add a, l
 	ld l, a
 	jr nc, .read_first_sprite
@@ -2764,7 +2764,7 @@ Cranky_PauseShowCursor::
 	inc e
 	ld d, HIGH(wFE_ShadowOAM)
 	ld a, [wCranky_PauseItem]
-	ld hl, wCranky_PauseCursorY
+	ld hl, wCranky_PauseSpriteCount
 	add a, l
 	ld l, a
 	jr nc, .read_sprite_count
@@ -2802,7 +2802,7 @@ Cranky_PauseShowCursor::
 
 Cranky_PauseHideCursor::
 	ld a, [wCranky_PauseItem]
-	ld hl, wCranky_PauseCursorX
+	ld hl, wCranky_PauseFirstSprite
 	add a, l
 	ld l, a
 	jr nc, .read_first_sprite
@@ -2814,7 +2814,7 @@ Cranky_PauseHideCursor::
 	inc e
 	ld d, HIGH(wFE_ShadowOAM)
 	ld a, [wCranky_PauseItem]
-	ld hl, wCranky_PauseCursorY
+	ld hl, wCranky_PauseSpriteCount
 	add a, l
 	ld l, a
 	jr nc, .read_sprite_count
@@ -2852,7 +2852,7 @@ Cranky_PauseHideCursor::
 
 Cranky_PauseSetItem::
 	push af
-	ld hl, wCranky_PauseCursorX
+	ld hl, wCranky_PauseFirstSprite
 	add a, l
 	ld l, a
 	jr nc, .store_first_sprite
@@ -2860,7 +2860,7 @@ Cranky_PauseSetItem::
 .store_first_sprite:
 	ld [hl], c
 	pop af
-	ld hl, wCranky_PauseCursorY
+	ld hl, wCranky_PauseSpriteCount
 	add a, l
 	ld l, a
 	jr nc, .store_sprite_count
@@ -3038,15 +3038,15 @@ Cranky_ActorType00::
 
 
 Cranky_ActorType01::
-	jp Cranky_Actor_BuddiesBeware_Pop
+	jp Cranky_Actor_BuddiesBeware_Buddy
 
 
 Cranky_ActorType02::
-	jp Cranky_Actor_BuddiesBeware_Pop
+	jp Cranky_Actor_BuddiesBeware_Buddy
 
 
 Cranky_ActorType03::
-	jp Cranky_Actor_BuddiesBeware_Pop
+	jp Cranky_Actor_BuddiesBeware_Buddy
 
 
 Cranky_ActorType04::
@@ -3062,27 +3062,27 @@ Cranky_ActorType06::
 
 
 Cranky_ActorType07::
-	jp Cranky_Actor_Kremling_Appear
+	jp Cranky_Actor_Kremling_Leave
 
 
 Cranky_ActorType08::
-	jp Cranky_Actor_Kremling
+	jp Cranky_Actor_Kremling_Arrive
 
 
 Cranky_ActorType09::
-	jp Cranky_Actor_Kremling_Hide
+	jp Cranky_Actor_Kremling_Steal
 
 
 Cranky_ActorType10::
-	jp Cranky_Actor_Kong
+	jp Cranky_Actor_Kong_Leave
 
 
 Cranky_ActorType11::
-	jp Cranky_Actor_Kong_Hide
+	jp Cranky_Actor_Kong_Arrive
 
 
 Cranky_ActorType12::
-	jp Cranky_Actor_Kong_Appear
+	jp Cranky_Actor_Kong_Sit
 
 
 Cranky_ActorType13::
@@ -3090,7 +3090,7 @@ Cranky_ActorType13::
 
 
 Cranky_ActorType14::
-	jp Cranky_Actor_GalleonShip
+	jp Cranky_Actor_GalleonPort
 
 
 Cranky_ActorType15::
@@ -3101,7 +3101,7 @@ Cranky_ActorType16::
 	jp Cranky_Actor_GalleonSink
 
 
-Cranky_Actor_BuddiesBeware_Pop::
+Cranky_Actor_BuddiesBeware_Buddy::
 	ld hl, wCranky_ActorTimer
 	ldh a, [hCranky_Actor]
 	add a, l
@@ -3120,11 +3120,11 @@ Cranky_Actor_BuddiesBeware_Pop::
 	bit 2, [hl]
 	jr nz, .falling
 	call Cranky_MoveActor
-	call Cranky_Actor_BuddiesBeware_Move
-	call Cranky_Actor_BuddiesBeware_AtEdge
+	call Cranky_Actor_BuddiesBeware_CheckRowEnd
+	call Cranky_Actor_BuddiesBeware_FindHole
 	jr z, Cranky_NextActor
 	dec a
-	call Cranky_Actor_BuddiesBeware_Shot
+	call Cranky_Actor_BuddiesBeware_AtHole
 	jr Cranky_NextActor
 
 .falling:
@@ -3151,9 +3151,9 @@ Cranky_Actor_BuddiesBeware_Pop::
 	ld l, a
 	pop af
 	ld [hl], a
-	ld a, [wCranky_Result]
+	ld a, [wCranky_LivesLeft]
 	dec a
-	ld [wCranky_Result], a
+	ld [wCranky_LivesLeft], a
 	jp nz, Cranky_NextActor
 	jp Cranky_CheckGameOver.lose
 
@@ -3161,8 +3161,8 @@ Cranky_Actor_BuddiesBeware_Pop::
 Cranky_Actor_BuddiesBeware_Run::
 	call Cranky_AnimateActor
 	call Cranky_MoveActor
-	call Cranky_Actor_BuddiesBeware_Move
-	call Cranky_Actor_BuddiesBeware_AtEdge
+	call Cranky_Actor_BuddiesBeware_CheckRowEnd
+	call Cranky_Actor_BuddiesBeware_FindHole
 	jp z, Cranky_NextActor
 	ld b, a
 	ld hl, wCranky_ActorTimer
@@ -3197,7 +3197,7 @@ Cranky_Actor_BuddiesBeware_Run::
 	jp Cranky_NextActor
 
 
-Cranky_Actor_BuddiesBeware_Shot::
+Cranky_Actor_BuddiesBeware_AtHole::
 	ld b, a
 	ld hl, wCranky_TargetHits
 	add a, l
@@ -3286,7 +3286,7 @@ Cranky_Actor_BuddiesBeware_Shot::
 	ret
 
 
-Cranky_Actor_BuddiesBeware_Move::
+Cranky_Actor_BuddiesBeware_CheckRowEnd::
 	ld hl, wCranky_ActorDir
 	ldh a, [hCranky_Actor]
 	add a, l
@@ -3396,7 +3396,7 @@ Cranky_Actor_BuddiesBeware_Move::
 	ret
 
 
-Cranky_Actor_BuddiesBeware_AtEdge::
+Cranky_Actor_BuddiesBeware_FindHole::
 	ld hl, wCranky_ActorX
 	ldh a, [hCranky_Actor]
 	add a, l
@@ -3542,7 +3542,7 @@ Cranky_Actor_Type6::
 	jp Cranky_NextActor
 
 
-Cranky_Actor_Kremling::
+Cranky_Actor_Kremling_Arrive::
 	call Cranky_MoveActor
 	call Cranky_AnimateActor
 	ld hl, wCranky_ActorFrame
@@ -3626,7 +3626,7 @@ Cranky_Actor_Kremling::
 	jp Cranky_NextActor
 
 
-Cranky_Actor_Kremling_Hide::
+Cranky_Actor_Kremling_Steal::
 	call Cranky_AnimateActor
 	ld hl, wCranky_ActorTimer
 	ldh a, [hCranky_Actor]
@@ -3744,7 +3744,7 @@ Cranky_Actor_Kremling_Hide::
 	jp Cranky_NextActor
 
 
-Cranky_Actor_Kremling_Appear::
+Cranky_Actor_Kremling_Leave::
 	ld hl, wCranky_ActorFrame
 	ldh a, [hCranky_Actor]
 	add a, l
@@ -3775,7 +3775,7 @@ Cranky_Actor_Kremling_Appear::
 	jp Cranky_NextActor
 
 
-Cranky_Actor_Kong_Hide::
+Cranky_Actor_Kong_Arrive::
 	call Cranky_MoveActor
 	ld hl, wCranky_ActorTimer
 	ldh a, [hCranky_Actor]
@@ -3862,7 +3862,7 @@ Cranky_Actor_Kong_Hide::
 	jp Cranky_NextActor
 
 
-Cranky_Actor_Kong::
+Cranky_Actor_Kong_Leave::
 	call Cranky_MoveActor
 	ld hl, wCranky_ActorTimer
 	ldh a, [hCranky_Actor]
@@ -3883,7 +3883,7 @@ Cranky_Actor_Kong::
 	jp Cranky_NextActor
 
 
-Cranky_Actor_Kong_Appear::
+Cranky_Actor_Kong_Sit::
 	call Cranky_AnimateActor
 	ld hl, wCranky_ActorTimer
 	ldh a, [hCranky_Actor]
@@ -3952,7 +3952,7 @@ Cranky_Actor_Galleon13::
 	jp Cranky_NextActor
 
 
-Cranky_Actor_GalleonShip::
+Cranky_Actor_GalleonPort::
 	ld hl, wCranky_ActorTimer
 	ldh a, [hCranky_Actor]
 	add a, l
@@ -5762,7 +5762,7 @@ Cranky_Spawn_KremlingsAndKongs_Body::
 	ld [hl], a
 	ldh a, [hFE_RandomState + 1]
 	bit 4, a
-	jr z, .spawn_kremling
+	jr z, .other_kong
 	ld a, $25
 	ld hl, wCranky_ActorSprite
 	push af
@@ -5781,7 +5781,7 @@ Cranky_Spawn_KremlingsAndKongs_Body::
 	ld [hl], a
 	ret
 
-.spawn_kremling:
+.other_kong:
 	ld a, $27
 	ld hl, wCranky_ActorSprite
 	push af

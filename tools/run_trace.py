@@ -846,7 +846,7 @@ def parse_banks(t, rom):
             rows.append(("dw", ["$%04x" % yo, ref(8, il)], "y offset, spawned object"))
         t.lclaim(8, 0x4CA0, 8 * 17, "rows", rows, "=CarrierObjectTable")
         # words spelled in letter blocks by SpellBonus (pointer in OBJ_VAR_35,
-        # count in OBJ_VAR_33): $80 / $81 spawn ObjInit_08_441d / ObjInit_08_442b,
+        # count in OBJ_VAR_33): $80 / $81 spawn ObjInit_SpellBonus_BlueBanana / ObjInit_SpellBonus_GreenBanana,
         # anything else is the letter's position (its OBJ_VAR_33) and its frame
         def obj_refs(field, lo, hi):
             out = set()
@@ -874,7 +874,7 @@ def parse_banks(t, rom):
             if a == 0x4F8F:
                 break
             if rom[off(8, a)] in (0x80, 0x81):
-                rows.append(("db", ["$%02x" % rom[off(8, a)]], "ObjInit_08_441d" if rom[off(8, a)] == 0x80 else "ObjInit_08_442b"))
+                rows.append(("db", ["$%02x" % rom[off(8, a)]], "ObjInit_SpellBonus_BlueBanana" if rom[off(8, a)] == 0x80 else "ObjInit_SpellBonus_GreenBanana"))
                 a += 1
             else:
                 fr = rom[off(8, a + 1)] | rom[off(8, a + 2)] << 8

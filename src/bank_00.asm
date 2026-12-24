@@ -1033,7 +1033,7 @@ LCDSplitHandler::
 	reti
 
 
-RandomBelow::
+LoadRandomText::
 	call Random
 .reduce:
 	cp e
@@ -3739,7 +3739,7 @@ UpdateBananas::
 	ret
 
 
-CheckObjectOnScreen::
+DrawRope::
 	ld hl, hCameraX
 	ld a, [hli]
 	sub $05

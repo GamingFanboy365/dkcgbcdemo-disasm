@@ -240,7 +240,7 @@ A player cannot reach these games. They were read in the code, and played in PyB
 
 The score counts up in all but Buddies Beware; retail counts down.
 
-**Kremlings and Kongs can freeze.** A Kong that is left alone never gives its target back (retail clears it in `Cranky_Actor_Kong_Appear`). When all eight targets are taken, `Cranky_Spawn_KremlingsAndKongs_Body` goes on picking targets at random until it finds a free one, for ever. In one game it stopped after eleven Kongs. After a Kong has been shot, no other appears in that game.
+**Kremlings and Kongs can freeze.** A Kong that is left alone never gives its target back (retail clears it in `Cranky_Actor_Kong_Sit`). When all eight targets are taken, `Cranky_Spawn_KremlingsAndKongs_Body` goes on picking targets at random until it finds a free one, for ever. In one game it stopped after eleven Kongs. After a Kong has been shot, no other appears in that game.
 
 ## Text in the front end
 

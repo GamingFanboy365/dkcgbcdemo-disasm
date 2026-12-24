@@ -2341,7 +2341,7 @@ KingKRool_Hopping::
 .set_ball_count:
 	inc l
 	ld [hl], $08
-.hop:
+.drop_cannonball:
 	ld hl, wObjects + K_ROOL_TIMER
 	add hl, bc
 	ld [hl], $28
@@ -2386,7 +2386,7 @@ KingKRool_HopPause::
 	ld hl, wObjects + K_ROOL_TIMER
 	add hl, bc
 	dec [hl]
-	jr z, KingKRool_Hopping.hop
+	jr z, KingKRool_Hopping.drop_cannonball
 	call AnimateObject
 	jp NextObject
 
@@ -2498,9 +2498,9 @@ KingKRool_ThrowPause::
 	ld [hl], $fb
 	ld hl, wObjects + OBJ_HANDLER
 	add hl, bc
-	ld [hl], LOW(KingKRool_TurnAtEdge)
+	ld [hl], LOW(KingKRool_JumpBetweenThrows)
 	inc l
-	ld [hl], HIGH(KingKRool_TurnAtEdge)
+	ld [hl], HIGH(KingKRool_JumpBetweenThrows)
 	ld hl, wObjects + OBJ_ANIM
 	add hl, bc
 	ld [hl], LOW(Anim_KingKRool_Hop_1)
@@ -2518,7 +2518,7 @@ KingKRool_ThrowPause::
 WordTable_KingKRool_ThrowPause::
 	dw $0300, $0280, $0200
 
-KingKRool_TurnAtEdge::
+KingKRool_JumpBetweenThrows::
 	ld hl, wObjects + OBJ_X
 	add hl, bc
 	ld a, [hli]
@@ -2570,11 +2570,11 @@ KingKRool_TurnAtEdge::
 	ld [hl], $01
 	ld hl, wObjects + OBJ_HANDLER
 	add hl, bc
-	ld [hl], LOW(KingKRool_RunAcross)
+	ld [hl], LOW(KingKRool_LandAfterTurn)
 	inc l
-	ld [hl], HIGH(KingKRool_RunAcross)
+	ld [hl], HIGH(KingKRool_LandAfterTurn)
 
-KingKRool_RunAcross::
+KingKRool_LandAfterTurn::
 	ld hl, wObjects + OBJ_GROUND_DIST + 1
 	add hl, bc
 	ld a, [hl]
@@ -3586,7 +3586,7 @@ ObjInit_Barrel_6::
 	obj_word OBJ_HANDLER, Obj_Idle
 	obj_word OBJ_TOUCH_HANDLER, Barrel_Touch
 	obj_byte OBJ_FLAGS, $15
-	obj_word OBJ_FRAME, Frame_SpawnCollectedBanana_28
+	obj_word OBJ_FRAME, Frame_Barrel_1
 	obj_byte OBJ_PALETTE, $01
 	obj_byte OBJ_LAYER, $02
 	obj_byte OBJ_COLLISION, $08
@@ -3770,7 +3770,7 @@ RunKritterScript::
 
 .turn_round:
 	push hl
-	call Player_ReverseX
+	call Obj_ReverseX
 	pop hl
 	jr .next_command
 
@@ -3974,7 +3974,7 @@ Kritter_Jumping::
 	ld hl, wObjects + OBJ_CONTACT
 	add hl, bc
 	bit 1, [hl]
-	call nz, Player_ReverseX
+	call nz, Obj_ReverseX
 	ld hl, wObjects + OBJ_ANIM_FLAGS
 	add hl, bc
 	bit 7, [hl]
@@ -4083,7 +4083,7 @@ Kritter_Jump_Loop::
 	jp NextObject
 
 
-Player_ReverseX::
+Obj_ReverseX::
 	ld hl, wObjects + OBJ_XVEL
 	call NegateObjectWord
 	ld hl, wObjects + OBJ_TARGET_XVEL
@@ -4180,7 +4180,7 @@ Zinger_Move2_Loop::
 	ld hl, wObjects + ZINGER_ANGLE_A
 	add hl, bc
 	cp [hl]
-	ld hl, wPlayer + OBJ_TARGET_YVEL
+	ld hl, wObjects + OBJ_TARGET_YVEL
 	call z, NegateObjectWord
 	jr .set_position
 
@@ -4188,7 +4188,7 @@ Zinger_Move2_Loop::
 	ld hl, wObjects + ZINGER_ANGLE_B
 	add hl, bc
 	cp [hl]
-	ld hl, wPlayer + OBJ_TARGET_YVEL
+	ld hl, wObjects + OBJ_TARGET_YVEL
 	call z, NegateObjectWord
 .set_position:
 	rst_farcall SetOrbitPosition
@@ -4470,7 +4470,7 @@ Rope_Held::
 	ld hl, wObjects + OBJ_ANIM_WORD + 1
 	add hl, bc
 	bit 0, [hl]
-	call nz, CheckObjectOnScreen
+	call nz, DrawRope
 	ldh a, [hObjectRunMask]
 	and $02
 	jp nz, NextObject
@@ -4486,7 +4486,7 @@ Rope::
 	ld hl, wObjects + OBJ_ANIM_WORD + 1
 	add hl, bc
 	bit 0, [hl]
-	call nz, CheckObjectOnScreen
+	call nz, DrawRope
 	ldh a, [hObjectRunMask]
 	and $02
 	jp nz, NextObject
@@ -4593,7 +4593,7 @@ Rope_Released::
 	ld hl, wObjects + OBJ_ANIM_WORD + 1
 	add hl, bc
 	bit 0, [hl]
-	call nz, CheckObjectOnScreen
+	call nz, DrawRope
 	ldh a, [hObjectRunMask]
 	and $02
 	jp nz, NextObject
@@ -6187,9 +6187,9 @@ RunMankyKongScript::
 	ld [hl], a
 	ld hl, wObjects + OBJ_HANDLER
 	add hl, bc
-	ld [hl], LOW(MankyKong_Throw)
+	ld [hl], LOW(MankyKong_Wait)
 	inc l
-	ld [hl], HIGH(MankyKong_Throw)
+	ld [hl], HIGH(MankyKong_Wait)
 	pop hl
 	jr .store_script_pos
 
@@ -6206,7 +6206,7 @@ RunMankyKongScript::
 	ld a, e
 	ld [hli], a
 	ld [hl], d
-	ld hl, ObjInit_Mincer
+	ld hl, ObjInit_MankyKong_Throw
 	call ApplyObjInit
 	ld hl, wObjects + MANKY_OPTIONS
 	add hl, bc
@@ -6276,10 +6276,10 @@ ObjInit_MankyBarrel::
 	obj_byte OBJ_KIND, $0c
 	obj_end
 
-ObjInit_Mincer::
-	obj_byte OBJ_BANK, BANK(Mincer)
-	obj_word OBJ_HANDLER, Mincer
-	obj_word OBJ_ANIM, Anim_Mincer_1
+ObjInit_MankyKong_Throw::
+	obj_byte OBJ_BANK, BANK(MankyKong_Throw)
+	obj_word OBJ_HANDLER, MankyKong_Throw
+	obj_word OBJ_ANIM, Anim_MankyKong_Throw
 	obj_byte OBJ_ANIM_FLAGS, $80
 	obj_end
 
@@ -6289,7 +6289,7 @@ MankyKong::
 	jp NextObject
 
 
-Mincer::
+MankyKong_Throw::
 	ld hl, wObjects + OBJ_ANIM_FLAGS
 	add hl, bc
 	ld a, [hl]
@@ -6314,16 +6314,16 @@ Mincer::
 	ld [hl], a
 	ld hl, wObjects + OBJ_ANIM
 	add hl, de
-	ld [hl], LOW(Anim_Mincer_2)
+	ld [hl], LOW(Anim_Barrel_Roll)
 	inc l
-	ld [hl], HIGH(Anim_Mincer_2)
+	ld [hl], HIGH(Anim_Barrel_Roll)
 	ld hl, wObjects + OBJ_BANK
 	add hl, de
 	ld [hl], $0a
 	inc l
-	ld [hl], LOW(Mincer_Fall)
+	ld [hl], LOW(MankyBarrel_Rolling)
 	inc l
-	ld [hl], HIGH(Mincer_Fall)
+	ld [hl], HIGH(MankyBarrel_Rolling)
 	ld hl, wObjects + OBJ_COLLISION
 	add hl, de
 	ld [hl], $04
@@ -6360,7 +6360,7 @@ Mincer::
 	jp NextObject
 
 
-MankyKong_Throw::
+MankyKong_Wait::
 	ld hl, wObjects + MANKY_TIMER
 	add hl, bc
 	dec [hl]
@@ -6389,7 +6389,7 @@ MankyKong_RemoveBarrel::
 	ret
 
 
-Mincer_Fall::
+MankyBarrel_Rolling::
 	call UpdateVelocity
 	call ApplyVelocity
 	rst_farcall CollideWithTerrain
@@ -6478,7 +6478,7 @@ RunCroctopusScript::
 	ld [hl], LOW(Croctopus_Stopped)
 	inc l
 	ld [hl], HIGH(Croctopus_Stopped)
-	call Croctopus_SetMoveAnim
+	call Croctopus_SetRestAnim
 	ld hl, $0000
 	jr .store_script_pos
 
@@ -6489,7 +6489,7 @@ RunCroctopusScript::
 	ld [hl], LOW(Croctopus_WaitForPlayer)
 	inc l
 	ld [hl], HIGH(Croctopus_WaitForPlayer)
-	call Croctopus_SetMoveAnim
+	call Croctopus_SetRestAnim
 	pop hl
 	jr .store_script_pos
 
@@ -6521,7 +6521,7 @@ Croctopus_SetSpinAnim::
 	ret
 
 
-Croctopus_SetMoveAnim::
+Croctopus_SetRestAnim::
 	ld hl, wObjects + OBJ_ANIM_FLAGS
 	add hl, bc
 	ld a, $00
@@ -6530,9 +6530,9 @@ Croctopus_SetMoveAnim::
 	ld [hl], a
 	ld hl, wObjects + OBJ_ANIM
 	add hl, bc
-	ld [hl], LOW(Anim_Croctopus_SetMoveAnim_1)
+	ld [hl], LOW(Anim_Croctopus_Rest_1)
 	inc l
-	ld [hl], HIGH(Anim_Croctopus_SetMoveAnim_1)
+	ld [hl], HIGH(Anim_Croctopus_Rest_1)
 	ld hl, wObjects + OBJ_HITBOX
 	add hl, bc
 	ld [hl], $48
@@ -7764,39 +7764,39 @@ ObjScript_Kritter_Unused_2::
 	dw ObjScript_Kritter_Unused_2
 
 ObjScript_MankyKong_2_Sub::
-	db $02 ; throw a barrel (ObjInit_Mincer) -- RunMankyKongScript
+	db $02 ; throw a barrel (ObjInit_MankyKong_Throw) -- RunMankyKongScript
 	dw $0180
 	db $01, $58 ; wait
-	db $02 ; throw a barrel (ObjInit_Mincer)
+	db $02 ; throw a barrel (ObjInit_MankyKong_Throw)
 	dw $0180
 	db $01, $58 ; wait
-	db $02 ; throw a barrel (ObjInit_Mincer)
+	db $02 ; throw a barrel (ObjInit_MankyKong_Throw)
 	dw $0180
 	db $01, $a0 ; wait
 	db $00 ; jump
 	dw ObjScript_MankyKong_2_Sub
 
 ObjScript_MankyKong_3_Sub::
-	db $02 ; throw a barrel (ObjInit_Mincer) -- RunMankyKongScript
+	db $02 ; throw a barrel (ObjInit_MankyKong_Throw) -- RunMankyKongScript
 	dw $0180
 	db $01, $42 ; wait
-	db $02 ; throw a barrel (ObjInit_Mincer)
+	db $02 ; throw a barrel (ObjInit_MankyKong_Throw)
 	dw $0180
 	db $01, $42 ; wait
-	db $02 ; throw a barrel (ObjInit_Mincer)
+	db $02 ; throw a barrel (ObjInit_MankyKong_Throw)
 	dw $0180
 	db $01, $78 ; wait
 	db $00 ; jump
 	dw ObjScript_MankyKong_3_Sub
 
 ObjScript_MankyKong_4_Sub::
-	db $02 ; throw a barrel (ObjInit_Mincer) -- RunMankyKongScript
+	db $02 ; throw a barrel (ObjInit_MankyKong_Throw) -- RunMankyKongScript
 	dw $0180
 	db $01, $2c ; wait
-	db $02 ; throw a barrel (ObjInit_Mincer)
+	db $02 ; throw a barrel (ObjInit_MankyKong_Throw)
 	dw $0180
 	db $01, $2c ; wait
-	db $02 ; throw a barrel (ObjInit_Mincer)
+	db $02 ; throw a barrel (ObjInit_MankyKong_Throw)
 	dw $0180
 	db $01, $50 ; wait
 	db $00 ; jump

@@ -236,7 +236,24 @@ FLOW_ENTRIES = [0x5F58, 0x5F89, 0x5F8B, 0x5F8F, 0x5F92, 0x5F9B, 0x5FA9]
 
 # Constants that point into another bank, loaded where the tracer can't tell:
 # (bank, address of the instruction, bank of the target)
-FAR_CONSTANTS = []
+FAR_CONSTANTS = [
+    (0x09, 0x4A62, 0x04),   # Player_EnterLevel_Begin: ld de, Anim_PlayerRambi_1
+    (0x09, 0x4A69, 0x04),   # Player_EnterLevel_Begin: ld de, Anim_PlayerExpresso_Start
+    (0x09, 0x4A70, 0x04),   # Player_EnterLevel_Begin: ld de, Anim_PlayerEnguarde_1
+    (0x09, 0x4A75, 0x04),   # Player_EnterLevel_Begin: ld de, Anim_PlayerWinky_1
+    (0x09, 0x5D9B, 0x04),   # HurtPlayer: ld de, Anim_DK_Fall
+    (0x09, 0x5DA0, 0x04),   # HurtPlayer: ld de, Anim_Diddy_Fall
+    (0x09, 0x5E19, 0x04),   # HurtPlayer: ld de, Anim_DK_Hurt
+    (0x09, 0x5E1E, 0x04),   # HurtPlayer: ld de, Anim_Diddy_Hurt
+    (0x09, 0x6141, 0x04),   # Player_SwapKongs: ld de, Anim_DK_Fall
+    (0x09, 0x6146, 0x04),   # Player_SwapKongs: ld de, Anim_Diddy_Fall
+    (0x09, 0x61BF, 0x04),   # Player_SwapKongs: ld de, Anim_DK_Fall
+    (0x09, 0x61C4, 0x04),   # Player_SwapKongs: ld de, Anim_Diddy_Fall
+    (0x09, 0x73E3, 0x04),   # BarrelCannon_Fire: ld de, Anim_PlayerRambi_1
+    (0x09, 0x73EA, 0x04),   # BarrelCannon_Fire: ld de, Anim_PlayerExpresso_Start
+    (0x09, 0x73F1, 0x04),   # BarrelCannon_Fire: ld de, Anim_PlayerEnguarde_1
+    (0x09, 0x73F6, 0x04),   # BarrelCannon_Fire: ld de, Anim_PlayerWinky_1
+]
 
 # Routines that start the flow script at de (bank $0d)
 FLOW_FUNCS = [0x3903]

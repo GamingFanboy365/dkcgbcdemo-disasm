@@ -41,7 +41,7 @@ NAMES = {
     (0x00, 0x108C): "DrawSpriteFrame",
     (0x00, 0x12C7): "AnimateObject",
     (0x00, 0x138B): "DrawObject",
-    (0x00, 0x164E): "CheckObjectOnScreen",
+    (0x00, 0x164E): "DrawRope",
     (0x00, 0x1719): "GetObjectScreenPos",
     (0x00, 0x1722): "GetObjectScreenPos_Camera",
     (0x00, 0x1751): "GetObjectScreenPos_Fixed",
@@ -175,7 +175,7 @@ NAMES = {
     (0x0A, 0x6566): "Krusha2",
     (0x0A, 0x60B2): "Squidge",
     (0x0A, 0x65F8): "MiniNecky",
-    (0x0A, 0x67A9): "Mincer",
+    (0x0A, 0x67A9): "MankyKong_Throw",
     (0x09, 0x7CD8): "AnimalCrate",
     (0x0A, 0x620C): "Elevator",
     # object states
@@ -190,7 +190,7 @@ NAMES = {
     (0x0A, 0x50A2): "Crownerang_Return",
     (0x0A, 0x61E0): "Klaptrap_Walk",             # jumps when the player presses A
     (0x0A, 0x44D3): "MasterNecky_Enter",
-    (0x0A, 0x6840): "Mincer_Fall",
+    (0x0A, 0x6840): "MankyBarrel_Rolling",
     (0x09, 0x609A): "PlayerEnguarde_UpDown",
     (0x0A, 0x4693): "QueenB_Fly",
     (0x0A, 0x47E3): "QueenB_SetSpeed",           # from ObjXVelTable_0a_481d
@@ -324,7 +324,7 @@ NAMES = {
     (0x09, 0x7863): "StickerPad_Touch",
     # --- mine carts
     (0x08, 0x53D9): "MineCart",
-    (0x08, 0x53F8): "MineCart_Ridden",
+    (0x08, 0x53F8): "MineCart_JumpedOut",
     (0x08, 0x5487): "MineCartKrash_Parked_Main",
     (0x08, 0x544A): "MineCartKrash_Main",
     (0x08, 0x54A1): "MineCart_SetSlopeVelocity",
@@ -422,7 +422,7 @@ NAMES = {
     (0x0A, 0x5354): "HUD_Items_SlideIn",
     (0x0A, 0x5370): "HUD_Items_Shown",
     (0x0A, 0x53D3): "HUD_Items_SlideOut",
-    (0x0A, 0x6819): "MankyKong_Throw",
+    (0x0A, 0x6819): "MankyKong_Wait",
     (0x0A, 0x6DD4): "OilDrum",
     (0x0A, 0x6DD7): "OilDrum_Wait",
     (0x0A, 0x6DE8): "OilDrum_Burn",
@@ -450,7 +450,7 @@ NAMES = {
     (0x08, 0x5BAF): "AnimalBonus_DrawCount",
     (0x0A, 0x50F0): "KingKRool_AimCamera",
     (0x0A, 0x5523): "Obj_Move",
-    (0x0A, 0x59A1): "Player_ReverseX",
+    (0x0A, 0x59A1): "Obj_ReverseX",
     (0x0A, 0x5C9E): "Rope_Slide",
     (0x0A, 0x5CF2): "SwingingRope_SetFrame",
     (0x0A, 0x5EA3): "SwingingRope_Advance",
@@ -690,7 +690,7 @@ NAMES = {
     (0xF1, 0x5D85): "FE_ToggleCPUSpeed",  # the printer is driven at single speed
     (0xF1, 0x5DA3): "FE_SetVBlankTimer",
     (0xF1, 0x5DBE): "FE_Multiply16",
-    (0xF1, 0x5E3E): "FE_WriteScreenAttributes",
+    (0xF1, 0x5E3E): "FE_WriteScreen",
     (0xF1, 0x5E81): "FE_OrMapRect",
     (0xF1, 0x5EBA): "FE_FillMapRect",
     (0xF1, 0x5EE9): "FE_StartHDMA_F1",
@@ -861,7 +861,7 @@ NAMES = {
     (0xF2, 0x5017): "FE_DrawBigLetterTile_Copy",
     (0xF2, 0x502B): "FE_PrintBannerStrip",
     (0xF2, 0x504D): "FE_PrintBannerStripShort",
-    (0xF2, 0x506F): "FE_PrintBannerEnd",
+    (0xF2, 0x506F): "FE_PrintBannerStripNoMargins",
     (0xF2, 0x5091): "FE_DrawBannerBorder",
     (0xF2, 0x50CF): "FE_CopyFarBytesTwice",
     (0xF2, 0x50DF): "FE_DrawBannerEndPiece",  # one of eight end pieces from $f2:5760, chosen at random
@@ -1072,19 +1072,19 @@ NAMES = {
     (0xFE, 0x420E): "Cranky_LoadPalettes",  # the game's eight sprite palettes from $7ba9
     (0xFE, 0x51BC): "Cranky_RunActors",  # each of the 32 actors by type, jp table at $5cd8
     (0xFE, 0x51D8): "Cranky_NextActor",
-    (0xFE, 0x5215): "Cranky_Actor_BuddiesBeware_Pop",  # types 1-3
+    (0xFE, 0x5215): "Cranky_Actor_BuddiesBeware_Buddy",  # types 1-3
     (0xFE, 0x5274): "Cranky_Actor_BuddiesBeware_Run",  # type 4
-    (0xFE, 0x52B4): "Cranky_Actor_BuddiesBeware_Shot",
-    (0xFE, 0x532E): "Cranky_Actor_BuddiesBeware_Move",
-    (0xFE, 0x53D2): "Cranky_Actor_BuddiesBeware_AtEdge",
+    (0xFE, 0x52B4): "Cranky_Actor_BuddiesBeware_AtHole",
+    (0xFE, 0x532E): "Cranky_Actor_BuddiesBeware_CheckRowEnd",
+    (0xFE, 0x53D2): "Cranky_Actor_BuddiesBeware_FindHole",
     (0xFE, 0x5404): "Cranky_Actor_Barrel",  # type 5: Barrel O'Kremlings and Wanted
     (0xFE, 0x5488): "Cranky_Actor_Type6",
-    (0xFE, 0x54AF): "Cranky_Actor_Kremling",  # type 8: Kremling Krackdown, Kremlings and Kongs
-    (0xFE, 0x552C): "Cranky_Actor_Kremling_Hide",  # type 9
-    (0xFE, 0x55E4): "Cranky_Actor_Kremling_Appear",  # type 7
-    (0xFE, 0x5613): "Cranky_Actor_Kong_Hide",  # type 11: Kremlings and Kongs
-    (0xFE, 0x5693): "Cranky_Actor_Kong",  # type 10
-    (0xFE, 0x56B3): "Cranky_Actor_Kong_Appear",  # type 12
+    (0xFE, 0x54AF): "Cranky_Actor_Kremling_Arrive",  # type 8: Kremling Krackdown, Kremlings and Kongs
+    (0xFE, 0x552C): "Cranky_Actor_Kremling_Steal",  # type 9
+    (0xFE, 0x55E4): "Cranky_Actor_Kremling_Leave",  # type 7
+    (0xFE, 0x5613): "Cranky_Actor_Kong_Arrive",  # type 11: Kremlings and Kongs
+    (0xFE, 0x5693): "Cranky_Actor_Kong_Leave",  # type 10
+    (0xFE, 0x56B3): "Cranky_Actor_Kong_Sit",  # type 12
     (0xFE, 0x5713): "Cranky_Actor_Galleon13",
     (0xFE, 0x5750): "Cranky_Actor_Type15",
     (0xFE, 0x5753): "Cranky_Actor_GalleonSink",  # type 16
@@ -1255,13 +1255,13 @@ NAMES = {
     (0x0A, 0x4F0E): "KingKRool_WaitForProjectiles",  # until every object of his spawn group is gone
     (0x0A, 0x4F20): "KingKRool_SpawnProjectile",
     (0x0A, 0x4F7A): "KingKRool_ThrowPause",  # then throws at a speed from WordTable_0a_5005
-    (0x0A, 0x4FDB): "KingKRool_TurnAtEdge",
-    (0x0A, 0x503A): "KingKRool_RunAcross",
+    (0x0A, 0x4FDB): "KingKRool_JumpBetweenThrows",
+    (0x0A, 0x503A): "KingKRool_LandAfterTurn",
     (0x0A, 0x5FC1): "Bitesize_SaveBaseY",
     (0x0A, 0x6087): "Fish_TurnAndFace",
     (0x0A, 0x6595): "MiniNecky_RunScript",
     (0x0A, 0x68D7): "Croctopus_SetSpinAnim",
-    (0x0A, 0x68F0): "Croctopus_SetMoveAnim",
+    (0x0A, 0x68F0): "Croctopus_SetRestAnim",
     # --- bank $00: game states (the jp table at $0301; the number is what $ff84 holds)
     (0x00, 0x2618): "State_NewGame",  # $0a
     (0x00, 0x2C59): "State_RareLogoInit",  # $10
@@ -1332,7 +1332,7 @@ NAMES = {
     (0x00, 0x034F): "CharToTile",
     (0x00, 0x036E): "DisableLCD",  # waits for line $91; no caller found
     (0x00, 0x0423): "ClearBGMap",  # both VRAM banks, by HDMA from a cleared wWRAMX
-    (0x00, 0x0716): "RandomBelow",  # e = a random number below e; retail also keeps the last result, so as not to repeat it
+    (0x00, 0x0716): "LoadRandomText",  # e = a random number below e; retail also keeps the last result, so as not to repeat it
     (0x00, 0x0BC2): "LoadMap",
     (0x00, 0x15A3): "UpdateBananas",  # the object itself is Bananas (bank $0a)
     (0x00, 0x16E2): "DrawCollectedBanana",  # one 8x16 sprite, tile $78
@@ -1518,7 +1518,7 @@ NAMES = {
     (0xF4, 0x41A3): "Cranky_ClearPalettes",
     (0xF4, 0x4485): "Cranky_WaitLineAndUpdateSound",
     (0xF4, 0x448F): "Cranky_RestoreBGMap",
-    (0xF4, 0x44C1): "Cranky_WaitHBlank",  # retail's Cranky_UpdateTileAnims without the link work
+    (0xF4, 0x44C1): "Cranky_WaitHBlank",  # retail's Cranky_LinkAndWaitVBlank without the link work
     (0xFE, 0x4000): "CrosshairCranky",
     (0xFE, 0x40F9): "Cranky_CountDownBarrels",  # the game is over when wCranky_Barrels reaches 0
     (0xFE, 0x41A6): "CrankyShowInstructions",
@@ -1545,7 +1545,7 @@ NAMES = {
     (0xFE, 0x4EC3): "Cranky_Pause",
     (0xFE, 0x4FEE): "Cranky_PauseLoop",
     (0xFE, 0x514C): "Cranky_SetPausePalettes",
-    (0xFE, 0x5716): "Cranky_Actor_GalleonShip",
+    (0xFE, 0x5716): "Cranky_Actor_GalleonPort",
     (0xFE, 0x5CB7): "Cranky_Spawn_BarrelOKremlings_Body",
     (0xFE, 0x5DB7): "Cranky_Spawn_Wanted_Body",
     (0xFE, 0x5EAC): "Cranky_Wanted_ShowPoster",

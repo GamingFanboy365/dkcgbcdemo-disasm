@@ -4293,9 +4293,9 @@ FE_Printer_SendData::
 	call FE_Printer_SendPacket
 	or a
 	ret nz
-	ld a, [wFE_PrintBands]
+	ld a, [wFE_PrintRows]
 	sub $02
-	ld [wFE_PrintBands], a
+	ld [wFE_PrintRows], a
 	ret z
 	ld bc, $5208
 	call FE_DelayLoop
@@ -4304,7 +4304,7 @@ FE_Printer_SendData::
 	call FE_Printer_SendPacket
 	or a
 	ret nz
-	ld a, [wFE_PrintBands]
+	ld a, [wFE_PrintRows]
 	cp $01
 	jr nz, .next_packet
 	ld bc, $0140
@@ -4710,7 +4710,7 @@ FE_Multiply16::
 	ret
 
 
-FE_WriteScreenAttributes::
+FE_WriteScreen::
 	ld a, $01
 	ld [wFE_AttrPass], a
 	ldh [rVBK], a
@@ -4987,9 +4987,9 @@ FE_PrintWRAMImage::
 	call FE_Printer_SendEmptyData
 	or a
 	jr nz, .print_failed
-	ld a, [wFE_PrintSource]
+	ld a, [wFE_PrintSheets]
 	ld b, a
-	ld a, [wFE_PrintSource + 1]
+	ld a, [wFE_PrintSheets + 1]
 	ld c, a
 	ld a, [wFE_PrintPalette]
 	ld d, a
@@ -5031,11 +5031,11 @@ FE_PrintPicture::
 	call FE_ToggleCPUSpeed
 	pop bc
 	ld a, $01
-	ld [wFE_PrintSource], a
+	ld [wFE_PrintSheets], a
 	ld a, $14
-	ld [wFE_PrintSource + 1], a
+	ld [wFE_PrintSheets + 1], a
 	ld a, $12
-	ld [wFE_PrintBands], a
+	ld [wFE_PrintRows], a
 	ld c, a
 	ld a, b
 	ld [wFE_PrintTiles + 1], a
@@ -5059,9 +5059,9 @@ FE_PrintPicture::
 	call FE_Printer_SendEmptyData
 	or a
 	jr nz, .print_failed
-	ld a, [wFE_PrintSource]
+	ld a, [wFE_PrintSheets]
 	ld b, a
-	ld a, [wFE_PrintSource + 1]
+	ld a, [wFE_PrintSheets + 1]
 	ld c, a
 	ld a, [wFE_PrintPalette]
 	ld d, a
@@ -5120,11 +5120,11 @@ FE_PrintStickerPage::
 	call FE_ToggleCPUSpeed
 .next_part:
 	ld a, [hli]
-	ld [wFE_PrintBands], a
+	ld [wFE_PrintRows], a
 	ld a, [hli]
-	ld [wFE_PrintSource], a
+	ld [wFE_PrintSheets], a
 	ld a, [hli]
-	ld [wFE_PrintSource + 1], a
+	ld [wFE_PrintSheets + 1], a
 	ld a, [hli]
 	ld [wFE_PrintTiles + 1], a
 	ld a, [hli]
@@ -5135,7 +5135,7 @@ FE_PrintStickerPage::
 	ld [wFE_StickerPageRecord + 1], a
 	ld a, [hli]
 	ld [wFE_StickerPageRecord + 2], a
-	ld a, [wFE_PrintBands]
+	ld a, [wFE_PrintRows]
 	ld c, a
 	ld a, [wFE_PrintTiles + 1]
 	ld b, a
@@ -5160,9 +5160,9 @@ FE_PrintStickerPage::
 	call FE_Printer_SendEmptyData
 	or a
 	jr nz, .print_failed
-	ld a, [wFE_PrintSource]
+	ld a, [wFE_PrintSheets]
 	ld b, a
-	ld a, [wFE_PrintSource + 1]
+	ld a, [wFE_PrintSheets + 1]
 	ld c, a
 	ld a, [wFE_PrintPalette]
 	ld d, a

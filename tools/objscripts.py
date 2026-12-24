@@ -35,7 +35,7 @@ INTERPRETERS = {
     0x633A: (0x2E, {1: ("b", "wait"), 2: ("", "yield"), 3: ("w", "x to go to"), 4: ("w", "y to go to"),
                     5: ("w", "speed"), 6: ("", "fall (ObjInit_ArrowPlatform_Fall_2)"), 7: ("", "end")}),
     0x6595: (0x2E, {1: ("b", "wait (MiniNecky_Hover)"), 2: ("b", "wait (MiniNecky_Swoop)"), 3: ("", "finish (MiniNecky_Spit)")}),
-    0x66ED: (0x2E, {1: ("b", "wait"), 2: ("w", "throw a barrel (ObjInit_Mincer)")}),
+    0x66ED: (0x2E, {1: ("b", "wait"), 2: ("w", "throw a barrel (ObjInit_MankyKong_Throw)")}),
     0x6861: (0x2E, {2: ("", "yield (Croctopus_Chase)"), 3: ("w", "x to go to"), 4: ("w", "y to go to"),
                     5: ("", "end"), 6: ("", "yield (Croctopus_WaitForPlayer)")}),
     0x6AFE: (0x2E, {1: ("b", "wait"), 2: ("", "yield"), 3: ("w", "x to go to"), 4: ("w", "y to go to"),
