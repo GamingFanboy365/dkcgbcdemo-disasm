@@ -16,7 +16,7 @@ WorldMap_DrawMetasprite::
 	ld d, [hl]
 	ld e, a
 	pop hl
-.loop:
+.next_sprite:
 	ld a, [de]
 	cp $ff
 	ret z
@@ -35,7 +35,7 @@ WorldMap_DrawMetasprite::
 	ld a, [de]
 	ld [hli], a
 	inc de
-	jr .loop
+	jr .next_sprite
 
 
 WorldMapMetasprites::
@@ -181,22 +181,22 @@ WorldMapMetasprite_Galleon1::
 WorldMap_DrawKong::
 	ld a, [wMapFlags]
 	rlca
-	jr nc, .else
+	jr nc, .not_flying
 	ld e, $0c
-	jr .skip_417b
+	jr .got_kong
 
-.else:
+.not_flying:
 	ld a, [wKongs]
 	rrca
 	ld e, $08
-	jr nc, .skip_417b
+	jr nc, .got_kong
 	ld e, $0a
-.skip_417b:
+.got_kong:
 	ld a, [wMapKongFlags]
 	bit 1, a
-	jr z, .skip_4183
+	jr z, .got_metasprite
 	inc e
-.skip_4183:
+.got_metasprite:
 	ld a, [wMapScrollX]
 	ld c, a
 	ld a, [wMapKongX + 1]
@@ -217,7 +217,7 @@ WorldMap_DrawKong::
 
 WorldMap_DrawLevelMarkers::
 	ld bc, $0000
-.loop_41a2:
+.next_node:
 	push bc
 	push hl
 	ld h, HIGH(wMapNodeState)
@@ -241,10 +241,10 @@ WorldMap_DrawLevelMarkers::
 	ld c, a
 	ld a, [hli]
 	sbc a, $00
-	jr nz, .else
+	jr nz, .off_screen
 	ld a, c
 	cp $b0
-	jr nc, .else
+	jr nc, .off_screen
 	ld a, [hli]
 	ld b, a
 	pop hl
@@ -252,9 +252,9 @@ WorldMap_DrawLevelMarkers::
 	or a
 	call nz, WorldMap_DrawMetasprite
 	pop bc
-.loop_41d3:
+.advance:
 	inc c
-	jr nz, .loop_41a2
+	jr nz, .next_node
 	ret
 
 .done:
@@ -262,10 +262,10 @@ WorldMap_DrawLevelMarkers::
 	pop bc
 	ret
 
-.else:
+.off_screen:
 	pop hl
 	pop bc
-	jr .loop_41d3
+	jr .advance
 
 
 WorldMap_DrawGalleon::
@@ -318,9 +318,9 @@ WorldMap_DrawCursor::
 	ld b, [hl]
 	pop hl
 	xor a
-.loop:
+.next_path:
 	bit 0, e
-	jr z, .continue
+	jr z, .no_path
 	push de
 	push af
 	add a, a
@@ -345,10 +345,10 @@ WorldMap_DrawCursor::
 	ld [hli], a
 	pop af
 	pop de
-.continue:
+.no_path:
 	inc a
 	srl e
-	jr nz, .loop
+	jr nz, .next_path
 	ret
 
 .done:

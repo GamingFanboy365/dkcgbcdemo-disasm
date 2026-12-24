@@ -137,7 +137,7 @@ Cranky_HDMAAcrossBanks::
 	ld bc, $8000
 	add hl, bc
 	bit 7, h
-	jr nz, .else
+	jr nz, .one_bank
 	srl h
 	rr l
 	srl h
@@ -172,13 +172,13 @@ Cranky_HDMAAcrossBanks::
 	dec a
 	ld [wFE_FarBank], a
 	call Cranky_FarCopySprites
-	jr .continue
+	jr .transfer
 
-.else:
+.one_bank:
 	ld bc, wCranky_ScreenBuffer
 	pop hl
 	call Cranky_FarCopySprites
-.continue:
+.transfer:
 	call Cranky_WaitLineAndUpdateSound
 	call Cranky_WaitHBlank
 	ld hl, wCranky_ScreenBuffer
@@ -245,12 +245,12 @@ Cranky_InstallSpriteCopy::
 	ld hl, $442e
 	ld bc, Cranky_FarCopySprites
 	ld d, $45
-.loop:
+.copy:
 	ld a, [hli]
 	ld [bc], a
 	inc bc
 	dec d
-	jr nz, .loop
+	jr nz, .copy
 	ret
 
 
@@ -263,16 +263,16 @@ Cranky_ClearPalettes::
 	call Cranky_WaitLineAndUpdateSound
 	call Cranky_WaitHBlank
 	xor a
-.loop_41b5:
+.fill:
 	ld [hl], a
 	dec d
-	jr nz, .loop_41b5
+	jr nz, .fill
 	ld hl, rBCPD
 	ld d, $40
-.loop_41be:
+.fill_2:
 	ld [hl], a
 	dec d
-	jr nz, .loop_41be
+	jr nz, .fill_2
 	ret
 
 
@@ -285,7 +285,7 @@ Cranky_FadeIn::
 	ld hl, FE_UnpackPalettes
 	call FarCall_A_HL
 	xor a
-.loop:
+.next_level:
 	push af
 	ldh [hFE_Scratch], a
 	ld a, $40
@@ -300,13 +300,13 @@ Cranky_FadeIn::
 	call Cranky_UploadPalettes
 	pop af
 	add a, $08
-	jr nc, .loop
+	jr nc, .next_level
 	ret
 
 
 Cranky_FadeOut::
 	ld a, $ff
-.loop:
+.next_level:
 	push af
 	ldh [hFE_Scratch], a
 	ld a, $40
@@ -321,7 +321,7 @@ Cranky_FadeOut::
 	call Cranky_UploadPalettes
 	pop af
 	sub $08
-	jr nc, .loop
+	jr nc, .next_level
 	call Cranky_ClearPalettes
 	ret
 
@@ -845,7 +845,7 @@ Cranky_FarCopySprites_Code::
 	ld a, [wFE_FarBank]
 	ldh [hFE_ROMBank], a
 	ld [rROMB0], a
-.loop:
+.copy:
 	ld a, [hli]
 	ld [bc], a
 	inc c
@@ -895,7 +895,7 @@ Cranky_FarCopySprites_Code::
 	ld [bc], a
 	inc bc
 	dec d
-	jr nz, .loop
+	jr nz, .copy
 	pop af
 	ldh [hFE_ROMBank], a
 	ld [rROMB0], a
@@ -968,22 +968,22 @@ Cranky_WaitHBlank::
 	pop hl
 	pop de
 	pop bc
-.loop_44c7:
+.wait_not_vblank:
 	ldh a, [rSTAT]
 	and $03
 	dec a
-	jr z, .loop_44c7
-.loop_44ce:
+	jr z, .wait_not_vblank
+.wait_vblank:
 	ldh a, [rSTAT]
 	and $03
 	dec a
-	jr nz, .loop_44ce
+	jr nz, .wait_vblank
 	ret
 
 
 Cranky_DimForPause::
 	ld a, $60
-.loop:
+.fade_step:
 	push af
 	ldh [hFE_Scratch], a
 	ld a, $20
@@ -1005,13 +1005,13 @@ Cranky_DimForPause::
 	pop af
 	add a, $04
 	or a
-	jr nz, .loop
+	jr nz, .fade_step
 	ret
 
 
 Cranky_UndimAfterPause::
 	ld a, $f8
-.loop:
+.fade_step:
 	push af
 	ldh [hFE_Scratch], a
 	ld a, $20
@@ -1033,13 +1033,13 @@ Cranky_UndimAfterPause::
 	pop af
 	sub $04
 	cp $60
-	jr nz, .loop
+	jr nz, .fade_step
 	ret
 
 
 Cranky_DimBackground::
 	ld a, $60
-.loop:
+.next_level:
 	push af
 	ldh [hFE_Scratch], a
 	ld a, $40
@@ -1064,13 +1064,13 @@ Cranky_DimBackground::
 	pop af
 	add a, $04
 	or a
-	jr nz, .loop
+	jr nz, .next_level
 	ret
 
 
 Cranky_UndimBackground::
 	ld a, $f8
-.loop:
+.next_level:
 	push af
 	ldh [hFE_Scratch], a
 	ld a, $40
@@ -1095,7 +1095,7 @@ Cranky_UndimBackground::
 	pop af
 	sub $04
 	cp $60
-	jr nz, .loop
+	jr nz, .next_level
 	ret
 
 	ds 14912, $00 ; $45c0

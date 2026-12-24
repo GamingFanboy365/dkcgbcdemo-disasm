@@ -223,6 +223,16 @@ class Emitter:
         n = self.code_labels[k] if k >= 0 else None
         return self.names[n] if n is not None and n // BANK_SIZE == o // BANK_SIZE else ""
 
+    def object_parts(self):
+        """objfields.PARTS as {routine: (offset of the label, type)}."""
+        if not hasattr(self, "_parts"):
+            at = {(self.names.get(scope), n): a for a, (scope, n) in self.locals.items()}
+            stale = ["".join(k) for k in objfields.PARTS if k not in at]
+            if stale:
+                raise SystemExit("tools/objfields.py: PARTS names labels that are not there: " + ", ".join(stale))
+            self._parts = {k[0]: (at[k], typ) for k, typ in objfields.PARTS.items()}
+        return self._parts
+
     def object_type(self, o, f, indexed, nxt):
         """Type (tools/objfields.py) of the object an instruction addresses."""
         name = self.routine_at(o)
@@ -232,10 +242,9 @@ class Emitter:
             return objfields.lookup(objfields.OTHER_OBJECT, name)
         if (name, f) in objfields.EXCEPTIONS:
             return objfields.EXCEPTIONS[(name, f)]
-        for (routine, label), typ in objfields.PARTS.items():
-            if routine == name and any(a <= o and n == label and self.names.get(scope) == name
-                                       for a, (scope, n) in self.locals.items()):
-                return typ
+        part = self.object_parts().get(name)
+        if part and part[0] <= o:
+            return part[1]
         return objfields.lookup(objfields.ROUTINES, name)
 
     def list_type(self, handler, o):
@@ -479,7 +488,7 @@ class Emitter:
             return [(o if k == 0 else None, "db %d, %d" % (sb[k], sb[k + 1])) for k in range(0, len(sb), 2)]
         if kind == "sprites3":
             # dx, dy and a value added to the sprite's attributes (used when the
-            # object's OAM attributes have bit 4 set, DrawSpriteFrame.else_11ce)
+            # object's OAM attributes have bit 4 set, DrawSpriteFrame.own_attrs)
             sb = [b - 0x100 if b >= 0x80 else b for b in item[2]]
             return [(o if k == 0 else None, "db %d, %d, $%02x" % (sb[k], sb[k + 1], item[2][k + 2]) +
                      (" ; dx, dy, attribute add" if k == 0 else "")) for k in range(0, len(sb), 3)]

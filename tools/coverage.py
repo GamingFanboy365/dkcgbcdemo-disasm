@@ -149,7 +149,7 @@ def naming():
          "%d still named by kind and address" % (data - data_named) if data > data_named
          else "11,500 of them named by tools/autodatanames.py from what uses them"),
         ("Local labels with a name", local, local,
-         "%d by hand, the others structural (.loop, .skip, .done...)" % local_named),
+         "%d say what the code there does; the others are plain exits and jumps (.done, .return, .jp_Name)" % local_named),
         ("Object fields with a fixed meaning, named (bytes of the $40-byte slot)", fields,
          0x40 - len(hints.TYPE_SPECIFIC_FIELDS),
          "%d more bytes are OBJ_VAR_xx, whose use depends on the object type" % len(hints.TYPE_SPECIFIC_FIELDS)),

@@ -25,7 +25,7 @@ Player_ExitToEntrance:                    Player_ExitToEntrance:
     jr nz, Player_BeginExit                   jr nz, .else
     ...                                       ...
                                           .else:
-                                              jp Init.loop_0155
+                                              jp Init.restart
 ```
 
 The retail game leaves a boss level like any other. The demo instead jumps into `Init` just after its Game Boy Color check, which resets the stack and the hardware and starts the game from the Rare logo. Very Gnawty's Lair is the first boss, so a player at a kiosk sees the game start over after it.

@@ -18,9 +18,9 @@ FE_OAMDMA_Code::
 	ld a, $c0
 	ldh [rDMA], a
 	ld a, $28
-.loop:
+.delay:
 	dec a
-	jr nz, .loop
+	jr nz, .delay
 	ret
 
 
@@ -75,12 +75,12 @@ FE_HDMAAcrossBanks::
 	ld bc, $8000
 	add hl, bc
 	bit 7, h
-	jr nz, .else
+	jr nz, .in_one_bank
 	cp l
-	jr nz, .skip_4069
+	jr nz, .crosses_bank
 	cp h
-	jr z, .else
-.skip_4069:
+	jr z, .in_one_bank
+.crosses_bank:
 	srl h
 	rr l
 	srl h
@@ -107,15 +107,15 @@ FE_HDMAAcrossBanks::
 	ld hl, $4000
 	dec d
 	bit 7, d
-	jr z, .skip_4092
+	jr z, .send_second_part
 	rst $38
-.skip_4092:
+.send_second_part:
 	xor a
 	ldh [hFE_VBlankFlag], a
-.loop_4095:
+.wait_frame:
 	ldh a, [hFE_VBlankFlag]
 	cp $01
-	jr nz, .loop_4095
+	jr nz, .wait_frame
 	ld a, [wFE_FarBank]
 	inc a
 	call FE_HDMA
@@ -124,30 +124,30 @@ FE_HDMAAcrossBanks::
 	ld d, e
 	dec d
 	bit 7, d
-	jr z, .skip_40ab
+	jr z, .send_first_part
 	rst $38
-.skip_40ab:
+.send_first_part:
 	xor a
 	ldh [hFE_VBlankFlag], a
-.loop_40ae:
+.wait_frame_2:
 	ldh a, [hFE_VBlankFlag]
 	cp $01
-	jr nz, .loop_40ae
+	jr nz, .wait_frame_2
 	ld a, [wFE_FarBank]
 	call FE_HDMA
 	pop de
 	ret
 
-.else:
+.in_one_bank:
 	pop bc
 	pop hl
 	dec d
 	xor a
 	ldh [hFE_VBlankFlag], a
-.loop_40c2:
+.wait_frame_3:
 	ldh a, [hFE_VBlankFlag]
 	cp $01
-	jr nz, .loop_40c2
+	jr nz, .wait_frame_3
 	ld a, [wFE_FarBank]
 	call FE_HDMA
 	pop de
@@ -179,16 +179,16 @@ FE_FarCopy_Code::
 	ld a, [wFE_FarBank]
 	ldh [hFE_ROMBank], a
 	ld [rROMB0], a
-.loop:
+.copy:
 	ld a, [hli]
 	ld [bc], a
 	inc bc
 	dec de
 	xor a
 	cp e
-	jr nz, .loop
+	jr nz, .copy
 	cp d
-	jr nz, .loop
+	jr nz, .copy
 	pop af
 	ldh [hFE_ROMBank], a
 	ld [rROMB0], a
@@ -331,21 +331,21 @@ FE_ClearPalettes::
 	ld d, $40
 	xor a
 	ldh [hFE_VBlankFlag], a
-.loop_41d5:
+.wait_frame:
 	ldh a, [hFE_VBlankFlag]
 	cp $01
-	jr nz, .loop_41d5
+	jr nz, .wait_frame
 	xor a
-.loop_41dc:
+.fill:
 	ld [hl], a
 	dec d
-	jr nz, .loop_41dc
+	jr nz, .fill
 	ld hl, rBCPD
 	ld d, $40
-.loop_41e5:
+.fill_2:
 	ld [hl], a
 	dec d
-	jr nz, .loop_41e5
+	jr nz, .fill_2
 	ret
 
 
@@ -360,10 +360,10 @@ FE_FadeToTargetPalettes::
 	ret z
 	xor a
 	ldh [hFE_VBlankFlag], a
-.loop:
+.wait_frame:
 	ldh a, [hFE_VBlankFlag]
 	cp $01
-	jr nz, .loop
+	jr nz, .wait_frame
 	call FE_UploadPalettes
 	call FE_ReadJoypadHeld
 	jr FE_FadeToTargetPalettes
@@ -376,7 +376,7 @@ FE_FadeIn::
 	ld bc, wFE_FadePalettes
 	call FE_UnpackPalettes
 	xor a
-.loop_421a:
+.next_level:
 	push af
 	ldh [hFE_Scratch], a
 	ld a, $40
@@ -387,21 +387,21 @@ FE_FadeIn::
 	call FE_ReadJoypadPressed
 	xor a
 	ldh [hFE_VBlankFlag], a
-.loop_4230:
+.wait_frame:
 	ldh a, [hFE_VBlankFlag]
 	cp $01
-	jr nz, .loop_4230
+	jr nz, .wait_frame
 	call FE_UploadPalettes
 	pop af
 	add a, $08
-	jr nc, .loop_421a
+	jr nc, .next_level
 	ret
 
 
 FE_FadeOut::
 	call FE_ReadPalettesFromHW
 	ld a, $ff
-.loop_4244:
+.next_level:
 	push af
 	ldh [hFE_Scratch], a
 	ld a, $40
@@ -412,14 +412,14 @@ FE_FadeOut::
 	call FE_ReadJoypadPressed
 	xor a
 	ldh [hFE_VBlankFlag], a
-.loop_425a:
+.wait_frame:
 	ldh a, [hFE_VBlankFlag]
 	cp $01
-	jr nz, .loop_425a
+	jr nz, .wait_frame
 	call FE_UploadPalettes
 	pop af
 	sub $08
-	jr nc, .loop_4244
+	jr nc, .next_level
 	call FE_ClearPalettes
 	ret
 
@@ -429,7 +429,7 @@ FE_UnpackPalettes::
 	ld l, c
 	ldh a, [hFE_Scratch]
 	ld b, a
-.loop:
+.next_color:
 	push bc
 	ld a, [de]
 	and $1f
@@ -456,40 +456,40 @@ FE_UnpackPalettes::
 	ld [hli], a
 	pop bc
 	dec b
-	jr nz, .loop
+	jr nz, .next_color
 	ret
 
 
 FE_ReadPalettesFromHW::
 	xor a
 	ldh [hFE_VBlankFlag], a
-.loop_4299:
+.wait_frame:
 	ldh a, [hFE_VBlankFlag]
 	cp $01
-	jr nz, .loop_4299
+	jr nz, .wait_frame
 	xor a
 	ldh [rOCPS], a
 	ldh [rBCPS], a
 	ld hl, $ff68
 	ld bc, wFE_BGPalettes
 	ld d, $40
-.loop_42ac:
+.next_bg_byte:
 	ldh a, [rBCPD]
 	ld [bc], a
 	inc bc
 	inc [hl]
 	dec d
-	jr nz, .loop_42ac
+	jr nz, .next_bg_byte
 	ld hl, $ff6a
 	ld bc, wFE_OBJPalettes
 	ld d, $40
-.loop_42bc:
+.next_obj_byte:
 	ldh a, [rOCPD]
 	ld [bc], a
 	inc bc
 	inc [hl]
 	dec d
-	jr nz, .loop_42bc
+	jr nz, .next_obj_byte
 	ld a, $40
 	ldh [hFE_Scratch], a
 	ld de, wFE_BGPalettes
@@ -524,33 +524,33 @@ FE_PackColor::
 FE_StepChannelTowards::
 	ld a, b
 	cp d
-	jr z, .done_430d
-	jr c, .else
+	jr z, .already_there
+	jr c, .step_up
 	sub c
 	bit 7, a
-	jr nz, .done_42ff
+	jr nz, .clamp_to_target
 	cp d
-	jr z, .done_4300
-	jr nc, .done_4300
-.done_42ff:
+	jr z, .store_lowered
+	jr nc, .store_lowered
+.clamp_to_target:
 	ld a, d
-.done_4300:
+.store_lowered:
 	ld b, a
 	or a
 	ret
 
-.else:
+.step_up:
 	add a, c
 	cp d
-	jr c, .done_430a
-	jr z, .done_430a
+	jr c, .store_raised
+	jr z, .store_raised
 	ld a, d
-.done_430a:
+.store_raised:
 	ld b, a
 	or a
 	ret
 
-.done_430d:
+.already_there:
 	scf
 	ret
 
@@ -566,7 +566,7 @@ FE_FadePaletteStep::
 	ld c, a
 	xor a
 	ldh [hFE_Scratch + 4], a
-.loop:
+.next_color:
 	push bc
 	push de
 	push hl
@@ -575,46 +575,46 @@ FE_FadePaletteStep::
 	ldh a, [hFE_Scratch + 1]
 	ld d, a
 	call FE_StepChannelTowards
-	jr nc, .else_432c
+	jr nc, .store_red
 	inc hl
-	jr .continue_4332
+	jr .step_green
 
-.else_432c:
+.store_red:
 	ld a, b
 	ld [hli], a
 	ld a, $01
 	ldh [hFE_Scratch + 4], a
-.continue_4332:
+.step_green:
 	ld a, [hl]
 	ld b, a
 	ldh a, [hFE_Scratch + 2]
 	ld d, a
 	call FE_StepChannelTowards
-	jr nc, .else_433f
+	jr nc, .store_green
 	inc hl
-	jr .continue_4345
+	jr .step_blue
 
-.else_433f:
+.store_green:
 	ld a, b
 	ld [hli], a
 	ld a, $01
 	ldh [hFE_Scratch + 4], a
-.continue_4345:
+.step_blue:
 	ld a, [hl]
 	ld b, a
 	ldh a, [hFE_Scratch + 3]
 	ld d, a
 	call FE_StepChannelTowards
-	jr nc, .else_4352
+	jr nc, .store_blue
 	inc hl
-	jr .continue_4358
+	jr .pack_color
 
-.else_4352:
+.store_blue:
 	ld a, b
 	ld [hli], a
 	ld a, $01
 	ldh [hFE_Scratch + 4], a
-.continue_4358:
+.pack_color:
 	pop hl
 	pop de
 	push hl
@@ -639,7 +639,7 @@ FE_FadePaletteStep::
 	inc hl
 	pop bc
 	dec b
-	jr nz, .loop
+	jr nz, .next_color
 	ldh a, [hFE_Scratch + 4]
 	or a
 	ld b, $00
@@ -653,7 +653,7 @@ FE_ScalePalettes::
 	ld l, c
 	ldh a, [hFE_Scratch + 4]
 	ld b, a
-.loop:
+.next_color:
 	push bc
 	push hl
 	ldh a, [hFE_Scratch]
@@ -667,29 +667,29 @@ FE_ScalePalettes::
 	rla
 	rla
 	rla
-	jr nc, .skip_4394
+	jr nc, .red_bit_3
 	add hl, bc
-.skip_4394:
+.red_bit_3:
 	add hl, hl
 	rla
-	jr nc, .skip_4399
+	jr nc, .red_bit_2
 	add hl, bc
-.skip_4399:
+.red_bit_2:
 	add hl, hl
 	rla
-	jr nc, .skip_439e
+	jr nc, .red_bit_1
 	add hl, bc
-.skip_439e:
+.red_bit_1:
 	add hl, hl
 	rla
-	jr nc, .skip_43a3
+	jr nc, .red_bit_0
 	add hl, bc
-.skip_43a3:
+.red_bit_0:
 	add hl, hl
 	rla
-	jr nc, .skip_43a8
+	jr nc, .red_scaled
 	add hl, bc
-.skip_43a8:
+.red_scaled:
 	ld c, $80
 	add hl, bc
 	ld a, h
@@ -704,29 +704,29 @@ FE_ScalePalettes::
 	rla
 	rla
 	rla
-	jr nc, .skip_43bc
+	jr nc, .green_bit_3
 	add hl, bc
-.skip_43bc:
+.green_bit_3:
 	add hl, hl
 	rla
-	jr nc, .skip_43c1
+	jr nc, .green_bit_2
 	add hl, bc
-.skip_43c1:
+.green_bit_2:
 	add hl, hl
 	rla
-	jr nc, .skip_43c6
+	jr nc, .green_bit_1
 	add hl, bc
-.skip_43c6:
+.green_bit_1:
 	add hl, hl
 	rla
-	jr nc, .skip_43cb
+	jr nc, .green_bit_0
 	add hl, bc
-.skip_43cb:
+.green_bit_0:
 	add hl, hl
 	rla
-	jr nc, .skip_43d0
+	jr nc, .green_scaled
 	add hl, bc
-.skip_43d0:
+.green_scaled:
 	ld c, $80
 	add hl, bc
 	ld a, h
@@ -741,29 +741,29 @@ FE_ScalePalettes::
 	rla
 	rla
 	rla
-	jr nc, .skip_43e4
+	jr nc, .blue_bit_3
 	add hl, bc
-.skip_43e4:
+.blue_bit_3:
 	add hl, hl
 	rla
-	jr nc, .skip_43e9
+	jr nc, .blue_bit_2
 	add hl, bc
-.skip_43e9:
+.blue_bit_2:
 	add hl, hl
 	rla
-	jr nc, .skip_43ee
+	jr nc, .blue_bit_1
 	add hl, bc
-.skip_43ee:
+.blue_bit_1:
 	add hl, hl
 	rla
-	jr nc, .skip_43f3
+	jr nc, .blue_bit_0
 	add hl, bc
-.skip_43f3:
+.blue_bit_0:
 	add hl, hl
 	rla
-	jr nc, .skip_43f8
+	jr nc, .blue_scaled
 	add hl, bc
-.skip_43f8:
+.blue_scaled:
 	ld c, $80
 	add hl, bc
 	ld a, h
@@ -791,7 +791,7 @@ FE_ScalePalettes::
 	ld [hli], a
 	pop bc
 	dec b
-	jp nz, .loop
+	jp nz, .next_color
 	ret
 
 
@@ -1067,11 +1067,11 @@ FE_ReadJoypadPressed_Link::
 	and $03
 	dec a
 	jr z, .wait_lcd
-.loop_4562:
+.wait_vblank:
 	ldh a, [rSTAT]
 	and $03
 	dec a
-	jr nz, .loop_4562
+	jr nz, .wait_vblank
 	ld a, $ef
 	ldh [rSB], a
 	ld a, $03
@@ -1079,9 +1079,9 @@ FE_ReadJoypadPressed_Link::
 	ld a, $83
 	ldh [rSC], a
 	ld d, $3c
-.loop_4577:
+.delay:
 	dec d
-	jr nz, .loop_4577
+	jr nz, .delay
 	ld a, $11
 	jp Init
 
@@ -1113,22 +1113,22 @@ FE_ReadJoypadHeld_Link::
 
 FE_WaitForButton::
 	call FE_ReadJoypadHeld
-.loop_45a8:
+.wait_press:
 	xor a
 	ldh [hFE_VBlankFlag], a
-.loop_45ab:
+.wait_frame:
 	ldh a, [hFE_VBlankFlag]
 	cp $01
-	jr nz, .loop_45ab
+	jr nz, .wait_frame
 	call FE_ReadJoypadHeld
 	ldh a, [hFE_JoyInput]
 	and $0f
-	jr z, .loop_45a8
+	jr z, .wait_press
 	ld b, a
 	ldh a, [hFE_JoyPrevious]
 	and $0f
 	and b
-	jr nz, .loop_45a8
+	jr nz, .wait_press
 	ret
 
 
@@ -1170,17 +1170,17 @@ FE_RandomBelow::
 	ret z
 	ld c, a
 	ld b, $ff
-.loop_45f9:
+.shrink_mask:
 	rlca
-	jr c, .loop_4600
+	jr c, .draw_number
 	srl b
-	jr .loop_45f9
+	jr .shrink_mask
 
-.loop_4600:
+.draw_number:
 	call FE_Random
 	and b
 	cp c
-	jr nc, .loop_4600
+	jr nc, .draw_number
 	ld b, a
 	ret
 
@@ -1215,9 +1215,9 @@ FE_Random::
 FE_SeedRandom::
 	ld a, b
 	cp $00
-	jr nz, .skip
+	jr nz, .store_seed
 	ld a, $36
-.skip:
+.store_seed:
 	ldh [hFE_RandomState], a
 	add a, $2e
 	ldh [hFE_RandomState + 1], a
@@ -1235,51 +1235,51 @@ FE_Multiply::
 	ld h, b
 	ld l, b
 	rr a
-	jr nc, .skip_464b
+	jr nc, .bit_1
 	add hl, bc
-.skip_464b:
+.bit_1:
 	sla c
 	rl b
 	rr a
-	jr nc, .skip_4654
+	jr nc, .bit_2
 	add hl, bc
-.skip_4654:
+.bit_2:
 	sla c
 	rl b
 	rr a
-	jr nc, .skip_465d
+	jr nc, .bit_3
 	add hl, bc
-.skip_465d:
+.bit_3:
 	sla c
 	rl b
 	rr a
-	jr nc, .skip_4666
+	jr nc, .bit_4
 	add hl, bc
-.skip_4666:
+.bit_4:
 	sla c
 	rl b
 	rr a
-	jr nc, .skip_466f
+	jr nc, .bit_5
 	add hl, bc
-.skip_466f:
+.bit_5:
 	sla c
 	rl b
 	rr a
-	jr nc, .skip_4678
+	jr nc, .bit_6
 	add hl, bc
-.skip_4678:
+.bit_6:
 	sla c
 	rl b
 	rr a
-	jr nc, .skip_4681
+	jr nc, .bit_7
 	add hl, bc
-.skip_4681:
+.bit_7:
 	sla c
 	rl b
 	rr a
-	jr nc, .done
+	jr nc, .return_product
 	add hl, bc
-.done:
+.return_product:
 	ld b, h
 	ld c, l
 	pop hl
@@ -1291,51 +1291,51 @@ FE_Divide::
 	rl c
 	rla
 	sub b
-	jr nc, .skip_4696
+	jr nc, .bit_6
 	add a, b
-.skip_4696:
+.bit_6:
 	rl c
 	rla
 	sub b
-	jr nc, .skip_469d
+	jr nc, .bit_5
 	add a, b
-.skip_469d:
+.bit_5:
 	rl c
 	rla
 	sub b
-	jr nc, .skip_46a4
+	jr nc, .bit_4
 	add a, b
-.skip_46a4:
+.bit_4:
 	rl c
 	rla
 	sub b
-	jr nc, .skip_46ab
+	jr nc, .bit_3
 	add a, b
-.skip_46ab:
+.bit_3:
 	rl c
 	rla
 	sub b
-	jr nc, .skip_46b2
+	jr nc, .bit_2
 	add a, b
-.skip_46b2:
+.bit_2:
 	rl c
 	rla
 	sub b
-	jr nc, .skip_46b9
+	jr nc, .bit_1
 	add a, b
-.skip_46b9:
+.bit_1:
 	rl c
 	rla
 	sub b
-	jr nc, .skip_46c0
+	jr nc, .bit_0
 	add a, b
-.skip_46c0:
+.bit_0:
 	rl c
 	rla
 	sub b
-	jr nc, .done
+	jr nc, .return_quotient
 	add a, b
-.done:
+.return_quotient:
 	ld b, a
 	ld a, c
 	rla
@@ -1348,10 +1348,10 @@ FE_WaitFrames::
 	push de
 	xor a
 	ldh [hFE_VBlankFlag], a
-.loop:
+.wait_frame:
 	ldh a, [hFE_VBlankFlag]
 	cp $01
-	jr nz, .loop
+	jr nz, .wait_frame
 	call FE_ReadJoypadHeld
 	pop de
 	dec d
@@ -1376,31 +1376,31 @@ FE_InitLineStep::
 	ld l, e
 	ld de, $0101
 	bit 7, b
-	jr z, .skip_46ff
+	jr z, .check_dy
 	ld a, b
 	cpl
 	inc a
 	ld b, a
 	ld d, $ff
-.skip_46ff:
+.check_dy:
 	bit 7, c
-	jr z, .skip_4709
+	jr z, .pick_kind
 	ld a, c
 	cpl
 	inc a
 	ld c, a
 	ld e, $ff
-.skip_4709:
+.pick_kind:
 	xor a
 	cp c
-	jr z, .done_4733
+	jr z, .horizontal
 	cp b
-	jr z, .done_473b
+	jr z, .vertical
 	ld a, c
 	cp b
-	jr z, .done_4743
+	jr z, .diagonal
 	sub b
-	jr c, .else
+	jr c, .x_major
 	ld a, $05
 	ld [hli], a
 	ld [hl], d
@@ -1415,7 +1415,7 @@ FE_InitLineStep::
 	ld [hl], c
 	ret
 
-.else:
+.x_major:
 	ld a, $04
 	ld [hli], a
 	ld [hl], d
@@ -1430,7 +1430,7 @@ FE_InitLineStep::
 	ld [hl], b
 	ret
 
-.done_4733:
+.horizontal:
 	ld a, $01
 	ld [hli], a
 	ld [hl], d
@@ -1438,7 +1438,7 @@ FE_InitLineStep::
 	ld [hl], $00
 	ret
 
-.done_473b:
+.vertical:
 	ld a, $02
 	ld [hli], a
 	ld [hl], $00
@@ -1446,7 +1446,7 @@ FE_InitLineStep::
 	ld [hl], e
 	ret
 
-.done_4743:
+.diagonal:
 	ld a, $03
 	ld [hli], a
 	ld [hl], d
@@ -1460,33 +1460,33 @@ FE_LineStep::
 	ld l, e
 	ld a, [hli]
 	cp $04
-	jr z, .else_476e
+	jr z, .x_major
 	cp $05
-	jr z, .else_477e
+	jr z, .y_major
 	cp $01
-	jr z, .done_4761
+	jr z, .horizontal
 	cp $02
-	jr z, .done_4765
+	jr z, .vertical
 	cp $03
-	jr z, .done_476a
-.done_4761:
+	jr z, .diagonal
+.horizontal:
 	ld b, [hl]
 	ld c, $00
 	ret
 
-.done_4765:
+.vertical:
 	inc hl
 	ld c, [hl]
 	ld b, $00
 	ret
 
-.done_476a:
+.diagonal:
 	ld b, [hl]
 	inc hl
 	ld c, [hl]
 	ret
 
-.else_476e:
+.x_major:
 	ld c, $00
 	ld b, [hl]
 	inc hl
@@ -1503,7 +1503,7 @@ FE_LineStep::
 	ld c, e
 	ret
 
-.else_477e:
+.y_major:
 	ld b, $00
 	ld d, [hl]
 	inc hl
@@ -1532,21 +1532,21 @@ FE_LoadPictureMap::
 	cp $01
 	jp z, FE_CopyPictureMap.copy_unique_map
 	cp $02
-	jp z, .skip
-.skip:
+	jp z, .tiles_only
+.tiles_only:
 	call FE_CopyPictureMap
 	ld a, $02
 	ldh [rSVBK], a
 	ld hl, wFE_ScreenBuffer
 	ld bc, wFE_ScreenBuffer + $400
-.loop:
+.move_tile:
 	ld a, [hl]
 	ld [hl], $00
 	inc hl
 	ld [bc], a
 	inc bc
 	bit 2, h
-	jr z, .loop
+	jr z, .move_tile
 	ld a, $01
 	ldh [rSVBK], a
 	ret
@@ -1581,17 +1581,17 @@ FE_CopyPictureMap::
 	ldh [rSVBK], a
 	ld de, wFE_ScreenBuffer
 	ldh a, [hFE_Scratch + 2]
-.loop_47ef:
+.next_attr_row:
 	push af
 	push hl
 	ld b, $20
-.loop_47f3:
+.copy_attr_row:
 	call FE_FarReadByte
 	ld a, c
 	ld [de], a
 	inc de
 	dec b
-	jr nz, .loop_47f3
+	jr nz, .copy_attr_row
 	pop hl
 	ldh a, [hFE_Scratch + 1]
 	ld c, a
@@ -1599,20 +1599,20 @@ FE_CopyPictureMap::
 	add hl, bc
 	pop af
 	dec a
-	jr nz, .loop_47ef
+	jr nz, .next_attr_row
 	ld de, wFE_ScreenBuffer + $400
 	ldh a, [hFE_Scratch + 2]
-.loop_480c:
+.next_tile_row:
 	push af
 	push hl
 	ld b, $20
-.loop_4810:
+.copy_tile_row:
 	call FE_FarReadByte
 	ld a, c
 	ld [de], a
 	inc de
 	dec b
-	jr nz, .loop_4810
+	jr nz, .copy_tile_row
 	pop hl
 	ldh a, [hFE_Scratch + 1]
 	ld c, a
@@ -1620,7 +1620,7 @@ FE_CopyPictureMap::
 	add hl, bc
 	pop af
 	dec a
-	jr nz, .loop_480c
+	jr nz, .next_tile_row
 	ld a, $01
 	ldh [rSVBK], a
 	ret
@@ -1633,12 +1633,12 @@ FE_CopyPictureMap::
 	ld c, $20
 	push hl
 	ld b, c
-.loop_4837:
+.copy_unique_attrs:
 	ld a, [hli]
 	ld [de], a
 	inc de
 	dec b
-	jr nz, .loop_4837
+	jr nz, .copy_unique_attrs
 	pop hl
 	ld a, c
 	ld bc, $0014
@@ -1647,18 +1647,18 @@ FE_CopyPictureMap::
 	ld c, a
 	ld b, $20
 	dec c
-	jr nz, .loop_4837
+	jr nz, .copy_unique_attrs
 	pop hl
 	ld de, wFE_ScreenBuffer + $400
 	ld c, $20
 	push hl
 	ld b, c
-.loop_4852:
+.copy_unique_tiles:
 	ld a, [hli]
 	ld [de], a
 	inc de
 	dec b
-	jr nz, .loop_4852
+	jr nz, .copy_unique_tiles
 	pop hl
 	ld a, c
 	ld bc, $0014
@@ -1667,7 +1667,7 @@ FE_CopyPictureMap::
 	ld c, a
 	ld b, $20
 	dec c
-	jr nz, .loop_4852
+	jr nz, .copy_unique_tiles
 	pop hl
 	ld a, $01
 	ldh [rSVBK], a
@@ -1779,10 +1779,10 @@ FE_LoadPictureForPrinter::
 	ld de, wFE_ScreenBuffer
 	pop hl
 	pop af
-.loop_4913:
+.next_row:
 	push af
 	ld a, $14
-.loop_4916:
+.next_cell:
 	push af
 	push bc
 	ldh a, [hFE_Scratch + 1]
@@ -1802,29 +1802,29 @@ FE_LoadPictureForPrinter::
 	call FE_AdvanceFarPointer
 	push bc
 	ld b, $10
-.loop_4936:
+.copy_inverted:
 	call FE_FarReadByte
 	ld a, c
 	cpl
 	ld [de], a
 	inc de
 	dec b
-	jr nz, .loop_4936
+	jr nz, .copy_inverted
 	ld a, d
 	cp $e0
-	jr nz, .skip_494b
+	jr nz, .count_cell
 	ld d, HIGH(wWRAMX)
 	ld hl, rSVBK
 	inc [hl]
-.skip_494b:
+.count_cell:
 	pop bc
 	pop hl
 	pop af
 	dec a
-	jr nz, .loop_4916
+	jr nz, .next_cell
 	pop af
 	dec a
-	jr nz, .loop_4913
+	jr nz, .next_row
 	ret
 
 .load:
@@ -1851,40 +1851,40 @@ FE_LoadPictureForPrinter::
 	ld de, wFE_ScreenBuffer
 	ld b, $14
 	call FE_Multiply
-.loop_497b:
+.next_unique_tile:
 	push bc
 	ld b, $10
-.loop_497e:
+.copy_unique_inverted:
 	call FE_FarReadByte
 	ld a, c
 	cpl
 	ld [de], a
 	inc de
 	dec b
-	jr nz, .loop_497e
+	jr nz, .copy_unique_inverted
 	ld a, h
 	cp $80
-	jr nz, .skip_4996
+	jr nz, .check_wram_end
 	ld a, [wFE_FarBank]
 	inc a
 	ld [wFE_FarBank], a
 	ld h, $40
-.skip_4996:
+.check_wram_end:
 	ld a, d
 	cp $e0
-	jr nz, .skip_49a2
+	jr nz, .count_unique_tile
 	ldh a, [rSVBK]
 	inc a
 	ldh [rSVBK], a
 	ld d, HIGH(wWRAMX)
-.skip_49a2:
+.count_unique_tile:
 	xor a
 	pop bc
 	dec bc
 	cp c
-	jr nz, .loop_497b
+	jr nz, .next_unique_tile
 	cp b
-	jr nz, .loop_497b
+	jr nz, .next_unique_tile
 	ret
 
 
@@ -1921,10 +1921,10 @@ FE_UploadBGMap::
 	ld d, $3f
 	xor a
 	ldh [hFE_VBlankFlag], a
-.loop:
+.wait_frame:
 	ldh a, [hFE_VBlankFlag]
 	cp $01
-	jr nz, .loop
+	jr nz, .wait_frame
 	call FE_HDMA
 	xor a
 	ldh [rVBK], a
@@ -1945,10 +1945,10 @@ FE_UploadBGMap9C00::
 	ld d, $3f
 	xor a
 	ldh [hFE_VBlankFlag], a
-.loop:
+.wait_frame:
 	ldh a, [hFE_VBlankFlag]
 	cp $01
-	jr nz, .loop
+	jr nz, .wait_frame
 	call FE_HDMA
 	xor a
 	ldh [rVBK], a
@@ -2137,16 +2137,16 @@ FE_DrawSpriteAnim::
 	ld l, a
 	pop af
 	cp $00
-	jr z, .continue
+	jr z, .stepped_flip
 	cp $01
-	jr z, .else_4fee
+	jr z, .fixed
 	cp $02
-	jp z, .else_5025
+	jp z, .stepped_flip_attrs
 	cp $03
-	jp z, .else_5064
+	jp z, .fixed_attrs
 	cp $04
-	jp z, .else_50a3
-.continue:
+	jp z, .stepped_attrs
+.stepped_flip:
 	ldh a, [hFE_Scratch]
 	add a, a
 	ld d, a
@@ -2184,7 +2184,7 @@ FE_DrawSpriteAnim::
 	pop de
 	ret
 
-.else_4fee:
+.fixed:
 	ldh a, [hFE_Scratch]
 	add a, a
 	ld d, a
@@ -2228,7 +2228,7 @@ FE_DrawSpriteAnim::
 	pop de
 	ret
 
-.else_5025:
+.stepped_flip_attrs:
 	ldh a, [hFE_Scratch]
 	add a, a
 	add a, a
@@ -2272,7 +2272,7 @@ FE_DrawSpriteAnim::
 	call FE_AddSpriteAttributes
 	ret
 
-.else_5064:
+.fixed_attrs:
 	ldh a, [hFE_Scratch]
 	add a, a
 	add a, a
@@ -2316,7 +2316,7 @@ FE_DrawSpriteAnim::
 	call FE_AddSpriteAttributes
 	ret
 
-.else_50a3:
+.stepped_attrs:
 	ldh a, [hFE_Scratch]
 	add a, a
 	add a, a
@@ -2373,11 +2373,11 @@ FE_PlaceSpritesFixed::
 	ld h, a
 	ld a, d
 	ld d, HIGH(wFE_ShadowOAM)
-.loop:
+.next_sprite:
 	push af
 	ld a, e
 	cp $a0
-	jr z, .else
+	jr z, .oam_full
 	inc hl
 	ld a, [hld]
 	add a, c
@@ -2398,7 +2398,7 @@ FE_PlaceSpritesFixed::
 	inc e
 	pop af
 	dec a
-	jr nz, .loop
+	jr nz, .next_sprite
 	pop hl
 	ld c, [hl]
 	inc hl
@@ -2409,7 +2409,7 @@ FE_PlaceSpritesFixed::
 	ld h, a
 	ret
 
-.else:
+.oam_full:
 	pop bc
 	pop hl
 	ld a, [hli]
@@ -2437,11 +2437,11 @@ FE_PlaceSpritesStepped::
 	ld h, a
 	ld a, d
 	ld d, HIGH(wFE_ShadowOAM)
-.loop:
+.next_sprite:
 	push af
 	ld a, e
 	cp $a0
-	jr z, .else
+	jr z, .oam_full
 	ld a, [hli]
 	add a, b
 	ld b, a
@@ -2463,7 +2463,7 @@ FE_PlaceSpritesStepped::
 	inc e
 	pop af
 	dec a
-	jr nz, .loop
+	jr nz, .next_sprite
 	pop hl
 	ld c, [hl]
 	inc hl
@@ -2474,7 +2474,7 @@ FE_PlaceSpritesStepped::
 	ld h, a
 	ret
 
-.else:
+.oam_full:
 	pop bc
 	pop hl
 	ld a, [hli]
@@ -2500,7 +2500,7 @@ FE_AddSpriteAttributes::
 	inc e
 	inc e
 	inc e
-.loop:
+.next_sprite:
 	ld a, [de]
 	add a, [hl]
 	ld [de], a
@@ -2510,7 +2510,7 @@ FE_AddSpriteAttributes::
 	inc e
 	inc e
 	dec c
-	jr nz, .loop
+	jr nz, .next_sprite
 	inc e
 	ret
 
@@ -2529,21 +2529,21 @@ FE_PlaceSpritesSteppedFlip::
 	ld h, a
 	ldh a, [hFE_Scratch2 + 1]
 	and $60
-	jr z, .else_51a1
+	jr z, .unflipped
 	cp $20
-	jr z, .else_51ce
+	jr z, .flip_x
 	cp $40
-	jr z, .else_520b
-	jp .else_523d
+	jr z, .flip_y
+	jp .flip_both
 
-.else_51a1:
+.unflipped:
 	ld a, d
 	ld d, HIGH(wFE_ShadowOAM)
-.loop_51a4:
+.next_unflipped:
 	push af
 	ld a, e
 	cp $a0
-	jr z, .loop_5200
+	jr z, .oam_full
 	ld a, [hli]
 	add a, b
 	ld b, a
@@ -2565,7 +2565,7 @@ FE_PlaceSpritesSteppedFlip::
 	inc e
 	pop af
 	dec a
-	jr nz, .loop_51a4
+	jr nz, .next_unflipped
 	pop hl
 	ld c, [hl]
 	inc hl
@@ -2576,17 +2576,17 @@ FE_PlaceSpritesSteppedFlip::
 	ld h, a
 	ret
 
-.else_51ce:
+.flip_x:
 	ld a, $f9
 	add a, b
 	ld b, a
 	ld a, d
 	ld d, HIGH(wFE_ShadowOAM)
-.loop_51d5:
+.next_flipped_x:
 	push af
 	ld a, e
 	cp $a0
-	jr z, .loop_5200
+	jr z, .oam_full
 	ld a, b
 	sub [hl]
 	inc hl
@@ -2609,7 +2609,7 @@ FE_PlaceSpritesSteppedFlip::
 	inc e
 	pop af
 	dec a
-	jr nz, .loop_51d5
+	jr nz, .next_flipped_x
 	pop hl
 	ld c, [hl]
 	inc hl
@@ -2620,7 +2620,7 @@ FE_PlaceSpritesSteppedFlip::
 	ld h, a
 	ret
 
-.loop_5200:
+.oam_full:
 	pop bc
 	pop hl
 	ld a, [hli]
@@ -2633,17 +2633,17 @@ FE_PlaceSpritesSteppedFlip::
 	ld h, a
 	ret
 
-.else_520b:
+.flip_y:
 	ld a, $f9
 	add a, c
 	ld c, a
 	ld a, d
 	ld d, HIGH(wFE_ShadowOAM)
-.loop_5212:
+.next_flipped_y:
 	push af
 	ld a, e
 	cp $a0
-	jr z, .loop_5200
+	jr z, .oam_full
 	ld a, [hli]
 	add a, b
 	ld b, a
@@ -2666,7 +2666,7 @@ FE_PlaceSpritesSteppedFlip::
 	inc e
 	pop af
 	dec a
-	jr nz, .loop_5212
+	jr nz, .next_flipped_y
 	pop hl
 	ld c, [hl]
 	inc hl
@@ -2677,7 +2677,7 @@ FE_PlaceSpritesSteppedFlip::
 	ld h, a
 	ret
 
-.else_523d:
+.flip_both:
 	ld a, $f9
 	add a, c
 	ld c, a
@@ -2686,11 +2686,11 @@ FE_PlaceSpritesSteppedFlip::
 	ld b, a
 	ld a, d
 	ld d, HIGH(wFE_ShadowOAM)
-.loop_5248:
+.next_flipped_both:
 	push af
 	ld a, e
 	cp $a0
-	jr z, .loop_5200
+	jr z, .oam_full
 	ld a, b
 	sub [hl]
 	inc hl
@@ -2714,7 +2714,7 @@ FE_PlaceSpritesSteppedFlip::
 	inc e
 	pop af
 	dec a
-	jr nz, .loop_5248
+	jr nz, .next_flipped_both
 	pop hl
 	ld c, [hl]
 	inc hl
@@ -2736,7 +2736,7 @@ FE_FarCopySprites_Code::
 	ld l, c
 	ldh a, [hFE_Scratch + 1]
 	ld c, a
-.loop:
+.copy:
 	ld a, [hli]
 	ld [de], a
 	inc e
@@ -2786,7 +2786,7 @@ FE_FarCopySprites_Code::
 	ld [de], a
 	inc de
 	dec c
-	jr nz, .loop
+	jr nz, .copy
 	pop af
 	ldh [hFE_ROMBank], a
 	ld [rROMB0], a
@@ -2797,13 +2797,13 @@ FE_ClearOAM::
 	ld hl, wFE_ShadowOAM
 	ld d, $28
 	xor a
-.loop:
+.fill:
 	ld [hli], a
 	ld [hli], a
 	ld [hli], a
 	ld [hli], a
 	dec d
-	jr nz, .loop
+	jr nz, .fill
 	ret
 
 
@@ -4889,9 +4889,9 @@ FE_DrawText::
 	ld a, c
 	pop bc
 	cp $20
-	jr z, .continue
+	jr z, .next_column
 	cp $86
-	jr z, .else
+	jr z, .new_line
 	cp $87
 	jr z, .done
 	sub $20
@@ -4913,11 +4913,11 @@ FE_DrawText::
 	ldh a, [hFE_Scratch2 + 1]
 	ld [bc], a
 	set 2, b
-.continue:
+.next_column:
 	inc c
 	jr .next_char
 
-.else:
+.new_line:
 	pop bc
 	ld a, $20
 	add a, c
@@ -4964,15 +4964,15 @@ FE_DrawTextOnMap::
 	ld c, l
 	pop hl
 	push bc
-.loop:
+.next_char:
 	push bc
 	call FE_FarReadByte
 	ld a, c
 	pop bc
 	cp $20
-	jr z, .continue
+	jr z, .next_column
 	cp $86
-	jr z, .else
+	jr z, .new_line
 	cp $87
 	jr z, .done
 	sub $20
@@ -5001,11 +5001,11 @@ FE_DrawTextOnMap::
 	ld [hl], a
 	set 2, b
 	pop hl
-.continue:
+.next_column:
 	inc c
-	jr .loop
+	jr .next_char
 
-.else:
+.new_line:
 	pop bc
 	ld a, $40
 	add a, c
@@ -5013,7 +5013,7 @@ FE_DrawTextOnMap::
 	ld a, $00
 	adc a, b
 	ld b, a
-	jr .loop
+	jr .next_char
 
 .done:
 	pop bc
@@ -5051,7 +5051,7 @@ FE_DrawBox::
 	res 2, h
 	ld [hli], a
 	set 2, h
-.loop_6a95:
+.top_edge:
 	ldh a, [hFE_Scratch2]
 	add a, $7e
 	ld [hl], a
@@ -5060,7 +5060,7 @@ FE_DrawBox::
 	ld [hli], a
 	set 2, h
 	dec b
-	jr nz, .loop_6a95
+	jr nz, .top_edge
 	ldh a, [hFE_Scratch2]
 	add a, $7d
 	ld [hl], a
@@ -5069,7 +5069,7 @@ FE_DrawBox::
 	res 2, h
 	ld [hli], a
 	set 2, h
-.loop_6ab2:
+.next_row:
 	pop hl
 	add hl, de
 	push hl
@@ -5082,7 +5082,7 @@ FE_DrawBox::
 	res 2, h
 	ld [hli], a
 	set 2, h
-.loop_6ac4:
+.fill_row:
 	ldh a, [hFE_Scratch2]
 	ld [hl], a
 	ldh a, [hFE_Scratch2 + 1]
@@ -5090,7 +5090,7 @@ FE_DrawBox::
 	ld [hli], a
 	set 2, h
 	dec b
-	jr nz, .loop_6ac4
+	jr nz, .fill_row
 	ldh a, [hFE_Scratch2]
 	add a, $7f
 	ld [hl], a
@@ -5100,7 +5100,7 @@ FE_DrawBox::
 	ld [hli], a
 	set 2, h
 	dec c
-	jr nz, .loop_6ab2
+	jr nz, .next_row
 	pop hl
 	add hl, de
 	ldh a, [hFE_Scratch]
@@ -5113,7 +5113,7 @@ FE_DrawBox::
 	res 2, h
 	ld [hli], a
 	set 2, h
-.loop_6af5:
+.bottom_edge:
 	ldh a, [hFE_Scratch2]
 	add a, $7e
 	ld [hl], a
@@ -5123,7 +5123,7 @@ FE_DrawBox::
 	ld [hli], a
 	set 2, h
 	dec b
-	jr nz, .loop_6af5
+	jr nz, .bottom_edge
 	ldh a, [hFE_Scratch2]
 	add a, $7d
 	ld [hl], a

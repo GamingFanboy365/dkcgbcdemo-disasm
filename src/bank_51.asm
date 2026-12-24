@@ -14,16 +14,16 @@ Fishing_LoadScreen::
 	call Fishing_CopyBytes
 	push bc
 	ld c, $41
-.loop_4017:
+.wait_not_vblank:
 	ldh a, [c]
 	and $03
 	dec a
-	jr z, .loop_4017
-.loop_401d:
+	jr z, .wait_not_vblank
+.wait_vblank:
 	ldh a, [c]
 	and $03
 	dec a
-	jr nz, .loop_401d
+	jr nz, .wait_vblank
 	pop bc
 	ld hl, FishingOBJPalettes
 	call Fishing_UploadOBJPalettes_51
@@ -36,29 +36,29 @@ Fishing_LoadScreen::
 	ld bc, FishingBox
 	ld hl, $98b4
 	ld d, $04
-.loop_4041:
+.next_attribute_row:
 	ld e, $0c
 	push bc
 	push bc
 	ld c, $41
-.loop_4047:
+.wait_not_vblank_2:
 	ldh a, [c]
 	and $03
 	dec a
-	jr z, .loop_4047
-.loop_404d:
+	jr z, .wait_not_vblank_2
+.wait_vblank_2:
 	ldh a, [c]
 	and $03
 	dec a
-	jr nz, .loop_404d
+	jr nz, .wait_vblank_2
 	pop bc
 	pop bc
-.loop_4055:
+.copy:
 	ld a, [bc]
 	ld [hli], a
 	inc bc
 	dec e
-	jr nz, .loop_4055
+	jr nz, .copy
 	ld a, $14
 	add a, l
 	ld l, a
@@ -66,35 +66,35 @@ Fishing_LoadScreen::
 	adc a, $00
 	ld h, a
 	dec d
-	jr nz, .loop_4041
+	jr nz, .next_attribute_row
 	ld a, $00
 	ldh [hFishing_VRAMBank], a
 	ldh [rVBK], a
 	ld hl, $98b4
 	ld d, $04
-.loop_4071:
+.next_tile_row:
 	ld e, $0c
 	push bc
 	push bc
 	ld c, $41
-.loop_4077:
+.wait_not_vblank_3:
 	ldh a, [c]
 	and $03
 	dec a
-	jr z, .loop_4077
-.loop_407d:
+	jr z, .wait_not_vblank_3
+.wait_vblank_3:
 	ldh a, [c]
 	and $03
 	dec a
-	jr nz, .loop_407d
+	jr nz, .wait_vblank_3
 	pop bc
 	pop bc
-.loop_4085:
+.copy_2:
 	ld a, [bc]
 	ld [hli], a
 	inc bc
 	dec e
-	jr nz, .loop_4085
+	jr nz, .copy_2
 	ld a, $14
 	add a, l
 	ld l, a
@@ -102,7 +102,7 @@ Fishing_LoadScreen::
 	adc a, $00
 	ld h, a
 	dec d
-	jr nz, .loop_4071
+	jr nz, .next_tile_row
 	ld a, $01
 	ldh [hFishing_VRAMBank], a
 	ldh [rVBK], a
@@ -115,29 +115,29 @@ Fishing_UploadScreenMap::
 	ldh [rVBK], a
 	ld hl, $9800
 	ld d, $12
-.loop_40a8:
+.next_attribute_row:
 	ld e, $14
 	push bc
 	push bc
 	ld c, $41
-.loop_40ae:
+.wait_not_vblank:
 	ldh a, [c]
 	and $03
 	dec a
-	jr z, .loop_40ae
-.loop_40b4:
+	jr z, .wait_not_vblank
+.wait_vblank:
 	ldh a, [c]
 	and $03
 	dec a
-	jr nz, .loop_40b4
+	jr nz, .wait_vblank
 	pop bc
 	pop bc
-.loop_40bc:
+.copy:
 	ld a, [bc]
 	ld [hli], a
 	inc bc
 	dec e
-	jr nz, .loop_40bc
+	jr nz, .copy
 	ld a, $0c
 	add a, l
 	ld l, a
@@ -145,35 +145,35 @@ Fishing_UploadScreenMap::
 	adc a, $00
 	ld h, a
 	dec d
-	jr nz, .loop_40a8
+	jr nz, .next_attribute_row
 	ld a, $00
 	ldh [hFishing_VRAMBank], a
 	ldh [rVBK], a
 	ld hl, $9800
 	ld d, $12
-.loop_40d8:
+.next_tile_row:
 	ld e, $14
 	push bc
 	push bc
 	ld c, $41
-.loop_40de:
+.wait_not_vblank_2:
 	ldh a, [c]
 	and $03
 	dec a
-	jr z, .loop_40de
-.loop_40e4:
+	jr z, .wait_not_vblank_2
+.wait_vblank_2:
 	ldh a, [c]
 	and $03
 	dec a
-	jr nz, .loop_40e4
+	jr nz, .wait_vblank_2
 	pop bc
 	pop bc
-.loop_40ec:
+.copy_2:
 	ld a, [bc]
 	ld [hli], a
 	inc bc
 	dec e
-	jr nz, .loop_40ec
+	jr nz, .copy_2
 	ld a, $0c
 	add a, l
 	ld l, a
@@ -181,23 +181,23 @@ Fishing_UploadScreenMap::
 	adc a, $00
 	ld h, a
 	dec d
-	jr nz, .loop_40d8
+	jr nz, .next_tile_row
 	ret
 
 
 Fishing_LoadTiles::
 	push bc
 	ld c, $41
-.loop_4101:
+.wait_not_vblank:
 	ldh a, [c]
 	and $03
 	dec a
-	jr z, .loop_4101
-.loop_4107:
+	jr z, .wait_not_vblank
+.wait_vblank:
 	ldh a, [c]
 	and $03
 	dec a
-	jr nz, .loop_4107
+	jr nz, .wait_vblank
 	pop bc
 	ld a, $00
 	ldh [hFishing_VRAMBank], a
@@ -208,16 +208,16 @@ Fishing_LoadTiles::
 	call Fishing_StartHDMA_51
 	push bc
 	ld c, $41
-.loop_4122:
+.wait_not_vblank_2:
 	ldh a, [c]
 	and $03
 	dec a
-	jr z, .loop_4122
-.loop_4128:
+	jr z, .wait_not_vblank_2
+.wait_vblank_2:
 	ldh a, [c]
 	and $03
 	dec a
-	jr nz, .loop_4128
+	jr nz, .wait_vblank_2
 	pop bc
 	ld a, $00
 	ldh [hFishing_VRAMBank], a
@@ -228,16 +228,16 @@ Fishing_LoadTiles::
 	call Fishing_StartHDMA_51
 	push bc
 	ld c, $41
-.loop_4143:
+.wait_not_vblank_3:
 	ldh a, [c]
 	and $03
 	dec a
-	jr z, .loop_4143
-.loop_4149:
+	jr z, .wait_not_vblank_3
+.wait_vblank_3:
 	ldh a, [c]
 	and $03
 	dec a
-	jr nz, .loop_4149
+	jr nz, .wait_vblank_3
 	pop bc
 	ld a, $01
 	ldh [hFishing_VRAMBank], a
@@ -248,16 +248,16 @@ Fishing_LoadTiles::
 	call Fishing_StartHDMA_51
 	push bc
 	ld c, $41
-.loop_4164:
+.wait_not_vblank_4:
 	ldh a, [c]
 	and $03
 	dec a
-	jr z, .loop_4164
-.loop_416a:
+	jr z, .wait_not_vblank_4
+.wait_vblank_4:
 	ldh a, [c]
 	and $03
 	dec a
-	jr nz, .loop_416a
+	jr nz, .wait_vblank_4
 	pop bc
 	ld a, $00
 	ldh [hFishing_VRAMBank], a
@@ -268,16 +268,16 @@ Fishing_LoadTiles::
 	call Fishing_StartHDMA_51
 	push bc
 	ld c, $41
-.loop_4185:
+.wait_not_vblank_5:
 	ldh a, [c]
 	and $03
 	dec a
-	jr z, .loop_4185
-.loop_418b:
+	jr z, .wait_not_vblank_5
+.wait_vblank_5:
 	ldh a, [c]
 	and $03
 	dec a
-	jr nz, .loop_418b
+	jr nz, .wait_vblank_5
 	pop bc
 	ld a, $01
 	ldh [hFishing_VRAMBank], a

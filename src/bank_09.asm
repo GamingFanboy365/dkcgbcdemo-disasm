@@ -4235,7 +4235,7 @@ CheckPlayerAttack::
 HurtPlayer::
 	ld a, [wPlayer + PLAYER_BLINK_TIMER]
 	or a
-	jr nz, .done
+	jr nz, .return_zero
 	ld a, [wPlayer + PLAYER_HOLD_KIND]
 	cp $04
 	jr z, .in_mine_cart
@@ -4282,7 +4282,7 @@ HurtPlayer::
 	ld a, $0a
 	call PlaySong
 	pop bc
-.done:
+.return_zero:
 	xor a
 	ret
 
@@ -4438,7 +4438,7 @@ HurtPlayer::
 	inc l
 	ld [hl], $07
 	pop bc
-	jp .done
+	jp .return_zero
 
 .lose_animal:
 	push bc
@@ -4451,7 +4451,7 @@ HurtPlayer::
 	ld [wPlayer + OBJ_YVEL], a
 	ld a, $fb
 	ld [wPlayer + OBJ_YVEL + 1], a
-	jp .done
+	jp .return_zero
 
 
 ObjInit_Player_Defeated_Fall::
@@ -7486,9 +7486,9 @@ BarrelCannon_TurnToAim::
 	ld d, a
 	and $f0
 	sub e
-	jr z, .else_72be
+	jr z, .at_aim
 	bit 7, a
-	jr z, .else_72b0
+	jr z, .decrease_angle
 	ld hl, wObjects + CANNON_TURN_SPEED
 	add hl, bc
 	ld a, d
@@ -7498,7 +7498,7 @@ BarrelCannon_TurnToAim::
 	ld [hl], a
 	jp NextObject
 
-.else_72b0:
+.decrease_angle:
 	ld hl, wObjects + CANNON_TURN_SPEED
 	add hl, bc
 	ld a, d
@@ -7508,7 +7508,7 @@ BarrelCannon_TurnToAim::
 	ld [hl], a
 	jp NextObject
 
-.else_72be:
+.at_aim:
 	ld hl, wObjects + OBJ_ANIM_WORD + 1
 	add hl, bc
 	ld [hl], $05
@@ -7853,7 +7853,7 @@ BarrelCannon_SwingForward::
 	call nz, BarrelCannon_Move
 	ldh a, [hJoyPressed]
 	bit 0, a
-	jr nz, BarrelCannon_SwingBack.swing_back
+	jr nz, BarrelCannon_SwingBack.fire
 	ld hl, wObjects + OBJ_ANIM_WORD
 	add hl, bc
 	ld a, [hl]
@@ -7894,7 +7894,7 @@ BarrelCannon_SwingBack::
 	call nz, BarrelCannon_Move
 	ldh a, [hJoyPressed]
 	bit 0, a
-	jr nz, .swing_back
+	jr nz, .fire
 	call BarrelCannon_SetFrame
 	ld hl, wObjects + OBJ_ANIM_WORD
 	add hl, bc
@@ -7914,12 +7914,12 @@ BarrelCannon_SwingBack::
 	and $f0
 	ld e, a
 	cp d
-	jr z, .else
+	jr z, .at_limit
 .set_frame:
 	call BarrelCannon_SetFrame
 	jp NextObject
 
-.else:
+.at_limit:
 	ld hl, wObjects + OBJ_HANDLER
 	add hl, bc
 	ld [hl], LOW(BarrelCannon_SwingForward)
@@ -7927,7 +7927,7 @@ BarrelCannon_SwingBack::
 	ld [hl], HIGH(BarrelCannon_SwingForward)
 	jr .set_frame
 
-.swing_back:
+.fire:
 	ld hl, wObjects + OBJ_ANIM_WORD + 1
 	add hl, bc
 	ld [hl], $01

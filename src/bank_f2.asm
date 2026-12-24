@@ -27,10 +27,10 @@ FE_MakeFlag::
 	call FarCall_A_HL
 	xor a
 	ldh [hFE_VBlankFlag], a
-.loop:
+.wait_frame:
 	ldh a, [hFE_VBlankFlag]
 	cp $01
-	jr nz, .loop
+	jr nz, .wait_frame
 	call FE_OAMDMA
 	ld b, $39
 	ld a, BANK(FE_LoadPicture)
@@ -220,7 +220,7 @@ FE_MakeFlag_DrawCursor::
 	ld hl, hFE_FrameCounter
 	inc [hl]
 	bit 4, [hl]
-	jr nz, .else
+	jr nz, .hide_caret
 	ld a, [wFE_FlagLine]
 	ld c, a
 	swap a
@@ -246,7 +246,7 @@ FE_MakeFlag_DrawCursor::
 	inc e
 	ret
 
-.else:
+.hide_caret:
 	xor a
 	ld [de], a
 	inc e
@@ -325,12 +325,12 @@ FE_MakeFlag_TypeKey::
 	push af
 	ld a, [wFE_FlagLine]
 	cp $01
-	jr z, .continue
+	jr z, .type_line_2
 	ld a, [wFE_FlagLengths]
 	ld c, a
 	inc a
 	cp $13
-	jr z, .else
+	jr z, .go_to_line_2
 	ld [wFE_FlagLengths], a
 	ld b, $00
 	ld hl, wFE_FlagText1
@@ -341,15 +341,15 @@ FE_MakeFlag_TypeKey::
 	ld [hl], b
 	ret
 
-.else:
+.go_to_line_2:
 	ld a, $01
 	ld [wFE_FlagLine], a
-.continue:
+.type_line_2:
 	ld a, [wFE_FlagLengths + 1]
 	ld c, a
 	inc a
 	cp $13
-	jr z, .done
+	jr z, .line_2_full
 	ld [wFE_FlagLengths + 1], a
 	ld b, $00
 	ld hl, wFE_FlagText2
@@ -360,7 +360,7 @@ FE_MakeFlag_TypeKey::
 	ld [hl], b
 	ret
 
-.done:
+.line_2_full:
 	pop af
 	ret
 
@@ -379,11 +379,11 @@ FE_MakeFlag_Backspace::
 FE_MakeFlag_DeleteCharacter::
 	ld a, [wFE_FlagLine]
 	cp $00
-	jr z, .continue
+	jr z, .delete_line_1
 	ld a, [wFE_FlagLengths + 1]
 	ld c, a
 	cp $00
-	jr z, .else
+	jr z, .go_to_line_1
 	dec a
 	ld [wFE_FlagLengths + 1], a
 	ld b, $00
@@ -393,10 +393,10 @@ FE_MakeFlag_DeleteCharacter::
 	ld [hl], a
 	ret
 
-.else:
+.go_to_line_1:
 	xor a
 	ld [wFE_FlagLine], a
-.continue:
+.delete_line_1:
 	ld a, [wFE_FlagLengths]
 	ld c, a
 	cp $00
@@ -527,10 +527,10 @@ FE_MakeFlag_DrawKeyboard::
 	call FarCall_A_HL
 	xor a
 	ldh [hFE_VBlankFlag], a
-.loop:
+.wait_frame:
 	ldh a, [hFE_VBlankFlag]
 	cp $01
-	jr nz, .loop
+	jr nz, .wait_frame
 	xor a
 	ldh [rVBK], a
 	ld hl, wFE_ScreenBuffer
@@ -548,7 +548,7 @@ FE_MakeFlag_Menu::
 	ld [wFE_MenuCursor], a
 	ld a, $04
 	ld [wFE_MenuSize], a
-.loop:
+.main_loop:
 	call FE_MakeFlag_MenuDraw
 	call FE_MakeFlag_MenuInput
 	push af
@@ -572,7 +572,7 @@ FE_MakeFlag_Menu::
 	call FE_OAMDMA
 	ld a, [wFE_MenuCursor]
 	cp $00
-	jr nz, .loop
+	jr nz, .main_loop
 	pop hl
 	ret
 
@@ -589,7 +589,7 @@ FE_MakeFlag_MenuInput::
 	ld a, BANK(FE_ReadJoypadPressed)
 	ld hl, FE_ReadJoypadPressed
 	call FarCall_A_HL
-.loop:
+.poll_input:
 	ld a, BANK(FE_ReadJoypadPressed)
 	ld hl, FE_ReadJoypadPressed
 	call FarCall_A_HL
@@ -605,7 +605,7 @@ FE_MakeFlag_MenuInput::
 	call FE_MakeFlag_DrawCursor
 	call FE_MakeFlag_DrawLines
 	call FE_OAMDMA
-	jr .loop
+	jr .poll_input
 
 
 FE_MakeFlag_MenuNext::
@@ -647,13 +647,13 @@ FE_PrintMenuInput::
 	call FarCall_A_HL
 	ldh a, [hFE_JoyInput]
 	and $0f
-	jr z, .skip
+	jr z, .check_up
 	ld b, a
 	ldh a, [hFE_JoyPrevious]
 	and $0f
 	and b
 	ret z
-.skip:
+.check_up:
 	ldh a, [hFE_JoyInput]
 	bit 6, a
 	call nz, FE_PrintMenuPrevious
@@ -662,10 +662,10 @@ FE_PrintMenuInput::
 	call nz, FE_PrintMenuNext
 	xor a
 	ldh [hFE_VBlankFlag], a
-.loop:
+.wait_frame:
 	ldh a, [hFE_VBlankFlag]
 	cp $01
-	jr nz, .loop
+	jr nz, .wait_frame
 	call FE_OAMDMA
 	ldh a, [rSCX]
 	add a, $fc
@@ -695,10 +695,10 @@ FE_PrintMenuNext::
 	call FarCall_A_HL
 	xor a
 	ldh [hFE_VBlankFlag], a
-.loop:
+.wait_frame:
 	ldh a, [hFE_VBlankFlag]
 	cp $01
-	jr nz, .loop
+	jr nz, .wait_frame
 	call FE_OAMDMA
 	ldh a, [rSCX]
 	add a, $fc
@@ -774,10 +774,10 @@ FE_LoadMenuFrameTiles::
 	ld [wFE_FarBank], a
 	xor a
 	ldh [hFE_VBlankFlag], a
-.loop:
+.wait_frame:
 	ldh a, [hFE_VBlankFlag]
 	cp $01
-	jr nz, .loop
+	jr nz, .wait_frame
 	call FE_FarCopy
 	ret
 
@@ -785,23 +785,23 @@ FE_LoadMenuFrameTiles::
 FE_SlideSpritesRight::
 	ld e, $1e
 	ld bc, $0004
-.loop_459f:
+.slide_step:
 	ld hl, wFE_ShadowOAM + 1
 	ld d, $28
-.loop_45a4:
+.next_sprite:
 	inc [hl]
 	inc [hl]
 	inc [hl]
 	inc [hl]
 	add hl, bc
 	dec d
-	jr nz, .loop_45a4
+	jr nz, .next_sprite
 	xor a
 	ldh [hFE_VBlankFlag], a
-.loop_45af:
+.wait_frame:
 	ldh a, [hFE_VBlankFlag]
 	cp $01
-	jr nz, .loop_45af
+	jr nz, .wait_frame
 	call FE_OAMDMA
 	ldh a, [rSCX]
 	add a, $fc
@@ -810,7 +810,7 @@ FE_SlideSpritesRight::
 	add a, $fc
 	ldh [rSCY], a
 	dec e
-	jr nz, .loop_459f
+	jr nz, .slide_step
 	ret
 
 
@@ -818,13 +818,13 @@ FE_ShiftSpritesX::
 	ld bc, $0004
 	ld hl, wFE_ShadowOAM + 1
 	ld d, $28
-.loop:
+.next_sprite:
 	ld a, $88
 	add a, [hl]
 	ld [hl], a
 	add hl, bc
 	dec d
-	jr nz, .loop
+	jr nz, .next_sprite
 	ret
 
 
@@ -844,9 +844,9 @@ FE_MakeFlag_DarknessMenu::
 	call FarCall_A_HL
 	ld a, [wFE_Choice]
 	cp $04
-	jr z, .continue
+	jr z, .shift_sprites
 	cp $ff
-	jr z, .continue
+	jr z, .shift_sprites
 	ldh [hFE_Scratch], a
 	ld bc, $3818
 	ld a, $02
@@ -855,14 +855,14 @@ FE_MakeFlag_DarknessMenu::
 	ld a, BANK(FE_DrawSpriteAnim)
 	ld hl, FE_DrawSpriteAnim
 	call FarCall_A_HL
-.continue:
+.shift_sprites:
 	call FE_ShiftSpritesX
 	xor a
 	ldh [hFE_VBlankFlag], a
-.loop:
+.wait_frame:
 	ldh a, [hFE_VBlankFlag]
 	cp $01
-	jr nz, .loop
+	jr nz, .wait_frame
 	xor a
 	ldh [rVBK], a
 	ld hl, wFE_ScreenBuffer
@@ -922,11 +922,11 @@ FE_MakeFlag_PrintMenu::
 .check_text:
 	ld a, [wFE_FlagText1]
 	cp $87
-	jr nz, .skip
+	jr nz, .has_text
 	ld a, [wFE_FlagText2]
 	cp $87
 	ret z
-.skip:
+.has_text:
 	ld a, BANK(FE_FadeOut)
 	ld hl, FE_FadeOut
 	call FarCall_A_HL
@@ -935,10 +935,10 @@ FE_MakeFlag_PrintMenu::
 	call FarCall_A_HL
 	xor a
 	ldh [hFE_VBlankFlag], a
-.loop_46a4:
+.wait_frame:
 	ldh a, [hFE_VBlankFlag]
 	cp $01
-	jr nz, .loop_46a4
+	jr nz, .wait_frame
 	call FE_OAMDMA
 	xor a
 	ld [wFE_Choice], a
@@ -974,10 +974,10 @@ FE_MakeFlag_PrintMenu::
 	call FarCall_A_HL
 	xor a
 	ldh [hFE_VBlankFlag], a
-.loop_4704:
+.wait_frame_2:
 	ldh a, [hFE_VBlankFlag]
 	cp $01
-	jr nz, .loop_4704
+	jr nz, .wait_frame_2
 	call FE_OAMDMA
 	ld b, $39
 	ld a, BANK(FE_LoadPicture)
@@ -1021,22 +1021,22 @@ FE_MakeFlag_PrintMenu::
 
 FE_SlideSpritesLeftScroll::
 	ld a, $20
-.loop_476e:
+.slide_step:
 	push af
 	ld bc, $0004
 	ld hl, wFE_ShadowOAM + 1
 	xor a
 	ldh [hFE_VBlankFlag], a
-.loop_4778:
+.wait_frame:
 	ldh a, [hFE_VBlankFlag]
 	cp $01
-	jr nz, .loop_4778
+	jr nz, .wait_frame
 	ld d, $28
-.loop_4780:
+.next_sprite:
 	dec [hl]
 	add hl, bc
 	dec d
-	jr nz, .loop_4780
+	jr nz, .next_sprite
 	call FE_OAMDMA
 	ldh a, [rSCX]
 	add a, $fc
@@ -1046,28 +1046,28 @@ FE_SlideSpritesLeftScroll::
 	ldh [rSCY], a
 	pop af
 	dec a
-	jr nz, .loop_476e
+	jr nz, .slide_step
 	ret
 
 
 FE_SlideSpritesRightScroll::
 	ld a, $20
-.loop_479b:
+.slide_step:
 	push af
 	ld bc, $0004
 	ld hl, wFE_ShadowOAM + 1
 	xor a
 	ldh [hFE_VBlankFlag], a
-.loop_47a5:
+.wait_frame:
 	ldh a, [hFE_VBlankFlag]
 	cp $01
-	jr nz, .loop_47a5
+	jr nz, .wait_frame
 	ld d, $28
-.loop_47ad:
+.next_sprite:
 	inc [hl]
 	add hl, bc
 	dec d
-	jr nz, .loop_47ad
+	jr nz, .next_sprite
 	call FE_OAMDMA
 	ldh a, [rSCX]
 	add a, $fc
@@ -1077,7 +1077,7 @@ FE_SlideSpritesRightScroll::
 	ldh [rSCY], a
 	pop af
 	dec a
-	jr nz, .loop_479b
+	jr nz, .slide_step
 	ret
 
 
@@ -1091,10 +1091,10 @@ FE_MakeFlag_OpenDarkness::
 	call FarCall_A_HL
 	xor a
 	ldh [hFE_VBlankFlag], a
-.loop:
+.wait_frame:
 	ldh a, [hFE_VBlankFlag]
 	cp $01
-	jr nz, .loop
+	jr nz, .wait_frame
 	call FE_OAMDMA
 	ldh a, [rSCX]
 	add a, $fc
@@ -1129,10 +1129,10 @@ FE_MakeFlag_OpenPrintChoice::
 	call FarCall_A_HL
 	xor a
 	ldh [hFE_VBlankFlag], a
-.loop:
+.wait_frame:
 	ldh a, [hFE_VBlankFlag]
 	cp $01
-	jr nz, .loop
+	jr nz, .wait_frame
 	call FE_OAMDMA
 	ldh a, [rSCX]
 	add a, $fc
@@ -1169,13 +1169,13 @@ FE_MakeFlag_BorderMenu::
 	call nz, FE_TurnChoiceLeft
 	ldh a, [hFE_JoyInput]
 	and $09
-	jr z, .skip
+	jr z, .check_b
 	ld b, a
 	ldh a, [hFE_JoyPrevious]
 	and $09
 	and b
 	jp z, FE_MakeFlag_BorderLoop.darkness
-.skip:
+.check_b:
 	ldh a, [hFE_JoyInput]
 	and $02
 	jr z, FE_MakeFlag_BorderMenu
@@ -1199,9 +1199,9 @@ FE_MakeFlag_DrawBorderChoice::
 	call FarCall_A_HL
 	ld a, [wFE_Choice]
 	cp $04
-	jr z, .continue
+	jr z, .upload_sprites
 	cp $ff
-	jr z, .continue
+	jr z, .upload_sprites
 	ldh [hFE_Scratch], a
 	ld bc, $3818
 	ld a, $02
@@ -1210,13 +1210,13 @@ FE_MakeFlag_DrawBorderChoice::
 	ld a, BANK(FE_DrawSpriteAnim)
 	ld hl, FE_DrawSpriteAnim
 	call FarCall_A_HL
-.continue:
+.upload_sprites:
 	xor a
 	ldh [hFE_VBlankFlag], a
-.loop:
+.wait_frame:
 	ldh a, [hFE_VBlankFlag]
 	cp $01
-	jr nz, .loop
+	jr nz, .wait_frame
 	xor a
 	ldh [rVBK], a
 	ld hl, wFE_ScreenBuffer
@@ -1247,10 +1247,10 @@ FE_MakeFlag_BorderLoop::
 	call FarCall_A_HL
 	xor a
 	ldh [hFE_VBlankFlag], a
-.loop_4907:
+.wait_frame:
 	ldh a, [hFE_VBlankFlag]
 	cp $01
-	jr nz, .loop_4907
+	jr nz, .wait_frame
 	xor a
 	ldh [rVBK], a
 	ld hl, wFE_ScreenBuffer
@@ -1278,10 +1278,10 @@ FE_MakeFlag_BorderLoop::
 	call FarCall_A_HL
 	xor a
 	ldh [hFE_VBlankFlag], a
-.loop_4943:
+.wait_frame_2:
 	ldh a, [hFE_VBlankFlag]
 	cp $01
-	jr nz, .loop_4943
+	jr nz, .wait_frame_2
 	call FE_OAMDMA
 	ld b, $39
 	ld a, BANK(FE_LoadPicture)
@@ -1344,29 +1344,29 @@ FE_TurnChoiceRight::
 	inc hl
 	call FE_FarReadByte
 	ld a, c
-.loop:
+.turn_step:
 	push af
 	ld a, [wFE_RingAngle]
 	dec a
 	cp $ff
-	jr nz, .skip
+	jr nz, .store_angle
 	ld a, [wFE_RingSteps]
 	dec a
-.skip:
+.store_angle:
 	ld [wFE_RingAngle], a
 	call FE_MakeFlag_BorderLoop
 	pop af
 	dec a
-	jr nz, .loop
+	jr nz, .turn_step
 	ld a, [wFE_RingSize]
 	ld b, a
 	pop af
 	dec a
 	cp $ff
-	jr nz, .done
+	jr nz, .store_choice
 	ld a, b
 	dec a
-.done:
+.store_choice:
 	ld [wFE_Choice], a
 	ret
 
@@ -1390,29 +1390,29 @@ FE_TurnChoiceLeft::
 	inc hl
 	call FE_FarReadByte
 	ld a, c
-.loop:
+.turn_step:
 	push af
 	ld a, [wFE_RingSteps]
 	ld b, a
 	ld a, [wFE_RingAngle]
 	inc a
 	cp b
-	jr nz, .skip
+	jr nz, .store_angle
 	xor a
-.skip:
+.store_angle:
 	ld [wFE_RingAngle], a
 	call FE_MakeFlag_BorderLoop
 	pop af
 	dec a
-	jr nz, .loop
+	jr nz, .turn_step
 	ld a, [wFE_RingSize]
 	ld b, a
 	pop af
 	inc a
 	cp b
-	jr nz, .done
+	jr nz, .store_choice
 	xor a
-.done:
+.store_choice:
 	ld [wFE_Choice], a
 	ret
 
@@ -1517,7 +1517,7 @@ FE_MakeFlag_PrintBanner::
 	call FE_ClearBannerBuffer
 	call FE_ClearBannerTail
 	call FE_MakeFlag_SetUpLines
-.loop:
+.next_strip:
 	ld a, $05
 	ldh [rSVBK], a
 	call FE_MakeFlag_GetLine1
@@ -1531,17 +1531,17 @@ FE_MakeFlag_PrintBanner::
 	call FE_DrawBannerBorder
 	call FE_MakeFlag_PrintNextStrip
 	cp $87
-	jr nz, .loop
+	jr nz, .next_strip
 	ret
 
 
 FE_MakeFlag_SetUpLines::
 	ld a, [wFE_FlagText1]
 	cp $87
-	jr z, .else_4ca0
+	jr z, .line_1_empty
 	ld a, [wFE_FlagText2]
 	cp $87
-	jr z, .else_4c76
+	jr z, .only_line_1
 	ld de, wFE_ScreenBuffer + $3f0
 	ld hl, wFE_FlagText2
 	ld a, [hl]
@@ -1552,7 +1552,7 @@ FE_MakeFlag_SetUpLines::
 	call FE_MakeFlag_SetLine1
 	ret
 
-.else_4c76:
+.only_line_1:
 	ld de, wFE_ScreenBuffer + $3f0
 	ld hl, wFE_FlagText2
 	ld a, [hl]
@@ -1563,7 +1563,7 @@ FE_MakeFlag_SetUpLines::
 	call FE_MakeFlag_SetLine1
 	ret
 
-.loop:
+.only_line_2:
 	ld de, wFE_ScreenBuffer + $430
 	ld hl, wFE_FlagText2
 	ld a, [hl]
@@ -1574,10 +1574,10 @@ FE_MakeFlag_SetUpLines::
 	call FE_MakeFlag_SetLine1
 	ret
 
-.else_4ca0:
+.line_1_empty:
 	ld a, [wFE_FlagText2]
 	cp $87
-	jr nz, .loop
+	jr nz, .only_line_2
 	pop hl
 	ret
 
@@ -1609,16 +1609,16 @@ FE_ScrollBannerBuffer::
 	ld hl, wFE_ScreenBuffer + $280
 	ld bc, wFE_ScreenBuffer
 	ld de, $0780
-.loop:
+.copy:
 	ld a, [hli]
 	ld [bc], a
 	inc bc
 	xor a
 	dec de
 	cp e
-	jr nz, .loop
+	jr nz, .copy
 	cp d
-	jr nz, .loop
+	jr nz, .copy
 	ret
 
 
@@ -1653,9 +1653,9 @@ FE_MakeFlag_PrintNextStrip::
 	ld a, [wFE_FlagLine2Char]
 	cp $87
 	jp nz, FE_MakeFlag_PrintFirstStrip.print_end
-	jr .else
+	jr .end_banner
 
-.loop:
+.end_without_border:
 	ld a, BANK(FE_EnableInterrupts_Printer)
 	ld hl, FE_EnableInterrupts_Printer
 	call FarCall_A_HL
@@ -1672,7 +1672,7 @@ FE_MakeFlag_PrintNextStrip::
 	ld a, $87
 	ret
 
-.else:
+.end_banner:
 	ld a, BANK(FE_EnableInterrupts_Printer)
 	ld hl, FE_EnableInterrupts_Printer
 	call FarCall_A_HL
@@ -1685,7 +1685,7 @@ FE_MakeFlag_PrintNextStrip::
 	call FarCall_A_HL
 	ld a, [wFE_Choice]
 	cp $04
-	jr z, .loop
+	jr z, .end_without_border
 	ld a, $05
 	ldh [rSVBK], a
 	call FE_ClearBannerBuffer
@@ -1902,27 +1902,27 @@ FE_MakeFlag_GetLine2::
 
 FE_DrawBannerText::
 	call FE_BannerHasRoom
-.loop:
+.next_letter:
 	ld a, [hli]
 	cp $87
 	ret z
 	cp $20
-	jr z, .else
+	jr z, .space
 	push hl
 	call FE_DrawBigLetter
 	ld hl, $0140
 	call FE_AddHLToDE
 	pop hl
 	call FE_BannerHasRoom
-	jr .loop
+	jr .next_letter
 
-.else:
+.space:
 	push hl
 	ld hl, $0500
 	call FE_AddHLToDE
 	pop hl
 	call FE_BannerHasRoom
-	jr .loop
+	jr .next_letter
 
 
 FE_BannerHasRoom::
@@ -1931,10 +1931,10 @@ FE_BannerHasRoom::
 	add hl, de
 	bit 7, h
 	pop hl
-	jr z, .done
+	jr z, .no_room
 	ret
 
-.done:
+.no_room:
 	pop af
 	ld a, $88
 	ret
@@ -2018,16 +2018,16 @@ FE_DrawBigLetter::
 	ld a, [hl]
 	pop hl
 	pop de
-.loop_4fbd:
+.next_row:
 	push af
 	push de
 	ldh a, [hFE_Scratch + 1]
-.loop_4fc1:
+.next_tile:
 	push af
 	call FE_DrawBigLetterTile
 	pop af
 	dec a
-	jr nz, .loop_4fc1
+	jr nz, .next_tile
 	ldh a, [hFE_Scratch + 2]
 	ld e, a
 	ld d, $00
@@ -2039,7 +2039,7 @@ FE_DrawBigLetter::
 	pop hl
 	pop af
 	dec a
-	jr nz, .loop_4fbd
+	jr nz, .next_row
 	ret
 
 
@@ -2302,7 +2302,7 @@ FE_FarCopyB::
 
 FE_CopyBannerPieceRows::
 	ld a, $04
-.loop:
+.next_row:
 	push af
 	push de
 	ld b, $40
@@ -2316,7 +2316,7 @@ FE_CopyBannerPieceRows::
 	pop hl
 	pop af
 	dec a
-	jr nz, .loop
+	jr nz, .next_row
 	ret
 
 
@@ -2395,15 +2395,15 @@ FE_IR_Init::
 	ld [wFE_IRStatus], a
 	xor a
 	ld b, a
-.loop:
+.delay:
 	inc a
-	jr nz, .loop
+	jr nz, .delay
 	inc b
-	jr nz, .loop
+	jr nz, .delay
 	ld hl, wFE_IRTimings
 	ldh a, [rKEY1]
 	bit 7, a
-	jr z, .else
+	jr z, .single_speed
 	ld [hl], $0e
 	inc hl
 	ld [hl], $12
@@ -2415,7 +2415,7 @@ FE_IR_Init::
 	ld [hl], $0c
 	ret
 
-.else:
+.single_speed:
 	ld [hl], $06
 	inc hl
 	ld [hl], $08
@@ -2449,18 +2449,18 @@ FE_IR_WaitLow::
 FE_IR_LightOn::
 	ld a, $c1
 	ldh [c], a
-.loop:
+.delay:
 	dec d
-	jr nz, .loop
+	jr nz, .delay
 	ret
 
 
 FE_IR_LightOff::
 	ld a, $c0
 	ldh [c], a
-.loop:
+.delay:
 	dec d
-	jr nz, .loop
+	jr nz, .delay
 	ret
 
 
@@ -2601,9 +2601,9 @@ FE_IR_SendBytes::
 	ld a, b
 	cpl
 	ld b, a
-.loop_64f4:
+.next_byte:
 	inc b
-	jr z, .else_6546
+	jr z, .send_end
 	ld a, $08
 	ldh [hFE_Scratch], a
 	ld a, [hli]
@@ -2611,47 +2611,47 @@ FE_IR_SendBytes::
 	ld a, [wFE_IRHeader + 2]
 	add a, e
 	ld [wFE_IRHeader + 2], a
-	jr nc, .else_650f
+	jr nc, .no_carry
 	ld a, [wFE_IRHeader + 3]
 	inc a
 	ld [wFE_IRHeader + 3], a
-	jr .loop_6512
+	jr .next_bit
 
-.else_650f:
+.no_carry:
 	call FE_IR_Nop
-.loop_6512:
+.next_bit:
 	ld a, e
 	rlca
 	ld e, a
-	jr nc, .else_6527
+	jr nc, .send_zero
 	ld a, [wFE_IRTimings]
 	ld d, a
 	call FE_IR_LightOn
 	ld a, [wFE_IRTimings + 1]
 	ld d, a
 	call FE_IR_LightOff
-	jr .continue
+	jr .bit_sent
 
-.else_6527:
+.send_zero:
 	ld a, [wFE_IRTimings + 2]
 	ld d, a
 	call FE_IR_LightOn
 	ld a, [wFE_IRTimings + 3]
 	ld d, a
 	call FE_IR_LightOff
-.continue:
+.bit_sent:
 	ldh a, [hFE_Scratch]
 	dec a
 	ldh [hFE_Scratch], a
-	jr z, .else_6544
+	jr z, .byte_sent
 	call FE_IR_Delay
 	call FE_IR_Delay
-	jr .loop_6512
+	jr .next_bit
 
-.else_6544:
-	jr .loop_64f4
+.byte_sent:
+	jr .next_byte
 
-.else_6546:
+.send_end:
 	call FE_IR_Nop
 	call FE_IR_Nop
 	call FE_IR_Delay
@@ -2712,11 +2712,11 @@ FE_IR_ReceivePacket::
 	ld a, [hl]
 	xor e
 	or b
-	jr z, .skip
+	jr z, .send_status
 	ld a, [wFE_IRStatus]
 	or $01
 	ld [wFE_IRStatus], a
-.skip:
+.send_status:
 	push de
 	ld hl, wFE_IRStatus
 	ld b, $01
@@ -2753,57 +2753,57 @@ FE_IR_ReceiveBytes::
 	ld a, b
 	cpl
 	ld b, a
-.loop_65f8:
+.next_byte:
 	inc b
-	jr z, .else_6642
+	jr z, .receive_end
 	ld a, $08
 	ldh [hFE_Scratch], a
-.loop_65ff:
+.next_bit:
 	ld d, $00
 	call FE_IR_WaitHigh
 	call FE_IR_WaitLow
 	ld a, [wFE_IRThreshold]
 	cp d
-	jr nc, .else_6613
+	jr nc, .got_zero
 	ld a, e
 	set 0, a
 	ld e, a
-	jr .continue_6617
+	jr .count_bit
 
-.else_6613:
+.got_zero:
 	ld a, e
 	res 0, a
 	ld e, a
-.continue_6617:
+.count_bit:
 	ldh a, [hFE_Scratch]
 	dec a
 	ldh [hFE_Scratch], a
-	jr z, .else_6629
+	jr z, .store_byte
 	ld a, e
 	rlca
 	ld e, a
 	call FE_IR_Delay
 	call FE_IR_Delay
-	jr .loop_65ff
+	jr .next_bit
 
-.else_6629:
+.store_byte:
 	ld a, e
 	ld [hli], a
 	ld a, [wFE_IRHeader + 2]
 	add a, e
 	ld [wFE_IRHeader + 2], a
-	jr nc, .else_663d
+	jr nc, .no_carry
 	ld a, [wFE_IRHeader + 3]
 	inc a
 	ld [wFE_IRHeader + 3], a
-	jr .continue_6640
+	jr .byte_stored
 
-.else_663d:
+.no_carry:
 	call FE_IR_Nop
-.continue_6640:
-	jr .loop_65f8
+.byte_stored:
+	jr .next_byte
 
-.else_6642:
+.receive_end:
 	ld d, $00
 	call FE_IR_WaitHigh
 	ld a, d
@@ -2829,8 +2829,8 @@ FE_IR_Nop::
 
 
 FE_IR_Delay::
-	jr z, .skip
-.skip:
+	jr z, .delay_more
+.delay_more:
 	jr nz, .return
 .return:
 	ret
@@ -2861,9 +2861,9 @@ FE_LinkGameResults::
 	ld hl, PictureScreens
 	add a, l
 	ld l, a
-	jr nc, .skip_66a2
+	jr nc, .got_screen
 	inc h
-.skip_66a2:
+.got_screen:
 	ld b, [hl]
 	push hl
 	push bc
@@ -2875,10 +2875,10 @@ FE_LinkGameResults::
 	call FarCall_A_HL
 	xor a
 	ldh [hFE_VBlankFlag], a
-.loop:
+.wait_frame:
 	ldh a, [hFE_VBlankFlag]
 	cp $01
-	jr nz, .loop
+	jr nz, .wait_frame
 	call FE_OAMDMA
 	pop bc
 	ld a, BANK(FE_LoadPicture)
@@ -2897,9 +2897,9 @@ FE_LinkGameResults::
 	ld hl, $66e2
 	add a, l
 	ld l, a
-	jr nc, .skip_66e1
+	jr nc, .run_result
 	inc h
-.skip_66e1:
+.run_result:
 	jp hl
 
 
@@ -2922,35 +2922,35 @@ FE_LinkResult_Zero::
 FE_LinkResult_CompareBody::
 	ld a, b
 	cp c
-	jr z, .skip_66f6
-	jr nc, .else_6708
-	jr c, .else_671a
-.skip_66f6:
+	jr z, .tied
+	jr nc, .won
+	jr c, .lost
+.tied:
 	ld a, $09
 	call FE_PlaySong
 	ld a, BANK(FE_EnableInterrupts_Plain)
 	ld hl, FE_EnableInterrupts_Plain
 	call FarCall_A_HL
 	call FE_DrawText_YouDraw
-	jr .continue
+	jr .show_result
 
-.else_6708:
+.won:
 	ld a, $0a
 	call FE_PlaySong
 	ld a, BANK(FE_EnableInterrupts_Plain)
 	ld hl, FE_EnableInterrupts_Plain
 	call FarCall_A_HL
 	call FE_DrawText_YouWin
-	jr .continue
+	jr .show_result
 
-.else_671a:
+.lost:
 	ld a, $09
 	call FE_PlaySong
 	ld a, BANK(FE_EnableInterrupts_Plain)
 	ld hl, FE_EnableInterrupts_Plain
 	call FarCall_A_HL
 	call FE_DrawText_YouLose
-.continue:
+.show_result:
 	ld a, BANK(FE_UploadBGMap)
 	ld hl, FE_UploadBGMap
 	call FarCall_A_HL
@@ -2958,29 +2958,29 @@ FE_LinkResult_CompareBody::
 	ld hl, FE_FadeIn
 	call FarCall_A_HL
 	ld d, $00
-.loop_673c:
+.flash_frame:
 	xor a
 	ldh [hFE_VBlankFlag], a
-.loop_673f:
+.wait_frame:
 	ldh a, [hFE_VBlankFlag]
 	cp $01
-	jr nz, .loop_673f
+	jr nz, .wait_frame
 	ld a, BANK(FE_RestorePalette7)
 	ld hl, FE_RestorePalette7
 	call FarCall_A_HL
 	ld hl, hFE_FrameCounter
 	inc [hl]
 	bit 4, [hl]
-	jr z, .skip_675d
+	jr z, .read_joypad
 	ld a, BANK(FE_ClearPalette7)
 	ld hl, FE_ClearPalette7
 	call FarCall_A_HL
-.skip_675d:
+.read_joypad:
 	ld a, BANK(FE_ReadJoypadHeld)
 	ld hl, FE_ReadJoypadHeld
 	call FarCall_A_HL
 	dec d
-	jr nz, .loop_673c
+	jr nz, .flash_frame
 	ld a, BANK(FE_FadeOut)
 	ld hl, FE_FadeOut
 	call FarCall_A_HL
@@ -3001,29 +3001,29 @@ FE_LinkResult_GameOverBody::
 	ld hl, FE_FadeIn
 	call FarCall_A_HL
 	ld d, $00
-.loop_6793:
+.flash_text:
 	xor a
 	ldh [hFE_VBlankFlag], a
-.loop_6796:
+.wait_frame:
 	ldh a, [hFE_VBlankFlag]
 	cp $01
-	jr nz, .loop_6796
+	jr nz, .wait_frame
 	ld a, BANK(FE_RestorePalette7)
 	ld hl, FE_RestorePalette7
 	call FarCall_A_HL
 	ld hl, hFE_FrameCounter
 	inc [hl]
 	bit 4, [hl]
-	jr z, .skip
+	jr z, .read_joypad
 	ld a, BANK(FE_ClearPalette7)
 	ld hl, FE_ClearPalette7
 	call FarCall_A_HL
-.skip:
+.read_joypad:
 	ld a, BANK(FE_ReadJoypadHeld)
 	ld hl, FE_ReadJoypadHeld
 	call FarCall_A_HL
 	dec d
-	jr nz, .loop_6793
+	jr nz, .flash_text
 	ld a, BANK(FE_FadeOut)
 	ld hl, FE_FadeOut
 	call FarCall_A_HL
@@ -3033,10 +3033,10 @@ FE_LinkResult_GameOverBody::
 FE_LinkResult_TwoScoresBody::
 	ld a, b
 	cp c
-	jr z, .skip
-	jr nc, .else_6814
-	jr c, .else_67e5
-.skip:
+	jr z, .draw
+	jr nc, .higher
+	jr c, .lower
+.draw:
 	ld a, $09
 	call FE_PlaySong
 	ld a, BANK(FE_EnableInterrupts_Plain)
@@ -3044,9 +3044,9 @@ FE_LinkResult_TwoScoresBody::
 	call FarCall_A_HL
 	call FE_DrawText_Player1Draws
 	call FE_DrawText_Player2Draws
-	jr .continue
+	jr .show_result
 
-.else_67e5:
+.lower:
 	ld a, $0a
 	call FE_PlaySong
 	ld a, BANK(FE_EnableInterrupts_Plain)
@@ -3054,23 +3054,23 @@ FE_LinkResult_TwoScoresBody::
 	call FarCall_A_HL
 	ldh a, [hFE_LinkPartnerRole]
 	cp $66
-	jr nz, .else_6806
+	jr nz, .lower_p1_wins
 	call FE_DrawText_Player1Loses
 	call FE_DrawText_Player2Wins
 	ld a, $66
 	ldh [hFE_LinkRole], a
 	ldh [hFE_LinkPartnerRole], a
-	jr .continue
+	jr .show_result
 
-.else_6806:
+.lower_p1_wins:
 	call FE_DrawText_Player1Wins
 	call FE_DrawText_Player2Loses
 	ld a, $66
 	ldh [hFE_LinkRole], a
 	ldh [hFE_LinkPartnerRole], a
-	jr .continue
+	jr .show_result
 
-.else_6814:
+.higher:
 	ld a, $09
 	call FE_PlaySong
 	ld a, BANK(FE_EnableInterrupts_Plain)
@@ -3078,21 +3078,21 @@ FE_LinkResult_TwoScoresBody::
 	call FarCall_A_HL
 	ldh a, [hFE_LinkPartnerRole]
 	cp $66
-	jr z, .else_6835
+	jr z, .higher_p1_wins
 	call FE_DrawText_Player1Loses
 	call FE_DrawText_Player2Wins
 	ld a, $bb
 	ldh [hFE_LinkRole], a
 	ldh [hFE_LinkPartnerRole], a
-	jr .continue
+	jr .show_result
 
-.else_6835:
+.higher_p1_wins:
 	call FE_DrawText_Player1Wins
 	call FE_DrawText_Player2Loses
 	ld a, $bb
 	ldh [hFE_LinkRole], a
 	ldh [hFE_LinkPartnerRole], a
-.continue:
+.show_result:
 	ld a, BANK(FE_UploadBGMap)
 	ld hl, FE_UploadBGMap
 	call FarCall_A_HL
@@ -3100,13 +3100,13 @@ FE_LinkResult_TwoScoresBody::
 	ld hl, FE_FadeIn
 	call FarCall_A_HL
 	ld d, $00
-.loop_6853:
+.flash_text:
 	xor a
 	ldh [hFE_VBlankFlag], a
-.loop_6856:
+.wait_frame:
 	ldh a, [hFE_VBlankFlag]
 	cp $01
-	jr nz, .loop_6856
+	jr nz, .wait_frame
 	call FE_RestorePalette7
 	ld hl, hFE_FrameCounter
 	inc [hl]
@@ -3116,7 +3116,7 @@ FE_LinkResult_TwoScoresBody::
 	ld hl, FE_ReadJoypadHeld
 	call FarCall_A_HL
 	dec d
-	jr nz, .loop_6853
+	jr nz, .flash_text
 	ld a, BANK(FE_FadeOut)
 	ld hl, FE_FadeOut
 	call FarCall_A_HL
@@ -3126,10 +3126,10 @@ FE_LinkResult_TwoScoresBody::
 FE_LinkResult_ZeroBody::
 	ld a, b
 	cp c
-	jr z, .skip
-	jr nc, .else_68ae
-	jr c, .else_6899
-.skip:
+	jr z, .draw
+	jr nc, .both_win
+	jr c, .both_lose
+.draw:
 	ld a, $09
 	call FE_PlaySong
 	ld a, BANK(FE_EnableInterrupts_Plain)
@@ -3137,9 +3137,9 @@ FE_LinkResult_ZeroBody::
 	call FarCall_A_HL
 	call FE_DrawText_Player1Draws
 	call FE_DrawText_Player2Draws
-	jr .continue
+	jr .show_result
 
-.else_6899:
+.both_lose:
 	ld a, $0a
 	call FE_PlaySong
 	ld a, BANK(FE_EnableInterrupts_Plain)
@@ -3147,9 +3147,9 @@ FE_LinkResult_ZeroBody::
 	call FarCall_A_HL
 	call FE_DrawText_Player1Loses
 	call FE_DrawText_Player2Loses
-	jr .continue
+	jr .show_result
 
-.else_68ae:
+.both_win:
 	ld a, $09
 	call FE_PlaySong
 	ld a, BANK(FE_EnableInterrupts_Plain)
@@ -3157,7 +3157,7 @@ FE_LinkResult_ZeroBody::
 	call FarCall_A_HL
 	call FE_DrawText_Player1Wins
 	call FE_DrawText_Player2Wins
-.continue:
+.show_result:
 	ld a, BANK(FE_UploadBGMap)
 	ld hl, FE_UploadBGMap
 	call FarCall_A_HL
@@ -3165,13 +3165,13 @@ FE_LinkResult_ZeroBody::
 	ld hl, FE_FadeIn
 	call FarCall_A_HL
 	ld d, $00
-.loop_68d3:
+.flash_text:
 	xor a
 	ldh [hFE_VBlankFlag], a
-.loop_68d6:
+.wait_frame:
 	ldh a, [hFE_VBlankFlag]
 	cp $01
-	jr nz, .loop_68d6
+	jr nz, .wait_frame
 	call FE_RestorePalette7
 	ld hl, hFE_FrameCounter
 	inc [hl]
@@ -3181,7 +3181,7 @@ FE_LinkResult_ZeroBody::
 	ld hl, FE_ReadJoypadHeld
 	call FarCall_A_HL
 	dec d
-	jr nz, .loop_68d3
+	jr nz, .flash_text
 	ld a, BANK(FE_FadeOut)
 	ld hl, FE_FadeOut
 	call FarCall_A_HL
@@ -3403,10 +3403,10 @@ FE_Link::
 	call FarCall_A_HL
 	xor a
 	ldh [hFE_VBlankFlag], a
-.loop_6a95:
+.wait_frame:
 	ldh a, [hFE_VBlankFlag]
 	cp $01
-	jr nz, .loop_6a95
+	jr nz, .wait_frame
 	call FE_OAMDMA
 	ld b, $60
 	ld a, BANK(FE_LoadPicture)
@@ -3485,11 +3485,11 @@ FE_Link::
 	call FarCall_A_HL
 	ldh a, [hFE_LinkPartnerFound]
 	or a
-	jr nz, .skip
+	jr nz, .partner_found
 	ldh a, [hFE_JoyInput]
 	bit 1, a
 	jp nz, FE_Link_WaitForPartner.leave
-.skip:
+.partner_found:
 	ld a, BANK(FE_FadeOut)
 	ld hl, FE_FadeOut
 	call FarCall_A_HL
@@ -3521,20 +3521,20 @@ FE_Link::
 	ld a, BANK(FE_WaitForLinkPartner)
 	ld hl, FE_WaitForLinkPartner
 	call FarCall_A_HL
-.loop_6bb4:
+.wait_exchange:
 	ld a, BANK(FE_ReadJoypadPressed)
 	ld hl, FE_ReadJoypadPressed
 	call FarCall_A_HL
-.loop_6bbc:
+.wait_not_vblank:
 	ldh a, [rSTAT]
 	and $03
 	dec a
-	jr z, .loop_6bbc
-.loop_6bc3:
+	jr z, .wait_not_vblank
+.wait_vblank:
 	ldh a, [rSTAT]
 	and $03
 	dec a
-	jr nz, .loop_6bc3
+	jr nz, .wait_vblank
 	call FE_RestorePalette7
 	ld hl, hFE_FrameCounter
 	inc [hl]
@@ -3542,7 +3542,7 @@ FE_Link::
 	call nz, FE_ClearPalette7
 	ldh a, [hFE_LinkCount]
 	cp $0c
-	jr c, .loop_6bb4
+	jr c, .wait_exchange
 	ld a, BANK(FE_EnableInterrupts_VBlankOnly)
 	ld hl, FE_EnableInterrupts_VBlankOnly
 	call FarCall_A_HL
@@ -3736,7 +3736,7 @@ FE_LinkFishing1_AfterGame::
 	call FarCall_A_HL
 	ld a, [wFE_Ring]
 	cp $03
-	jr z, FE_LinkCranky2_AfterGame.continue
+	jr z, FE_LinkCranky2_AfterGame.play_fishing
 	ld a, $00
 	call FE_Link_Nop
 	di
@@ -3797,7 +3797,7 @@ FE_LinkCranky2_AfterGame::
 	call FarCall_A_HL
 	jp FE_RestorePalette7.return_to_menu
 
-.continue:
+.play_fishing:
 	ld a, $01
 	call FE_Link_Nop
 	di
@@ -3890,24 +3890,24 @@ FE_Link_ShowScreen::
 	ld hl, FE_FadeIn
 	call FarCall_A_HL
 	ld a, $00
-.loop_6e71:
+.wait_message:
 	push af
-.loop_6e72:
+.wait_not_vblank:
 	ldh a, [rSTAT]
 	and $03
 	dec a
-	jr z, .loop_6e72
-.loop_6e79:
+	jr z, .wait_not_vblank
+.wait_vblank:
 	ldh a, [rSTAT]
 	and $03
 	dec a
-	jr nz, .loop_6e79
+	jr nz, .wait_vblank
 	ld a, BANK(FE_ReadJoypadPressed)
 	ld hl, FE_ReadJoypadPressed
 	call FarCall_A_HL
 	pop af
 	dec a
-	jr nz, .loop_6e71
+	jr nz, .wait_message
 	ld a, BANK(FE_FadeOut)
 	ld hl, FE_FadeOut
 	call FarCall_A_HL
@@ -3942,18 +3942,18 @@ FE_LinkMenu_Input::
 	call FarCall_A_HL
 	ldh a, [hFE_JoyInput]
 	bit 4, a
-	jr z, .skip_6ed0
+	jr z, .check_left
 	ld a, BANK(FE_TurnRingRight)
 	ld hl, FE_TurnRingRight
 	call FarCall_A_HL
-.skip_6ed0:
+.check_left:
 	ldh a, [hFE_JoyInput]
 	bit 5, a
-	jr z, .skip_6ede
+	jr z, .check_select
 	ld a, BANK(FE_TurnRingLeft)
 	ld hl, FE_TurnRingLeft
 	call FarCall_A_HL
-.skip_6ede:
+.check_select:
 	ldh a, [hFE_JoyInput]
 	and $09
 	ret nz
@@ -3969,13 +3969,13 @@ FE_LinkMenu_Input::
 FE_LinkMenu_Back::
 	ld a, [wFE_Ring]
 	cp $03
-	jr z, .else
+	jr z, .leave_link
 	ld a, BANK(FE_BackToParentRing)
 	ld hl, FE_BackToParentRing
 	call FarCall_A_HL
 	ret
 
-.else:
+.leave_link:
 	ld a, BANK(FE_ClearBGMap)
 	ld hl, FE_ClearBGMap
 	call FarCall_A_HL
@@ -4048,11 +4048,11 @@ FE_Link_WaitForPartner::
 	and $03
 	dec a
 	jr z, FE_Link_WaitForPartner
-.loop_6f7e:
+.wait_vblank:
 	ldh a, [rSTAT]
 	and $03
 	dec a
-	jr nz, .loop_6f7e
+	jr nz, .wait_vblank
 	call FE_RestorePalette7
 	ld hl, hFE_FrameCounter
 	inc [hl]
@@ -4069,7 +4069,7 @@ FE_Link_WaitForPartner::
 	ret nz
 	ldh a, [hFE_JoyInput]
 	bit 3, a
-	jr nz, .else
+	jr nz, .start_pressed
 	ld a, $bb
 	ldh [rSB], a
 	ld a, $02
@@ -4078,7 +4078,7 @@ FE_Link_WaitForPartner::
 	ldh [rSC], a
 	jr FE_Link_WaitForPartner
 
-.else:
+.start_pressed:
 	ld a, $01
 	ldh [hFE_LinkGotByte], a
 	ld a, $66
@@ -4087,10 +4087,10 @@ FE_Link_WaitForPartner::
 	ldh [rSC], a
 	ld a, $83
 	ldh [rSC], a
-.loop_6fc6:
+.wait_serial:
 	ldh a, [hFE_SerialDone]
 	or a
-	jr z, .loop_6fc6
+	jr z, .wait_serial
 	xor a
 	ldh [hFE_SerialDone], a
 	ldh a, [hFE_LinkPartnerFound]
@@ -4160,40 +4160,40 @@ FE_Link_WaitForPartner::
 FE_Link_ExchangeByte::
 	xor a
 	ldh [hFE_LinkRetries], a
-.loop_7063:
+.send_byte:
 	xor a
 	ldh [hFE_SerialDone], a
 	ld d, $0e
-.loop_7068:
+.delay:
 	dec d
-	jr nz, .loop_7068
+	jr nz, .delay
 	ld a, b
 	ldh [rSB], a
 	ld a, $03
 	ldh [rSC], a
 	ld a, $83
 	ldh [rSC], a
-.loop_7076:
+.wait_serial:
 	ldh a, [hFE_SerialDone]
 	or a
-	jr z, .loop_7076
+	jr z, .wait_serial
 	xor a
 	ldh [hFE_SerialDone], a
 	ldh a, [rSB]
 	cp $ea
-	jr nz, .else
+	jr nz, .no_reply
 	xor a
 	ldh [hFE_LinkRetries], a
 	dec c
-	jr nz, .loop_7063
+	jr nz, .send_byte
 	ret
 
-.else:
+.no_reply:
 	ldh a, [hFE_LinkRetries]
 	inc a
 	ldh [hFE_LinkRetries], a
 	cp $96
-	jr nz, .loop_7063
+	jr nz, .send_byte
 	ld a, $11
 	jp Init
 

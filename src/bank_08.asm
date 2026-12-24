@@ -22,14 +22,14 @@ Obj_ReleaseSpawnGroup::
 	ld d, [hl]
 	ld e, a
 	ld h, HIGH(sSpawnGroupCount)
-.loop:
+.next_group:
 	ld a, [de]
 	inc de
 	or a
 	jr z, .jp_NextObject
 	ld l, a
 	dec [hl]
-	jr .loop
+	jr .next_group
 
 .jp_NextObject:
 	jp NextObject
@@ -101,16 +101,16 @@ LevelFadeIn::
 	add hl, bc
 	ld a, [hl]
 	cp $80
-	jr z, .else
+	jr z, .fade_finished
 	add a, $10
 	cp $80
-	jr c, .skip
+	jr c, .store_brightness
 	ld a, $80
-.skip:
+.store_brightness:
 	ld [hl], a
 	jp NextObject
 
-.else:
+.fade_finished:
 	call DeleteObject
 	jp NextObject
 
@@ -121,15 +121,15 @@ Player_ExitFade::
 	add hl, bc
 	ld a, [hl]
 	or a
-	jr z, .else
+	jr z, .fade_finished
 	sub $10
-	jr nc, .skip
+	jr nc, .store_brightness
 	xor a
-.skip:
+.store_brightness:
 	ld [hl], a
 	jp NextObject
 
-.else:
+.fade_finished:
 	call DeleteObject
 	ld hl, wLevelFlags
 	set 1, [hl]
@@ -165,7 +165,7 @@ CollideWithTerrain::
 	add hl, bc
 	ld [hl], a
 	ldh [hScratch + 4], a
-.loop_40eb:
+.check_position:
 	call GetTerrainUnderObject
 	ld hl, wObjects + OBJ_TERRAIN_B
 	add hl, bc
@@ -174,7 +174,7 @@ CollideWithTerrain::
 	add hl, bc
 	and [hl]
 	and $80
-	jp nz, .else_4257
+	jp nz, .check_platforms
 	ld hl, wObjects + OBJ_GROUND_Y
 	add hl, bc
 	ld a, [hli]
@@ -196,12 +196,12 @@ CollideWithTerrain::
 	ld hl, wObjects + OBJ_TERRAIN_A
 	add hl, bc
 	bit 6, [hl]
-	jr z, .else_4144
+	jr z, .not_ceiling
 	bit 7, d
 	ret z
 	ld hl, $0008
 	add hl, de
-	jr nc, .else_4141
+	jr nc, .deep_in_ceiling
 	ld hl, wObjects + OBJ_GROUND_Y
 	add hl, bc
 	ld a, [hli]
@@ -224,22 +224,22 @@ CollideWithTerrain::
 	ld [hl], a
 	ret
 
-.else_4141:
-	jp .continue_41c7
+.deep_in_ceiling:
+	jp .blocked
 
-.else_4144:
+.not_ceiling:
 	ld a, d
 	rlca
-	jr nc, .else_4151
+	jr nc, .at_or_below_ground
 	ld hl, $0004
 	add hl, de
-	jr c, .continue_4175
-	jp .else_4257
+	jr c, .set_on_ground
+	jp .check_platforms
 
-.else_4151:
+.at_or_below_ground:
 	ld hl, $fff4
 	add hl, de
-	jr c, .else_41be
+	jr c, .deep_below
 	ld hl, wObjects + OBJ_YVEL + 1
 	add hl, bc
 	bit 7, [hl]
@@ -261,7 +261,7 @@ CollideWithTerrain::
 	add hl, bc
 	ld [hli], a
 	ld [hl], a
-.continue_4175:
+.set_on_ground:
 	ld hl, wObjects + OBJ_CONTACT
 	add hl, bc
 	set 0, [hl]
@@ -291,30 +291,30 @@ CollideWithTerrain::
 .return:
 	ret
 
-.loop_41a4:
+.stop_x:
 	call UndoXVelocity
 	ld hl, wObjects + OBJ_XVEL
 	add hl, bc
 	xor a
 	ld [hli], a
 	ld [hl], a
-	jp .loop_40eb
+	jp .check_position
 
-.loop_41b1:
+.stop_y:
 	call UndoYVelocity
 	ld hl, wObjects + OBJ_YVEL
 	add hl, bc
 	xor a
 	ld [hli], a
 	ld [hl], a
-	jp .loop_40eb
+	jp .check_position
 
-.else_41be:
+.deep_below:
 	ld hl, wObjects + OBJ_TERRAIN_A
 	add hl, bc
 	bit 7, [hl]
-	jp nz, .else_4257
-.continue_41c7:
+	jp nz, .check_platforms
+.blocked:
 	ld hl, wObjects + OBJ_CONTACT
 	add hl, bc
 	set 1, [hl]
@@ -322,15 +322,15 @@ CollideWithTerrain::
 	add hl, bc
 	ld a, [hli]
 	or [hl]
-	jr nz, .loop_41a4
+	jr nz, .stop_x
 	ld hl, wObjects + OBJ_YVEL
 	add hl, bc
 	ld a, [hli]
 	or [hl]
-	jr nz, .loop_41b1
+	jr nz, .stop_y
 	ldh a, [hScratch + 4]
 	or a
-	jr nz, .continue_41fc
+	jr nz, .try_offset
 	ld hl, wObjects + OBJ_X
 	add hl, bc
 	ld a, [hli]
@@ -346,13 +346,13 @@ CollideWithTerrain::
 	ldh a, [hScratch + 4]
 	add a, $04
 	ldh [hScratch + 4], a
-.continue_41fc:
+.try_offset:
 	bit 0, a
-	jr nz, .else_4228
+	jr nz, .offset_y
 	bit 1, a
-	jr z, .skip_4205
+	jr z, .got_x_offset
 	cpl
-.skip_4205:
+.got_x_offset:
 	ld e, a
 	sra e
 	sra e
@@ -364,9 +364,9 @@ CollideWithTerrain::
 	ldh a, [hScratch + 1]
 	adc a, $00
 	bit 7, e
-	jr z, .skip_421b
+	jr z, .got_x_high
 	dec a
-.skip_421b:
+.got_x_high:
 	ld [hl], a
 	ld hl, wObjects + OBJ_Y
 	add hl, bc
@@ -374,13 +374,13 @@ CollideWithTerrain::
 	ld [hli], a
 	ldh a, [hScratch + 3]
 	ld [hli], a
-	jr .continue_424e
+	jr .next_offset
 
-.else_4228:
+.offset_y:
 	bit 1, a
-	jr z, .skip_422d
+	jr z, .got_y_offset
 	cpl
-.skip_422d:
+.got_y_offset:
 	ld e, a
 	sra e
 	sra e
@@ -392,9 +392,9 @@ CollideWithTerrain::
 	ldh a, [hScratch + 3]
 	adc a, $00
 	bit 7, e
-	jr z, .skip_4243
+	jr z, .got_y_high
 	dec a
-.skip_4243:
+.got_y_high:
 	ld [hl], a
 	ld hl, wObjects + OBJ_X
 	add hl, bc
@@ -402,14 +402,14 @@ CollideWithTerrain::
 	ld [hli], a
 	ldh a, [hScratch + 1]
 	ld [hli], a
-.continue_424e:
+.next_offset:
 	ldh a, [hScratch + 4]
 	inc a
 	ldh [hScratch + 4], a
 	ret z
-	jp .loop_40eb
+	jp .check_position
 
-.else_4257:
+.check_platforms:
 	ldh a, [hPlatformsCount]
 	or a
 	ret z
@@ -439,7 +439,7 @@ CollideWithTerrain::
 	ld hl, wPlatforms
 	ldh a, [hPlatformsCount]
 	ld c, a
-.loop_4287:
+.next_platform:
 	ldh a, [hScratch + 2]
 	sub [hl]
 	ld e, a
@@ -449,10 +449,10 @@ CollideWithTerrain::
 	ld d, a
 	inc l
 	or a
-	jr nz, .else_42cf
+	jr nz, .wrong_height
 	ld a, e
 	cp $0c
-	jr nc, .else_42cf
+	jr nc, .wrong_height
 	ld b, a
 	ldh a, [hScratch]
 	sub [hl]
@@ -463,49 +463,49 @@ CollideWithTerrain::
 	ld d, a
 	inc l
 	bit 7, a
-	jr z, .skip_42af
+	jr z, .got_x_distance
 	xor a
 	sub e
 	ld e, a
 	ld a, $00
 	sbc a, d
 	ld d, a
-.skip_42af:
+.got_x_distance:
 	or a
-	jr nz, .else_42d4
+	jr nz, .too_far_aside
 	ld a, e
 	cp $18
-	jr nc, .else_42d4
+	jr nc, .too_far_aside
 	ldh a, [hScratch + 5]
 	cp b
-	jr z, .skip_42be
-	jr nc, .skip_42c6
-.skip_42be:
+	jr z, .take_platform
+	jr nc, .skip_platform
+.take_platform:
 	ld a, l
 	sub $04
 	ldh [hScratch + 4], a
 	ld a, b
 	ldh [hScratch + 5], a
-.skip_42c6:
+.skip_platform:
 	ld a, l
 	add a, $04
-.loop_42c9:
+.advance:
 	ld l, a
 	dec c
-	jr nz, .loop_4287
-	jr .else_42d9
+	jr nz, .next_platform
+	jr .all_checked
 
-.else_42cf:
+.wrong_height:
 	ld a, l
 	add a, $06
-	jr .loop_42c9
+	jr .advance
 
-.else_42d4:
+.too_far_aside:
 	ld a, l
 	add a, $04
-	jr .loop_42c9
+	jr .advance
 
-.else_42d9:
+.all_checked:
 	pop bc
 	ldh a, [hScratch + 4]
 	bit 7, a
@@ -536,9 +536,9 @@ CollideWithTerrain::
 	ld [hl], a
 	ld a, [de]
 	rlca
-	jr nc, .skip_4302
+	jr nc, .got_platform_x
 	dec [hl]
-.skip_4302:
+.got_platform_x:
 	inc e
 	ld hl, wObjects + OBJ_YSUB
 	add hl, bc
@@ -556,11 +556,11 @@ CollideWithTerrain::
 	ldh [hScratch + 7], a
 	ld a, [de]
 	rlca
-	jr nc, .skip_431e
+	jr nc, .got_platform_y
 	dec [hl]
 	ld a, [hl]
 	ldh [hScratch + 7], a
-.skip_431e:
+.got_platform_y:
 	xor a
 	ld hl, wObjects + OBJ_YVEL
 	add hl, bc
@@ -627,16 +627,16 @@ SpellBonus::
 	ld d, [hl]
 	ld e, a
 	push bc
-.loop:
+.next_item:
 	push de
 	call AllocObject
 	pop de
 	ld a, [de]
 	inc de
 	cp $80
-	jr z, .else_43b5
+	jr z, .blue_banana
 	cp $81
-	jr z, .else_43bf
+	jr z, .green_banana
 	ld hl, wObjects + SPELL_ITEM_LETTER
 	add hl, bc
 	ld [hl], a
@@ -659,21 +659,21 @@ SpellBonus::
 	ld hl, ObjInit_SpellBonus_Letter
 	call InitObject
 	pop de
-	jr .continue
+	jr .set_up_item
 
-.else_43b5:
+.blue_banana:
 	push de
 	ld hl, ObjInit_SpellBonus_BlueBanana
 	call InitObject
 	pop de
-	jr .continue
+	jr .set_up_item
 
-.else_43bf:
+.green_banana:
 	push de
 	ld hl, ObjInit_SpellBonus_GreenBanana
 	call InitObject
 	pop de
-.continue:
+.set_up_item:
 	ld hl, wObjects + BONUS_GAME
 	add hl, bc
 	ldh a, [hSavedSlot]
@@ -702,7 +702,7 @@ SpellBonus::
 	ldh [hScratch + 2], a
 	ld hl, hSpriteAttr
 	dec [hl]
-	jr nz, .loop
+	jr nz, .next_item
 	pop bc
 	jp NextObject
 
@@ -740,11 +740,11 @@ ObjInit_SpellBonus_GreenBanana::
 SpellBonus_Main::
 	ld a, [wPlayer + OBJ_CONTACT]
 	rrca
-	jr nc, .skip_4439
+	jr nc, .turn_ring
 	ld hl, wObjects + OBJ_ANIM_WORD
 	add hl, bc
 	ld [hl], $00
-.skip_4439:
+.turn_ring:
 	ld hl, wObjects + SPELL_SPEED
 	add hl, bc
 	ld a, [hli]
@@ -770,16 +770,16 @@ SpellBonus_Main::
 	add hl, bc
 	ld a, [hl]
 	cp $01
-	jr z, .else_4469
+	jr z, .won
 	cp $02
-	jr z, .else_446e
+	jr z, .lost
 	jp .jp_NextObject
 
-.else_4469:
+.won:
 	call Bonus_ShowPrize
 	jr .jp_NextObject
 
-.else_446e:
+.lost:
 	rst_farcall Player_LoseAndExit
 	call DeleteObject
 	jr .jp_NextObject
@@ -792,21 +792,21 @@ SpellBonus_Main::
 	add hl, bc
 	ld a, [hl]
 	cp $ff
-	jr z, .continue
+	jr z, .place_on_ring
 	ld hl, wObjects + SPELL_NEXT_LETTER
 	add hl, de
 	cp [hl]
-	jr c, .skip_4495
+	jr c, .touched_palette
 	ld a, $00
-	jr nz, .skip_4497
+	jr nz, .set_palette
 	ld hl, wFrameCounter
 	bit 5, [hl]
-	jr nz, .skip_4497
-.skip_4495:
+	jr nz, .set_palette
+.touched_palette:
 	ld a, $04
-.skip_4497:
+.set_palette:
 	call SetObjectPalette
-.continue:
+.place_on_ring:
 	ld hl, wObjects + SPELL_ANGLE + 1
 	add hl, de
 	ld a, [hl]
@@ -832,7 +832,7 @@ SpellBonus_Item_Spread::
 	ld hl, wObjects + OBJ_XACCEL
 	add hl, bc
 	cp [hl]
-	jr nz, .else
+	jr nz, .spread_out
 	ld hl, wObjects + OBJ_BANK
 	add hl, bc
 	ld [hl], $08
@@ -842,7 +842,7 @@ SpellBonus_Item_Spread::
 	ld [hl], HIGH(SpellBonus_Item_Circle)
 	jp NextObject
 
-.else:
+.spread_out:
 	ld hl, wObjects + SPELL_ITEM_FRACTION
 	add hl, bc
 	ld a, [hl]
@@ -866,12 +866,12 @@ SpellBonus_Item_Circle::
 	add hl, de
 	ld a, [hl]
 	cp $01
-	jr z, .else_450a
+	jr z, .won
 	cp $02
-	jr z, .else_44fb
+	jr z, .lost
 	jp SpellBonus_Main.run
 
-.else_44fb:
+.lost:
 	ld hl, wObjects + OBJ_BANK
 	add hl, bc
 	ld [hl], $08
@@ -881,7 +881,7 @@ SpellBonus_Item_Circle::
 	ld [hl], HIGH(SpellBonus_Item_Gather)
 	jp NextObject
 
-.else_450a:
+.won:
 	ld hl, wObjects + OBJ_BANK
 	add hl, bc
 	ld [hl], $08
@@ -893,9 +893,9 @@ SpellBonus_Item_Circle::
 	add hl, bc
 	ld a, [hl]
 	cp $ff
-	jr nz, .skip
+	jr nz, .got_place
 	xor a
-.skip:
+.got_place:
 	inc a
 	swap a
 	ld hl, wObjects + SPELL_ITEM_PAUSE
@@ -934,14 +934,14 @@ SpellBonus_Item_Gather::
 	add hl, bc
 	ld a, [hl]
 	or a
-	jr nz, .else
+	jr nz, .move_in
 	ld hl, wObjects + SPELL_ITEMS_LEFT
 	add hl, de
 	dec [hl]
 	call DeleteObject
 	jp NextObject
 
-.else:
+.move_in:
 	ld hl, wObjects + SPELL_ITEM_FRACTION
 	add hl, bc
 	ld a, [hl]
@@ -988,7 +988,7 @@ MatchBonus::
 	ld [hli], a
 	ld [hl], b
 	push bc
-.loop:
+.next_item:
 	call AllocObject
 	ld hl, ObjInit_MatchBonus_Item_Cycle
 	call ApplyObjInit
@@ -1032,7 +1032,7 @@ MatchBonus::
 	ld [hl], a
 	ld hl, hSpriteAttr
 	dec [hl]
-	jr nz, .loop
+	jr nz, .next_item
 	pop bc
 	jp NextObject
 
@@ -1059,12 +1059,12 @@ MatchBonus_Main::
 	add hl, bc
 	ld a, [hl]
 	cp $03
-	jr z, .else_4626
+	jr z, .won
 	cp $02
-	jr z, .else_4639
+	jr z, .lost
 	jr .jp_NextObject
 
-.else_4626:
+.won:
 	ld hl, wObjects + OBJ_X
 	add hl, bc
 	ldh a, [hCameraX]
@@ -1076,7 +1076,7 @@ MatchBonus_Main::
 	call Bonus_ShowPrize
 	jr .jp_NextObject
 
-.else_4639:
+.lost:
 	rst_farcall Player_LoseAndExit
 	call DeleteObject
 .jp_NextObject:
@@ -1104,9 +1104,9 @@ MatchBonus_Item_Cycle::
 	ld hl, wObjects + MATCH_LENGTH
 	add hl, de
 	cp [hl]
-	jr nz, .skip
+	jr nz, .got_step
 	xor a
-.skip:
+.got_step:
 	ld hl, wObjects + MATCH_ITEM_STEP
 	add hl, bc
 	ld [hl], a
@@ -1130,7 +1130,7 @@ MatchBonus_Item_Cycle::
 	add a, a
 	add a, a
 	add a, a
-	jr z, .else
+	jr z, .no_picture
 	ld e, a
 	ld d, $00
 	ld hl, wObjects + OBJ_COLLISION
@@ -1157,7 +1157,7 @@ MatchBonus_Item_Cycle::
 	call SetObjectPalette
 	jr .jp_NextObject
 
-.else:
+.no_picture:
 	ld hl, wObjects + OBJ_COLLISION
 	add hl, bc
 	ld [hl], $00
@@ -1185,14 +1185,14 @@ MatchBonus_Item_Stopped::
 
 .stop:
 	cp $01
-	jr z, .else
+	jr z, .won
 	ld hl, ObjInit_Obj_Animate_1
 	call ApplyObjInit
 	ld a, $04
 	call SetObjectPalette
 	jp NextObject
 
-.else:
+.won:
 	ld hl, ObjInit_MatchBonus_Item_FlyTogether
 	call ApplyObjInit
 	ld hl, hCameraX
@@ -1224,7 +1224,7 @@ MatchBonus_Item_FlyTogether::
 	ld hl, wObjects + MATCH_ITEM_TIMER
 	add hl, bc
 	dec [hl]
-	jr nz, .else
+	jr nz, .fly
 	ld hl, wObjects + BONUS_GAME
 	add hl, bc
 	ld a, [hli]
@@ -1236,7 +1236,7 @@ MatchBonus_Item_FlyTogether::
 	call DeleteObject
 	jr .jp_NextObject
 
-.else:
+.fly:
 	call ApplyXVelocity
 .jp_NextObject:
 	jp NextObject
@@ -1274,7 +1274,7 @@ ShuffleBonus::
 	ld [hli], a
 	ld [hl], b
 	push bc
-.loop:
+.next_spot:
 	call AllocObject
 	ld hl, ObjInit_ShuffleBonus_Spot
 	call ApplyObjInit
@@ -1336,7 +1336,7 @@ ShuffleBonus::
 	ld [hl], a
 	ld hl, hSpriteAttr
 	dec [hl]
-	jr nz, .loop
+	jr nz, .next_spot
 	pop bc
 	jp NextObject
 
@@ -1363,22 +1363,22 @@ ShuffleBonus_Shuffle::
 	ld a, [hl]
 	dec a
 	ld [hl], a
-	jr z, .else
+	jr z, .start_choice
 	ld [hli], a
 	srl a
 	add a, $02
 	ld [hl], a
-.loop:
+.pick_spot:
 	call Random
 	and $03
 	ld hl, wObjects + SHUFFLE_SPOT
 	add hl, bc
 	cp [hl]
-	jr z, .loop
+	jr z, .pick_spot
 	ld [hl], a
 	jr .jp_NextObject
 
-.else:
+.start_choice:
 	ld hl, wObjects + OBJ_HANDLER
 	add hl, bc
 	ld [hl], LOW(ShuffleBonus_WaitForChoice)
@@ -1393,12 +1393,12 @@ ShuffleBonus_WaitForChoice::
 	add hl, bc
 	ld a, [hl]
 	cp $01
-	jr z, .else_481d
+	jr z, .won
 	cp $02
-	jr z, .else_4843
+	jr z, .lost
 	jp .jp_NextObject
 
-.else_481d:
+.won:
 	ld hl, wObjects + OBJ_X
 	add hl, bc
 	ld a, [hli]
@@ -1408,8 +1408,8 @@ ShuffleBonus_WaitForChoice::
 	add hl, bc
 	ld a, [hl]
 	or a
-.loop:
-	jr z, .else_4837
+.next_spot:
+	jr z, .at_prize_spot
 	ld a, e
 	add a, $28
 	ld e, a
@@ -1417,9 +1417,9 @@ ShuffleBonus_WaitForChoice::
 	sub e
 	ld d, a
 	dec [hl]
-	jr .loop
+	jr .next_spot
 
-.else_4837:
+.at_prize_spot:
 	ld a, e
 	ld hl, wObjects + OBJ_X
 	add hl, bc
@@ -1428,7 +1428,7 @@ ShuffleBonus_WaitForChoice::
 	call Bonus_ShowPrize
 	jr .jp_NextObject
 
-.else_4843:
+.lost:
 	rst_farcall Player_LoseAndExit
 	call DeleteObject
 .jp_NextObject:
@@ -1445,20 +1445,20 @@ ShuffleBonus_Spot::
 	add hl, de
 	ld a, [hl]
 	cp $02
-	jr z, .skip
+	jr z, .check_spot
 	ld hl, wObjects + SHUFFLE_MOVES_LEFT
 	add hl, de
 	ld a, [hl]
 	or a
-	jr z, .else
-.skip:
+	jr z, .hide
+.check_spot:
 	ld hl, wObjects + SHUFFLE_SPOT
 	add hl, de
 	ld a, [hl]
 	ld hl, wObjects + SHUFFLE_ITEM_NUMBER
 	add hl, bc
 	cp [hl]
-	jr nz, .else
+	jr nz, .hide
 	ld hl, wObjects + OBJ_FLAGS
 	add hl, bc
 	ld a, [hl]
@@ -1466,7 +1466,7 @@ ShuffleBonus_Spot::
 	ld [hl], a
 	jr .jp_NextObject
 
-.else:
+.hide:
 	ld hl, wObjects + OBJ_FLAGS
 	add hl, bc
 	ld a, [hl]
@@ -1507,7 +1507,7 @@ StompBonus::
 	ld [hli], a
 	ld [hl], b
 	push bc
-.loop:
+.next_klaptrap:
 	call AllocObject
 	ld hl, wObjects + BONUS_GAME
 	add hl, bc
@@ -1522,9 +1522,9 @@ StompBonus::
 	ld a, [hl]
 	or a
 	ld a, $0b
-	jr z, .skip
+	jr z, .got_palette
 	ld a, $0c
-.skip:
+.got_palette:
 	ld hl, wObjects + OBJ_PALETTE
 	add hl, bc
 	ld [hl], a
@@ -1548,7 +1548,7 @@ StompBonus::
 	ld [hli], a
 	ld hl, hSpriteAttr
 	dec [hl]
-	jr nz, .loop
+	jr nz, .next_klaptrap
 	pop bc
 	jp NextObject
 
@@ -1577,12 +1577,12 @@ StompBonus_Main::
 	add hl, bc
 	ld a, [hl]
 	cp $01
-	jr z, .else_493a
+	jr z, .won
 	cp $02
-	jr z, .else_495b
+	jr z, .lost
 	jr .jp_NextObject
 
-.else_493a:
+.won:
 	ld hl, wObjects + OBJ_X
 	add hl, bc
 	ldh a, [hCameraX]
@@ -1602,7 +1602,7 @@ StompBonus_Main::
 	call Bonus_ShowPrize
 	jr .jp_NextObject
 
-.else_495b:
+.lost:
 	rst_farcall Player_LoseAndExit
 	call DeleteObject
 .jp_NextObject:
@@ -1619,31 +1619,31 @@ StompBonus_Klaptrap_Walk::
 	add hl, de
 	ld a, [hl]
 	or a
-	jr z, .else
+	jr z, .playing
 	ld hl, ObjInit_Obj_Animate_2
 	call ApplyObjInit
 	ld a, $04
 	call SetObjectPalette
-	jr .continue
+	jr .animate
 
-.else:
+.playing:
 	ld hl, wObjects + STOMP_PAUSE
 	add hl, bc
 	ld a, [hl]
 	dec [hl]
 	or a
-	jr nz, .skip_49b7
+	jr nz, .update_timer
 	ld [hl], a
 	rst_farcall Obj_MoveOnTerrain
 	ld hl, wObjects + OBJ_CONTACT
 	add hl, bc
 	bit 1, [hl]
-	jr z, .skip_49a3
+	jr z, .check_facing
 	ld hl, wObjects + OBJ_XVEL
 	call NegateObjectWord
 	ld hl, wObjects + OBJ_TARGET_XVEL
 	call NegateObjectWord
-.skip_49a3:
+.check_facing:
 	ld hl, wObjects + OBJ_TARGET_XVEL + 1
 	add hl, bc
 	ld a, [hl]
@@ -1653,15 +1653,15 @@ StompBonus_Klaptrap_Walk::
 	add hl, bc
 	xor [hl]
 	and $20
-	jr z, .skip_49b7
+	jr z, .update_timer
 	rst_farcall Obj_TurnAround
-.skip_49b7:
+.update_timer:
 	ld hl, wObjects + STOMP_TIMER
 	add hl, bc
 	ld a, [hl]
 	dec [hl]
 	or a
-	jr nz, .continue
+	jr nz, .animate
 	ld [hl], a
 	ld hl, wObjects + OBJ_FLAGS
 	add hl, bc
@@ -1669,7 +1669,7 @@ StompBonus_Klaptrap_Walk::
 	ld hl, wObjects + OBJ_COLLISION
 	add hl, bc
 	ld [hl], $04
-.continue:
+.animate:
 	call AnimateObject
 	jp NextObject
 
@@ -1692,16 +1692,16 @@ StompBonus_Klaptrap_Stomped::
 	add hl, bc
 	res 5, [hl]
 	rlca
-	jr c, .skip_49f3
+	jr c, .got_side
 	set 5, [hl]
-.skip_49f3:
+.got_side:
 	ld a, [hl]
 	ldh [hScratch], a
 	ld hl, wObjects + OBJ_ANIM_FLAGS
 	add hl, bc
 	ld a, [hl]
 	rlca
-	jr c, .continue_4a78
+	jr c, .animate
 	ld hl, wObjects + OBJ_HANDLER
 	add hl, bc
 	ld [hl], LOW(StompBonus_Klaptrap_Walk)
@@ -1716,7 +1716,7 @@ StompBonus_Klaptrap_Stomped::
 	add hl, bc
 	xor [hl]
 	and $20
-	jr z, .continue_4a24
+	jr z, .speed_up
 	ld hl, wObjects + OBJ_TARGET_XVEL
 	call NegateObjectWord
 	xor a
@@ -1724,28 +1724,28 @@ StompBonus_Klaptrap_Stomped::
 	add hl, bc
 	ld [hli], a
 	ld [hl], a
-.continue_4a24:
+.speed_up:
 	ld hl, wObjects + OBJ_TARGET_XVEL + 1
 	add hl, bc
 	ld a, [hld]
 	rlca
-	jr c, .else
+	jr c, .speed_up_left
 	ld a, [hl]
 	add a, $20
 	ld [hli], a
 	ld a, [hl]
 	adc a, $00
 	ld [hl], a
-	jr .continue_4a3e
+	jr .drop_bananas
 
-.else:
+.speed_up_left:
 	ld a, [hl]
 	sub $40
 	ld [hli], a
 	ld a, [hl]
 	sbc a, $00
 	ld [hl], a
-.continue_4a3e:
+.drop_bananas:
 	ld hl, wObjects + BONUS_GAME
 	add hl, bc
 	ld a, [hli]
@@ -1767,16 +1767,16 @@ StompBonus_Klaptrap_Stomped::
 	ldh a, [hScratch]
 	and $20
 	ld de, $0400
-	jr z, .skip_4a70
+	jr z, .got_xvel
 	ld de, $fc00
-.skip_4a70:
+.got_xvel:
 	ld hl, wObjects + OBJ_XVEL
 	add hl, bc
 	ld a, e
 	ld [hli], a
 	ld [hl], d
 	pop bc
-.continue_4a78:
+.animate:
 	call AnimateObject
 	jp NextObject
 
@@ -1808,58 +1808,58 @@ StompBonus_Bananas::
 	add hl, de
 	ld a, [hl]
 	or a
-	jr nz, .else
+	jr nz, .remove
 	ld hl, wObjects + STOMP_TIMER
 	add hl, bc
 	dec [hl]
-	jr z, .else
+	jr z, .remove
 	ld a, [hl]
 	cp $1e
-	jr nc, .skip
+	jr nc, .move
 	ld hl, wObjects + OBJ_FLAGS
 	add hl, bc
 	set 5, [hl]
-.skip:
+.move:
 	rst_farcall Obj_MoveOnTerrain
-.loop:
+.animate:
 	call AnimateObject
 	jp NextObject
 
-.else:
+.remove:
 	call DeleteObject
-	jr .loop
+	jr .animate
 
 
 BonusPrize_WaitCollected::
 	ld a, [wPlayer + OBJ_CONTACT]
 	rrca
-	jr nc, .skip
+	jr nc, .animate
 	ld hl, wObjects + OBJ_SPAWN_INDEX
 	add hl, bc
 	ld l, [hl]
 	ld h, HIGH(sSpawnGroupCount)
 	ld a, [hl]
 	or a
-	jr nz, .skip
+	jr nz, .animate
 	ld hl, wObjects + BONUS_NEXT_INIT
 	add hl, bc
 	ld a, [hli]
 	or [hl]
-	jr z, .else
+	jr z, .no_next_round
 	dec l
 	ld a, [hli]
 	ld h, [hl]
 	ld l, a
 	call ApplyObjInit
-	jr .skip
+	jr .animate
 
-.else:
+.no_next_round:
 	ld hl, wLevelFlags
 	bit 7, [hl]
-	jr nz, .skip
+	jr nz, .animate
 	rst_farcall Player_WinAndExit
 	call DeleteObject
-.skip:
+.animate:
 	call AnimateObject
 	jp NextObject
 
@@ -2701,7 +2701,7 @@ OpenedWall::
 	add hl, bc
 	ld a, [hl]
 	or a
-	jr z, .continue
+	jr z, .delete
 	call GetBitMask
 	ld a, $04
 	ldh [rSVBK], a
@@ -2712,13 +2712,13 @@ OpenedWall::
 	ld h, HIGH(wBonusesFound)
 	ld a, [hli]
 	and e
-	jr nz, .else
+	jr nz, .opened
 	ld a, [hl]
 	and d
-	jr nz, .else
-	jr .continue
+	jr nz, .opened
+	jr .delete
 
-.else:
+.opened:
 	push bc
 	ld hl, wObjects + ENTRANCE_PATCH
 	add hl, bc
@@ -2728,7 +2728,7 @@ OpenedWall::
 	or h
 	call nz, ApplyMapPatch
 	pop bc
-.continue:
+.delete:
 	call DeleteObjectForGood
 	jp NextObject
 
@@ -2738,7 +2738,7 @@ BreakableWall::
 	add hl, bc
 	ld a, [hl]
 	or a
-	jr z, .continue_50be
+	jr z, .stay_closed
 	call GetBitMask
 	ld a, $04
 	ldh [rSVBK], a
@@ -2749,21 +2749,21 @@ BreakableWall::
 	ld h, HIGH(wBonusesFound)
 	ld a, [hli]
 	and e
-	jr nz, .else
+	jr nz, .opened
 	ld a, [hl]
 	and d
-	jr nz, .else
-.continue_50be:
+	jr nz, .opened
+.stay_closed:
 	rst_farcall Obj_SetIdle
 	jp NextObject
 
-.else:
+.opened:
 	ld hl, wObjects + OBJ_SPAWN_INDEX
 	add hl, bc
 	ld l, a
 	ld h, HIGH(sLevelObjState)
 	bit 2, [hl]
-	jr nz, .continue_50df
+	jr nz, .become_entrance
 	set 2, [hl]
 	push bc
 	ld hl, wObjects + ENTRANCE_PATCH
@@ -2774,7 +2774,7 @@ BreakableWall::
 	or h
 	call nz, ApplyMapPatch
 	pop bc
-.continue_50df:
+.become_entrance:
 	ld hl, wObjects + ENTRANCE_FLAG
 	add hl, bc
 	inc [hl]
@@ -2796,13 +2796,13 @@ Entrance::
 	add hl, bc
 	ld a, [hl]
 	or a
-	jr z, .continue_5121
+	jr z, .set_idle
 	call GetBitMask
 	ld hl, wObjects + ENTRANCE_OPTIONS
 	add hl, bc
 	ld a, [hl]
 	and $01
-	jr nz, .continue_5121
+	jr nz, .set_idle
 	ld a, $04
 	ldh [rSVBK], a
 	ld a, [wLevel]
@@ -2812,22 +2812,22 @@ Entrance::
 	ld h, HIGH(wBonusesFound)
 	ld a, [hli]
 	and e
-	jr nz, .else
+	jr nz, .opened
 	ld a, [hl]
 	and d
-	jr nz, .else
-.continue_5121:
+	jr nz, .opened
+.set_idle:
 	rst_farcall Obj_SetIdle
 .jp_NextObject:
 	jp NextObject
 
-.else:
+.opened:
 	ld hl, wObjects + OBJ_SPAWN_INDEX
 	add hl, bc
 	ld l, a
 	ld h, HIGH(sLevelObjState)
 	bit 2, [hl]
-	jr nz, .continue_5142
+	jr nz, .delete
 	set 2, [hl]
 	push bc
 	ld hl, wObjects + ENTRANCE_PATCH
@@ -2838,7 +2838,7 @@ Entrance::
 	or h
 	call nz, ApplyMapPatch
 	pop bc
-.continue_5142:
+.delete:
 	call DeleteObjectForGood
 	jr .jp_NextObject
 
@@ -2869,13 +2869,13 @@ Entrance_BananaHoard::
 	ld h, HIGH(sSaveFile0)
 	ld a, [hl]
 	and $07
-	jr z, .skip
+	jr z, .got_destination
 	ld hl, wObjects + ENTRANCE_TO
 	add hl, bc
 	ld [hl], $11
 	inc l
 	ld [hl], $5e
-.skip:
+.got_destination:
 	ld hl, wObjects + OBJ_BANK
 	add hl, bc
 	ld [hl], $08
@@ -2919,7 +2919,7 @@ StickerBananaBunch::
 	add hl, bc
 	ld a, [hl]
 	call IsStickerAvailable
-	jr nz, .continue
+	jr nz, .set_handler
 	ld hl, wObjects + OBJ_PALETTE
 	add hl, bc
 	ld a, $06
@@ -2929,7 +2929,7 @@ StickerBananaBunch::
 	add hl, bc
 	or [hl]
 	ld [hl], a
-.continue:
+.set_handler:
 	ld hl, wObjects + OBJ_BANK
 	add hl, bc
 	ld [hl], $08
@@ -2945,11 +2945,11 @@ StickerPad::
 	add hl, bc
 	ld a, [hl]
 	call IsStickerAvailable
-	jr nz, .else
+	jr nz, .delete
 	rst_farcall Obj_SetIdle
 	jr .jp_NextObject
 
-.else:
+.delete:
 	call DeleteObjectForGood
 .jp_NextObject:
 	jp NextObject
@@ -2959,10 +2959,10 @@ Sticker_Appear::
 	ld hl, wObjects + FLY_TIMER
 	add hl, bc
 	dec [hl]
-	jr nz, .skip
+	jr nz, .animate
 	ld hl, ObjInit_Obj_AnimateAndDespawn_1
 	call ApplyObjInit
-.skip:
+.animate:
 	call AnimateObject
 	jp NextObject
 
@@ -3279,16 +3279,16 @@ MineCart_Ridden::
 	ld hl, wObjects + OBJ_CONTACT
 	add hl, bc
 	bit 0, [hl]
-	jr z, .skip
+	jr z, .check_rider
 	ld hl, wObjects + CART_SPEED
 	add hl, bc
 	ld e, [hl]
 	call MineCart_SetSlopeVelocity
 	call MineCart_SetSlopeAnim
-.skip:
+.check_rider:
 	ld a, [wPlayer + PLAYER_HOLD_KIND]
 	or a
-	jr nz, .continue
+	jr nz, .animate
 	ld hl, hCameraY
 	ld a, [hli]
 	add a, $90
@@ -3303,7 +3303,7 @@ MineCart_Ridden::
 	ld a, [hli]
 	sbc a, d
 	rlca
-	jr nc, .continue
+	jr nc, .animate
 	ld hl, wObjects + OBJ_XSUB
 	add hl, bc
 	ld a, [hli]
@@ -3312,7 +3312,7 @@ MineCart_Ridden::
 	ld [wPlayer + OBJ_X], a
 	ld a, [hli]
 	ld [wPlayer + OBJ_X + 1], a
-.continue:
+.animate:
 	call AnimateObject
 	call DespawnIfOutOfRange
 	jp NextObject
@@ -3325,12 +3325,12 @@ MineCartKrash_Main::
 	ld hl, wObjects + OBJ_CONTACT
 	add hl, bc
 	bit 0, [hl]
-	jr z, .skip
+	jr z, .set_slope_anim
 	ld hl, wObjects + CART_SPEED
 	add hl, bc
 	ld e, [hl]
 	call MineCart_SetSlopeVelocity
-.skip:
+.set_slope_anim:
 	call MineCart_SetSlopeAnim
 	rst_farcall SaveObjectPosition
 	push bc
@@ -3536,14 +3536,14 @@ AnimalBonus_LoadMask::
 	ld a, $04
 	ldh [rSVBK], a
 	ld de, wTileAnimBuffer
-.loop_5631:
+.next_row:
 	push bc
-.loop_5632:
+.copy:
 	ld a, [hli]
 	ld [de], a
 	inc e
 	dec b
-	jr nz, .loop_5632
+	jr nz, .copy
 	ld a, e
 	and $f0
 	add a, $10
@@ -3553,7 +3553,7 @@ AnimalBonus_LoadMask::
 	ld d, a
 	pop bc
 	dec c
-	jr nz, .loop_5631
+	jr nz, .next_row
 	pop bc
 	ld hl, ObjInit_TileAnimator
 	call ApplyObjInit
@@ -3724,24 +3724,24 @@ TileAnimator::
 	add a, e
 	ld e, a
 	bit 7, d
-	jp nz, .continue_59c1
+	jp nz, .count_down
 	ld hl, wTileAnimBuffer
 	add hl, de
 	ld e, $80
 	ld a, b
 	and $07
-.loop:
-	jr z, .else
+.shift_bit:
+	jr z, .got_cell_bit
 	srl e
 	dec a
-	jr .loop
+	jr .shift_bit
 
-.else:
+.got_cell_bit:
 	ld a, $04
 	ldh [rSVBK], a
 	ld a, [hl]
 	and e
-	jp z, .continue_59c1
+	jp z, .count_down
 	ld a, [hl]
 	xor e
 	ld [hl], a
@@ -3836,19 +3836,19 @@ TileAnimator::
 	call MoveTowardsY
 	ld a, $2c
 	ld [wSFXQueue + 1], a
-.continue_59c1:
+.count_down:
 	pop bc
 	ld hl, wObjects + ANIMAL_BONUS_TIMER
 	add hl, bc
 	dec [hl]
-	jr nz, .continue_59fd
+	jr nz, .draw_count
 	ld [hl], $28
 	inc l
 	ld a, [hl]
 	dec a
 	daa
 	ld [hld], a
-	jr nz, .continue_59fd
+	jr nz, .draw_count
 	ld [hl], $00
 	ld hl, wObjects + OBJ_FLAGS
 	add hl, bc
@@ -3871,7 +3871,7 @@ TileAnimator::
 	set 0, [hl]
 	ld a, $22
 	ld [wSFXQueue + 3], a
-.continue_59fd:
+.draw_count:
 	call AnimalBonus_DrawCount
 	jp NextObject
 
@@ -3891,11 +3891,11 @@ AnimalBonus_CountTokens::
 	set 0, [hl]
 	ld a, [wItemsInFlight]
 	or a
-	jr nz, .loop
+	jr nz, .draw_count
 	ld hl, wLevelTimer
 	ld a, [hli]
 	or [hl]
-	jr z, .else
+	jr z, .all_counted
 	dec l
 	ld a, [hl]
 	sub $01
@@ -3910,19 +3910,19 @@ AnimalBonus_CountTokens::
 	inc [hl]
 	ld a, [hl]
 	cp $64
-	jr nz, .loop
+	jr nz, .draw_count
 	ld [hl], $00
 	rst_farcall GiveExtraLife
-.loop:
+.draw_count:
 	call AnimalBonus_DrawCount
 	jp NextObject
 
-.else:
+.all_counted:
 	ld hl, wLevelFlags
 	set 6, [hl]
 	rst_farcall Player_BeginExit
 	call DeleteObject
-	jr .loop
+	jr .draw_count
 
 
 MiniAnimalToken_Collected::
@@ -3957,7 +3957,7 @@ BigAnimalToken_Count::
 	ld a, [hld]
 	ld d, a
 	or e
-	jr z, .else
+	jr z, .all_added
 	ld a, e
 	sub $01
 	daa
@@ -3977,7 +3977,7 @@ BigAnimalToken_Count::
 	ld [hl], a
 	jr .jp_NextObject
 
-.else:
+.all_added:
 	call DeleteObjectForGood
 	ld hl, wItemsInFlight
 	dec [hl]
@@ -4039,17 +4039,17 @@ SpawnObjectDigits::
 	add hl, de
 	push bc
 	ld c, $05
-.loop_5b02:
+.next_row:
 	ld a, [hli]
 	ld b, a
 	push hl
-.loop_5b05:
+.next_column:
 	rl b
-	jr c, .else_5b0d
-	jr z, .else_5b3a
-	jr .continue
+	jr c, .place_token
+	jr z, .row_done
+	jr .advance
 
-.else_5b0d:
+.place_token:
 	push bc
 	call AllocObject
 	ld hl, ObjInit_MiniAnimalToken_1
@@ -4067,16 +4067,16 @@ SpawnObjectDigits::
 	ldh a, [hTempY + 1]
 	ld [hli], a
 	pop bc
-.continue:
+.advance:
 	ldh a, [hTempX]
 	add a, $0c
 	ldh [hTempX], a
 	ldh a, [hTempX + 1]
 	adc a, $00
 	ldh [hTempX + 1], a
-	jr .loop_5b05
+	jr .next_column
 
-.else_5b3a:
+.row_done:
 	pop hl
 	ldh a, [hTempY]
 	add a, $0c
@@ -4089,7 +4089,7 @@ SpawnObjectDigits::
 	ldh a, [hTempX2 + 1]
 	ldh [hTempX + 1], a
 	dec c
-	jr nz, .loop_5b02
+	jr nz, .next_row
 	pop bc
 	ret
 
@@ -4183,7 +4183,7 @@ AnimalBonus_DrawCount::
 	ldh [hSpriteX], a
 	ld a, d
 	and $0f
-	jr z, .else
+	jr z, .no_hundreds
 	add a, a
 	add a, $60
 	ld [hli], a
@@ -4198,14 +4198,14 @@ AnimalBonus_DrawCount::
 	ld a, e
 	swap a
 	and $0f
-	jr .continue_5bff
+	jr .draw_tens
 
-.else:
+.no_hundreds:
 	ld a, e
 	swap a
 	and $0f
-	jr z, .continue_5c0f
-.continue_5bff:
+	jr z, .draw_ones
+.draw_tens:
 	add a, a
 	add a, $60
 	ld [hli], a
@@ -4217,7 +4217,7 @@ AnimalBonus_DrawCount::
 	ld [hli], a
 	add a, $08
 	ldh [hSpriteX], a
-.continue_5c0f:
+.draw_ones:
 	ld a, e
 	and $0f
 	add a, a
@@ -4235,11 +4235,11 @@ AnimalBonus_DrawCount::
 	ret z
 	ld a, [wFrameCounter]
 	bit 2, a
-	jr nz, .skip
+	jr nz, .draw_time
 	ld a, e
 	and $f0
 	ret z
-.skip:
+.draw_time:
 	ld h, HIGH(wSpriteLayer0)
 	ldh a, [hSpriteLayerFill]
 	ld l, a

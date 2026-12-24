@@ -107,15 +107,15 @@ Fishing_AllocOAM::
 	add hl, bc
 	ld a, l
 	cp $a0
-	jr c, .skip_4089
+	jr c, .store_low
 	rst $38
-.skip_4089:
+.store_low:
 	ldh [hFishing_OAMPos], a
 	ld a, h
 	cp $ca
-	jr c, .skip_4091
+	jr c, .store_high
 	rst $38
-.skip_4091:
+.store_high:
 	ldh [hFishing_OAMPos + 1], a
 	pop hl
 	pop bc
@@ -146,9 +146,9 @@ Fishing_AllocTileBuffer::
 	ldh [hFishing_TileBufferPos], a
 	ld a, h
 	cp $d8
-	jr c, .done
+	jr c, .store_high
 	rst $38
-.done:
+.store_high:
 	ldh [hFishing_TileBufferPos + 1], a
 	ld l, e
 	ld h, d
@@ -171,7 +171,7 @@ Fishing_WriteSprites::
 	ld c, a
 	ldh a, [hFishing_Scratch + 1]
 	ld b, a
-.loop:
+.next_sprite:
 	ld a, [hli]
 	add a, c
 	ld c, a
@@ -195,7 +195,7 @@ Fishing_WriteSprites::
 	ldh a, [hFishing_Scratch + 4]
 	dec a
 	ldh [hFishing_Scratch + 4], a
-	jr nz, .loop
+	jr nz, .next_sprite
 	ret
 
 

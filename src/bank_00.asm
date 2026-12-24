@@ -556,7 +556,7 @@ DisableLCD::
 	push hl
 	ld hl, rLCDC
 	bit 7, [hl]
-	jr z, .done
+	jr z, .return
 	ld hl, rLY
 .wait_line:
 	ld a, [hl]
@@ -564,7 +564,7 @@ DisableLCD::
 	jr c, .wait_line
 	ld hl, rLCDC
 	res 7, [hl]
-.done:
+.return:
 	pop hl
 	ret
 
@@ -2762,7 +2762,7 @@ DrawSpriteFrame::
 	push bc
 	ldh a, [hSpriteTileSpace]
 	or a
-	jp z, .done
+	jp z, .return
 	ld c, a
 	ldh a, [hSpriteBufferPhase]
 	and $01
@@ -2783,7 +2783,7 @@ DrawSpriteFrame::
 	ld d, a
 	ld a, [hli]
 	or a
-	jp z, .done
+	jp z, .return
 	ld b, a
 	cp c
 	jr c, .got_tile_count
@@ -2805,7 +2805,7 @@ DrawSpriteFrame::
 	ld a, $a0
 	sub e
 	srl a
-	jp z, .done
+	jp z, .return
 	ld b, a
 .got_sprite_count:
 	ld a, c
@@ -2900,7 +2900,7 @@ DrawSpriteFrame::
 	ldh a, [rHDMA5]
 	rlca
 	jr nc, .wait_hdma
-.done:
+.return:
 	pop bc
 	ret
 
@@ -3325,7 +3325,7 @@ DrawObject::
 	ld a, [hl]
 	ldh [hSpriteFrame + 1], a
 	or e
-	jr z, .done
+	jr z, .restore_bank
 	ld hl, wObjects + OBJ_LAYER
 	add hl, bc
 	ld a, LOW(hSpriteLayerFill)
@@ -3345,7 +3345,7 @@ DrawObject::
 	ld d, HIGH(hSpriteLayerFill)
 	ldh a, [hSpriteLayerPos]
 	ld [de], a
-.done:
+.restore_bank:
 	pop af
 	ld [rROMB0], a
 	ret
@@ -3442,7 +3442,7 @@ HUD_DrawLives::
 	ld [hli], a
 	ld a, [wLives]
 	cp $ff
-	jr z, .done
+	jr z, .store_layer_fill
 	ldh a, [hSpriteY]
 	ld [hli], a
 	ldh a, [hSpriteX]
@@ -3470,7 +3470,7 @@ HUD_DrawLives::
 	ld [hli], a
 	xor a
 	ld [hli], a
-.done:
+.store_layer_fill:
 	ld a, l
 	ldh [hSpriteLayerFill], a
 	ret
@@ -3674,7 +3674,7 @@ UpdateBananas::
 	jr nc, .end_of_row
 .next_banana:
 	bit 7, l
-	jr nz, .done
+	jr nz, .finish
 	ldh a, [hSpriteX + 1]
 	or a
 	jr nz, .off_screen
@@ -3732,7 +3732,7 @@ UpdateBananas::
 	dec a
 	ldh [hSpriteAttr], a
 	jr nz, .next_row
-.done:
+.finish:
 	pop bc
 	ld a, l
 	ldh [hSpriteLayerFill], a
@@ -3799,7 +3799,7 @@ CheckObjectOnScreen::
 	ld l, a
 .next_piece:
 	bit 7, l
-	jr nz, .done
+	jr nz, .store_layer_fill
 	ldh a, [hSpriteY]
 	ld [hli], a
 	sub $10
@@ -3811,7 +3811,7 @@ CheckObjectOnScreen::
 	ldh a, [hSpriteAttr]
 	ld [hli], a
 	jr nc, .next_piece
-.done:
+.store_layer_fill:
 	ld a, l
 	ldh [hSpriteLayerFill + 2], a
 	ret
@@ -5481,12 +5481,12 @@ WorldMap_GetLevelState::
 	ld h, HIGH(sSaveFile0)
 	ld a, $03
 	bit 0, [hl]
-	jr z, .done
+	jr z, .store_state
 	ld a, $01
 	bit 3, [hl]
-	jr z, .done
+	jr z, .store_state
 	inc a
-.done:
+.store_state:
 	ld d, HIGH(wMapNodeState)
 	ld [de], a
 	ret
@@ -5520,9 +5520,9 @@ WorldMap_GetPathBits::
 .check_exits_4:
 	ld a, l
 	and $e0
-	jr z, .done
+	jr z, .store_exits
 	set 5, h
-.done:
+.store_exits:
 	ld d, HIGH(wMapNodeExits)
 	ld a, h
 	ld [de], a
@@ -7677,12 +7677,12 @@ PreloadObjPalettes::
 	ld hl, $c7a0
 .list_free_slots:
 	cp $08
-	jr z, .done
+	jr z, .store_free_count
 	ld [hli], a
 	inc a
 	jr .list_free_slots
 
-.done:
+.store_free_count:
 	ld a, l
 	and $0f
 	ldh [hFreeObjPalettes], a
@@ -8107,9 +8107,9 @@ Save_ComputeSummaries::
 	push hl
 	ld a, e
 	or d
-	jr z, .skip
+	jr z, .store_summary
 	set 7, d
-.skip:
+.store_summary:
 	ld a, b
 	add a, a
 	add a, a
@@ -8811,7 +8811,7 @@ Music_JumpHL::
 	ld l, $27
 	ld a, [hl]
 	and a
-	jr nz, .done
+	jr nz, .set_note_timer
 	ld l, $21
 	ld e, [hl]
 	inc l
@@ -8821,7 +8821,7 @@ Music_JumpHL::
 	ld [hl], d
 	dec l
 	ld [hl], e
-.done:
+.set_note_timer:
 	ld l, $20
 	ld [hl], a
 	ret
@@ -9499,12 +9499,12 @@ MusCmd_Loop::
 
 MusCmd_Loop2End::
 	ld l, $5e
-	jr MusCmd_LoopEnd.loop_end
+	jr MusCmd_LoopEnd.count_down
 
 
 MusCmd_LoopEnd::
 	ld l, $5b
-.loop_end:
+.count_down:
 	ld h, b
 	dec [hl]
 	ret z

@@ -35,7 +35,7 @@ How the demo differs from the retail game is written up in **[docs/differences.m
 | Front-end and Crosshair Cranky RAM names | **100%** | the same: 188 of retail's 219, and three of the demo's own. Most of the others are Crosshair Cranky's link play and shooting, which came later |
 | Funky's Fishing RAM names | **100%** | the same: 70 of retail's 125, and ten that only the demo has. The demo has only the beginnings of the game |
 | Object fields | **99%** | the bytes of an object that mean something else for each kind of object are named by kind, as in retail (`tools/objfields.py`); eight uses are left as `OBJ_VAR_xx`, which nothing explains in retail either |
-| Local labels | **39%** described | 1,049 of 2,667 say what they mark, nearly all of those in the engine and player code (banks `$00` and `$09`); the rest are structural (`.loop`, `.skip`) |
+| Local labels | **100%** | 2,535 of 2,667 say what the code there does; the other 132 are plain exits and jumps (`.done`, `.return`, `.jp_Name`) |
 | Retail hand-chosen names carried over | **70%** | 1,316 of 1,888; the others don't match any demo code closely enough to trust (see below) |
 | Data decoded | **100%** | no block of the ROM is left as plain bytes. Where no reader was found, the source says so; decoded does not always mean understood |
 | Understanding the demo-only code | **~50%** (an estimate) | the boss reset, the locked parts, the level exit, the options and the leftover test code are explained, and the 224 routines that could not be matched automatically have been compared with retail's; routines matched by their first instructions may still differ further on |
