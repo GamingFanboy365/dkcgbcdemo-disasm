@@ -1656,8 +1656,14 @@ FE_MakeFlag_PrintNextStrip::
 	jr .end_banner
 
 .end_without_border:
+IF DEF(BUGFIX) ; end like a banner with a border, which checks for a printer error
+	jp .last_strip
+	nop
+	nop
+ELSE
 	ld a, BANK(FE_EnableInterrupts_Printer)
 	ld hl, FE_EnableInterrupts_Printer
+ENDC
 	call FarCall_A_HL
 	call FE_PrintBannerStripShort
 	jp c, FE_MakeFlag_PrintFirstStrip.finish
@@ -1719,6 +1725,7 @@ FE_MakeFlag_PrintNextStrip::
 	ldh [rSVBK], a
 	call FE_ScrollBannerBuffer
 	call FE_ClearBannerTail
+.last_strip: ; for tools/bugfixes.py
 	ld a, BANK(FE_EnableInterrupts_Printer)
 	ld hl, FE_EnableInterrupts_Printer
 	call FarCall_A_HL

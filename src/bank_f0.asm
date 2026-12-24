@@ -4963,6 +4963,7 @@ FE_DrawTextOnMap::
 	ld b, h
 	ld c, l
 	pop hl
+.next_line: ; for tools/bugfixes.py
 	push bc
 .next_char:
 	push bc
@@ -5013,7 +5014,11 @@ FE_DrawTextOnMap::
 	ld a, $00
 	adc a, b
 	ld b, a
+IF DEF(BUGFIX) ; put the start of the line back on the stack
+	jr .next_line
+ELSE
 	jr .next_char
+ENDC
 
 .done:
 	pop bc

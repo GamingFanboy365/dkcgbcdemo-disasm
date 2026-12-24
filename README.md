@@ -54,6 +54,8 @@ The ROM is built as `dkc_demo.gbc` and checked against `rom.sha1`. Set `RGBDS=/p
 
 `make check` reassembles every file with `tools/check_asm.py`, so you can check your changes without RGBDS. `make generate` rewrites `src/` from `baserom.gbc` with `tools/emit.py`.
 
+`make bugfix` builds `dkc_demo_bugfix.gbc`, the same demo with five bugs it shares with the retail game fixed (`tools/bugfixes.py`). It is optional and leaves `dkc_demo.gbc` alone. The bugs are described in the retail repository's [`docs/bugs.md`](https://github.com/GamingFanboy365/dkcgbc-disasm/blob/main/docs/bugs.md).
+
 ## Extracting the graphics
 
 To get the demo's graphics as ordinary PNG files, put your own `baserom.gbc` in place and run:

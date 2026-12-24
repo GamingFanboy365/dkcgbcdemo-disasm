@@ -1,6 +1,7 @@
 # Donkey Kong Country (GBC) display demo disassembly
 #
 #   make          build dkc_demo.gbc and compare it with the original ROM
+#   make bugfix   build dkc_demo_bugfix.gbc: the same game with five bugs fixed (tools/bugfixes.py)
 #   make check    re-assemble with tools/check_asm.py (no RGBDS needed)
 #   make generate regenerate src/ from baserom.gbc with tools/emit.py
 #   make extract  write missing PNGs (gfx/) and level data (data/) from baserom.gbc
@@ -10,6 +11,7 @@
 
 ROM     := dkc_demo.gbc
 BASEROM := baserom.gbc
+BUGFIX_ROM := dkc_demo_bugfix.gbc
 
 RGBDS   ?=
 RGBASM  ?= $(RGBDS)rgbasm
@@ -23,7 +25,7 @@ include layout.mk
 
 INCS := $(wildcard include/*.inc)
 
-.PHONY: all compare check generate extract clean assets compare-retail
+.PHONY: all compare bugfix check generate extract clean assets compare-retail
 
 # Never delete intermediate files (extracted or hand-edited PNGs in particular).
 .SECONDARY:
@@ -39,6 +41,19 @@ $(ROM): $(OBJS)
 
 %.o: %.asm $(INCS) $(BASEROM)
 	$(RGBASM) -o $@ $<
+
+# The optional build with the bugs fixed. Only the banks that hold a fix are
+# assembled again, with BUGFIX defined; the rest is shared with the normal build.
+BUGFIX_OBJS := $(BUGFIX_BANKS:.o=.bugfix.o)
+
+bugfix: $(BUGFIX_ROM)
+
+$(BUGFIX_ROM): $(filter-out $(BUGFIX_BANKS),$(OBJS)) $(BUGFIX_OBJS)
+	$(RGBLINK) -n $(@:.gbc=.sym) -m $(@:.gbc=.map) -o $@ $^
+	$(RGBFIX) -v $@
+
+%.bugfix.o: %.asm %.o
+	$(RGBASM) -D BUGFIX -o $@ $<
 
 # Graphics: gfx/frames/BB/AAAA.png holds a sprite frame's tiles as 8x16
 # sprites side by side; gfx/bgtiles/BB/AAAA.png holds BG tiles 16 to a row
@@ -104,3 +119,4 @@ compare-retail: $(BASEROM)
 
 clean:
 	rm -f $(ROM) $(ROM:.gbc=.sym) $(ROM:.gbc=.map) $(OBJS) $(GFX)
+	rm -f $(BUGFIX_ROM) $(BUGFIX_ROM:.gbc=.sym) $(BUGFIX_ROM:.gbc=.map) $(BUGFIX_OBJS)

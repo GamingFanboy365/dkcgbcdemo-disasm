@@ -7600,7 +7600,11 @@ BarrelCannon_Fire::
 	bit 5, [hl]
 	jr z, .set_xvel
 	sra d
+IF DEF(BUGFIX) ; halve the launch speed properly
+	rr e
+ELSE
 	rl e
+ENDC
 .set_xvel:
 	push hl
 	ld hl, wPlayer + OBJ_XVEL
@@ -7630,7 +7634,11 @@ BarrelCannon_Fire::
 	bit 1, [hl]
 	jr z, .set_yvel
 	sra d
+IF DEF(BUGFIX) ; halve the launch speed properly
+	rr e
+ELSE
 	rl e
+ENDC
 .set_yvel:
 	ld hl, wPlayer + OBJ_YVEL
 	ld a, e
@@ -8251,7 +8259,11 @@ BreakableWall_Touch::
 	pop bc
 	ld hl, wObjects + OBJ_SPAWN_INDEX
 	add hl, bc
+IF DEF(BUGFIX) ; use the object's own number
+	ld l, [hl]
+ELSE
 	ld l, a
+ENDC
 	ld h, HIGH(sLevelObjState)
 	set 2, [hl]
 	ld hl, wItemsInFlight
@@ -8298,7 +8310,11 @@ Entrance_Touch::
 	rst_farcall SetLevelFlag
 	ld hl, wObjects + OBJ_SPAWN_INDEX
 	add hl, bc
+IF DEF(BUGFIX) ; use the object's own number
+	ld l, [hl]
+ELSE
 	ld l, a
+ENDC
 	ld h, HIGH(sLevelObjState)
 	bit 2, [hl]
 	jr nz, .go_through

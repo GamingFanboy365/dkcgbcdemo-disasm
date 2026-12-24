@@ -1740,7 +1740,11 @@ StompBonus_Klaptrap_Stomped::
 
 .speed_up_left:
 	ld a, [hl]
+IF DEF(BUGFIX) ; speed up as much to the left as to the right
+	sub $20
+ELSE
 	sub $40
+ENDC
 	ld [hli], a
 	ld a, [hl]
 	sbc a, $00
@@ -2760,7 +2764,11 @@ BreakableWall::
 .opened:
 	ld hl, wObjects + OBJ_SPAWN_INDEX
 	add hl, bc
+IF DEF(BUGFIX) ; use the object's own number
+	ld l, [hl]
+ELSE
 	ld l, a
+ENDC
 	ld h, HIGH(sLevelObjState)
 	bit 2, [hl]
 	jr nz, .become_entrance
@@ -2824,7 +2832,11 @@ Entrance::
 .opened:
 	ld hl, wObjects + OBJ_SPAWN_INDEX
 	add hl, bc
+IF DEF(BUGFIX) ; use the object's own number
+	ld l, [hl]
+ELSE
 	ld l, a
+ENDC
 	ld h, HIGH(sLevelObjState)
 	bit 2, [hl]
 	jr nz, .delete
