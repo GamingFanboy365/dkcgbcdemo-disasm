@@ -1,4 +1,4 @@
-"""Optional fixes for five bugs of the original game (docs: docs/differences.md).
+"""Optional fixes for six bugs of the original game (docs: docs/differences.md).
 
 The normal build reproduces the original ROM, bugs included. "make bugfix"
 assembles the same sources with BUGFIX defined and writes dkc_demo_bugfix.gbc.
@@ -35,10 +35,16 @@ FIXES = {
                      ["ld a, BANK(FE_EnableInterrupts_Printer)", "ld hl, FE_EnableInterrupts_Printer"], ["jp .last_strip", "nop", "nop"]),
     (0xF0, 0x6A65): ("put the start of the line back on the stack",
                      ["jr .next_char"], ["jr .next_line"]),
+    # goes on in the blue banana's code, which turns the ring back
+    (0x09, 0x456D): ("turn the ring back, not the letter",
+                     ["ld hl, wObjects + OBJ_VAR_31", "call NegateObjectWord", "ld a, $28", "ld [wSFXQueue + 1], a"],
+                     ["ld a, $28", "ld [wSFXQueue + 1], a", "jr SpellBonus_BlueBanana_Touch.turn_back",
+                      "nop", "nop", "nop", "nop"]),
 }
 
 # extra labels the fixes jump to: (bank, address): label
 LABELS = {
+    (0x09, 0x4580): ".turn_back",
     (0xF2, 0x4DA9): ".last_strip",
     (0xF0, 0x6A20): ".next_line",
 }

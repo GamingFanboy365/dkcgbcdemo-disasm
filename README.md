@@ -54,7 +54,7 @@ The ROM is built as `dkc_demo.gbc` and checked against `rom.sha1`. Set `RGBDS=/p
 
 `make check` reassembles every file with `tools/check_asm.py`, so you can check your changes without RGBDS. `make generate` rewrites `src/` from `baserom.gbc` with `tools/emit.py`.
 
-`make bugfix` builds `dkc_demo_bugfix.gbc`, the same demo with five bugs it shares with the retail game fixed (`tools/bugfixes.py`). It is optional and leaves `dkc_demo.gbc` alone. The bugs are described in the retail repository's [`docs/bugs.md`](https://github.com/GamingFanboy365/dkcgbc-disasm/blob/main/docs/bugs.md). A sixth one there, the fishing timer, does not apply: the demo's fishing has no levels.
+`make bugfix` builds `dkc_demo_bugfix.gbc`, the same demo with six bugs it shares with the retail game fixed (`tools/bugfixes.py`). It is optional and leaves `dkc_demo.gbc` alone. The bugs are described in the retail repository's [`docs/bugs.md`](https://github.com/GamingFanboy365/dkcgbc-disasm/blob/main/docs/bugs.md). Two more there do not apply: the fishing timer, because the demo's fishing has no levels, and the dropped points, because its Crosshair Cranky does not count up points at the end.
 
 ## Extracting the graphics
 
